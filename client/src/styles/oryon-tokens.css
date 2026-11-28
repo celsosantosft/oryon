@@ -1,0 +1,69 @@
+:root {
+    --oryon-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --oryon-text-sm: .875rem;
+    --oryon-text: 1rem;
+    --oryon-text-section: 1.125rem;
+    --oryon-text-page: clamp(1.5rem, 3vw, 2rem);
+    --oryon-space-1: .25rem;
+    --oryon-space-2: .5rem;
+    --oryon-space-3: .75rem;
+    --oryon-space-4: 1rem;
+    --oryon-space-5: 1.25rem;
+    --oryon-space-6: 1.5rem;
+    --oryon-space-8: 2rem;
+    --oryon-control: 44px;
+    --oryon-icon: 18px;
+    --oryon-radius-sm: 8px;
+    --oryon-radius: 12px;
+    --oryon-radius-lg: 16px;
+    --oryon-surface: #fff;
+    --oryon-background: #f5f7fa;
+    --oryon-surface-subtle: #f1f5f9;
+    --oryon-ink: #0f172a;
+    --oryon-muted: #475569;
+    --oryon-border: #d8e0ea;
+    --oryon-border-strong: #94a3b8;
+    --oryon-shadow: 0 1px 2px rgb(15 23 42 / .06);
+    --oryon-shadow-overlay: 0 16px 48px rgb(15 23 42 / .22);
+    --oryon-success: #065f46;
+    --oryon-success-bg: #d1fae5;
+    --oryon-warning: #854d0e;
+    --oryon-warning-bg: #fef3c7;
+    --oryon-danger: #b91c1c;
+    --oryon-danger-hover: #991b1b;
+    --oryon-danger-bg: #fee2e2;
+    --oryon-info: #1e40af;
+    --oryon-info-bg: #dbeafe;
+    --oryon-motion-fast: 140ms;
+    --oryon-motion-overlay: 200ms;
+    --oryon-ease-out: cubic-bezier(.22, 1, .36, 1);
+}
+
+:root, [data-oryon-theme="atos"] {
+    --oryon-primary: #1d4ed8;
+    --oryon-primary-hover: #1e40af;
+    --oryon-primary-text: #fff;
+    --oryon-accent: #1d4ed8;
+    --oryon-accent-bg: #eff6ff;
+    --oryon-accent-border: #bfdbfe;
+    --oryon-focus: #2563eb;
+}
+
+[data-oryon-theme="pd"] {
+    --oryon-primary: #171717;
+    --oryon-primary-hover: #333;
+    --oryon-primary-text: #fff;
+    --oryon-accent: #262626;
+    --oryon-accent-bg: #f4f4f5;
+    --oryon-accent-border: #d4d4d8;
+    --oryon-focus: #3f3f46;
+}
+
+/* Native media queries cannot read CSS custom properties. Keep these cutoffs
+   in sync with docs/design-system.md: compact ≤767, expanded ≥1200. */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --oryon-motion-fast: 0ms;
+        --oryon-motion-overlay: 0ms;
+    }
+}

@@ -97,6 +97,10 @@ function firstExistingFile(candidates) {
 }
 
 function resolveBrandLogoPath() {
+    if (process.env.APP_MANAGED_TENANT === '1') {
+        // A tenant without a logo must never fall back to Atos assets.
+        return firstExistingFile([path.join(appPaths.uploadsDir, 'company-logo.png')]);
+    }
     const configuredUrl = String(process.env.VITE_APP_LOGO_URL || '/logo.png').split('?')[0];
     const relativeUrl = configuredUrl.replace(/^\/+/, '');
     const candidates = [];

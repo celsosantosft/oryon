@@ -5,6 +5,7 @@ import { useAuth } from './context/AuthContext';
 
 const Layout = lazy(() => import('./components/Layout'));
 const Login = lazy(() => import('./pages/Login'));
+const Platform = lazy(() => import('./pages/Platform'));
 const Users = lazy(() => import('./pages/Users'));
 const Orders = lazy(() => import('./pages/Orders'));
 const Quotes = lazy(() => import('./pages/Quotes'));
@@ -78,6 +79,7 @@ function App() {
         <Suspense fallback={<RouteFallback />}>
             <Routes>
                 <Route path="/login" element={<Login />} />
+                <Route path="/platform" element={<Platform />} />
 
                 <Route path="/portal" element={<PortalHome modern />} />
                 <Route path="/portal/:code" element={<ClientPortal modern />} />

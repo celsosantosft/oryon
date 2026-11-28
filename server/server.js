@@ -21,6 +21,7 @@ if (process.env.NODE_ENV === 'production' && corsOrigin === '*') {
 
 // --- CONFIGURA��O B�SICA ---
 applyHttpSecurity(app);
+const platformRouter = require('./platform').installPlatform(app, appPaths.dataDir);
 app.use(cors({
     origin: corsOrigin,
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
@@ -28,6 +29,21 @@ app.use(cors({
 }));
 
 app.use(express.json());
+if (platformRouter) app.use('/api/platform', platformRouter);
+app.get('/api/public-config', (_req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const { readRuntimeProfile } = require('./platform/profile');
+    const profile = readRuntimeProfile();
+    res.json(process.env.APP_MANAGED_TENANT === '1' ? {
+        ...profile, orderPrefix: appConfig.orderPrefix,
+        logoUrl: profile.logoUrl || '', logoSmallUrl: profile.logoUrl || '',
+        logoMediumUrl: profile.logoUrl || '', logoWhiteUrl: profile.logoUrl || '', printLogoUrl: profile.logoUrl || ''
+    } : {});
+});
+if (process.env.APP_MANAGED_TENANT === '1') {
+    app.use('/api/platform', (_req, res) => res.status(404).json({ message: 'Não encontrado.' }));
+    process.on('disconnect', () => process.exit());
+}
 app.use('/api/uploads', express.static(appPaths.uploadsDir));
 
 // --- IMPORTA��O DAS GAVETAS (ROTAS) ---
@@ -43,7 +59,7 @@ const calendarRoutes = require('./routes/calendar');
 let whatsappRoutes = null;
 
 try {
-    whatsappRoutes = require('./routes/whatsapp');
+    if (process.env.APP_MANAGED_TENANT !== '1') whatsappRoutes = require('./routes/whatsapp');
 } catch (error) {
     console.warn('Módulo WhatsApp não carregado. Verifique routes/whatsapp.js e rode npm install no server.', error.message);
 }
@@ -65,9 +81,12 @@ if (whatsappRoutes) {
 require('./services/orderCalendarSync').start();
 
 // --- START SERVER ---
-require('./services/metaPurchaseSync').start().then(() => app.listen(PORT, '0.0.0.0', () => {
+require('./services/metaPurchaseSync').start().then(() => {
+    const server = app.listen(PORT, process.env.APP_BIND_HOST || '0.0.0.0', () => {
+    if (process.send) process.send({ type: 'ready', port: server.address().port });
     console.log(`?? Servidor ERP escutando na rede local (Wi-Fi) na porta ${PORT}`);
-})).catch(() => {
+    });
+}).catch(() => {
     console.error('Não foi possível preparar o registro de compras Meta. Servidor não iniciado.');
     process.exitCode = 1;
 });

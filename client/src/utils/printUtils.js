@@ -26,6 +26,7 @@ const formatMoney = (value) => new Intl.NumberFormat('pt-BR', {
 
 const resolvePublicAssetUrl = (assetUrl) => {
     const safeUrl = String(assetUrl || '').trim();
+    if (!safeUrl) return '';
     if (/^https?:\/\//i.test(safeUrl)) return safeUrl;
     const path = safeUrl.startsWith('/') ? safeUrl : `/${safeUrl}`;
     return window.location.origin + path;
@@ -501,10 +502,11 @@ const buildPremiumQuotePrintLayout = ({ order, normalizedLines, printDate }) => 
                             <div class="brand-logo-fallback">${escapeHtml(appConfig.brandName.toUpperCase())}</div>
                         </div>
                         <div class="brand-meta">
+                            ${appConfig.legalName ? `<div>${escapeHtml(appConfig.legalName)}</div>` : ''}
                             ${appConfig.companyDocument ? `<div><strong>CNPJ:</strong> ${escapeHtml(appConfig.companyDocument)}</div>` : ''}
                             ${appConfig.companyAddress ? `<div><strong>Endereço:</strong> ${escapeHtml(appConfig.companyAddress)}</div>` : ''}
                         <div><strong>E-mail:</strong> ${escapeHtml(appConfig.supportEmail)}</div>
-                        <div><strong>WhatsApp:</strong> (81) 98807-4760</div>
+                        ${appConfig.companyPhone ? `<div><strong>WhatsApp:</strong> ${escapeHtml(appConfig.companyPhone)}</div>` : ''}
                     </div>
                 </div>
                 <div class="quote-header-right">
@@ -884,7 +886,7 @@ const renderClientJpgPage = async (page) => {
     canvas.width = page.width;
     canvas.height = page.height;
     const ctx = canvas.getContext('2d');
-    const accent = appConfig.theme === 'monochrome' ? '#111827' : '#2563EB';
+    const accent = appConfig.primaryColor || (appConfig.theme === 'monochrome' ? '#111827' : '#2563EB');
     const [logo, layout] = await Promise.all([
         loadCanvasImage(resolvePublicAssetUrl(appConfig.logoUrl)),
         loadCanvasImage(page.line.layoutUrl)
@@ -902,11 +904,16 @@ const renderClientJpgPage = async (page) => {
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#0F172A';
     ctx.font = '800 27px Arial, sans-serif';
-    ctx.fillText(appConfig.brandName.toUpperCase(), 224, 60);
+    ctx.fillText(appConfig.brandName.toUpperCase(), 224, 60, 530);
     ctx.fillStyle = '#64748B';
+    if (appConfig.legalName && appConfig.legalName !== appConfig.brandName) {
+        ctx.font = '600 14px Arial, sans-serif';
+        ctx.fillText(appConfig.legalName, 224, 89, 530);
+    }
     ctx.font = '700 18px Arial, sans-serif';
-    if (appConfig.companyDocument) ctx.fillText(`CNPJ ${appConfig.companyDocument}`, 224, 101);
-    if (appConfig.companyAddress) drawWrappedText(ctx, appConfig.companyAddress, 224, 132, 530, 23, 2);
+    if (appConfig.companyDocument) ctx.fillText(`CNPJ ${appConfig.companyDocument}`, 224, 109);
+    if (appConfig.companyAddress) drawWrappedText(ctx, appConfig.companyAddress, 224, 136, 530, 23, 2);
+    if (appConfig.companyPhone) ctx.fillText(appConfig.companyPhone, 224, 184);
 
     roundedRect(ctx, 810, 58, 206, 112, 18);
     ctx.fillStyle = '#0F172A';

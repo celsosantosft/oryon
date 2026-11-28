@@ -1,0 +1,126 @@
+import React, { useCallback, useState } from 'react';
+import { appConfig } from '../config/appConfig';
+import { Button, Card, PageHeader, SectionHeader, MetricCard, FormField, Input, Select, StatusBadge, EmptyState } from '../components/oryon/ui';
+import '../styles/oryon-tokens.css';
+import './Platform.css';
+
+const blank = { slug: '', hostname: '', brandName: '', legalName: '', systemName: '', companyDocument: '', companyAddress: '', companyPhone: '', supportEmail: '', primaryColor: '#1d4ed8', theme: 'default', monthly_cents: 0, due_day: 10 };
+const money = cents => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
+
+export default function Platform() {
+    const [token, setToken] = useState('');
+    const [credentials, setCredentials] = useState({ email: '', password: '' });
+    const [companies, setCompanies] = useState([]);
+    const [invoices, setInvoices] = useState([]);
+    const [form, setForm] = useState(null);
+    const [editing, setEditing] = useState(null);
+    const [admin, setAdmin] = useState({ name: '', email: '', password: '' });
+    const [busy, setBusy] = useState(false);
+    const [notice, setNotice] = useState('');
+    const [error, setError] = useState('');
+    const [period, setPeriod] = useState(today().slice(0, 7));
+    const [search, setSearch] = useState('');
+    const request = useCallback(async (path, options = {}, sessionToken = token) => {
+        const response = await fetch(`${appConfig.apiBaseUrl}/platform${path}`, {
+            ...options, headers: { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), Authorization: `Bearer ${sessionToken}` },
+        });
+        const data = await response.json();
+        if (response.status === 401 && path !== '/session') setToken('');
+        if (!response.ok) throw new Error(data.message || 'Não foi possível concluir.');
+        return data;
+    }, [token]);
+    const refresh = useCallback(async () => {
+        const data = await request('/companies');
+        setCompanies(data.companies); setInvoices(data.invoices);
+    }, [request]);
+    async function action(work) {
+        if (busy) return;
+        setBusy(true); setError(''); setNotice('');
+        try { await work(); } catch (err) { setError(err.message); } finally { setBusy(false); }
+    }
+    const update = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }));
+    const overdue = invoices.filter(invoice => !invoice.paid_at && invoice.due_date < today());
+    const selected = companies.find(company => company.slug === editing);
+    const adminFields = <>
+        <FormField label="Nome do administrador"><Input required maxLength={200} autoComplete="off" value={admin.name} onChange={e => setAdmin({ ...admin, name: e.target.value })} /></FormField>
+        <FormField label="E-mail do administrador"><Input required type="email" maxLength={200} autoComplete="off" value={admin.email} onChange={e => setAdmin({ ...admin, email: e.target.value })} /></FormField>
+        <FormField label="Senha inicial (12 a 72 caracteres)"><Input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={admin.password} onChange={e => setAdmin({ ...admin, password: e.target.value })} /></FormField>
+    </>;
+    return <main className="platform-page">
+        <PageHeader title="Painel do desenvolvedor" description="Empresas, identidade visual e mensalidades do Oryon." actions={token && <Button variant="outline" onClick={() => { setToken(''); setForm(null); setAdmin({ name: '', email: '', password: '' }); setCompanies([]); setInvoices([]); }}>Sair do painel</Button>} />
+        {error && <div role="alert" className="platform-error">{error}</div>}
+        {notice && <div role="status" className="platform-notice">{notice}</div>}
+        {!token ? <Card as="form" className="platform-login" onSubmit={event => { event.preventDefault(); action(async () => {
+            const data = await request('/session', { method: 'POST', body: JSON.stringify(credentials) });
+            const records = await request('/companies', {}, data.token);
+            setCompanies(records.companies); setInvoices(records.invoices);
+            setCredentials({ email: '', password: '' }); setToken(data.token);
+        }); }}>
+            <SectionHeader title="Acesso do proprietário" description="Use as credenciais próprias do painel, configuradas no servidor." />
+            <FormField label="E-mail"><Input required type="email" autoComplete="username" value={credentials.email} onChange={e => setCredentials({ ...credentials, email: e.target.value })} /></FormField>
+            <FormField label="Senha"><Input required type="password" autoComplete="current-password" value={credentials.password} onChange={e => setCredentials({ ...credentials, password: e.target.value })} /></FormField>
+            <Button type="submit" busy={busy}>{busy ? 'Entrando…' : 'Entrar no painel'}</Button>
+        </Card> : <>
+            <div className="platform-metrics">
+                <MetricCard label="Empresas ativas" value={companies.filter(c => c.status === 'active' && c.provisioned).length} detail="Com ambiente criado" />
+                <MetricCard label="Mensalidade contratada" value={money(companies.filter(c => c.status === 'active' && c.provisioned).reduce((sum, c) => sum + c.monthly_cents, 0))} detail="Valor recorrente mensal; não representa recebimentos" />
+                <MetricCard label="Mensalidades vencidas" value={money(overdue.reduce((sum, i) => sum + i.amount_cents, 0))} detail={`${overdue.length} cobranças em aberto`} />
+            </div>
+            <Card>
+                <SectionHeader title="Empresas" actions={<Button disabled={busy} onClick={() => { setForm({ ...blank }); setEditing(null); setAdmin({ name: '', email: '', password: '' }); setError(''); }}>Nova empresa</Button>} />
+                <Input type="search" aria-label="Pesquisar empresas" placeholder="Pesquisar por nome ou CNPJ" value={search} onChange={e => setSearch(e.target.value)} />
+                {companies.length === 0 ? <EmptyState title="Nenhuma empresa cadastrada" description="Cadastre a primeira empresa para criar seu ambiente." /> : <div className="platform-companies">
+                    {companies.filter(c => `${c.profile.brandName} ${c.profile.companyDocument}`.toLowerCase().includes(search.toLowerCase())).map(company => <article className="platform-company" key={company.slug}>
+                        <div><strong>{company.profile.brandName}</strong><p>{company.hostname}</p><p>{company.profile.companyDocument || 'CNPJ não informado'} · {money(company.monthly_cents)}/mês · dia {company.due_day}</p></div>
+                        <StatusBadge tone={!company.provisioned ? 'warning' : company.status === 'active' ? 'success' : 'danger'}>{!company.provisioned ? 'Criação pendente' : company.status === 'active' ? 'Ativa' : 'Suspensa'}</StatusBadge>
+                        <div className="platform-actions">
+                            <Button variant="outline" disabled={busy} onClick={() => { setForm({ ...company.profile, ...company }); setEditing(company.slug); setAdmin({ name: '', email: '', password: '' }); }}>Configurar</Button>
+                            {company.provisioned === 1 && <a className="ds-button ds-button--outline" href={`https://${company.hostname}/login`} target="_blank" rel="noreferrer">Abrir sistema</a>}
+                            <Button variant="outline" disabled={busy} onClick={() => {
+                                if (!window.confirm(company.status === 'active' ? `Suspender o acesso de ${company.profile.brandName}? Os dados serão preservados.` : `Reativar ${company.profile.brandName}?`)) return;
+                                action(async () => { const data = await request(`/companies/${company.slug}/status`, { method: 'POST', body: JSON.stringify({ status: company.status === 'active' ? 'suspended' : 'active' }) }); await refresh(); setNotice(data.message); });
+                            }}>{company.status === 'active' ? 'Suspender acesso' : 'Reativar acesso'}</Button>
+                        </div>
+                    </article>)}
+                </div>}
+                <Button variant="ghost" busy={busy} onClick={() => action(refresh)}>Atualizar lista</Button>
+            </Card>
+            {form && <Card>
+                <SectionHeader title={editing ? `Configurar ${form.brandName}` : 'Nova empresa'} description="Os dados comerciais serão usados nos pedidos e orçamentos desta empresa." />
+                <form onSubmit={event => { event.preventDefault(); action(async () => {
+                    const payload = { ...form, monthly_cents: Number(form.monthly_cents), due_day: Number(form.due_day), ...(!editing ? { admin } : {}) };
+                    const data = await request(editing ? `/companies/${editing}` : '/companies', { method: editing ? 'PUT' : 'POST', body: JSON.stringify(payload) });
+                    await refresh(); setForm(null); setAdmin({ name: '', email: '', password: '' }); setNotice(data.message);
+                }); }}>
+                    <fieldset disabled={busy} className="platform-fields">
+                        {!editing && <><FormField label="Identificador (ex.: minha-empresa)"><Input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={48} value={form.slug} onChange={update} /></FormField><FormField label="Domínio do sistema (sem https)"><Input name="hostname" required placeholder="empresa.seudominio.com.br" value={form.hostname} onChange={update} /></FormField></>}
+                        {[['brandName', 'Nome fantasia', true], ['legalName', 'Razão social', true], ['systemName', 'Nome do sistema'], ['companyDocument', 'CNPJ'], ['companyAddress', 'Endereço completo'], ['companyPhone', 'Telefone / WhatsApp'], ['supportEmail', 'E-mail comercial']].map(([key, label, required]) => <FormField key={key} label={label}><Input name={key} required={required} type={key === 'supportEmail' ? 'email' : 'text'} maxLength={key === 'companyAddress' ? 500 : 200} value={form[key]} onChange={update} /></FormField>)}
+                        <FormField label="Cor principal"><Input name="primaryColor" type="color" value={form.primaryColor} onChange={update} /></FormField>
+                        <FormField label="Tema"><Select name="theme" value={form.theme} onChange={update}><option value="default">Colorido</option><option value="monochrome">Monocromático</option></Select></FormField>
+                        <FormField label="Mensalidade (R$)"><Input type="number" min="0" max="1000000" step="0.01" required value={form.monthly_amount ?? (form.monthly_cents / 100).toFixed(2)} onChange={e => setForm({ ...form, monthly_amount: e.target.value, monthly_cents: Math.round(Number(e.target.value) * 100) })} /></FormField>
+                        <FormField label="Dia do vencimento (1 a 28)"><Input name="due_day" type="number" min="1" max="28" required value={form.due_day} onChange={update} /></FormField>
+                        {!editing && adminFields}
+                    </fieldset>
+                    <div className="platform-actions"><Button type="submit" busy={busy}>{busy ? 'Salvando…' : editing ? 'Salvar alterações' : 'Criar empresa e acesso'}</Button><Button variant="outline" disabled={busy} onClick={() => setForm(null)}>Fechar</Button></div>
+                </form>
+                {editing && <div className="platform-extra">
+                    <FormField label="Logo (PNG, JPEG ou WebP, até 2 MB)"><Input type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={event => { const file = event.target.files[0]; if (!file) return; action(async () => { const body = new FormData(); body.append('logo', file); const data = await request(`/companies/${editing}/logo`, { method: 'POST', body }); await refresh(); setNotice(data.message); }); event.target.value = ''; }} /></FormField>
+                    {!selected?.provisioned && <form onSubmit={event => { event.preventDefault(); action(async () => { const data = await request(`/companies/${editing}/resume`, { method: 'POST', body: JSON.stringify({ admin }) }); await refresh(); setAdmin({ name: '', email: '', password: '' }); setNotice(data.message); }); }}><fieldset className="platform-fields" disabled={busy}>{adminFields}</fieldset><Button type="submit" busy={busy}>Retomar criação</Button></form>}
+                    <p>Domínio e HTTPS devem apontar para este servidor. Alterações aparecem no sistema ao recarregar a página.</p>
+                </div>}
+            </Card>}
+            <Card>
+                <SectionHeader title="Mensalidades" description="Registre a competência e confirme os pagamentos recebidos. Este controle é separado do financeiro das empresas." />
+                <FormField label="Competência"><Input type="month" min="2020-01" max="2100-12" value={period} onChange={e => setPeriod(e.target.value)} /></FormField>
+                <div className="platform-actions">{companies.filter(c => c.provisioned && c.status === 'active').map(company => <Button key={company.slug} variant="outline" disabled={busy || !period} onClick={() => action(async () => { const data = await request(`/companies/${company.slug}/invoices`, { method: 'POST', body: JSON.stringify({ period }) }); await refresh(); setNotice(data.message); })}>Registrar {company.profile.brandName}</Button>)}</div>
+                {invoices.length === 0 ? <EmptyState title="Nenhuma mensalidade registrada" /> : <div className="platform-companies">{invoices.map(invoice => <article className="platform-company" key={invoice.id}>
+                    <div><strong>{companies.find(c => c.slug === invoice.company_slug)?.profile.brandName || invoice.company_slug}</strong><p>{invoice.period} · vence {invoice.due_date.split('-').reverse().join('/')} · {money(invoice.amount_cents)}</p></div>
+                    <StatusBadge tone={invoice.paid_at ? 'success' : invoice.due_date < today() ? 'danger' : 'warning'}>{invoice.paid_at ? 'Paga' : invoice.due_date < today() ? 'Vencida' : 'Em aberto'}</StatusBadge>
+                    {!invoice.paid_at && <Button variant="outline" disabled={busy} onClick={() => { if (window.confirm(`Confirmar o recebimento integral de ${money(invoice.amount_cents)}?`)) action(async () => { const data = await request(`/invoices/${invoice.id}/pay`, { method: 'POST', body: '{}' }); await refresh(); setNotice(data.message); }); }}>Confirmar pagamento</Button>}
+                    {invoice.paid_at && <small>Confirmado em {invoice.paid_at} por {invoice.paid_by}</small>}
+                </article>)}</div>}
+            </Card>
+        </>}
+    </main>;
+}

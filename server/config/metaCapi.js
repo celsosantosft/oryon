@@ -50,6 +50,7 @@ function readEnvFile(filePath) {
 }
 
 function loadEnvFiles() {
+    if (process.env.APP_MANAGED_TENANT === '1') return [];
     return [
         path.join(SERVER_ROOT, '.env'),
         path.join(PROJECT_ROOT, '.env')

@@ -22,6 +22,7 @@ server/uploads/
 server/**/*.db
 server/**/*.sqlite
 server/**/*.sqlite3
+**/platform-data/
 *.db
 *.sqlite
 *.sqlite3

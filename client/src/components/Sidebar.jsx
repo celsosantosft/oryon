@@ -144,6 +144,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
         { to: "/whatsapp", icon: Icons.Whatsapp, label: "WhatsApp", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
         { to: "/finance/dashboard", icon: Icons.Finance, label: "Financeiro", roles: ['admin'] },
         { to: "/users", icon: Icons.Users, label: "Gestão de Usuários", roles: ['admin'] },
+        { to: "/platform", icon: Icons.Settings, label: "Painel do desenvolvedor", roles: ['admin'] },
         { action: handleOpenPortal, icon: Icons.PortalLink, label: "Acessar Portal do Cliente", roles: ['admin', 'gerente_vendas', 'gerente_operacoes', 'designer'] }
     ];
 

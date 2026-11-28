@@ -4,11 +4,11 @@ import App from './App.jsx';
 import './index.css';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext'; // Importação do Provedor de Auth
-import { appConfig } from './config/appConfig';
+import { appConfig, loadCompanyConfig } from './config/appConfig';
 
 document.title = appConfig.brandName;
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+loadCompanyConfig().then(() => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       {/* O AuthProvider envolve o App, dando acesso ao contexto */}
@@ -17,4 +17,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>,
-);
+)).catch(() => {
+  const root = document.getElementById('root');
+  const message = document.createElement('p');
+  message.setAttribute('role', 'alert');
+  message.textContent = 'Não foi possível carregar esta empresa. Verifique sua conexão e tente novamente.';
+  const retry = document.createElement('button');
+  retry.textContent = 'Tentar novamente';
+  retry.onclick = () => window.location.reload();
+  root.replaceChildren(message, retry);
+});

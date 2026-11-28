@@ -734,7 +734,7 @@ function createTables() {
         VALUES (1, 25000, 300000, 500, 95)
     `);
 
-    db.run(`
+    if (process.env.APP_MANAGED_TENANT !== '1') db.run(`
         INSERT OR IGNORE INTO financial_accounts (name, color, is_default)
         VALUES
             ('Santander', '#DC2626', 1),

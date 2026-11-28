@@ -12,6 +12,7 @@ Oryon is the production ERP for Atos Fardamentos. The live system is `https://at
 - Orders, quotes, tracking codes and customer portal: [[domains/pedidos]]
 - WhatsApp, Evolution API and Typebot: [[integrations/typebot]]
 - Production hosting, SSH, firewall and availability incidents: [[operations/infrastructure]]
+- SaaS owner panel, companies, provisioning and subscriptions: [[operations/platform]]
 
 ## Stable Working Rules
 
