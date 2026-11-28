@@ -6,7 +6,8 @@ const { createPlatformRouter } = require('./router');
 function installPlatform(app, dataDir) {
     if (process.env.APP_MANAGED_TENANT === '1') return null;
     const config = { email: process.env.PLATFORM_OWNER_EMAIL, passwordHash: process.env.PLATFORM_OWNER_PASSWORD_HASH,
-        secret: process.env.PLATFORM_JWT_SECRET, hostname: process.env.PLATFORM_HOSTNAME?.toLowerCase() };
+        secret: process.env.PLATFORM_JWT_SECRET, hostname: process.env.PLATFORM_HOSTNAME?.toLowerCase(),
+        requirePasswordChange: process.env.PLATFORM_REQUIRE_PASSWORD_CHANGE === '1' };
     if (!config.email || !config.passwordHash || !config.secret || !config.hostname) {
         app.use('/api/platform', (_req, res) => res.status(503).json({ message: 'Painel aguardando configuração do proprietário no servidor.' }));
         return null;

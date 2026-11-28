@@ -10,6 +10,9 @@ const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortal
 
 export default function Platform() {
     const [token, setToken] = useState('');
+    const [mustChangePassword, setMustChangePassword] = useState(false);
+    const [changingPassword, setChangingPassword] = useState(false);
+    const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmation: '' });
     const [credentials, setCredentials] = useState({ email: '', password: '' });
     const [companies, setCompanies] = useState([]);
     const [invoices, setInvoices] = useState([]);
@@ -48,13 +51,16 @@ export default function Platform() {
         <FormField label="Senha inicial (12 a 72 caracteres)"><Input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={admin.password} onChange={e => setAdmin({ ...admin, password: e.target.value })} /></FormField>
     </>;
     return <main className="platform-page">
-        <PageHeader title="Painel do desenvolvedor" description="Empresas, identidade visual e mensalidades do Oryon." actions={token && <Button variant="outline" onClick={() => { setToken(''); setForm(null); setAdmin({ name: '', email: '', password: '' }); setCompanies([]); setInvoices([]); }}>Sair do painel</Button>} />
+        <PageHeader title="Painel do desenvolvedor" description="Empresas, identidade visual e mensalidades do Oryon." actions={token && <><Button variant="outline" onClick={() => setChangingPassword(true)}>Alterar senha</Button><Button variant="outline" onClick={() => { setToken(''); setForm(null); setAdmin({ name: '', email: '', password: '' }); setPasswordForm({ currentPassword: '', newPassword: '', confirmation: '' }); setCompanies([]); setInvoices([]); }}>Sair do painel</Button></>} />
         {error && <div role="alert" className="platform-error">{error}</div>}
         {notice && <div role="status" className="platform-notice">{notice}</div>}
         {!token ? <Card as="form" className="platform-login" onSubmit={event => { event.preventDefault(); action(async () => {
             const data = await request('/session', { method: 'POST', body: JSON.stringify(credentials) });
-            const records = await request('/companies', {}, data.token);
-            setCompanies(records.companies); setInvoices(records.invoices);
+            if (!data.mustChangePassword) {
+                const records = await request('/companies', {}, data.token);
+                setCompanies(records.companies); setInvoices(records.invoices);
+            }
+            setMustChangePassword(data.mustChangePassword); setChangingPassword(false);
             setCredentials({ email: '', password: '' }); setToken(data.token);
         }); }}>
             <SectionHeader title="Acesso do proprietário" description="Use as credenciais próprias do painel, configuradas no servidor." />
@@ -62,6 +68,22 @@ export default function Platform() {
             <FormField label="Senha"><Input required type="password" autoComplete="current-password" value={credentials.password} onChange={e => setCredentials({ ...credentials, password: e.target.value })} /></FormField>
             <Button type="submit" busy={busy}>{busy ? 'Entrando…' : 'Entrar no painel'}</Button>
         </Card> : <>
+            {(mustChangePassword || changingPassword) && <Card as="form" className="platform-login" onSubmit={event => { event.preventDefault(); action(async () => {
+                if (passwordForm.newPassword !== passwordForm.confirmation) throw new Error('A confirmação da nova senha não confere.');
+                const data = await request('/account/password', { method: 'POST', body: JSON.stringify(passwordForm) });
+                setToken(data.token); setMustChangePassword(false); setChangingPassword(false);
+                setPasswordForm({ currentPassword: '', newPassword: '', confirmation: '' }); setNotice(data.message);
+                const records = await request('/companies', {}, data.token);
+                setCompanies(records.companies); setInvoices(records.invoices);
+            }); }}>
+                <SectionHeader title={mustChangePassword ? 'Troque sua senha temporária' : 'Alterar senha do painel'} description="Use pelo menos 12 caracteres. As outras sessões serão encerradas após a troca." />
+                <FormField label="Senha atual"><Input required type="password" autoComplete="current-password" value={passwordForm.currentPassword} onChange={e => setPasswordForm({ ...passwordForm, currentPassword: e.target.value })} /></FormField>
+                <FormField label="Nova senha"><Input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={passwordForm.newPassword} onChange={e => setPasswordForm({ ...passwordForm, newPassword: e.target.value })} /></FormField>
+                <FormField label="Confirmar nova senha"><Input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={passwordForm.confirmation} onChange={e => setPasswordForm({ ...passwordForm, confirmation: e.target.value })} /></FormField>
+                <Button type="submit" busy={busy}>{busy ? 'Alterando…' : 'Salvar nova senha'}</Button>
+                {!mustChangePassword && <Button variant="outline" disabled={busy} onClick={() => { setChangingPassword(false); setPasswordForm({ currentPassword: '', newPassword: '', confirmation: '' }); }}>Cancelar</Button>}
+            </Card>}
+            {!mustChangePassword && <>
             <div className="platform-metrics">
                 <MetricCard label="Empresas ativas" value={companies.filter(c => c.status === 'active' && c.provisioned).length} detail="Com ambiente criado" />
                 <MetricCard label="Mensalidade contratada" value={money(companies.filter(c => c.status === 'active' && c.provisioned).reduce((sum, c) => sum + c.monthly_cents, 0))} detail="Valor recorrente mensal; não representa recebimentos" />
@@ -121,6 +143,7 @@ export default function Platform() {
                     {invoice.paid_at && <small>Confirmado em {invoice.paid_at} por {invoice.paid_by}</small>}
                 </article>)}</div>}
             </Card>
+            </>}
         </>}
     </main>;
 }

@@ -41,7 +41,8 @@ function loadEnv() {
     if (process.env.APP_MANAGED_TENANT === '1') return;
     [
         path.join(PROJECT_ROOT, '.env'),
-        path.join(SERVER_ROOT, '.env')
+        path.join(SERVER_ROOT, '.env'),
+        path.join(SERVER_ROOT, '.env.platform')
     ].forEach(loadEnvFile);
 }
 

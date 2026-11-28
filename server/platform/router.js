@@ -8,22 +8,51 @@ const { validateCompany, writeProfile } = require('./profile');
 
 function createPlatformRouter(store, runtime, config) {
     const router = express.Router();
+    async function credentials() {
+        await store.ready;
+        await store.run('INSERT OR IGNORE INTO owner_credentials(id,password_hash,must_change) VALUES (1,?,?)', [config.passwordHash, config.requirePasswordChange ? 1 : 0]);
+        return (await store.all('SELECT * FROM owner_credentials WHERE id=1'))[0];
+    }
+    const session = credential => ({
+        token: jwt.sign({ scope: 'platform', email: config.email, version: credential.version }, config.secret,
+            { expiresIn: '2h', audience: 'oryon-platform', issuer: 'oryon-platform' }),
+        mustChangePassword: Boolean(credential.must_change)
+    });
     const audit = (actor, action, slug) => store.run('INSERT INTO audit(actor,action,company_slug) VALUES (?,?,?)', [actor, action, slug]);
     router.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
     router.post('/session', rateLimit({ windowMs: 900000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false }), async (req, res) => {
         const { email, password } = req.body || {};
-        if (String(email).toLowerCase() !== config.email.toLowerCase() || typeof password !== 'string' || password.length > 200 || !(await bcrypt.compare(password, config.passwordHash))) {
+        const credential = await credentials();
+        if (String(email).toLowerCase() !== config.email.toLowerCase() || typeof password !== 'string' || Buffer.byteLength(password) > 72 || !(await bcrypt.compare(password, credential.password_hash))) {
             return res.status(401).json({ message: 'E-mail ou senha do painel incorretos.' });
         }
-        res.json({ token: jwt.sign({ scope: 'platform', email: config.email }, config.secret, { expiresIn: '2h', audience: 'oryon-platform', issuer: 'oryon-platform' }) });
+        res.json(session(credential));
     });
-    router.use((req, res, next) => {
+    router.use(async (req, res, next) => {
         try {
             const token = jwt.verify(String(req.headers.authorization || '').replace(/^Bearer /, ''), config.secret, { algorithms: ['HS256'], audience: 'oryon-platform', issuer: 'oryon-platform' });
             if (token.scope !== 'platform' || token.email !== config.email) throw new Error();
+            const credential = await credentials();
+            if (token.version !== credential.version) throw new Error();
+            if (credential.must_change && req.path !== '/account/password') return res.status(403).json({ message: 'Troque a senha temporária para continuar.' });
             req.actor = token.email;
+            req.credential = credential;
             next();
         } catch { res.status(401).json({ message: 'Entre novamente no painel do desenvolvedor.' }); }
+    });
+    router.post('/account/password', rateLimit({ windowMs: 900000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false }), async (req, res) => {
+        const { currentPassword, newPassword } = req.body || {};
+        if (typeof currentPassword !== 'string' || Buffer.byteLength(currentPassword) > 72 || !(await bcrypt.compare(currentPassword, req.credential.password_hash))) {
+            return res.status(400).json({ message: 'A senha atual está incorreta.' });
+        }
+        if (typeof newPassword !== 'string' || newPassword.length < 12 || Buffer.byteLength(newPassword) > 72 || newPassword === currentPassword) {
+            return res.status(400).json({ message: 'Escolha uma senha diferente, com pelo menos 12 caracteres e até 72 bytes.' });
+        }
+        const hash = await bcrypt.hash(newPassword, 12);
+        const result = await store.run('UPDATE owner_credentials SET password_hash=?,version=version+1,must_change=0 WHERE id=1 AND version=?', [hash, req.credential.version]);
+        if (!result.changes) return res.status(409).json({ message: 'A senha foi alterada em outra sessão. Entre novamente.' });
+        await audit(req.actor, 'password_changed', 'platform');
+        res.json({ ...session(await credentials()), message: 'Senha alterada. As sessões anteriores foram encerradas.' });
     });
     router.get('/companies', async (_req, res) => {
         await store.ready;
