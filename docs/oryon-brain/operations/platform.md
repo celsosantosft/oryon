@@ -5,3 +5,5 @@
 - Workers gerenciados não leem `.env` da central nem herdam suas integrações. Não servir uploads de todas as empresas por uma pasta pública compartilhada.
 - Perfil empresarial é carregado em `/api/public-config`, incluindo dados para pedidos/orçamentos. Mensalidades da plataforma ficam separadas do financeiro operacional do ERP.
 - Ativação, limites atuais, DNS/HTTPS e operação: `docs/platform.md`. Código em `server/platform/`; teste de isolamento em `server/test/platform.test.js`.
+- O painel foi ativado em produção em `https://atosfardamentos.com.br/platform`. O proprietário troca a senha no próprio painel; o hash atualizado fica no banco da plataforma e invalida sessões anteriores.
+- Publicação usa `.github/workflows/deploy-production.yml` na branch `main` e a chave SSH guardada no Actions (`DEPLOY_SSH_KEY`); o caminho do runner não indica chave disponível no Windows. Manter credenciais fora do Git e das notas.
