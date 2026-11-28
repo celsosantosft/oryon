@@ -24,6 +24,7 @@ function installPlatform(app, dataDir) {
             if (config.hostnames.has(hostname)) return next();
             const [row] = await store.all('SELECT * FROM companies WHERE hostname=?', [hostname]);
             if (!row) return res.status(421).json({ message: 'Domínio não cadastrado.' });
+            if (row.installation_mode === 'external') return res.status(421).json({ message: 'Este domínio utiliza sua instalação existente.' });
             await runtime.proxy(req, res, { ...row, profile: JSON.parse(row.profile) });
         } catch { res.status(503).json({ message: 'Plataforma indisponível.' }); }
     });

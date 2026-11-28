@@ -11,6 +11,7 @@ function createRuntime(store) {
     const running = new Map();
     const directory = slug => path.join(store.root, 'companies', slug);
     async function provision(company, admin) {
+        if (company.installation_mode === 'external') throw new Error('Instalação existente não pode ser provisionada novamente.');
         const dir = directory(company.slug);
         fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
         if (!fs.existsSync(path.join(dir, 'jwt.key'))) fs.writeFileSync(path.join(dir, 'jwt.key'), crypto.randomBytes(48).toString('hex'), { mode: 0o600, flag: 'wx' });
@@ -29,6 +30,7 @@ function createRuntime(store) {
         await store.run('UPDATE companies SET provisioned=1 WHERE slug=?', [company.slug]);
     }
     function start(company) {
+        if (company.installation_mode === 'external') throw new Error('Instalação existente não usa worker gerenciado.');
         if (running.has(company.slug)) return running.get(company.slug).ready;
         const dir = directory(company.slug);
         // Allowlist environment: customer workers must never inherit Atos integrations or platform credentials.

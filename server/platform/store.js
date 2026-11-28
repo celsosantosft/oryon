@@ -24,7 +24,11 @@ function createStore(root) {
     )`)).then(() => run(`CREATE TABLE IF NOT EXISTS owner_credentials (
         id INTEGER PRIMARY KEY CHECK(id=1), password_hash TEXT NOT NULL,
         version INTEGER NOT NULL DEFAULT 0, must_change INTEGER NOT NULL DEFAULT 0
-    )`));
+    )`)).then(async () => {
+        const columns = await all('PRAGMA table_info(companies)');
+        if (!columns.some(column => column.name === 'installation_mode')) await run("ALTER TABLE companies ADD COLUMN installation_mode TEXT NOT NULL DEFAULT 'managed'");
+        if (!columns.some(column => column.name === 'billing_configured')) await run('ALTER TABLE companies ADD COLUMN billing_configured INTEGER NOT NULL DEFAULT 1');
+    });
     return { root, ready, run, all, close: () => new Promise((resolve, reject) => db.close(err => err ? reject(err) : resolve())) };
 }
 module.exports = { createStore };

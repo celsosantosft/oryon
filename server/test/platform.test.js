@@ -113,6 +113,24 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal(updated.data.companyAddress, 'Novo endereço');
     assert.match(updated.data.logoUrl, /company-logo/);
     assert.equal((await call('/api/public-config', { host: 'beta.example.com' })).data.brandName, 'Empresa beta');
+    const store = require('../platform/store').createStore(root);
+    try {
+        const { registerExisting } = require('../platform/existingInstallations');
+        const existing = { hostname: 'pd.example.com', profile: { brandName: 'PD Fardamentos' }, databasePath: path.join(root, 'companies/beta/company.sqlite') };
+        await registerExisting(store, 'pd', existing);
+        const listed = (await call(`${prefix}/companies`, { token })).data.companies.find(row => row.slug === 'pd');
+        assert.equal(listed.installation_mode, 'external');
+        assert.equal(listed.billing_configured, 0);
+        assert.equal((await call('/api/public-config', { host: 'pd.example.com' })).status, 421);
+        for (const [suffix, method, body] of [['', 'PUT', company('pd')], ['/status', 'POST', { status: 'suspended' }], ['/logo', 'POST', {}], ['/resume', 'POST', { admin: company('pd').admin }], ['/invoices', 'POST', { period: '2026-01' }]]) {
+            assert.equal((await call(`${prefix}/companies/pd${suffix}`, { token, method, body })).status, 409);
+        }
+        assert.equal((await call(`${prefix}/companies/pd/subscription`, { token, method: 'PUT', body: { monthly_cents: 14990, due_day: 15 } })).status, 200);
+        await registerExisting(store, 'pd', existing);
+        const [preserved] = await store.all("SELECT * FROM companies WHERE slug='pd'");
+        assert.equal(preserved.monthly_cents, 14990);
+        assert.equal(preserved.billing_configured, 1);
+    } finally { await store.close(); }
     for (let i = 0; i < 2; i++) assert.equal((await call(`${prefix}/companies/alpha/invoices`, { token, method: 'POST', body: { period: '2026-01' } })).status, 200);
     let records = (await call(`${prefix}/companies`, { token })).data;
     assert.equal(records.invoices.length, 1);

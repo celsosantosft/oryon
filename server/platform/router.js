@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const sharp = require('sharp');
 const { rateLimit } = require('express-rate-limit');
-const { validateCompany, writeProfile } = require('./profile');
+const { validateCompany, validateSubscription, writeProfile } = require('./profile');
 
 function createPlatformRouter(store, runtime, config) {
     const router = express.Router();
@@ -88,6 +88,7 @@ function createPlatformRouter(store, runtime, config) {
         next();
     });
     router.put('/companies/:slug', async (req, res) => {
+        if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'Esta empresa já possui sua instalação. Use a configuração de mensalidade.' });
         let company;
         try { company = validateCompany({ ...req.body, slug: req.company.slug, hostname: req.company.hostname }); } catch (error) { return res.status(400).json({ message: error.message }); }
         company.profile.logoUrl = req.company.profile.logoUrl || '';
@@ -97,6 +98,7 @@ function createPlatformRouter(store, runtime, config) {
         res.json({ message: 'Dados e identidade visual atualizados.' });
     });
     router.post('/companies/:slug/resume', async (req, res) => {
+        if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'Esta empresa já possui sua instalação.' });
         if (req.company.provisioned) return res.status(409).json({ message: 'Empresa já criada.' });
         const admin = req.body.admin;
         if (!admin || typeof admin.name !== 'string' || !admin.name.trim() || admin.name.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(admin.email || '') || admin.email.length > 200 || typeof admin.password !== 'string' || admin.password.length < 12 || admin.password.length > 72) return res.status(400).json({ message: 'Informe o administrador e uma senha inicial de 12 a 72 caracteres.' });
@@ -105,7 +107,10 @@ function createPlatformRouter(store, runtime, config) {
         res.json({ message: 'Empresa inicializada.' });
     });
     const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
-    router.post('/companies/:slug/logo', upload.single('logo'), async (req, res) => {
+    router.post('/companies/:slug/logo', (req, res, next) => {
+        if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'A logo desta empresa é configurada na instalação existente.' });
+        next();
+    }, upload.single('logo'), async (req, res) => {
         if (!req.file) return res.status(400).json({ message: 'Selecione uma imagem PNG, JPEG ou WebP de até 2 MB.' });
         let data;
         try {
@@ -126,12 +131,21 @@ function createPlatformRouter(store, runtime, config) {
         res.json({ message: 'Logo atualizada.' });
     });
     router.post('/companies/:slug/status', async (req, res) => {
+        if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'O acesso desta empresa é administrado na instalação existente.' });
         if (!['active', 'suspended'].includes(req.body.status)) return res.status(400).json({ message: 'Situação inválida.' });
         await store.run('UPDATE companies SET status=? WHERE slug=?', [req.body.status, req.company.slug]);
         await audit(req.actor, req.body.status, req.company.slug);
         res.json({ message: 'Acesso atualizado.' });
     });
+    router.put('/companies/:slug/subscription', async (req, res) => {
+        let values;
+        try { values = validateSubscription(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        await store.run('UPDATE companies SET monthly_cents=?,due_day=?,billing_configured=1 WHERE slug=?', [values.monthly_cents, values.due_day, req.company.slug]);
+        await audit(req.actor, 'subscription', req.company.slug);
+        res.json({ message: 'Mensalidade configurada.' });
+    });
     router.post('/companies/:slug/invoices', async (req, res) => {
+        if (!req.company.billing_configured) return res.status(409).json({ message: 'Configure a mensalidade e o vencimento antes de registrar cobranças.' });
         const period = String(req.body.period || '');
         if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || Number(period.slice(0, 4)) < 2020 || Number(period.slice(0, 4)) > 2100) return res.status(400).json({ message: 'Competência inválida.' });
         const due = `${period}-${String(req.company.due_day).padStart(2, '0')}`;
