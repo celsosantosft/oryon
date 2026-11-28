@@ -64,7 +64,7 @@ function createRuntime(store) {
         return entry.ready;
     }
     async function proxy(req, res, company) {
-        if (company.status !== 'active') return res.status(403).json({ message: 'Acesso suspenso. Entre em contato com o suporte.' });
+        if (company.status !== 'active' && !['/api/public-config', '/api/public/branding'].includes(req.path)) return res.status(403).json({ code: 'ACCOUNT_SUSPENDED', message: 'Acesso suspenso. Entre em contato com o suporte.' });
         if (!company.provisioned) return res.status(503).json({ message: 'Empresa aguardando provisionamento.' });
         try {
             const port = await start(company);

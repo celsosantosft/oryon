@@ -28,6 +28,14 @@ function createStore(root) {
         const columns = await all('PRAGMA table_info(companies)');
         if (!columns.some(column => column.name === 'installation_mode')) await run("ALTER TABLE companies ADD COLUMN installation_mode TEXT NOT NULL DEFAULT 'managed'");
         if (!columns.some(column => column.name === 'billing_configured')) await run('ALTER TABLE companies ADD COLUMN billing_configured INTEGER NOT NULL DEFAULT 1');
+        for (const [name, definition] of Object.entries({ billing_status: "TEXT NOT NULL DEFAULT 'active'", grace_days: 'INTEGER NOT NULL DEFAULT 0', notes: "TEXT NOT NULL DEFAULT ''" })) {
+            if (!columns.some(column => column.name === name)) await run(`ALTER TABLE companies ADD COLUMN ${name} ${definition}`);
+        }
+        const invoiceColumns = await all('PRAGMA table_info(invoices)');
+        for (const [name, definition] of Object.entries({ paid_date: 'TEXT', payment_method: 'TEXT', note: "TEXT NOT NULL DEFAULT ''" })) {
+            if (!invoiceColumns.some(column => column.name === name)) await run(`ALTER TABLE invoices ADD COLUMN ${name} ${definition}`);
+        }
+        await run("CREATE TABLE IF NOT EXISTS platform_settings (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL DEFAULT '{}')");
     });
     return { root, ready, run, all, close: () => new Promise((resolve, reject) => db.close(err => err ? reject(err) : resolve())) };
 }

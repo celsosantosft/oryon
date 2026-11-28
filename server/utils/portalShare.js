@@ -97,6 +97,13 @@ function firstExistingFile(candidates) {
 }
 
 function resolveBrandLogoPath() {
+    const profile = require('../platform/profile').readRuntimeProfile();
+    if (process.env.APP_PROFILE_PATH && profile.logoUrl) {
+        const match = new URL(profile.logoUrl, appConfig.publicAppUrl).pathname.match(/^\/api\/platform-assets\/([a-z0-9-]+)\/([a-z0-9-]+\.png)$/);
+        const slug = path.basename(path.dirname(process.env.APP_PROFILE_PATH));
+        if (match && match[1] === slug) return firstExistingFile([path.resolve(path.dirname(process.env.APP_PROFILE_PATH), '../..', 'assets', slug, match[2])]);
+    }
+    if (profile.brandingManaged && !profile.logoUrl) return null;
     if (process.env.APP_MANAGED_TENANT === '1') {
         // A tenant without a logo must never fall back to Atos assets.
         return firstExistingFile([path.join(appPaths.uploadsDir, 'company-logo.png')]);

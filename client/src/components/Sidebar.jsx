@@ -21,8 +21,8 @@ const SidebarLink = ({ to, icon, label, onLinkClick, isBackLink = false, preview
         display: 'flex', alignItems: 'center', padding: '12px 16px', textDecoration: 'none', 
         width: '100%', borderRadius: '6px', marginBottom: '2px', whiteSpace: 'nowrap', 
         cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '0.9rem', transition: 'all 0.2s ease-in-out',
-        backgroundColor: isActive ? '#2563eb' : (isHovered ? 'rgba(255, 255, 255, 0.05)' : 'transparent'),
-        color: isActive || isHovered ? '#ffffff' : (isBackLink ? '#94A3B8' : '#94a3b8'),
+        backgroundColor: isActive ? 'var(--brand-nav-active, var(--brand-primary, #2563eb))' : (isHovered ? 'rgba(148, 163, 184, 0.12)' : 'transparent'),
+        color: isActive ? 'var(--oryon-primary-text, #fff)' : 'var(--brand-sidebar-muted, #94a3b8)',
         transform: isHovered && !isActive ? 'translateX(4px)' : 'translateX(0)',
         fontWeight: isActive ? '600' : '400',
         border: isBackLink ? '1px dashed #334155' : 'none',
@@ -176,7 +176,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             )}
 
             <div style={styles.logoContainer}>
-                <img src={appConfig.logoWhiteUrl} alt={appConfig.brandName} width="581" height="581" decoding="async" style={{ ...styles.logoImage, ...(isMobile ? styles.logoImageMobile : {}) }} onError={(e) => { e.target.style.display = 'none'; document.getElementById('sidebar-logo-text').style.display = 'block'; }} />
+                <img src={appConfig.themeMode === 'light' ? appConfig.logoUrl : appConfig.logoWhiteUrl} alt={appConfig.brandName} width="581" height="581" decoding="async" style={{ ...styles.logoImage, ...(isMobile ? styles.logoImageMobile : {}) }} onError={(e) => { e.target.style.display = 'none'; document.getElementById('sidebar-logo-text').style.display = 'block'; }} />
                 <h2 id="sidebar-logo-text" style={styles.logoText}>{appConfig.systemName}</h2>
                 <span style={styles.systemSubtitle}>
                     {isFinanceModule ? 'MÓDULO FINANCEIRO' : (userRole === 'admin' ? 'ADMINISTRADOR' : (userRole === 'corte' ? 'CORTE' : 'GESTÃO'))}
@@ -221,7 +221,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
 };
 
 const styles = {
-    sidebar: { position: 'relative', width: '280px', backgroundColor: '#0f172a', color: '#f8fafc', padding: '24px 20px', display: 'flex', flexDirection: 'column', height: '100vh', flexShrink: 0, boxShadow: '1px 0 0 rgba(255,255,255,0.05)', fontFamily: "'Inter', sans-serif", userSelect: 'none', caretColor: 'transparent', outline: 'none' },
+    sidebar: { position: 'relative', width: '280px', backgroundColor: 'var(--brand-sidebar, #0f172a)', color: 'var(--brand-sidebar-text, #f8fafc)', padding: '24px 20px', display: 'flex', flexDirection: 'column', height: '100vh', flexShrink: 0, boxShadow: '1px 0 0 rgba(255,255,255,0.05)', fontFamily: "'Inter', sans-serif", userSelect: 'none', caretColor: 'transparent', outline: 'none' },
     sidebarMobile: {
         width: '100%', height: '100%',
         padding: 'calc(24px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px))'
@@ -230,7 +230,7 @@ const styles = {
     logoContainer: { marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid #1e293b', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '80px' },
     logoImage: { maxWidth: '180px', maxHeight: '60px', objectFit: 'contain', marginBottom: '4px' },
     logoImageMobile: { maxWidth: 'min(180px, calc(100% - 88px))' },
-    logoText: { display: 'none', color: '#ffffff', fontSize: '1.25rem', letterSpacing: '1px', margin: '0 0 5px 0', fontWeight: '800' },
+    logoText: { display: 'none', color: 'var(--brand-sidebar-text, #ffffff)', fontSize: '1.25rem', letterSpacing: '1px', margin: '0 0 5px 0', fontWeight: '800' },
     systemSubtitle: { color: '#64748b', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1.5px', fontWeight: '600' },
     nav: { flexGrow: 1, overflowY: 'auto', overflowX: 'hidden' }, 
     menu: { listStyle: 'none', padding: 0, margin: 0 },

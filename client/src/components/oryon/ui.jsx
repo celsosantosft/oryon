@@ -68,7 +68,8 @@ export function FilterBar({ label = 'Filtros', className, children }) {
 }
 
 export function FormField({ label, children, className }) {
-    return <label className={classes('ds-form-field', className)}><span>{label}</span>{children}</label>;
+    const labelId = React.useId();
+    return <label className={classes('ds-form-field', className)}><span id={labelId}>{label}</span>{React.isValidElement(children) ? React.cloneElement(children, { 'aria-labelledby': children.props['aria-labelledby'] || labelId }) : children}</label>;
 }
 
 export function ProgressBar({ value, label }) {

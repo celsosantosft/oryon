@@ -5,6 +5,15 @@ const multer = require('multer');
 const sharp = require('sharp');
 const { rateLimit } = require('express-rate-limit');
 const { validateCompany, validateSubscription, writeProfile } = require('./profile');
+const { validateBranding, saveAsset, saveProfile } = require('./branding');
+
+function billingMetadata(body) {
+    const billing_status = body.billing_status || 'active';
+    const grace_days = Number(body.grace_days ?? 0);
+    const notes = String(body.notes || '').trim();
+    if (!['active', 'exempt', 'trial'].includes(billing_status) || !Number.isInteger(grace_days) || grace_days < 0 || grace_days > 90 || notes.length > 2000) throw new Error('Configuração de plano inválida.');
+    return { billing_status, grace_days, notes };
+}
 
 function createPlatformRouter(store, runtime, config) {
     const router = express.Router();
@@ -57,11 +66,13 @@ function createPlatformRouter(store, runtime, config) {
     router.get('/companies', async (_req, res) => {
         await store.ready;
         const rows = await store.all('SELECT * FROM companies ORDER BY created_at DESC, slug');
-        res.json({ companies: rows.map(row => ({ ...row, profile: JSON.parse(row.profile) })), invoices: await store.all('SELECT * FROM invoices ORDER BY due_date DESC') });
+        const settings = (await store.all('SELECT value FROM platform_settings WHERE id=1'))[0];
+        res.json({ companies: rows.map(row => ({ ...row, profile: JSON.parse(row.profile) })), invoices: await store.all('SELECT * FROM invoices ORDER BY due_date DESC'), settings: settings ? JSON.parse(settings.value) : {} });
     });
     router.post('/companies', async (req, res) => {
         let company;
-        try { company = validateCompany(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        let metadata;
+        try { company = validateCompany(req.body); metadata = billingMetadata(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
         if (config.hostnames.has(company.hostname)) return res.status(400).json({ message: 'O domínio do painel deve permanecer reservado à Atos.' });
         const admin = req.body.admin;
         if (!admin || typeof admin.name !== 'string' || !admin.name.trim() || admin.name.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(admin.email || '') || admin.email.length > 200 || typeof admin.password !== 'string' || admin.password.length < 12 || admin.password.length > 72) {
@@ -69,7 +80,7 @@ function createPlatformRouter(store, runtime, config) {
         }
         await store.ready;
         try {
-            await store.run('INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day) VALUES (?,?,?,?,?)', [company.slug, company.hostname, JSON.stringify(company.profile), company.monthly_cents, company.due_day]);
+            await store.run('INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,billing_status,grace_days,notes) VALUES (?,?,?,?,?,?,?,?)', [company.slug, company.hostname, JSON.stringify(company.profile), company.monthly_cents, company.due_day, metadata.billing_status, metadata.grace_days, metadata.notes]);
         } catch (error) {
             if (error.code === 'SQLITE_CONSTRAINT') return res.status(409).json({ message: 'Identificador ou domínio já cadastrado.' });
             throw error;
@@ -78,7 +89,7 @@ function createPlatformRouter(store, runtime, config) {
         try { await runtime.provision(company, admin); } catch {
             return res.status(202).json({ message: 'Cadastro salvo. A inicialização falhou; use Retomar criação com os mesmos dados do administrador.' });
         }
-        res.status(201).json({ message: 'Empresa criada. O acesso estará disponível quando o domínio apontar para este servidor.' });
+        res.status(201).json({ slug: company.slug, message: 'Empresa criada. O acesso estará disponível quando o domínio apontar para este servidor.' });
     });
     router.param('slug', async (req, res, next, slug) => {
         await store.ready;
@@ -88,12 +99,16 @@ function createPlatformRouter(store, runtime, config) {
         next();
     });
     router.put('/companies/:slug', async (req, res) => {
-        if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'Esta empresa já possui sua instalação. Use a configuração de mensalidade.' });
         let company;
-        try { company = validateCompany({ ...req.body, slug: req.company.slug, hostname: req.company.hostname }); } catch (error) { return res.status(400).json({ message: error.message }); }
+        let metadata;
+        const preserveEmptyLegalName = !req.company.profile.legalName && !req.body.legalName;
+        try { company = validateCompany({ ...req.body, legalName: preserveEmptyLegalName ? req.company.profile.brandName : req.body.legalName, slug: req.company.slug, hostname: req.company.hostname, ...(req.body.billing_configured === false ? { monthly_cents: req.company.monthly_cents, due_day: req.company.due_day } : {}) }); metadata = billingMetadata(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        if (preserveEmptyLegalName) company.profile.legalName = '';
+        company.profile = { ...req.company.profile, ...company.profile, brandingManaged: true };
         company.profile.logoUrl = req.company.profile.logoUrl || '';
         writeProfile(runtime.directory(company.slug), company.profile);
         await store.run('UPDATE companies SET profile=?,monthly_cents=?,due_day=? WHERE slug=?', [JSON.stringify(company.profile), company.monthly_cents, company.due_day, company.slug]);
+        await store.run('UPDATE companies SET billing_status=?,grace_days=?,notes=?,billing_configured=? WHERE slug=?', [metadata.billing_status, metadata.grace_days, metadata.notes, req.body.billing_configured === false ? req.company.billing_configured : 1, company.slug]);
         await audit(req.actor, 'update', company.slug);
         res.json({ message: 'Dados e identidade visual atualizados.' });
     });
@@ -107,10 +122,34 @@ function createPlatformRouter(store, runtime, config) {
         res.json({ message: 'Empresa inicializada.' });
     });
     const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
-    router.post('/companies/:slug/logo', (req, res, next) => {
-        if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'A logo desta empresa é configurada na instalação existente.' });
-        next();
-    }, upload.single('logo'), async (req, res) => {
+    router.post('/companies/:slug/assets', upload.single('file'), async (req, res) => {
+        if (!req.file || !['logo', 'logo_dark', 'favicon'].includes(req.body.kind)) return res.status(400).json({ message: 'Selecione o tipo e o arquivo da imagem.' });
+        const allowed = req.body.kind === 'favicon' ? ['.png', '.svg', '.webp', '.ico'] : ['.png', '.svg', '.webp', '.jpg', '.jpeg'];
+        if (!allowed.includes(require('path').extname(req.file.originalname).toLowerCase())) return res.status(400).json({ message: 'Extensão de imagem não permitida.' });
+        try {
+            const profile = await saveAsset(store, runtime, req.company, req.file, req.body.kind, config.hostname);
+            await audit(req.actor, `asset:${req.body.kind}`, req.company.slug);
+            res.json({ profile, message: 'Imagem salva.' });
+        } catch (error) { res.status(400).json({ message: error.message || 'Imagem inválida.' }); }
+    });
+    router.delete('/companies/:slug/assets/:kind', async (req, res) => {
+        const key = { logo: 'logoUrl', logo_dark: 'logoDarkUrl', favicon: 'faviconUrl' }[req.params.kind];
+        if (!key) return res.status(400).json({ message: 'Tipo de imagem inválido.' });
+        const profile = { ...req.company.profile, brandingManaged: true, [key]: '' };
+        await saveProfile(store, runtime, req.company, profile);
+        await audit(req.actor, `remove:${req.params.kind}`, req.company.slug);
+        res.json({ profile, message: 'Imagem removida.' });
+    });
+    router.patch('/companies/:slug/branding', async (req, res) => {
+        try {
+            const profile = { ...req.company.profile, ...validateBranding(req.body), brandingManaged: true };
+            await saveProfile(store, runtime, req.company, profile);
+            await audit(req.actor, 'branding', req.company.slug);
+            res.json({ profile, message: 'Identidade visual atualizada.' });
+        } catch (error) { res.status(400).json({ message: error.message }); }
+    });
+    router.post('/companies/:slug/logo', upload.single('logo'), async (req, res) => {
+        if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'Envie a identidade visual pela rota de assets da empresa.' });
         if (!req.file) return res.status(400).json({ message: 'Selecione uma imagem PNG, JPEG ou WebP de até 2 MB.' });
         let data;
         try {
@@ -131,8 +170,9 @@ function createPlatformRouter(store, runtime, config) {
         res.json({ message: 'Logo atualizada.' });
     });
     router.post('/companies/:slug/status', async (req, res) => {
-        if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'O acesso desta empresa é administrado na instalação existente.' });
         if (!['active', 'suspended'].includes(req.body.status)) return res.status(400).json({ message: 'Situação inválida.' });
+        const profile = { ...req.company.profile, accessStatus: req.body.status, brandingManaged: true };
+        await saveProfile(store, runtime, req.company, profile);
         await store.run('UPDATE companies SET status=? WHERE slug=?', [req.body.status, req.company.slug]);
         await audit(req.actor, req.body.status, req.company.slug);
         res.json({ message: 'Acesso atualizado.' });
@@ -146,6 +186,7 @@ function createPlatformRouter(store, runtime, config) {
     });
     router.post('/companies/:slug/invoices', async (req, res) => {
         if (!req.company.billing_configured) return res.status(409).json({ message: 'Configure a mensalidade e o vencimento antes de registrar cobranças.' });
+        if (req.company.billing_status !== 'active') return res.status(409).json({ message: 'Empresa isenta ou em período de teste.' });
         const period = String(req.body.period || '');
         if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || Number(period.slice(0, 4)) < 2020 || Number(period.slice(0, 4)) > 2100) return res.status(400).json({ message: 'Competência inválida.' });
         const due = `${period}-${String(req.company.due_day).padStart(2, '0')}`;
@@ -154,9 +195,31 @@ function createPlatformRouter(store, runtime, config) {
         res.json({ message: 'Mensalidade registrada para a competência.' });
     });
     router.post('/invoices/:id/pay', async (req, res) => {
-        const result = await store.run("UPDATE invoices SET paid_at=CURRENT_TIMESTAMP,paid_by=? WHERE id=? AND paid_at IS NULL", [req.actor, req.params.id]);
+        const date = req.body.paid_date || new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
+        const method = req.body.payment_method || 'other';
+        const note = String(req.body.note || '').trim();
+        const parsed = new Date(`${date}T12:00:00Z`);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date || date > new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date()) || !['pix', 'card', 'boleto', 'transfer', 'other'].includes(method) || note.length > 1000) return res.status(400).json({ message: 'Data, método ou observação inválidos.' });
+        const result = await store.run("UPDATE invoices SET paid_at=CURRENT_TIMESTAMP,paid_by=?,paid_date=?,payment_method=?,note=? WHERE id=? AND paid_at IS NULL", [req.actor, date, method, note, req.params.id]);
         if (!result.changes) return res.status(409).json({ message: 'Mensalidade já paga ou não encontrada.' });
         res.json({ message: 'Pagamento confirmado.' });
+    });
+    router.post('/billing/generate-month', async (req, res) => {
+        const period = String(req.body.period || '');
+        if (!/^(20[2-9]\d|2100)-(0[1-9]|1[0-2])$/.test(period)) return res.status(400).json({ message: 'Competência inválida.' });
+        const result = await store.run(`INSERT OR IGNORE INTO invoices(company_slug,period,due_date,amount_cents)
+            SELECT slug,?,? || '-' || printf('%02d',due_day),monthly_cents FROM companies
+            WHERE status='active' AND billing_configured=1 AND billing_status='active' AND provisioned=1`, [period, period]);
+        await audit(req.actor, `generate:${period}`, 'platform');
+        res.json({ generated: result.changes, message: `${result.changes} cobranças geradas para a competência.` });
+    });
+    router.put('/settings', async (req, res) => {
+        const settings = { pixKey: String(req.body.pixKey || '').trim(), billingTemplate: String(req.body.billingTemplate || '').trim(), defaultMonthlyCents: Number(req.body.defaultMonthlyCents ?? 0), defaultDueDay: Number(req.body.defaultDueDay ?? 10) };
+        try { validateSubscription({ monthly_cents: settings.defaultMonthlyCents, due_day: settings.defaultDueDay }); } catch (error) { return res.status(400).json({ message: error.message }); }
+        if (settings.pixKey.length > 200 || settings.billingTemplate.length > 2000) return res.status(400).json({ message: 'Texto de configuração muito longo.' });
+        await store.run('INSERT INTO platform_settings(id,value) VALUES(1,?) ON CONFLICT(id) DO UPDATE SET value=excluded.value', [JSON.stringify(settings)]);
+        await audit(req.actor, 'settings', 'platform');
+        res.json({ message: 'Configurações salvas.' });
     });
     router.use((error, _req, res, _next) => {
         console.error('Platform request failed:', error.code || error.name);

@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { shouldCloseFromOverlayPointer } from '../utils/modalInteraction';
 
-const Modal = ({ isOpen, onClose, title, children, manageFocus = false }) => {
+const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presentation }) => {
     const overlayPointerDownTarget = useRef(null);
     const cardRef = useRef(null);
     const titleId = useId();
@@ -70,12 +70,12 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false }) => {
 
     return (
         <div
-            className="oryon-modal-overlay"
-            style={styles.overlay}
+            className={`oryon-modal-overlay${presentation === 'drawer' ? ' oryon-drawer-overlay' : ''}`}
+            style={presentation === 'drawer' ? { ...styles.overlay, padding: 0, justifyContent: 'flex-end' } : styles.overlay}
             onPointerDown={handleOverlayPointerDown}
             onPointerUp={handleOverlayPointerUp}
         >
-            <div className="oryon-modal-card" style={styles.modal} ref={cardRef} role={manageFocus ? "dialog" : undefined} aria-modal={manageFocus || undefined} aria-labelledby={manageFocus ? titleId : undefined} tabIndex={manageFocus ? -1 : undefined}>
+            <div className="oryon-modal-card" style={presentation === 'drawer' ? { ...styles.modal, maxWidth: 960, height: '100dvh', maxHeight: '100dvh', borderRadius: 0 } : styles.modal} ref={cardRef} role={manageFocus ? "dialog" : undefined} aria-modal={manageFocus || undefined} aria-labelledby={manageFocus ? titleId : undefined} tabIndex={manageFocus ? -1 : undefined}>
                 
                 {/* Cabeçalho */}
                 <div className="oryon-modal-header" style={styles.header}>

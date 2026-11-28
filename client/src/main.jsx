@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
+import SuspendedAccess from './components/SuspendedAccess';
 import './index.css';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext'; // Importação do Provedor de Auth
@@ -13,7 +14,7 @@ loadCompanyConfig().then(() => ReactDOM.createRoot(document.getElementById('root
     <BrowserRouter>
       {/* O AuthProvider envolve o App, dando acesso ao contexto */}
       <AuthProvider> 
-        <App />
+        {appConfig.accessStatus === 'suspended' && window.location.pathname !== '/platform' ? <SuspendedAccess /> : <App />}
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>,

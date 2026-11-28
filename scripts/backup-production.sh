@@ -92,6 +92,7 @@ copy_if_exists "$UPLOADS_DIR" "$BACKUP_DIR/runtime"
 copy_if_exists "$APP_DIR/.env" "$BACKUP_DIR/config"
 copy_if_exists "$SERVER_DIR/.env" "$BACKUP_DIR/config/server"
 copy_if_exists "$SERVER_DIR/.env.platform" "$BACKUP_DIR/config/server"
+copy_if_exists "$SERVER_DIR/.env.branding" "$BACKUP_DIR/config/server"
 copy_if_exists "$APP_DIR/deploy" "$BACKUP_DIR/config"
 copy_if_exists "$APP_DIR/nginx-performance-snippet.conf" "$BACKUP_DIR/config"
 

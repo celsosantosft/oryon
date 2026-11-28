@@ -73,6 +73,11 @@ export const appConfig = Object.seal({
     companyPhone: readEnv('VITE_APP_COMPANY_PHONE', IS_DEFAULT_ATOS_BRAND ? '(81) 98807-4760' : ''),
     legalName: '',
     primaryColor: '',
+    secondaryColor: '',
+    themeMode: 'dark',
+    faviconUrl: '',
+    logoDarkUrl: '',
+    accessStatus: 'active',
     logoUrl: readEnv('VITE_APP_LOGO_URL', '/logo.png'),
     logoSmallUrl: readEnv('VITE_APP_LOGO_SMALL_URL', '/logo-120.png'),
     logoMediumUrl: readEnv('VITE_APP_LOGO_MEDIUM_URL', '/logo-240.png'),
@@ -88,7 +93,12 @@ export async function loadCompanyConfig() {
     for (const key of Object.keys(appConfig)) {
         if (key !== 'apiBaseUrl' && typeof profile[key] === 'string') appConfig[key] = profile[key];
     }
-    document.title = appConfig.brandName;
+    document.title = appConfig.systemName || appConfig.brandName;
+    if (appConfig.faviconUrl || appConfig.logoUrl) {
+        let icon = document.querySelector('link[rel="icon"]');
+        if (!icon) { icon = document.createElement('link'); icon.rel = 'icon'; document.head.appendChild(icon); }
+        icon.href = appConfig.faviconUrl || appConfig.logoUrl;
+    }
     document.documentElement.dataset.oryonTheme = appConfig.theme === 'monochrome' ? 'pd' : 'atos';
     if (/^#[a-f0-9]{6}$/i.test(appConfig.primaryColor)) {
         const rgb = appConfig.primaryColor.slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255)
@@ -100,5 +110,12 @@ export async function loadCompanyConfig() {
         style.setProperty('--oryon-primary-text', luminance > 0.179 ? '#000' : '#fff');
         style.setProperty('--color-primary', appConfig.primaryColor);
         style.setProperty('--color-secondary', appConfig.primaryColor);
+        style.setProperty('--brand-primary', appConfig.primaryColor);
+        style.setProperty('--brand-secondary', /^#[a-f0-9]{6}$/i.test(appConfig.secondaryColor) ? appConfig.secondaryColor : appConfig.primaryColor);
+        const light = appConfig.themeMode === 'light';
+        style.setProperty('--brand-sidebar', light ? '#fff' : appConfig.themeMode === 'brand' ? appConfig.primaryColor : appConfig.theme === 'monochrome' ? '#171717' : '#0f172a');
+        style.setProperty('--brand-nav-active', appConfig.themeMode === 'brand' ? (luminance > 0.179 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.16)') : appConfig.primaryColor);
+        style.setProperty('--brand-sidebar-text', light || (appConfig.themeMode === 'brand' && luminance > 0.179) ? '#0f172a' : '#f8fafc');
+        style.setProperty('--brand-sidebar-muted', light ? '#475569' : appConfig.themeMode === 'brand' ? (luminance > 0.179 ? '#334155' : '#f1f5f9') : '#94a3b8');
     }
 }

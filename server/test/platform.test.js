@@ -31,6 +31,7 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     const router = require('../platform').installPlatform(app, root);
     app.use(express.json());
     app.use('/api/platform', router);
+    app.use('/api/platform-assets', router.publicAssets);
     const server = app.listen(0, '127.0.0.1');
     await new Promise(resolve => server.once('listening', resolve));
     t.after(async () => {
@@ -47,14 +48,14 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
             const outgoing = require('http').request(`${url}${route}`, { method, headers: { ...Object.fromEntries(request.headers), host, ...(bytes ? { 'Content-Length': bytes.length } : {}) } }, incoming => {
                 const chunks = [];
                 incoming.on('data', chunk => chunks.push(chunk));
-                incoming.on('end', () => resolve({ status: incoming.statusCode, text: Buffer.concat(chunks).toString() }));
+                incoming.on('end', () => resolve({ status: incoming.statusCode, headers: incoming.headers, text: Buffer.concat(chunks).toString() }));
             });
             outgoing.on('error', reject);
             outgoing.end(bytes);
         });
         const data = response.text;
         let parsed; try { parsed = JSON.parse(data); } catch { parsed = data; }
-        return { status: response.status, data: parsed };
+        return { status: response.status, headers: response.headers, data: parsed };
     }
     const prefix = '/api/platform';
     assert.equal((await call(`${prefix}/companies`)).status, 401);
@@ -122,7 +123,7 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
         assert.equal(listed.installation_mode, 'external');
         assert.equal(listed.billing_configured, 0);
         assert.equal((await call('/api/public-config', { host: 'pd.example.com' })).status, 421);
-        for (const [suffix, method, body] of [['', 'PUT', company('pd')], ['/status', 'POST', { status: 'suspended' }], ['/logo', 'POST', {}], ['/resume', 'POST', { admin: company('pd').admin }], ['/invoices', 'POST', { period: '2026-01' }]]) {
+        for (const [suffix, method, body] of [['/resume', 'POST', { admin: company('pd').admin }], ['/invoices', 'POST', { period: '2026-01' }]]) {
             assert.equal((await call(`${prefix}/companies/pd${suffix}`, { token, method, body })).status, 409);
         }
         assert.equal((await call(`${prefix}/companies/pd/subscription`, { token, method: 'PUT', body: { monthly_cents: 14990, due_day: 15 } })).status, 200);
@@ -140,6 +141,33 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal(records.invoices[0].paid_by, 'owner@example.com');
     assert.equal((await call(`${prefix}/invoices/${records.invoices[0].id}/pay`, { token, method: 'POST', body: {} })).status, 409);
     assert.equal((await call(`${prefix}/companies/alpha/status`, { token, method: 'POST', body: { status: 'suspended' } })).status, 200);
-    assert.equal((await call('/api/public-config', { host: 'alpha.example.com' })).status, 403);
+    assert.equal((await call('/api/public-config', { host: 'alpha.example.com' })).data.accessStatus, 'suspended');
+    assert.equal((await call('/api/api/clients', { host: 'alpha.example.com', token: alpha.data.token })).status, 403);
     assert.equal((await call('/api/public-config', { host: 'beta.example.com' })).status, 200);
+    // Public logos are encoded, isolated by tenant, and reusable by external installations.
+    const form = new FormData();
+    form.append('kind', 'logo');
+    form.append('file', new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="120" height="60"><rect width="120" height="60" fill="#047857"/></svg>'], { type: 'image/svg+xml' }), 'brand.svg');
+    const asset = await call(`${prefix}/companies/pd/assets`, { token, method: 'POST', raw: form });
+    assert.equal(asset.status, 200, JSON.stringify(asset));
+    const imageResponse = await call(new URL(asset.data.profile.logoUrl).pathname);
+    assert.equal(imageResponse.status, 200);
+    assert.equal(imageResponse.headers['content-type'], 'image/png');
+    assert.equal(imageResponse.headers['access-control-allow-origin'], '*');
+    const malicious = new FormData(); malicious.append('kind', 'logo'); malicious.append('file', new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>']), 'bad.svg');
+    assert.equal((await call(`${prefix}/companies/pd/assets`, { token, method: 'POST', raw: malicious })).status, 400);
+    assert.equal((await call(`${prefix}/companies/pd/branding`, { token, method: 'PATCH', body: { primaryColor: '#047857', secondaryColor: '#f59e0b', themeMode: 'light', systemName: 'PD Personalizado' } })).status, 200);
+    const persisted = JSON.parse(fs.readFileSync(path.join(root, 'companies/pd/profile.json'), 'utf8'));
+    assert.equal(persisted.systemName, 'PD Personalizado'); assert.equal(persisted.logoUrl, asset.data.profile.logoUrl);
+    assert.equal((await call(`${prefix}/billing/generate-month`, { token, method: 'POST', body: { period: '2026-11' } })).data.generated, 2);
+    assert.equal((await call(`${prefix}/billing/generate-month`, { token, method: 'POST', body: { period: '2026-11' } })).data.generated, 0);
+    const monthInvoices = (await call(`${prefix}/companies`, { token })).data.invoices.filter(row => row.period === '2026-11');
+    assert.equal(monthInvoices.length, 2);
+    const invoiceId = monthInvoices[0].id;
+    assert.equal((await call(`${prefix}/invoices/${invoiceId}/pay`, { token, method: 'POST', body: { paid_date: '2026-02-30', payment_method: 'pix' } })).status, 400);
+    assert.equal((await call(`${prefix}/invoices/${invoiceId}/pay`, { token, method: 'POST', body: { paid_date: '2026-11-01', payment_method: 'card', note: 'Conferido' } })).status, 200);
+    const receipt = (await call(`${prefix}/companies`, { token })).data.invoices.find(row => row.id === invoiceId);
+    assert.equal(receipt.paid_date, '2026-11-01'); assert.equal(receipt.payment_method, 'card'); assert.equal(receipt.note, 'Conferido');
+    assert.equal((await call(`${prefix}/settings`, { token, method: 'PUT', body: { pixKey: 'pix-test@example.com', billingTemplate: 'Olá {empresa}, valor {valor}', defaultMonthlyCents: 12000, defaultDueDay: 12 } })).status, 200);
+    assert.equal((await call(`${prefix}/companies`, { token })).data.settings.defaultMonthlyCents, 12000);
 });

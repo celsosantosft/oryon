@@ -10,7 +10,7 @@ test('a empresa usa sua API, prefixo e dados comerciais recebidos em runtime', a
         globalThis.document = { title: '', documentElement: { dataset: {}, style: { setProperty() {} } } };
         assert.equal(resolveApiBaseUrl(), 'https://nova-empresa.example.com/api');
         globalThis.fetch = async () => ({ ok: true, json: async () => ({
-            brandName: 'Nova empresa', legalName: 'Nova empresa LTDA', orderPrefix: 'NOVA',
+            brandName: 'Nova empresa', systemName: 'Nova empresa System', legalName: 'Nova empresa LTDA', orderPrefix: 'NOVA',
             companyDocument: '11222333000181', companyAddress: 'Rua da empresa, 10',
             logoUrl: '', primaryColor: '#123456', apiBaseUrl: 'https://outra-empresa.example.com/api'
         }) });
@@ -19,7 +19,7 @@ test('a empresa usa sua API, prefixo e dados comerciais recebidos em runtime', a
         assert.equal(appConfig.apiBaseUrl, config.apiBaseUrl);
         assert.equal(appConfig.companyDocument, '11222333000181');
         assert.equal(appConfig.companyAddress, 'Rua da empresa, 10');
-        assert.equal(document.title, 'Nova empresa');
+        assert.equal(document.title, 'Nova empresa System');
         assert.equal(appConfig.logoUrl, '');
         globalThis.fetch = async () => ({ ok: false });
         await assert.rejects(loadCompanyConfig());

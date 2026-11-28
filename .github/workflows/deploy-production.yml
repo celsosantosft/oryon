@@ -48,8 +48,8 @@ jobs:
             exit 1
           }
           node --check server/server.js
-          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js server/test/platform-existing.test.js
-          node --test client/src/config/appConfig.test.js
+          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js server/test/platform-existing.test.js server/test/platform-branding.test.js server/test/platform-backup.test.js
+          node --test client/src/config/appConfig.test.js client/src/utils/platformDomain.test.js
 
       - name: Prepare SSH
         env:
@@ -90,8 +90,9 @@ jobs:
           : "${PRODUCTION_BACKUP_ENCRYPTION_KEY:?Configure the encrypted backup key before deployment.}"
           BACKUP_DIR="/var/backups/oryon/deploy-${GITHUB_RUN_ID}"
           mkdir -p "$RUNNER_TEMP/oryon-backups"
+          scp -q -i ~/.ssh/oryon_deploy_key -P "$DEPLOY_PORT" scripts/backup-platform.cjs "$DEPLOY_USER@$DEPLOY_HOST:/tmp/oryon-backup-platform-${GITHUB_RUN_ID}.cjs"
           ssh -i ~/.ssh/oryon_deploy_key -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
-            "bash -s -- '$DEPLOY_PATH' '$SECONDARY_DEPLOY_PATH' '$BACKUP_DIR'" <<'BACKUP'
+            "bash -s -- '$DEPLOY_PATH' '$SECONDARY_DEPLOY_PATH' '$BACKUP_DIR' '/tmp/oryon-backup-platform-${GITHUB_RUN_ID}.cjs'" <<'BACKUP'
           set -euo pipefail
           umask 077
           for pair in "$1:atos" "$2:pd"; do
@@ -107,6 +108,9 @@ jobs:
               grep -q '/config/' "$3/$label/archive-contents.txt"
               grep -q '/runtime/' "$3/$label/archive-contents.txt"
           done
+          node "$4" "$1" "$3/platform"
+          tar -C "$3" -czf "$3/platform-backup.tar.gz" platform
+          rm -f "$4"
           BACKUP
           for label in atos pd; do
               scp -q -i ~/.ssh/oryon_deploy_key -P "$DEPLOY_PORT" \
@@ -133,6 +137,9 @@ jobs:
               rm -f "$RUNNER_TEMP/$label-backup.tar.gz"
               rm -rf "$RUNNER_TEMP/verify-$label"
           done
+          scp -q -i ~/.ssh/oryon_deploy_key -P "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST:$BACKUP_DIR/platform-backup.tar.gz" "$RUNNER_TEMP/platform-backup.tar.gz"
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:PRODUCTION_BACKUP_ENCRYPTION_KEY -in "$RUNNER_TEMP/platform-backup.tar.gz" -out "$RUNNER_TEMP/oryon-backups/platform-backup.tar.gz.enc"
+          rm -f "$RUNNER_TEMP/platform-backup.tar.gz"
 
           PLATFORM_CONFIG_FILE="/tmp/oryon-platform-${GITHUB_RUN_ID}.env"
           if [ -n "$PLATFORM_OWNER_EMAIL" ] && [ -n "$PLATFORM_BOOTSTRAP_PASSWORD" ]; then
@@ -213,6 +220,18 @@ jobs:
               exit 1
           fi
           node "$PRIMARY_APP_DIR/scripts/register-existing-installations.cjs" "$PRIMARY_APP_DIR" "$SECONDARY_APP_DIR"
+          pm2 restart oryon-server --update-env
+          pm2 restart pd-fardamentos-server --update-env
+          pm2 save
+          for domain in atosfardamentos.com.br pdfardamentos.com.br; do
+              ready=0
+              for attempt in $(seq 1 15); do
+                  if curl -fsS --max-time 5 "https://$domain/api/public/branding" >/dev/null; then ready=1; break; fi
+                  sleep 2
+              done
+              test "$ready" -eq 1
+              echo "Branding público confirmado: $domain"
+          done
           REMOTE
 
       - name: Retain encrypted pre-deploy backups

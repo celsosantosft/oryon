@@ -20,7 +20,7 @@ const Login = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        document.title = appConfig.brandName;
+        document.title = appConfig.systemName || appConfig.brandName;
         const storedNotice = localStorage.getItem(AUTH_NOTICE_KEY);
         if (storedNotice) {
             setNotice(normalizeAuthNotice(storedNotice));
@@ -205,8 +205,8 @@ const styles = {
     label: { display: 'block', marginBottom: '8px', color: '#334155', fontWeight: '600', fontSize: '0.875rem' },
     input: { width: '100%', padding: '12px 16px', borderRadius: '8px', border: '1px solid #E2E8F0', fontSize: '1rem', outline: 'none', boxSizing: 'border-box', color: '#0f172a', backgroundColor: '#F8FAFC', transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)' },
     inputFocus: { borderColor: '#3B82F6', backgroundColor: '#FFFFFF', boxShadow: '0 0 0 4px rgba(59, 130, 246, 0.1)' },
-    button: { width: '100%', padding: '14px', backgroundColor: '#2563EB', color: 'white', border: 'none', borderRadius: '8px', fontSize: '0.95rem', fontWeight: '700', cursor: 'pointer', marginTop: '12px', letterSpacing: '0.5px', transition: 'all 0.2s ease', boxShadow: '0 4px 6px -1px rgba(37, 99, 235, 0.2)' },
-    buttonHover: { backgroundColor: '#1D4ED8', transform: 'translateY(-1px)', boxShadow: '0 10px 15px -3px rgba(37, 99, 235, 0.3)' },
+    button: { width: '100%', padding: '14px', backgroundColor: 'var(--brand-primary, #2563EB)', color: 'var(--oryon-primary-text, white)', border: 'none', borderRadius: '8px', fontSize: '0.95rem', fontWeight: '700', cursor: 'pointer', marginTop: '12px', letterSpacing: '0.5px', transition: 'all 0.2s ease', boxShadow: '0 4px 6px -1px rgba(37, 99, 235, 0.2)' },
+    buttonHover: { backgroundColor: 'var(--oryon-primary-hover, #1D4ED8)', transform: 'translateY(-1px)', boxShadow: '0 10px 15px -3px rgba(37, 99, 235, 0.3)' },
     buttonDisabled: { opacity: 0.7, cursor: 'not-allowed', transform: 'none' },
     notice: { backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '12px', borderRadius: '8px', fontSize: '0.875rem', textAlign: 'center', border: '1px solid #BFDBFE', fontWeight: '600', marginBottom: '20px' },
     error: { backgroundColor: '#FEF2F2', color: '#B91C1C', padding: '12px', borderRadius: '8px', fontSize: '0.875rem', textAlign: 'center', border: '1px solid #FECACA', fontWeight: '500', marginBottom: '20px' },

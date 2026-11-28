@@ -21,6 +21,9 @@ test('vincula instalações reais sem modificar seus bancos, criar ambientes ou 
             const dir = path.join(root, slug);
             fs.mkdirSync(path.join(dir, 'server/config'), { recursive: true });
             fs.mkdirSync(path.join(dir, 'server/platform'));
+            fs.mkdirSync(path.join(dir, 'client/src/config'), { recursive: true });
+            fs.writeFileSync(path.join(dir, 'client/package.json'), '{"type":"module"}');
+            fs.copyFileSync(path.join(__dirname, '../../client/src/config/appConfig.js'), path.join(dir, 'client/src/config/appConfig.js'));
             for (const file of ['env.js', 'appConfig.js', 'paths.js']) fs.copyFileSync(path.join(__dirname, '../config', file), path.join(dir, 'server/config', file));
             fs.copyFileSync(path.join(__dirname, '../platform/profile.js'), path.join(dir, 'server/platform/profile.js'));
             fs.writeFileSync(path.join(dir, '.env'), `APP_BRAND_NAME=${brandName}\nPUBLIC_APP_URL=https://${slug}.example.com\nVITE_APP_THEME=${theme}\nAPP_SUPPORT_EMAIL=contato@${slug}.example.com\nJWT_SECRET=secret-that-must-not-be-imported\n`);
@@ -51,9 +54,15 @@ test('vincula instalações reais sem modificar seus bancos, criar ambientes ou 
         rows = await store.all("SELECT * FROM companies WHERE slug='pd-fardamentos'");
         assert.equal(rows[0].monthly_cents, 14990);
         assert.equal(rows[0].billing_configured, 1);
+        const custom = { ...JSON.parse(rows[0].profile), brandingManaged: true, primaryColor: '#047857', systemName: 'Marca personalizada' };
+        await store.run("UPDATE companies SET profile=? WHERE slug='pd-fardamentos'", [JSON.stringify(custom)]);
+        await registerExisting(store, 'pd-fardamentos', profiles[1]);
+        assert.equal(JSON.parse((await store.all("SELECT profile FROM companies WHERE slug='pd-fardamentos'"))[0].profile).systemName, 'Marca personalizada');
         await assert.rejects(registerExisting(store, 'managed', profiles[0]), /conflitante/);
         for (let index = 0; index < dirs.length; index++) assert.deepEqual(fs.readFileSync(path.join(dirs[index], 'server/atos.db')), originals[index]);
-        assert.equal(fs.existsSync(path.join(central, 'companies')), false);
+        assert.equal(fs.existsSync(path.join(central, 'companies/atos/company.sqlite')), false);
+        assert.equal(fs.existsSync(path.join(central, 'companies/pd-fardamentos/company.sqlite')), false);
+        assert.equal(fs.existsSync(path.join(central, 'companies/atos/profile.json')), true);
         assert.equal((await store.all('SELECT * FROM invoices')).length, 0);
     } finally {
         if (store) await store.close();

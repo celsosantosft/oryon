@@ -850,7 +850,7 @@ const drawNominalPage = (ctx, page, accent) => {
 const loadCanvasImage = async (url) => {
     if (!url) return null;
     try {
-        const response = await fetch(url, { credentials: 'include' });
+        const response = await fetch(url, { credentials: new URL(url, window.location.origin).origin === window.location.origin ? 'same-origin' : 'omit' });
         if (!response.ok) return null;
         const objectUrl = URL.createObjectURL(await response.blob());
         const image = new Image();

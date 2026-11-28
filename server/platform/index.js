@@ -29,6 +29,8 @@ function installPlatform(app, dataDir) {
         } catch { res.status(503).json({ message: 'Plataforma indisponível.' }); }
     });
     const router = createPlatformRouter(store, runtime, config);
+    router.publicAssets = require('express').static(path.join(store.root, 'assets'), { dotfiles: 'deny', maxAge: '1y', immutable: true,
+        setHeaders: res => { res.setHeader('Access-Control-Allow-Origin', '*'); res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin'); } });
     router.closePlatform = async () => { await store.ready; await runtime.stop(); await store.close(); };
     const shutdown = () => { runtime.stop().finally(() => process.exit()); };
     process.once('SIGTERM', shutdown);

@@ -24,21 +24,26 @@ applyHttpSecurity(app);
 const platformRouter = require('./platform').installPlatform(app, appPaths.dataDir);
 app.use(cors({
     origin: corsOrigin,
-    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
 app.use(express.json());
 if (platformRouter) app.use('/api/platform', platformRouter);
-app.get('/api/public-config', (_req, res) => {
+if (platformRouter) app.use('/api/platform-assets', platformRouter.publicAssets);
+app.get(['/api/public-config', '/api/public/branding'], (_req, res) => {
     res.set('Cache-Control', 'no-store');
     const { readRuntimeProfile } = require('./platform/profile');
     const profile = readRuntimeProfile();
-    res.json(process.env.APP_MANAGED_TENANT === '1' ? {
+    res.json(process.env.APP_PROFILE_PATH ? {
         ...profile, orderPrefix: appConfig.orderPrefix,
         logoUrl: profile.logoUrl || '', logoSmallUrl: profile.logoUrl || '',
-        logoMediumUrl: profile.logoUrl || '', logoWhiteUrl: profile.logoUrl || '', printLogoUrl: profile.logoUrl || ''
+        logoMediumUrl: profile.logoUrl || '', logoWhiteUrl: profile.logoDarkUrl || profile.logoUrl || '', printLogoUrl: profile.logoUrl || ''
     } : {});
+});
+app.use((req, res, next) => {
+    if (require('./platform/profile').readRuntimeProfile().accessStatus === 'suspended') return res.status(403).json({ code: 'ACCOUNT_SUSPENDED', message: 'Acesso temporariamente suspenso. Entre em contato para regularizar sua mensalidade.' });
+    next();
 });
 if (process.env.APP_MANAGED_TENANT === '1') {
     app.use('/api/platform', (_req, res) => res.status(404).json({ message: 'Não encontrado.' }));
