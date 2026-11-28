@@ -48,7 +48,7 @@ jobs:
             exit 1
           }
           node --check server/server.js
-          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js
+          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js server/test/platform-existing.test.js
           node --test client/src/config/appConfig.test.js
 
       - name: Prepare SSH
@@ -212,6 +212,7 @@ jobs:
               echo "Invalid secondary installation: $SECONDARY_APP_DIR" >&2
               exit 1
           fi
+          node "$PRIMARY_APP_DIR/scripts/register-existing-installations.cjs" "$PRIMARY_APP_DIR" "$SECONDARY_APP_DIR"
           REMOTE
 
       - name: Retain encrypted pre-deploy backups

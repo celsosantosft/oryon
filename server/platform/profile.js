@@ -19,16 +19,22 @@ function validateCompany(body) {
     if (!/^#[a-f0-9]{6}$/i.test(primaryColor)) throw new Error('Cor inválida.');
     const supportEmail = text('supportEmail');
     if (supportEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) throw new Error('E-mail inválido.');
-    const monthly_cents = Number(body.monthly_cents);
-    const due_day = Number(body.due_day);
-    if (!Number.isSafeInteger(monthly_cents) || monthly_cents < 0 || monthly_cents > 100000000) throw new Error('Mensalidade inválida.');
-    if (!Number.isInteger(due_day) || due_day < 1 || due_day > 28) throw new Error('Vencimento deve estar entre 1 e 28.');
+    const { monthly_cents, due_day } = validateSubscription(body);
     return { slug, hostname, monthly_cents, due_day, profile: {
         brandName, legalName, systemName: text('systemName') || brandName,
         companyDocument, companyAddress: text('companyAddress', 500),
         companyPhone: text('companyPhone', 40), supportEmail, primaryColor,
         theme: body.theme === 'monochrome' ? 'monochrome' : 'default'
     } };
+}
+
+function validateSubscription(body) {
+    if (body.monthly_cents === '' || body.monthly_cents == null || body.due_day === '' || body.due_day == null) throw new Error('Informe mensalidade e vencimento.');
+    const monthly_cents = Number(body.monthly_cents);
+    const due_day = Number(body.due_day);
+    if (!Number.isSafeInteger(monthly_cents) || monthly_cents < 0 || monthly_cents > 100000000) throw new Error('Mensalidade inválida.');
+    if (!Number.isInteger(due_day) || due_day < 1 || due_day > 28) throw new Error('Vencimento deve estar entre 1 e 28.');
+    return { monthly_cents, due_day };
 }
 
 function validCnpj(value) {
@@ -57,4 +63,4 @@ function readRuntimeProfile() {
     if (!process.env.APP_PROFILE_PATH) return {};
     return JSON.parse(fs.readFileSync(process.env.APP_PROFILE_PATH, 'utf8'));
 }
-module.exports = { validateCompany, validCnpj, writeProfile, readRuntimeProfile };
+module.exports = { validateCompany, validateSubscription, validCnpj, writeProfile, readRuntimeProfile };
