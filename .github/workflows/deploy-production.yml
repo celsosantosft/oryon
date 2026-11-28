@@ -48,6 +48,8 @@ jobs:
             exit 1
           }
           node --check server/server.js
+          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js
+          node --test client/src/config/appConfig.test.js
 
       - name: Prepare SSH
         env:
@@ -74,6 +76,9 @@ jobs:
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
           SECONDARY_DEPLOY_PATH: ${{ secrets.SECONDARY_DEPLOY_PATH }}
           TARGET_COMMIT: ${{ github.sha }}
+          PLATFORM_OWNER_EMAIL: ${{ secrets.PLATFORM_OWNER_EMAIL }}
+          PLATFORM_BOOTSTRAP_PASSWORD: ${{ secrets.PLATFORM_BOOTSTRAP_PASSWORD }}
+          PRODUCTION_BACKUP_ENCRYPTION_KEY: ${{ secrets.PRODUCTION_BACKUP_ENCRYPTION_KEY }}
         run: |
           set -euo pipefail
 
@@ -82,15 +87,71 @@ jobs:
           DEPLOY_PATH="${DEPLOY_PATH:-/var/www/oryon}"
           SECONDARY_DEPLOY_PATH="${SECONDARY_DEPLOY_PATH:-/var/www/pd-fardamentos}"
 
+          : "${PRODUCTION_BACKUP_ENCRYPTION_KEY:?Configure the encrypted backup key before deployment.}"
+          BACKUP_DIR="/var/backups/oryon/deploy-${GITHUB_RUN_ID}"
+          mkdir -p "$RUNNER_TEMP/oryon-backups"
+          ssh -i ~/.ssh/oryon_deploy_key -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+            "bash -s -- '$DEPLOY_PATH' '$SECONDARY_DEPLOY_PATH' '$BACKUP_DIR'" <<'BACKUP'
+          set -euo pipefail
+          umask 077
+          for pair in "$1:atos" "$2:pd"; do
+              app_dir="${pair%:*}"
+              label="${pair##*:}"
+              test -d "$app_dir/.git"
+              git -C "$app_dir" diff --quiet
+              git -C "$app_dir" diff --cached --quiet
+              APP_DIR="$app_dir" BACKUP_ROOT="$3/$label" TIMESTAMP=release bash "$app_dir/scripts/backup-production.sh"
+              tar -tzf "$3/$label/oryon-backup-release.tar.gz" > "$3/$label/archive-contents.txt"
+              grep -q 'manifest.txt' "$3/$label/archive-contents.txt"
+              grep -q '/database/.*\.db$' "$3/$label/archive-contents.txt"
+              grep -q '/config/' "$3/$label/archive-contents.txt"
+              grep -q '/runtime/' "$3/$label/archive-contents.txt"
+          done
+          BACKUP
+          for label in atos pd; do
+              scp -q -i ~/.ssh/oryon_deploy_key -P "$DEPLOY_PORT" \
+                "$DEPLOY_USER@$DEPLOY_HOST:$BACKUP_DIR/$label/oryon-backup-release.tar.gz" "$RUNNER_TEMP/$label-backup.tar.gz"
+              mkdir -p "$RUNNER_TEMP/verify-$label"
+              tar -xzf "$RUNNER_TEMP/$label-backup.tar.gz" -C "$RUNNER_TEMP/verify-$label" --wildcards '*/database/*'
+              BACKUP_DATABASE_DIR="$RUNNER_TEMP/verify-$label/release/database" node - <<'VERIFY'
+          const fs = require('fs');
+          const path = require('path');
+          const sqlite = require('./server/node_modules/sqlite3');
+          const dir = process.env.BACKUP_DATABASE_DIR;
+          const files = fs.readdirSync(dir).filter(name => name.endsWith('.db'));
+          if (files.length !== 1) throw new Error('Expected one installation database in backup.');
+          const db = new sqlite.Database(path.join(dir, files[0]), sqlite.OPEN_READONLY);
+          db.get('PRAGMA integrity_check', (err, row) => {
+            db.close();
+            if (err || row?.integrity_check !== 'ok') { console.error('Backup integrity verification failed.'); process.exitCode = 1; }
+            else console.log('Backup database restored and integrity verified.');
+          });
+          VERIFY
+              openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 \
+                -pass env:PRODUCTION_BACKUP_ENCRYPTION_KEY \
+                -in "$RUNNER_TEMP/$label-backup.tar.gz" -out "$RUNNER_TEMP/oryon-backups/$label-backup.tar.gz.enc"
+              rm -f "$RUNNER_TEMP/$label-backup.tar.gz"
+              rm -rf "$RUNNER_TEMP/verify-$label"
+          done
+
+          PLATFORM_CONFIG_FILE="/tmp/oryon-platform-${GITHUB_RUN_ID}.env"
+          if [ -n "$PLATFORM_OWNER_EMAIL" ] && [ -n "$PLATFORM_BOOTSTRAP_PASSWORD" ]; then
+              node scripts/configure-platform.cjs "$PLATFORM_OWNER_EMAIL" atosfardamentos.com.br /var/lib/oryon/platform-data
+              scp -q -i ~/.ssh/oryon_deploy_key -P "$DEPLOY_PORT" server/.env.platform \
+                "$DEPLOY_USER@$DEPLOY_HOST:$PLATFORM_CONFIG_FILE"
+          fi
+
           ssh -i ~/.ssh/oryon_deploy_key \
               -p "$DEPLOY_PORT" \
               "$DEPLOY_USER@$DEPLOY_HOST" \
-              "bash -s -- '$TARGET_COMMIT' '$DEPLOY_PATH' '$SECONDARY_DEPLOY_PATH'" <<'REMOTE'
+              "bash -s -- '$TARGET_COMMIT' '$DEPLOY_PATH' '$SECONDARY_DEPLOY_PATH' '$PLATFORM_CONFIG_FILE'" <<'REMOTE'
           set -euo pipefail
 
           TARGET_COMMIT="$1"
           PRIMARY_APP_DIR="$2"
           SECONDARY_APP_DIR="$3"
+          PLATFORM_CONFIG_FILE="$4"
+          trap 'rm -f "$PLATFORM_CONFIG_FILE"' EXIT
 
           deploy_target() {
               local app_dir="$1"
@@ -106,6 +167,15 @@ jobs:
               git fetch origin main
               git checkout main
               git reset --hard "$TARGET_COMMIT"
+
+              if [ "$app_dir" = "$PRIMARY_APP_DIR" ] && [ -f "$PLATFORM_CONFIG_FILE" ]; then
+                  if [ ! -f server/.env.platform ]; then
+                      test ! -f /var/lib/oryon/platform-data/platform.sqlite
+                      install -m 600 "$PLATFORM_CONFIG_FILE" server/.env.platform
+                  else
+                      echo "Platform configuration already exists; preserving the owner's password."
+                  fi
+              fi
 
               if [ -n "$app_theme" ]; then
                   if grep -q '^VITE_APP_THEME=' .env; then
@@ -143,3 +213,12 @@ jobs:
               exit 1
           fi
           REMOTE
+
+      - name: Retain encrypted pre-deploy backups
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-production-backups-${{ github.run_id }}
+          path: ${{ runner.temp }}/oryon-backups/*.enc
+          if-no-files-found: ignore
+          retention-days: 7
