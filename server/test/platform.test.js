@@ -24,7 +24,7 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oryon-platform-'));
     const originalEnv = { ...process.env };
     Object.assign(process.env, { PLATFORM_OWNER_EMAIL: 'owner@example.com', PLATFORM_OWNER_PASSWORD_HASH: await bcrypt.hash('senha-do-proprietario', 4),
-        PLATFORM_JWT_SECRET: 'platform-test-secret-32-characters-long', PLATFORM_HOSTNAME: 'owner.example.com', PLATFORM_DATA_DIR: root,
+        PLATFORM_JWT_SECRET: 'platform-test-secret-32-characters-long', PLATFORM_HOSTNAME: 'owner.example.com', PLATFORM_DATA_DIR: root, PLATFORM_REQUIRE_PASSWORD_CHANGE: '1',
         // These must never appear in a worker's config.
         APP_BRAND_NAME: 'MARCA CENTRAL', META_ACCESS_TOKEN: 'central-private-token' });
     const app = express();
@@ -61,7 +61,17 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal((await call(`${prefix}/session`, { method: 'POST', body: { email: 'owner@example.com', password: 'wrong' } })).status, 401);
     const session = await call(`${prefix}/session`, { method: 'POST', body: { email: 'owner@example.com', password: 'senha-do-proprietario' } });
     assert.equal(session.status, 200);
-    const token = session.data.token;
+    assert.equal(session.data.mustChangePassword, true);
+    assert.equal((await call(`${prefix}/companies`, { token: session.data.token })).status, 403);
+    assert.equal((await call(`${prefix}/account/password`, { token: session.data.token, method: 'POST', body: { currentPassword: 'wrong', newPassword: 'nova-senha-do-proprietario' } })).status, 400);
+    assert.equal((await call(`${prefix}/account/password`, { token: session.data.token, method: 'POST', body: { currentPassword: 'senha-do-proprietario', newPassword: 'curta' } })).status, 400);
+    const changed = await call(`${prefix}/account/password`, { token: session.data.token, method: 'POST', body: { currentPassword: 'senha-do-proprietario', newPassword: 'nova-senha-do-proprietario' } });
+    assert.equal(changed.status, 200);
+    assert.equal(changed.data.mustChangePassword, false);
+    const token = changed.data.token;
+    assert.equal((await call(`${prefix}/companies`, { token: session.data.token })).status, 401);
+    assert.equal((await call(`${prefix}/session`, { method: 'POST', body: { email: 'owner@example.com', password: 'senha-do-proprietario' } })).status, 401);
+    assert.equal((await call(`${prefix}/session`, { method: 'POST', body: { email: 'owner@example.com', password: 'nova-senha-do-proprietario' } })).status, 200);
     for (const slug of ['alpha', 'beta']) {
         const created = await call(`${prefix}/companies`, { token, method: 'POST', body: company(slug) });
         assert.equal(created.status, 201, JSON.stringify(created));

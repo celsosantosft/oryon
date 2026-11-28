@@ -21,6 +21,9 @@ function createStore(root) {
     )`)).then(() => run(`CREATE TABLE IF NOT EXISTS audit (
         id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL,
         company_slug TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )`)).then(() => run(`CREATE TABLE IF NOT EXISTS owner_credentials (
+        id INTEGER PRIMARY KEY CHECK(id=1), password_hash TEXT NOT NULL,
+        version INTEGER NOT NULL DEFAULT 0, must_change INTEGER NOT NULL DEFAULT 0
     )`));
     return { root, ready, run, all, close: () => new Promise((resolve, reject) => db.close(err => err ? reject(err) : resolve())) };
 }

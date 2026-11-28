@@ -6,7 +6,11 @@ A rota `/platform` tem autenticação própria e controla empresas assinantes. O
 
 No servidor central, configurar as variáveis de `deploy/platform.env.example`. Gerar um segredo exclusivo de pelo menos 32 caracteres e um hash bcrypt de uma senha forte para o proprietário. Não reutilizar JWT_SECRET do ERP. A senha em texto puro não fica no cadastro; o painel recebe somente o hash no ambiente do servidor. Reiniciar o processo central com as variáveis atualizadas.
 
+Alternativamente, na primeira ativação, executar `node scripts/configure-platform.cjs EMAIL atosfardamentos.com.br /var/lib/oryon/platform-data`. O comando gera a senha temporária, exige a troca no primeiro acesso e grava somente hash/segredo em `server/.env.platform` com permissão 600. A senha temporária é exibida uma vez no terminal de administração. Esse arquivo é ignorado pelo Git e carregado pelo servidor depois dos arquivos `.env` habituais; variáveis já definidas prevalecem. O comando se recusa a substituir configuração ou banco existentes. Incluir `server/.env.platform` nos backups protegidos da instalação.
+
 O login é independente dos administradores de cada empresa. O token do painel dura duas horas, fica apenas na memória da página e é descartado ao fechar ou atualizar. Administradores do ERP não ganham acesso ao painel por seu cargo.
+
+`PLATFORM_REQUIRE_PASSWORD_CHANGE=1` exige trocar a senha temporária antes de administrar empresas. O proprietário também pode usar `Alterar senha` a qualquer momento, informando a senha atual. A nova senha é persistida como bcrypt em `owner_credentials` no banco da plataforma e invalida os tokens anteriores. O hash do ambiente é usado apenas no primeiro acesso; reiniciar o servidor não restaura a senha temporária.
 
 ## Cadastro e provisionamento
 
