@@ -28,8 +28,8 @@ function normalizePrefix(value, fallback = 'ATOS') {
     return normalized || fallback;
 }
 
-const appConfig = Object.freeze({
-    port: Number(readConfig(['PORT', 'APP_PORT'], '3001')) || 3001,
+const configValues = {
+    port: process.env.APP_MANAGED_TENANT === '1' ? Number(process.env.PORT) : Number(readConfig(['PORT', 'APP_PORT'], '3001')) || 3001,
     brandName: readConfig(['APP_BRAND_NAME', 'BRAND_NAME'], 'Atos Fardamentos'),
     systemName: readConfig(['APP_SYSTEM_NAME', 'SYSTEM_NAME'], 'Atos System'),
     adminName: readConfig(['ADMIN_NAME', 'APP_ADMIN_NAME'], 'Administrador atos'),
@@ -39,7 +39,10 @@ const appConfig = Object.freeze({
     metaLeadSource: readConfig(['APP_META_LEAD_SOURCE', 'META_LEAD_SOURCE'], 'Oryon CRM'),
     publicAppUrl: normalizeUrl(readConfig(['PUBLIC_APP_URL', 'APP_PUBLIC_URL'], 'https://atosfardamentos.com.br')),
     tenantKey: readConfig(['APP_TENANT_KEY'], normalizePrefix(readConfig(['APP_ORDER_PREFIX', 'ORDER_PREFIX'], 'ATOS')).toLowerCase())
-});
+};
+const { readRuntimeProfile } = require('../platform/profile');
+const appConfig = Object.freeze(Object.defineProperties({}, Object.fromEntries(Object.entries(configValues)
+    .map(([key, value]) => [key, { enumerable: true, get: () => readRuntimeProfile()[key] ?? value }]))));
 
 function buildTrackingCode(prefix = appConfig.orderPrefix) {
     return `#${normalizePrefix(prefix)}-${Math.floor(1000 + Math.random() * 9000)}`;

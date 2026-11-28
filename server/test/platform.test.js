@@ -1,0 +1,117 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const sharp = require('sharp');
+const { validateCompany } = require('../platform/profile');
+
+const company = slug => ({ slug, hostname: `${slug}.example.com`, brandName: `Empresa ${slug}`, legalName: `Empresa ${slug} LTDA`,
+    companyDocument: '11222333000181', companyAddress: 'Rua de testes, 10', companyPhone: '81999999999',
+    supportEmail: `comercial@${slug}.example.com`, primaryColor: '#123456', monthly_cents: 9900, due_day: 10,
+    admin: { name: 'Responsável', email: `admin@${slug}.example.com`, password: 'senha-de-teste-segura' } });
+
+test('valida dados comerciais e centavos sem aceitar caminhos de arquivos', () => {
+    assert.equal(validateCompany(company('alpha')).profile.companyDocument, '11222333000181');
+    for (const patch of [{ slug: '../alpha' }, { hostname: 'https://alpha.com' }, { companyDocument: '11111111111111' }, { primaryColor: 'red' }, { monthly_cents: 0.5 }, { due_day: 31 }]) {
+        assert.throws(() => validateCompany({ ...company('alpha'), ...patch }));
+    }
+});
+
+test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; aplica identidade sem rebuild', { timeout: 120000 }, async t => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'oryon-platform-'));
+    const originalEnv = { ...process.env };
+    Object.assign(process.env, { PLATFORM_OWNER_EMAIL: 'owner@example.com', PLATFORM_OWNER_PASSWORD_HASH: await bcrypt.hash('senha-do-proprietario', 4),
+        PLATFORM_JWT_SECRET: 'platform-test-secret-32-characters-long', PLATFORM_HOSTNAME: 'owner.example.com', PLATFORM_DATA_DIR: root,
+        // These must never appear in a worker's config.
+        APP_BRAND_NAME: 'MARCA CENTRAL', META_ACCESS_TOKEN: 'central-private-token' });
+    const app = express();
+    const router = require('../platform').installPlatform(app, root);
+    app.use(express.json());
+    app.use('/api/platform', router);
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise(resolve => server.once('listening', resolve));
+    t.after(async () => {
+        await router.closePlatform();
+        await new Promise(resolve => server.close(resolve));
+        process.env = originalEnv;
+        fs.rmSync(root, { recursive: true, force: true });
+    });
+    const url = `http://127.0.0.1:${server.address().port}`;
+    async function call(route, { host = 'owner.example.com', token, method = 'GET', body, raw } = {}) {
+        const request = new Request(`${url}${route}`, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(raw ? {} : { 'Content-Type': 'application/json' }) }, body: raw || (body ? JSON.stringify(body) : undefined) });
+        const bytes = request.body ? Buffer.from(await request.arrayBuffer()) : null;
+        const response = await new Promise((resolve, reject) => {
+            const outgoing = require('http').request(`${url}${route}`, { method, headers: { ...Object.fromEntries(request.headers), host, ...(bytes ? { 'Content-Length': bytes.length } : {}) } }, incoming => {
+                const chunks = [];
+                incoming.on('data', chunk => chunks.push(chunk));
+                incoming.on('end', () => resolve({ status: incoming.statusCode, text: Buffer.concat(chunks).toString() }));
+            });
+            outgoing.on('error', reject);
+            outgoing.end(bytes);
+        });
+        const data = response.text;
+        let parsed; try { parsed = JSON.parse(data); } catch { parsed = data; }
+        return { status: response.status, data: parsed };
+    }
+    const prefix = '/api/platform';
+    assert.equal((await call(`${prefix}/companies`)).status, 401);
+    assert.equal((await call(`${prefix}/session`, { method: 'POST', body: { email: 'owner@example.com', password: 'wrong' } })).status, 401);
+    const session = await call(`${prefix}/session`, { method: 'POST', body: { email: 'owner@example.com', password: 'senha-do-proprietario' } });
+    assert.equal(session.status, 200);
+    const token = session.data.token;
+    for (const slug of ['alpha', 'beta']) {
+        const created = await call(`${prefix}/companies`, { token, method: 'POST', body: company(slug) });
+        assert.equal(created.status, 201, JSON.stringify(created));
+    }
+    assert.equal((await call(`${prefix}/companies`, { token, method: 'POST', body: company('alpha') })).status, 409);
+    assert.equal((await call('/api/public-config', { host: 'unknown.example.com' })).status, 421);
+    const profile = await call('/api/public-config', { host: 'alpha.example.com' });
+    assert.equal(profile.data.brandName, 'Empresa alpha');
+    assert.equal(profile.data.companyDocument, '11222333000181');
+    assert.equal(profile.data.companyAddress, 'Rua de testes, 10');
+    assert.equal(profile.data.primaryColor, '#123456');
+    assert.equal(profile.data.orderPrefix, 'ALPHA');
+    assert.equal(profile.data.logoUrl, '');
+    assert.doesNotMatch(JSON.stringify(profile.data), /central-private-token|MARCA CENTRAL/);
+    const alpha = await call('/api/login', { host: 'alpha.example.com', method: 'POST', body: { email: company('alpha').admin.email, password: company('alpha').admin.password } });
+    const beta = await call('/api/login', { host: 'beta.example.com', method: 'POST', body: { email: company('beta').admin.email, password: company('beta').admin.password } });
+    assert.equal(alpha.status, 200);
+    assert.equal(beta.status, 200);
+    assert.equal((await call('/api/api/users', { host: 'beta.example.com', token: alpha.data.token })).status, 403);
+    assert.equal((await call(`${prefix}/companies`, { token: alpha.data.token })).status, 401);
+    assert.equal((await call(`${prefix}/companies`, { host: 'alpha.example.com', token })).status, 404);
+    const alphaUsers = await call('/api/api/users', { host: 'alpha.example.com', token: alpha.data.token });
+    assert.equal(alphaUsers.data.users.length, 1);
+    assert.equal(alphaUsers.data.users[0].email, company('alpha').admin.email);
+    const createdClient = await call('/api/api/clients', { host: 'alpha.example.com', token: alpha.data.token, method: 'POST', body: { name: 'Somente Alpha' } });
+    assert.equal(createdClient.status, 201);
+    assert.equal((await call('/api/api/clients', { host: 'beta.example.com', token: beta.data.token })).data.clients.length, 0);
+    await call(`/api/api/clients/${createdClient.data.id}`, { host: 'beta.example.com', token: beta.data.token, method: 'PUT', body: { name: 'Tentativa em outra empresa' } });
+    assert.equal((await call('/api/api/clients', { host: 'alpha.example.com', token: alpha.data.token })).data.clients[0].name, 'Somente Alpha');
+    assert.equal((await call('/api/login', { host: 'beta.example.com', method: 'POST', body: { email: company('alpha').admin.email, password: company('alpha').admin.password } })).status, 401);
+    const logo = new FormData();
+    logo.append('logo', new Blob([await sharp({ create: { width: 10, height: 10, channels: 4, background: '#123456' } }).png().toBuffer()], { type: 'image/png' }), 'logo.png');
+    assert.equal((await call(`${prefix}/companies/alpha/logo`, { token, method: 'POST', raw: logo })).status, 200);
+    assert.equal((await call('/api/uploads/company-logo.png', { host: 'alpha.example.com' })).status, 200);
+    assert.equal((await call('/api/uploads/company-logo.png', { host: 'beta.example.com' })).status, 404);
+    assert.equal((await call(`${prefix}/companies/alpha`, { token, method: 'PUT', body: { ...company('alpha'), brandName: 'Nova marca', companyAddress: 'Novo endereço' } })).status, 200);
+    const updated = await call('/api/public-config', { host: 'alpha.example.com' });
+    assert.equal(updated.data.brandName, 'Nova marca');
+    assert.equal(updated.data.companyAddress, 'Novo endereço');
+    assert.match(updated.data.logoUrl, /company-logo/);
+    assert.equal((await call('/api/public-config', { host: 'beta.example.com' })).data.brandName, 'Empresa beta');
+    for (let i = 0; i < 2; i++) assert.equal((await call(`${prefix}/companies/alpha/invoices`, { token, method: 'POST', body: { period: '2026-01' } })).status, 200);
+    let records = (await call(`${prefix}/companies`, { token })).data;
+    assert.equal(records.invoices.length, 1);
+    assert.equal(records.invoices[0].amount_cents, 9900);
+    assert.equal((await call(`${prefix}/invoices/${records.invoices[0].id}/pay`, { token, method: 'POST', body: {} })).status, 200);
+    records = (await call(`${prefix}/companies`, { token })).data;
+    assert.equal(records.invoices[0].paid_by, 'owner@example.com');
+    assert.equal((await call(`${prefix}/invoices/${records.invoices[0].id}/pay`, { token, method: 'POST', body: {} })).status, 409);
+    assert.equal((await call(`${prefix}/companies/alpha/status`, { token, method: 'POST', body: { status: 'suspended' } })).status, 200);
+    assert.equal((await call('/api/public-config', { host: 'alpha.example.com' })).status, 403);
+    assert.equal((await call('/api/public-config', { host: 'beta.example.com' })).status, 200);
+});

@@ -1,0 +1,27 @@
+const sqlite3 = require('sqlite3');
+const path = require('path');
+const fs = require('fs');
+
+function createStore(root) {
+    fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+    const db = new sqlite3.Database(path.join(root, 'platform.sqlite'));
+    const run = (sql, params = []) => new Promise((resolve, reject) => db.run(sql, params, function (err) {
+        if (err) reject(err); else resolve({ id: this.lastID, changes: this.changes });
+    }));
+    const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, params, (err, rows) => err ? reject(err) : resolve(rows)));
+    const ready = run(`CREATE TABLE IF NOT EXISTS companies (
+        slug TEXT PRIMARY KEY, hostname TEXT NOT NULL UNIQUE, profile TEXT NOT NULL,
+        monthly_cents INTEGER NOT NULL, due_day INTEGER NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active', provisioned INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )`).then(() => run(`CREATE TABLE IF NOT EXISTS invoices (
+        id INTEGER PRIMARY KEY, company_slug TEXT NOT NULL, period TEXT NOT NULL,
+        due_date TEXT NOT NULL, amount_cents INTEGER NOT NULL,
+        paid_at TEXT, paid_by TEXT, UNIQUE(company_slug, period)
+    )`)).then(() => run(`CREATE TABLE IF NOT EXISTS audit (
+        id INTEGER PRIMARY KEY, actor TEXT NOT NULL, action TEXT NOT NULL,
+        company_slug TEXT NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )`));
+    return { root, ready, run, all, close: () => new Promise((resolve, reject) => db.close(err => err ? reject(err) : resolve())) };
+}
+module.exports = { createStore };

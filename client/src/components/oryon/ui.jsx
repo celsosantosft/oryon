@@ -1,0 +1,157 @@
+import React from 'react';
+import Modal from '../Modal';
+import { Icons } from '../Icons';
+import './ui.css';
+
+const classes = (...values) => values.filter(Boolean).join(' ');
+
+export function Button({ variant = 'primary', busy = false, disabled, icon, type = 'button', className, children, ...props }) {
+    return (
+        <button {...props} type={type} className={classes('ds-button', `ds-button--${variant}`, className)} disabled={disabled || busy} aria-busy={busy || undefined}>
+            {icon && <span className="ds-icon" aria-hidden="true">{icon}</span>}
+            {children}
+        </button>
+    );
+}
+
+export function IconButton({ label, icon, variant = 'ghost', className, ...props }) {
+    return <Button {...props} variant={variant} className={classes('ds-icon-button', className)} icon={icon} aria-label={label} title={label} />;
+}
+
+export function PageHeader({ title, description, actions, children, className }) {
+    return (
+        <header className={classes('ds-page-header', className)}>
+            <div>
+                <h1>{title}</h1>
+                {description && <p>{description}</p>}
+                {children}
+            </div>
+            {actions && <div className="ds-actions">{actions}</div>}
+        </header>
+    );
+}
+
+export function SectionHeader({ title, description, actions }) {
+    return (
+        <header className="ds-section-header">
+            <div><h2>{title}</h2>{description && <p>{description}</p>}</div>
+            {actions && <div className="ds-actions">{actions}</div>}
+        </header>
+    );
+}
+
+export function Card({ as = 'div', className, ...props }) {
+    return React.createElement(as, { ...props, className: classes('ds-card', className) });
+}
+
+export function MetricCard({ label, value, detail, children, icon, className, ...props }) {
+    return (
+        <Card {...props} className={classes('ds-metric', className)}>
+            <div className="ds-metric-label">{icon && <span className="ds-icon" aria-hidden="true">{icon}</span>}{label}</div>
+            <strong className="ds-metric-value">{value}</strong>
+            {detail && <div className="ds-metric-detail">{detail}</div>}
+            {children}
+        </Card>
+    );
+}
+
+export function DataTable({ label, children, className, tableClassName, tableStyle, scroll = true }) {
+    return (
+        <div className={classes('ds-table-region', scroll && 'ds-table-scroll', className)} role={scroll ? 'region' : undefined} aria-label={scroll ? label : undefined} tabIndex={scroll ? 0 : undefined}>
+            <table role="table" className={classes('ds-table', tableClassName)} style={tableStyle} aria-label={label}>{children}</table>
+        </div>
+    );
+}
+
+export function FilterBar({ label = 'Filtros', className, children }) {
+    return <div className={classes('ds-filter-bar', className)} role="group" aria-label={label}>{children}</div>;
+}
+
+export function FormField({ label, children, className }) {
+    return <label className={classes('ds-form-field', className)}><span>{label}</span>{children}</label>;
+}
+
+export function ProgressBar({ value, label }) {
+    const bounded = Math.max(0, Math.min(100, Number(value) || 0));
+    return <div className="ds-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={bounded}>
+        <span style={{ width: `${bounded}%` }} />
+    </div>;
+}
+
+export function Input({ className, ...props }) {
+    return <input {...props} className={classes('ds-field', className)} />;
+}
+
+export function Select({ className, ...props }) {
+    return <select {...props} className={classes('ds-field', className)} />;
+}
+
+export function DatePicker(props) {
+    return <Input {...props} type="date" />;
+}
+
+export function SearchInput({ label = 'Pesquisar', className, placeholder = label, ...props }) {
+    return <Input {...props} type="search" className={className} aria-label={label} placeholder={placeholder} />;
+}
+
+// Segmented filter. Pressed buttons, rather than ARIA tabs, when filtering a single list.
+export function Tabs({ label, items, value, onChange, className }) {
+    return (
+        <div role="group" aria-label={label} className={classes('ds-tabs', className)}>
+            {items.map(item => <Button key={item.value} variant="ghost" aria-pressed={item.value === value} onClick={() => onChange(item.value)}>{item.label}</Button>)}
+        </div>
+    );
+}
+
+export function Drawer(props) {
+    return <Modal {...props} presentation="drawer" manageFocus />;
+}
+
+export function Dropdown({ label, children }) {
+    return <details className="ds-dropdown" onKeyDown={event => {
+        if (event.key !== 'Escape' || !event.currentTarget.open) return;
+        event.stopPropagation();
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary')?.focus();
+    }}><summary className="ds-button ds-button--outline">{label}</summary><div className="ds-dropdown-content">{children}</div></details>;
+}
+
+export function StatusBadge({ tone = 'neutral', children }) {
+    return <span className={`ds-badge ds-badge--${tone}`}>{children}</span>;
+}
+
+export function EmptyState({ title, description, action }) {
+    return <div className="ds-empty"><strong>{title}</strong>{description && <p>{description}</p>}{action}</div>;
+}
+
+export function Skeleton({ label = 'Carregando conteúdo' }) {
+    return <div className="ds-skeleton" role="status" aria-label={label} />;
+}
+
+export function Toast({ tone = 'success', children, onClose }) {
+    return <div className={`ds-toast ds-badge--${tone}`} role={tone === 'danger' ? 'alert' : 'status'}>
+        {children}
+        {onClose && <IconButton label="Fechar aviso" icon={<Icons.Close />} onClick={onClose} />}
+    </div>;
+}
+
+export function Pagination({ page, totalPages, onChange }) {
+    return <nav aria-label="Paginação" className="ds-pagination">
+        <Button variant="outline" disabled={page <= 1} onClick={() => onChange(page - 1)}>Anterior</Button>
+        <span aria-live="polite">Página {page} de {totalPages}</span>
+        <Button variant="outline" disabled={page >= totalPages} onClick={() => onChange(page + 1)}>Próxima</Button>
+    </nav>;
+}
+
+export function ConfirmDialog({ title, children, isOpen, onClose, onConfirm, confirmLabel = 'Confirmar', destructive = false, busy = false }) {
+    return <Modal title={title} isOpen={isOpen} onClose={onClose} manageFocus>
+        <div className="ds-confirm">{children}
+            <div className="ds-actions">
+                <Button variant="secondary" onClick={onClose}>Cancelar</Button>
+                <Button variant={destructive ? 'destructive' : 'primary'} busy={busy} onClick={onConfirm}>{confirmLabel}</Button>
+            </div>
+        </div>
+    </Modal>;
+}
+
+export { Modal };

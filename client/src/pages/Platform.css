@@ -1,0 +1,16 @@
+.platform-page { max-width: 1280px; min-height: 100vh; margin: auto; padding: 24px; display: grid; align-content: start; gap: 24px; font-family: var(--oryon-font); color: var(--oryon-ink); background: var(--oryon-background); }
+.platform-page .ds-card { padding: 24px; }
+.platform-login { width: min(100%, 440px); margin: 24px auto; display: grid; gap: 20px; }
+.platform-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.platform-fields { border: 0; padding: 0; margin: 0 0 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.platform-fields input[type=color] { width: 100%; padding: 4px; }
+.platform-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0; }
+.platform-companies { display: grid; gap: 12px; margin-top: 20px; }
+.platform-company { border: 1px solid var(--oryon-border); border-radius: var(--oryon-radius); padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; overflow-wrap: anywhere; }
+.platform-company > div:first-child { flex: 1; min-width: 180px; }
+.platform-company p { color: var(--oryon-muted); margin: 8px 0 0; font-size: .875rem; }
+.platform-extra { border-top: 1px solid var(--oryon-border); margin-top: 24px; padding-top: 24px; display: grid; gap: 20px; }
+.platform-error, .platform-notice { padding: 16px; border-radius: var(--oryon-radius); }
+.platform-error { color: var(--oryon-danger); background: var(--oryon-danger-bg); }
+.platform-notice { color: var(--oryon-success); background: var(--oryon-success-bg); }
+@media (max-width: 767px) { .platform-page { padding: 16px; } .platform-page .ds-card { padding: 16px; } .platform-metrics, .platform-fields { grid-template-columns: 1fr; } .platform-company { align-items: flex-start; flex-direction: column; } }
