@@ -20,7 +20,7 @@ const Login = () => {
     const navigate = useNavigate();
 
     useEffect(() => {
-        document.title = appConfig.systemName || appConfig.brandName;
+        document.title = appConfig.brandName;
         const storedNotice = localStorage.getItem(AUTH_NOTICE_KEY);
         if (storedNotice) {
             setNotice(normalizeAuthNotice(storedNotice));
