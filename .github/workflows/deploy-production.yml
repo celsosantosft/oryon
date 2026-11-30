@@ -88,7 +88,7 @@ jobs:
           SECONDARY_DEPLOY_PATH="${SECONDARY_DEPLOY_PATH:-/var/www/pd-fardamentos}"
 
           : "${PRODUCTION_BACKUP_ENCRYPTION_KEY:?Configure the encrypted backup key before deployment.}"
-          BACKUP_DIR="/var/backups/oryon/deploy-${GITHUB_RUN_ID}"
+          BACKUP_DIR="/var/backups/oryon/deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           mkdir -p "$RUNNER_TEMP/oryon-backups"
           scp -q -i ~/.ssh/oryon_deploy_key -P "$DEPLOY_PORT" scripts/backup-platform.cjs "$DEPLOY_USER@$DEPLOY_HOST:/tmp/oryon-backup-platform-${GITHUB_RUN_ID}.cjs"
           ssh -i ~/.ssh/oryon_deploy_key -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
@@ -238,7 +238,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: encrypted-production-backups-${{ github.run_id }}
+          name: encrypted-production-backups-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/oryon-backups/*.enc
           if-no-files-found: ignore
           retention-days: 7
