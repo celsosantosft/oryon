@@ -1,8 +1,10 @@
+import { PageHeader, KpiCard } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal.jsx';
 import { appConfig } from '../config/appConfig';
 import {
     formatCurrencyInput,
@@ -14,20 +16,7 @@ const escapeRegExp = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\
 const ORDER_CODE_PATTERN = new RegExp(`(#${escapeRegExp(appConfig.orderPrefix)}-\\d+)`, 'i');
 const ORDER_CODE_WITH_CLIENT_PATTERN = new RegExp(`(#${escapeRegExp(appConfig.orderPrefix)}-\\d+)(?:\\s*(?:-|–)\\s*(.*))?`, 'i');
 
-const Icons = {
-    Wallet: <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>,
-    Bank: <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></svg>,
-    ArrowUp: <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18" /></svg>,
-    ArrowDown: <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>,
-    Plus: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/></svg>,
-    Trash: <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>,
-    Check: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>,
-    Search: <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>,
-    ChevronDown: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" /></svg>,
-    ChevronUp: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 15l7-7 7 7" /></svg>,
-    User: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>,
-    History: <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-};
+
 
 const FinanceTransactions = () => {
     const { token, API_BASE_URL } = useAuth();
@@ -473,59 +462,32 @@ const FinanceTransactions = () => {
                 .sub-row:hover { background-color: #F1F5F9; }
             `}</style>
 
-            <div style={styles.headerRow}>
-                <div style={{display:'flex', alignItems:'center', gap:'15px'}}>
-                    <div style={styles.iconBox}>{Icons.Wallet}</div>
-                    <div>
-                        <h1 style={styles.pageTitle}>Contas e Transações</h1>
-                        <p style={styles.subtitle}>Gerencie suas transações, pendências e fluxo de caixa</p>
-                    </div>
-                </div>
-                <button onClick={openNewTransactionModal} style={styles.btnNovo}>
-                    {Icons.Plus} Novo Lançamento
-                </button>
-            </div>
+            <PageHeader title="Contas a Pagar/Receber" description="Gestão de receitas, despesas e baixas" icon={<Icons.Finance />} actions={<><button onClick={openNewTransactionModal} style={styles.btnNovo}>
+                    {Icons.Plus()} Novo Lançamento
+                </button></>} />
 
             <div style={styles.cardsGrid}>
-                <div style={styles.mobillsCard}>
-                    <div style={{...styles.cardIconBox, backgroundColor: '#3B82F6'}}>{Icons.Bank}</div>
-                    <div style={styles.cardContent}>
-                        <p style={styles.cardLabel}>Saldo em Caixa</p>
-                        <h2 style={{...styles.cardValue, color: summary.saldo >= 0 ? '#0F172A' : '#EF4444'}}>{formatMoney(summary.saldo)}</h2>
-                    </div>
-                </div>
-                <div style={styles.mobillsCard}>
-                    <div style={{...styles.cardIconBox, backgroundColor: '#10B981'}}>{Icons.ArrowUp}</div>
-                    <div style={styles.cardContent}>
-                        <p style={styles.cardLabel}>Faturamento Global</p>
-                        <h2 style={styles.cardValue}>{formatMoney(summary.receitas)}</h2>
-                    </div>
-                </div>
-                <div style={styles.mobillsCard}>
-                    <div style={{...styles.cardIconBox, backgroundColor: '#EF4444'}}>{Icons.ArrowDown}</div>
-                    <div style={styles.cardContent}>
-                        <p style={styles.cardLabel}>Despesas Pagas</p>
-                        <h2 style={styles.cardValue}>{formatMoney(summary.despesas)}</h2>
-                    </div>
-                </div>
+                <KpiCard label="Saldo em Caixa" value={formatMoney(summary.saldo)} icon={<Icons.Wallet />} />
+                <KpiCard label="Faturamento Global" value={formatMoney(summary.receitas)} icon={<Icons.Wallet />} />
+                <KpiCard label="Despesas Pagas" value={formatMoney(summary.despesas)} icon={<Icons.Wallet />} />
             </div>
 
             <div style={styles.controlsCard}>
                 <div style={styles.tabsContainer}>
                     <button className={`tab-btn ${activeTab === 'A Receber' ? 'tab-active' : 'tab-inactive'}`} onClick={() => { setActiveTab('A Receber'); setSelectedTransactionIds([]); }} style={styles.tabButton}>
-                        <span style={{color: activeTab === 'A Receber' ? '#3B82F6' : '#94A3B8'}}>{Icons.ArrowUp}</span> A Receber
+                        <span style={{color: activeTab === 'A Receber' ? '#3B82F6' : '#94A3B8'}}>{Icons.ArrowUp()}</span> A Receber
                     </button>
                     <button className={`tab-btn ${activeTab === 'A Pagar' ? 'tab-active' : 'tab-inactive'}`} onClick={() => { setActiveTab('A Pagar'); setSelectedTransactionIds([]); }} style={styles.tabButton}>
-                        <span style={{color: activeTab === 'A Pagar' ? '#EF4444' : '#94A3B8'}}>{Icons.ArrowDown}</span> A Pagar
+                        <span style={{color: activeTab === 'A Pagar' ? '#EF4444' : '#94A3B8'}}>{Icons.ArrowDown()}</span> A Pagar
                     </button>
                     <button className={`tab-btn ${activeTab === 'Histórico' ? 'tab-active' : 'tab-inactive'}`} onClick={() => { setActiveTab('Histórico'); setHistoryType('Todas'); setSelectedTransactionIds([]); }} style={styles.tabButton}>
-                        <span style={{color: activeTab === 'Histórico' ? '#8B5CF6' : '#94A3B8'}}>{Icons.History}</span> Histórico (Concluídos)
+                        <span style={{color: activeTab === 'Histórico' ? '#8B5CF6' : '#94A3B8'}}>{Icons.History()}</span> Histórico (Concluídos)
                     </button>
                 </div>
                 
                 <div style={styles.filtersContainer}>
                     <div style={styles.searchBox}>
-                        <span style={{ color: '#94A3B8' }}>{Icons.Search}</span>
+                        <span style={{ color: '#94A3B8' }}>{Icons.Search()}</span>
                         <input type="text" placeholder={activeTab === 'A Receber' ? "Buscar Cliente ou Pedido..." : "Buscar descrição..."} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInput} />
                     </div>
                     
@@ -556,7 +518,7 @@ const FinanceTransactions = () => {
                         <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
                             <button type="button" onClick={() => setSelectedTransactionIds([])} style={styles.batchClearButton}>Limpar</button>
                             <button type="button" onClick={handleBatchPay} style={styles.batchPayButton}>
-                                {Icons.Check} {activeTab === 'A Receber' ? 'Dar baixa' : 'Pagar selecionadas'}
+                                {Icons.Check()} {activeTab === 'A Receber' ? 'Dar baixa' : 'Pagar selecionadas'}
                             </button>
                         </div>
                     </div>
@@ -634,11 +596,11 @@ const FinanceTransactions = () => {
                                                     onChange={() => toggleSelection(pendingIds)}
                                                     style={styles.checkbox}
                                                 />
-                                                {isExpanded ? Icons.ChevronUp : Icons.ChevronDown}
+                                                {isExpanded ? Icons.ChevronUp() : Icons.ChevronDown()}
                                             </div>
                                         </td>
                                         <td style={{...styles.td, fontWeight: '600', color: '#334155', display:'flex', alignItems:'center', gap:'10px'}}>
-                                            <span style={{color: '#94A3B8', display: 'flex'}}>{Icons.User}</span> {group.clientName.toUpperCase()}
+                                            <span style={{color: '#94A3B8', display: 'flex'}}>{Icons.User()}</span> {group.clientName.toUpperCase()}
                                         </td>
                                         <td style={{...styles.td, fontWeight: '700', color: '#3B82F6'}}>{group.orderId}</td>
                                         <td style={styles.td}><StatusBadge status={group.overallStatus} /></td>
@@ -674,7 +636,7 @@ const FinanceTransactions = () => {
                                             <td style={{padding: '12px 24px', textAlign: 'right'}}>
                                                 <div style={{display:'flex', alignItems:'center', justifyContent:'flex-end', gap:'16px'}}>
                                                     <span style={{fontWeight: '600', color: '#334155'}}>{formatMoney(t.amount)}</span>
-                                                    {t.status === 'Pendente' && <button onClick={(e) => { e.stopPropagation(); handlePay(t); }} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5', padding: '4px 10px'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check}</span> Baixar</button>}
+                                                    {t.status === 'Pendente' && <button onClick={(e) => { e.stopPropagation(); handlePay(t); }} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5', padding: '4px 10px'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
                                                 </div>
                                             </td>
                                         </tr>
@@ -699,8 +661,8 @@ const FinanceTransactions = () => {
                                 <td style={styles.td}><StatusBadge status={t.status} /></td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'flex-end'}}>
-                                        {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}}><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check}</span> Baixar</button>}
-                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash}</button>
+                                        {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}}><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
+                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
                                     </div>
                                 </td>
                                 <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#10B981'}}>{formatMoney(t.amount)}</td>
@@ -725,8 +687,8 @@ const FinanceTransactions = () => {
                                 <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#EF4444'}}>- {formatMoney(t.amount)}</td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'center'}}>
-                                        {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check}</span> Pagar</button>}
-                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash}</button>
+                                        {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Pagar</button>}
+                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
                                     </div>
                                 </td>
                             </tr>
@@ -745,7 +707,7 @@ const FinanceTransactions = () => {
                                 <td style={styles.td}><span style={{fontSize:'0.85rem', color:'#64748B'}}>{t.account_name || 'Geral'}</span></td>
                                 <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: t.type === 'Receita' ? '#10B981' : '#0F172A'}}>{t.type === 'Despesa' ? '- ' : ''}{formatMoney(t.amount)}</td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
-                                    <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8', margin: '0 auto'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash}</button>
+                                    <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8', margin: '0 auto'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
                                 </td>
                             </tr>
                         ))}
@@ -865,7 +827,7 @@ const StatusBadge = ({ status }) => {
 };
 
 const styles = {
-    mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '1400px', margin: '0 auto', paddingBottom: '40px' },
+    mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '40px' },
     headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', gap: '16px', flexWrap: 'wrap' },
     pageTitle: { fontSize: 'clamp(1.35rem, 5vw, 1.8rem)', fontWeight: '800', color: '#0F172A', margin: 0, letterSpacing: '0' },
     subtitle: { margin: 0, color: '#64748b', fontSize: '0.9rem', fontWeight: '500' },

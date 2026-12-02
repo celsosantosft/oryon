@@ -1,4 +1,4 @@
-const getSwal = async () => (await import('sweetalert2')).default;
+const getSwal = async () => (await import('./swal.jsx')).default;
 
 const escapeAlertHtml = (value) => String(value ?? '')
     .replace(/&/g, '&amp;')

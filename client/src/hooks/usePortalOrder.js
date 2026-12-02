@@ -3,7 +3,7 @@ import { trackingService } from '../services/trackingService';
 import { getPortalErrorContent } from '../utils/portalRequestState';
 
 const showInvalidPortalAlert = async (error) => {
-    const Swal = (await import('sweetalert2')).default;
+    const Swal = (await import('../utils/swal.jsx')).default;
     const content = getPortalErrorContent(error);
     return Swal.fire(content.title, content.message, 'error');
 };

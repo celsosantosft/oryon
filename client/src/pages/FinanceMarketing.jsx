@@ -1,8 +1,10 @@
+import { PageHeader, KpiCard } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal.jsx';
 import {
     Area,
     AreaChart,
@@ -56,84 +58,7 @@ const FREQUENCY_OPTIONS = [
 const CHANNEL_OPTIONS = ['Meta/Facebook', 'Google', 'Instagram', 'TikTok', 'LinkedIn', 'Outros'];
 const HERO_FALLBACK_THEME = getStoredFinanceTheme();
 
-const Icons = {
-    Megaphone: (
-        <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 11.5v1A2.5 2.5 0 0 0 5.5 15H8l4.8 3.2a1 1 0 0 0 1.55-.83V6.63a1 1 0 0 0-1.55-.83L8 9H5.5A2.5 2.5 0 0 0 3 11.5Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 9a5 5 0 0 1 0 6M17.5 7a8 8 0 0 1 0 10" />
-        </svg>
-    ),
-    Calendar: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path strokeLinecap="round" d="M16 2v4M8 2v4M3 10h18" />
-        </svg>
-    ),
-    ArrowRight: (
-        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" />
-        </svg>
-    ),
-    Palette: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a9 9 0 0 0 0 18h1a2 2 0 1 0 0-4h-1a5 5 0 1 1 4.9-6H19a2 2 0 1 0 0-4h-2.1A9 9 0 0 0 12 3Z" />
-            <circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
-            <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
-            <circle cx="16.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
-        </svg>
-    ),
-    Refresh: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
-        </svg>
-    ),
-    Money: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z" />
-            <circle cx="12" cy="12" r="3" />
-        </svg>
-    ),
-    TrendUp: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m22 7-8.5 8.5-5-5L2 17" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16 7h6v6" />
-        </svg>
-    ),
-    Wallet: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h11A2.5 2.5 0 0 1 19 7.5v9A2.5 2.5 0 0 1 16.5 19h-11A2.5 2.5 0 0 1 3 16.5v-9Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16 12h2.5" />
-        </svg>
-    ),
-    Target: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="8" />
-            <circle cx="12" cy="12" r="3" />
-            <path strokeLinecap="round" d="M12 2v2M12 20v2M2 12h2M20 12h2" />
-        </svg>
-    ),
-    Spark: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m12 3 1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8L12 3Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="m19 15 .8 2 .2.8.8.2 2 .8-2 .8-.8.2-.2.8-.8 2-.8-2-.2-.8-.8-.2-2-.8 2-.8.8-.2.2-.8.8-2Z" />
-        </svg>
-    ),
-    Check: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-    ),
-    Edit: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 20h4l10-10a2.12 2.12 0 1 0-3-3L5 17v3Z" />
-        </svg>
-    ),
-    Trash: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7 5 7M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
-        </svg>
-    )
-};
+
 
 const addDays = (date, days) => {
     const copy = new Date(date);
@@ -341,23 +266,7 @@ const KPI_THEMES = {
     }
 };
 
-const StatCard = ({ icon, label, value, helper, accent, tone = 'share' }) => {
-    const visual = KPI_THEMES[tone] || KPI_THEMES.share;
-
-    return (
-        <div className="marketing-stat-card" style={{ ...styles.statCard, background: visual.surface, border: `1px solid ${visual.border}` }}>
-            <div style={styles.statTop}>
-                <div style={styles.statHeading}>
-                    <p style={{ ...styles.statLabel, color: visual.labelColor }}>{label}</p>
-                    <h3 style={styles.statValue}>{value}</h3>
-                </div>
-                <div style={{ ...styles.statIcon, backgroundColor: visual.iconBackground, color: visual.iconColor }}>{icon}</div>
-            </div>
-            {accent ? <span style={{ ...styles.statAccent, backgroundColor: visual.iconBackground, color: visual.iconColor }}>{accent}</span> : null}
-            <p style={{ ...styles.statHelper, color: visual.helperColor }}>{helper}</p>
-        </div>
-    );
-};
+const StatCard = ({ icon, label, value, helper, accent }) => <KpiCard icon={icon} label={label} value={value} detail={helper}>{accent && <span>{accent}</span>}</KpiCard>;
 
 const ScenarioCard = ({ label, value, helper, tone = '#0F172A' }) => (
     <div style={styles.scenarioCard}>
@@ -383,13 +292,13 @@ const PendingChargeCard = ({ transaction, onPay, onEdit, onDelete }) => (
 
         <div style={styles.pendingActions}>
             <button type="button" onClick={() => onEdit(transaction)} style={styles.pendingSecondaryButton}>
-                {Icons.Edit} Editar
+                {Icons.Edit()} Editar
             </button>
             <button type="button" onClick={() => onDelete(transaction)} style={styles.pendingDeleteButton}>
-                {Icons.Trash} Excluir
+                {Icons.Trash()} Excluir
             </button>
             <button type="button" onClick={() => onPay(transaction)} style={styles.payButton}>
-                {Icons.Check} Efetuar pagamento
+                {Icons.Check()} Efetuar pagamento
             </button>
         </div>
     </div>
@@ -400,7 +309,7 @@ const RecommendationCard = ({ item }) => {
 
     return (
         <div style={{ ...styles.recommendationCard, borderColor: tone.border, background: tone.background }}>
-            <div style={{ ...styles.recommendationIcon, color: tone.icon }}>{Icons.Spark}</div>
+            <div style={{ ...styles.recommendationIcon, color: tone.icon }}>{Icons.Spark()}</div>
             <div>
                 <strong style={styles.recommendationTitle}>{item.title}</strong>
                 <p style={styles.recommendationText}>{item.text}</p>
@@ -842,26 +751,19 @@ const FinanceMarketing = () => {
                 }
             `}</style>
 
-            <div style={{ ...styles.heroCard, background: topGradient }}>
-                <div style={styles.heroGlow} />
-                <div style={styles.heroHeader}>
-                    <div style={{ position: 'relative', zIndex: 1 }}>
-                        <h1 style={styles.heroTitle}>Marketing & Tráfego</h1>
-                        <p style={styles.heroSubtitle}>{periodLabel}</p>
-                    </div>
-
-                    <div style={styles.heroActions}>
+            <div className="ds-finance-overview">
+                
+                <PageHeader title="Marketing & Tráfego" description="Acompanhamento financeiro do período" icon={<Icons.Marketing />} actions={<><div style={styles.heroActions}>
                         <button className="preset-button" onClick={handleThemeToggle} style={styles.heroGhostButton}>
-                            {Icons.Palette} Cor
+                            {Icons.Palette()} Cor
                         </button>
                         <button className="preset-button" onClick={() => navigate('/finance/dashboard')} style={styles.heroGhostButton}>
-                            Dashboard {Icons.ArrowRight}
+                            Dashboard {Icons.ArrowRight()}
                         </button>
                         <button className="preset-button" onClick={fetchData} style={styles.heroPrimaryButton}>
-                            {Icons.Refresh} Atualizar
+                            {Icons.Refresh()} Atualizar
                         </button>
-                    </div>
-                </div>
+                    </div></>} />
 
                 {showThemePanel ? (
                     <div style={styles.themePanel}>
@@ -885,7 +787,7 @@ const FinanceMarketing = () => {
                 ) : null}
 
                 <div style={styles.heroMetaRow}>
-                    <div style={styles.heroPill}>{Icons.Calendar} {formatCalendarDate(activeRange.startDate)} até {formatCalendarDate(activeRange.endDate)}</div>
+                    <div style={styles.heroPill}>{Icons.Calendar()} {formatCalendarDate(activeRange.startDate)} até {formatCalendarDate(activeRange.endDate)}</div>
                     <div style={styles.heroPill}>Última atualização: {lastUpdated || 'agora'}</div>
                 </div>
             </div>
@@ -897,7 +799,7 @@ const FinanceMarketing = () => {
                 <div style={styles.filterHeader}>
                     <h2 style={styles.filterTitle}>Período</h2>
                     <button className="preset-button" onClick={() => navigate('/finance/transactions')} style={styles.inlineButton}>
-                        Lançamentos {Icons.ArrowRight}
+                        Lançamentos {Icons.ArrowRight()}
                     </button>
                 </div>
 
@@ -953,28 +855,28 @@ const FinanceMarketing = () => {
 
             <div className="marketing-grid-4" style={{ marginBottom: 24 }}>
                 <StatCard
-                    icon={Icons.Money}
+                    icon={Icons.Money()}
                     label="Investimento"
                     value={formatMoney(marketingInsights.marketingSpend)}
                     helper={`${marketingTransactions.length} lançamento(s) pagos`}
                     tone="spend"
                 />
                 <StatCard
-                    icon={Icons.Target}
+                    icon={Icons.Target()}
                     label="Peso nas saídas"
                     value={formatPercent(marketingInsights.marketingShare)}
                     helper="Participação do marketing no caixa"
                     tone="share"
                 />
                 <StatCard
-                    icon={Icons.TrendUp}
+                    icon={Icons.TrendUp()}
                     label="ROAS estimado"
                     value={marketingInsights.estimatedRoas > 0 ? `${marketingInsights.estimatedRoas.toFixed(1)}x` : 'Sem base'}
                     helper="Receita paga por real investido"
                     tone="roas"
                 />
                 <StatCard
-                    icon={Icons.Wallet}
+                    icon={Icons.Wallet()}
                     label="Lucro médio por pedido"
                     value={marketingInsights.averageProfitPerOrder > 0 ? formatMoney(marketingInsights.averageProfitPerOrder) : 'Sem base'}
                     helper={`${marketingInsights.paidOrderCount} pedido(s) pagos`}
@@ -1182,7 +1084,7 @@ const FinanceMarketing = () => {
                     <div style={styles.sectionHeader}>
                         <h3 style={styles.sectionTitle}>Canais e movimentos</h3>
                         <button className="preset-button" onClick={() => navigate('/finance/transactions')} style={styles.inlineButton}>
-                            Ver mais {Icons.ArrowRight}
+                            Ver mais {Icons.ArrowRight()}
                         </button>
                     </div>
 
@@ -1290,7 +1192,7 @@ const FinanceMarketing = () => {
 const styles = {
     mainContainer: {
         fontFamily: "'Inter', sans-serif",
-        maxWidth: '1460px',
+        maxWidth: '100%',
         margin: '0 auto',
         paddingBottom: '40px',
         color: '#0F172A'

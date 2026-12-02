@@ -1,3 +1,4 @@
+import { formatMoney as formatBRL } from './format';
 import imageCompression from 'browser-image-compression';
 
 export const compressImageSafe = async (file) => {
@@ -19,9 +20,7 @@ export const compressImageSafe = async (file) => {
     }
 };
 
-export const formatMoney = (val) => {
-    return (parseFloat(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-};
+export const formatMoney = (val) => formatBRL(parseFloat(val) || 0);
 
 export const parseNull = (val) => {
     if (val === null || val === undefined) return '';

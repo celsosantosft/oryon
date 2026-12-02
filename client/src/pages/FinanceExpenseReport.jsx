@@ -1,19 +1,12 @@
+import { PageHeader, KpiCard } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Area, AreaChart } from 'recharts';
 import { useAuth } from '../context/AuthContext';
 
-const Icons = {
-    Statement: <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 14h6M9 10h6M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>,
-    Filter: <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.5a1 1 0 01-.3.7L14 13.9V19l-4 2v-7.1L3.3 7.2A1 1 0 013 6.5V4z" /></svg>,
-    Search: <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.8-5.8m1.8-4.7a6.5 6.5 0 11-13 0 6.5 6.5 0 0113 0z" /></svg>,
-    Download: <svg width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3M7 10l5 5m0 0l5-5m-5 5V3" /></svg>,
-    Wallet: <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2v-5a2 2 0 00-2-2h-2zm0 0h2a2 2 0 012 2v1h-4a2 2 0 010-4z" /></svg>,
-    Trend: <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 17l6-6 4 4 8-8" /></svg>,
-    Card: <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h5M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>,
-    ArrowDown: <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" /></svg>
-};
+
 
 const today = new Date();
 const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0, 10);
@@ -152,22 +145,19 @@ const FinanceExpenseReport = () => {
     return (
         <div style={styles.page}>
             <div style={styles.header}>
-                <div style={styles.headerTitleGroup}>
-                    <div style={styles.iconBox}>{Icons.Statement}</div>
-                    <div>
+                <PageHeader title="Relatório de Saídas" description="Extrato por categoria, forma de pagamento e período" icon={<Icons.Statement />} actions={<><div>
                         <h1 style={styles.title}>Relatório de Saídas</h1>
                         <p style={styles.subtitle}>Extrato gerencial por categoria, forma de pagamento e período</p>
-                    </div>
-                </div>
+                    </div></>} />
 
                 <div style={styles.headerActions}>
                     <button onClick={() => navigate('/finance/transactions')} style={styles.secondaryButton}>Lançar despesa</button>
-                    <button onClick={exportCsv} style={styles.primaryButton}>{Icons.Download} Exportar CSV</button>
+                    <button onClick={exportCsv} style={styles.primaryButton}>{Icons.Download()} Exportar CSV</button>
                 </div>
             </div>
 
             <div style={styles.filterPanel}>
-                <div style={styles.filterTitle}>{Icons.Filter} Filtros de análise</div>
+                <div style={styles.filterTitle}>{Icons.Filter()} Filtros de análise</div>
                 <div style={styles.quickPeriods}>
                     <button onClick={() => setPeriod('today')} style={styles.chipButton}>Hoje</button>
                     <button onClick={() => setPeriod('month')} style={styles.chipButton}>Mês atual</button>
@@ -211,7 +201,7 @@ const FinanceExpenseReport = () => {
                     <label style={styles.fieldLabel}>
                         Buscar
                         <div style={styles.searchBox}>
-                            {Icons.Search}
+                            {Icons.Search()}
                             <input type="text" value={filters.search} onChange={(event) => updateFilter('search', event.target.value)} placeholder="Descrição, categoria ou forma" style={styles.searchInput} />
                         </div>
                     </label>
@@ -228,9 +218,9 @@ const FinanceExpenseReport = () => {
                     <div style={styles.bigValue}>{formatMoney(summary.total)}</div>
                     <div style={styles.metricMeta}>{selectedCategoryName} · {summary.count || 0} lançamento(s)</div>
                 </div>
-                <MetricCard icon={Icons.Wallet} label="Pago" value={formatMoney(summary.paid)} accent="#047857" />
-                <MetricCard icon={Icons.Trend} label="Pendente" value={formatMoney(summary.pending)} accent="#B45309" />
-                <MetricCard icon={Icons.Card} label="Ticket médio" value={formatMoney(summary.average)} accent="#2563EB" />
+                <MetricCard icon={Icons.Wallet()} label="Pago" value={formatMoney(summary.paid)} accent="#047857" />
+                <MetricCard icon={Icons.Trend()} label="Pendente" value={formatMoney(summary.pending)} accent="#B45309" />
+                <MetricCard icon={Icons.Card()} label="Ticket médio" value={formatMoney(summary.average)} accent="#2563EB" />
             </div>
 
             <div style={styles.insightsGrid}>
@@ -320,7 +310,7 @@ const FinanceExpenseReport = () => {
                         {transactions.map(item => (
                             <div key={item.id} style={styles.statementRow}>
                                 <div style={styles.datePill}>{formatDate(item.movement_date)}</div>
-                                <div style={styles.rowIcon}>{Icons.ArrowDown}</div>
+                                <div style={styles.rowIcon}>{Icons.ArrowDown()}</div>
                                 <div style={styles.rowContent}>
                                     <div style={styles.rowTitle}>{item.description}</div>
                                     <div style={styles.rowMeta}>
@@ -358,7 +348,7 @@ const InsightCard = ({ label, value, detail }) => (
 );
 
 const styles = {
-    page: { fontFamily: "'Inter', sans-serif", maxWidth: '1500px', margin: '0 auto', paddingBottom: '44px', color: '#0F172A' },
+    page: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '44px', color: '#0F172A' },
     header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '22px', flexWrap: 'wrap' },
     headerTitleGroup: { display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 },
     iconBox: { width: '52px', height: '52px', borderRadius: '8px', backgroundColor: '#E0F2FE', color: '#0369A1', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },

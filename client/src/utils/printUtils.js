@@ -1,3 +1,4 @@
+import { formatMoney } from './format.js';
 // src/utils/printUtils.js
 import { appConfig } from '../config/appConfig.js';
 
@@ -18,11 +19,6 @@ const escapeHtml = (value) => String(value ?? '')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
-
-const formatMoney = (value) => new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-}).format(Number(value || 0));
 
 const resolvePublicAssetUrl = (assetUrl) => {
     const safeUrl = String(assetUrl || '').trim();

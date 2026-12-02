@@ -45,21 +45,21 @@ test('opens the selected order portal with its authenticated private link', () =
     assert.match(ordersSource, /response\.data\.portal_direct_path \|\| response\.data\.portal_path/);
     assert.match(ordersSource, /onOpenPortal\(order\)/);
     assert.match(ordersSource, /aria-label="Acessar portal do cliente"/);
-    assert.match(ordersSource, /Icons\.Eye\}\<\/span\> Portal/);
+    assert.match(ordersSource, /Icons\.Eye\(\)\}\<\/span\> Portal/);
 });
 
 test('copies the branded share link instead of the redirected portal address', () => {
     assert.match(ordersSource, /navigator\.clipboard\.writeText\(portalUrl\)/);
     assert.match(ordersSource, /onCopyPortal\(order\)/);
     assert.match(ordersSource, /aria-label="Copiar link do portal para o WhatsApp"/);
-    assert.match(ordersSource, /Icons\.Link\}\<\/span\> Link/);
+    assert.match(ordersSource, /Icons\.Link\(\)\}\<\/span\> Link/);
 });
 
 test('shares the current order as a 1080 by 1350 client image', () => {
     assert.match(ordersSource, /exportClientJpg/);
     assert.match(ordersSource, /onExportJpg\(order\)/);
     assert.match(ordersSource, /Compartilhar imagem 1080 por 1350/);
-    assert.match(ordersSource, /Icons\.Share\}\<\/span\>Compartilhar/);
+    assert.match(ordersSource, /Icons\.Share\(\)\}\<\/span\>Compartilhar/);
     assert.match(ordersSource, /SHARE_UNSUPPORTED/);
     assert.match(ordersSource, /prepareOnly: true/);
     assert.match(ordersSource, /preConfirm: async/);

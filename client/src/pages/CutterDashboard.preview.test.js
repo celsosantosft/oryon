@@ -22,8 +22,9 @@ test('uses the configured tenant theme in the official and preview cutting exper
     assert.match(dashboardSource, /Ambiente de teste/);
 });
 
-test('keeps both cutting routes in the focused workspace layout', () => {
-    assert.match(layoutSource, /location\.pathname === '\/corte-preview'/);
+test('keeps cutting aligned with the other ERP pages', () => {
+    assert.match(layoutSource, /<PageContainer>/);
+    assert.doesNotMatch(layoutSource, /const isFocusMode/);
 });
 
 test('preview styles define tenant accents and native mobile behavior', () => {

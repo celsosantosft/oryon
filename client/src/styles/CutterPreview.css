@@ -28,9 +28,9 @@
 
 .cutter-preview .cutter-workspace {
   width: 100%;
-  max-width: 1440px;
+  max-width: 100%;
   min-width: 0;
-  padding-top: 20px;
+  padding-top: 0;
 }
 
 .cutter-preview .cutter-header {
@@ -78,13 +78,7 @@
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-.cutter-preview .cutter-metrics > div {
-  min-width: 0;
-  border: 0;
-  border-right: 1px solid #e5e9ef;
-  border-radius: 0;
-  box-shadow: none;
-}
+
 
 .cutter-preview .cutter-metrics > div:last-child {
   border-right: 0;
@@ -268,7 +262,7 @@
 
 @media (max-width: 640px) {
   .cutter-preview .cutter-workspace {
-    padding: 14px 0 calc(20px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 calc(20px + env(safe-area-inset-bottom, 0px));
   }
 
   .cutter-preview .cutter-header,
@@ -295,9 +289,7 @@
     line-height: 1.45;
   }
 
-  .cutter-preview .cutter-metrics > div {
-    padding: 10px;
-  }
+
 
   .cutter-preview .cutter-metrics p:first-child {
     font-size: 9px;

@@ -1,8 +1,11 @@
+import { pluralize } from '../utils/format.js';
+import { PageHeader } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
-import Swal from 'sweetalert2'; 
+import Swal, { alertIcon } from '../utils/swal.jsx';
 import { useAuth } from '../context/AuthContext';
 import { appConfig } from '../config/appConfig';
 import Modal from '../components/Modal';
@@ -26,22 +29,7 @@ import {
 // ============================================================================
 // --- ÍCONES ---
 // ============================================================================
-const Icons = {
-    Plus: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/></svg>,
-    Trash: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>,
-    Edit: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>,
-    Eye: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>,
-    Close: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>,
-    Check: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>,
-    Search: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>,
-    Image: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>,
-    Share: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 16V3m0 0L7 8m5-5l5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>,
-    Printer: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>,
-    Filter: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>,
-    Link: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" /></svg>,
-    User: <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>,
-    Unlock: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 11V7a4 4 0 118 0m-8 4h14v10H5z" /></svg>
-};
+
 
 export const QUOTE_CONSTANTS = {
     DEFAULT_SIZES: { '2': 0, '4': 0, '6': 0, '8': 0, '10': 0, '12': 0, '14': 0, 'PP': 0, 'P': 0, 'M': 0, 'G': 0, 'GG': 0, 'XG': 0, 'XXG': 0, 'XXXG': 0, 'ESP': 0 },
@@ -262,18 +250,18 @@ const ClientAutocomplete = ({ value, onChange, onAddNew, clients }) => {
                     autoComplete="off" 
                     required 
                 />
-                <div style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: isSuccess ? '#10B981' : '#94A3B8', pointerEvents: 'none' }}>{isSuccess ? Icons.Check : Icons.Search}</div>
+                <div style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: isSuccess ? '#10B981' : '#94A3B8', pointerEvents: 'none' }}>{isSuccess ? Icons.Check() : Icons.Search()}</div>
             </div>
             {showSuggestions && (
                 <ul style={styles.autocompleteList} role="listbox">
                     {suggestions.map((s) => (
                         <li key={s.id} onClick={() => handleSelect(s.name)} style={styles.autocompleteItem} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F8FAFC'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'} role="option" aria-selected="false">
-                            <span style={{ color: '#94a3b8', marginRight: '8px' }}>{Icons.User}</span>{s.name}
+                            <span style={{ color: '#94a3b8', marginRight: '8px' }}>{Icons.User()}</span>{s.name}
                         </li>
                     ))}
                     {!exactMatch && value?.trim() && (
                         <li onClick={handleCreate} style={{ ...styles.autocompleteItem, color: '#2563EB', fontWeight: '600', backgroundColor: '#EFF6FF', borderTop: '1px solid #DBEAFE' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#DBEAFE'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#EFF6FF'} role="option" aria-selected="false">
-                            <span style={{ marginRight: '8px' }}>{Icons.Plus}</span>Cadastrar novo: "{value}"
+                            <span style={{ marginRight: '8px' }}>{Icons.Plus()}</span>Cadastrar novo: "{value}"
                         </li>
                     )}
                 </ul>
@@ -428,7 +416,7 @@ const ProductLineEditor = ({
                 </div>
                 {canRemove && (
                     <button type="button" onClick={() => onRemove(line.line_key)} style={styles.removeLineButton}>
-                        {Icons.Trash} Remover
+                        {Icons.Trash()} Remover
                     </button>
                 )}
             </div>
@@ -504,7 +492,7 @@ const ProductLineEditor = ({
                     {selectedPrintingTypes.length > 0 ? selectedPrintingTypes.map((item) => (
                         <span key={item} style={styles.selectedPrintingTag}>
                             {item}
-                            <button type="button" onClick={() => handleRemovePrintingType(item)} style={styles.selectedPrintingRemove}>×</button>
+                            <button type="button" aria-label={`Remover ${item}`} onClick={() => handleRemovePrintingType(item)} style={styles.selectedPrintingRemove}><Icons.Close /></button>
                         </span>
                     )) : <small style={styles.productLineEnhancementsHint}>Nenhum acabamento definido para este item.</small>}
                 </div>
@@ -799,7 +787,7 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                 </div>
 
                 <section ref={basicSectionRef} className="quote-form-section quote-form-basic" aria-labelledby="quote-basic-title" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    <h4 id="quote-basic-title" style={{ margin: 0, fontSize: '0.85rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>Informações Básicas</h4>
+                    <h4 id="quote-basic-title" style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>Informações Básicas</h4>
                     <div style={styles.row}>
                         <div style={styles.formGroup}>
                             <label htmlFor="client_name" style={styles.label}>Cliente</label>
@@ -839,11 +827,11 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                 <section ref={productsSectionRef} className="quote-form-section quote-form-products" aria-labelledby="quote-products-title">
                 <div style={styles.multiProductSectionHeader}>
                     <div>
-                        <h4 id="quote-products-title" style={{ margin: 0, fontSize: '0.85rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Produtos do orçamento</h4>
+                        <h4 id="quote-products-title" style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Produtos do orçamento</h4>
                         <p style={{ margin: '6px 0 0 0', color: '#64748B', fontSize: '0.92rem' }}>Monte o orçamento com vários produtos, grades, subtotais e layouts separados.</p>
                     </div>
                     <button type="button" className="premium-btn" onClick={handleAddProductLine} style={styles.addLineButton}>
-                        {Icons.Plus} Adicionar produto
+                        {Icons.Plus()} Adicionar produto
                     </button>
                 </div>
 
@@ -886,7 +874,7 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
 
                 <div className="quote-form-mobile-submit">
                     <div>
-                        <span>{totalPieces} peça(s)</span>
+                        <span>{pluralize(totalPieces, 'peça')}</span>
                         <strong>{formatMoney(finalTotal)}</strong>
                     </div>
                     <button type="submit" className="premium-btn" disabled={isSubmitting}>
@@ -907,7 +895,7 @@ const StatusModal = ({ isOpen, onClose, quoteToUpdate, onUpdateStatus, preview }
             <div style={styles.buttonsGrid}>
                 {QUOTE_CONSTANTS.STATUS_OPTIONS.map(status => { 
                     const isActive = isStatusActive(status, quoteToUpdate?.status); 
-                    return (<button key={status} onClick={() => onUpdateStatus(status, quoteToUpdate?.tracking_code)} aria-label={`Mudar status para ${status}`} style={isActive ? styles.statusButtonCompleted : styles.statusButton}>{status} {isActive && Icons.Check}</button>); 
+                    return (<button key={status} onClick={() => onUpdateStatus(status, quoteToUpdate?.tracking_code)} aria-label={`Mudar status para ${status}`} style={isActive ? styles.statusButtonCompleted : styles.statusButton}>{status} {isActive && Icons.Check()}</button>);
                 })}
             </div>
         </div>
@@ -977,10 +965,10 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                     <h4>{quote.client_name} - {quote.tracking_code}</h4>
                     <div className="quote-details-portal-actions">
                         <button type="button" onClick={() => onOpenPortal(quote)} aria-label="Acessar portal do cliente" title="Acessar portal do cliente">
-                            <span aria-hidden="true">{Icons.Eye}</span> Portal
+                            <span aria-hidden="true">{Icons.Eye()}</span> Portal
                         </button>
                         <button type="button" onClick={() => onCopyPortal(quote)} aria-label="Copiar link do portal para o WhatsApp" title="Copiar link para o WhatsApp">
-                            <span aria-hidden="true">{Icons.Link}</span> Link
+                            <span aria-hidden="true">{Icons.Link()}</span> Link
                         </button>
                     </div>
                 </div>
@@ -1079,7 +1067,7 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap', marginTop: '24px', borderTop: '1px solid #E2E8F0', paddingTop: '16px' }}>
                         {canConvertQuoteToOrder(quote) && (
                             <button onClick={() => onApproveToOrder(quote)} style={styles.convertToOrderButton}>
-                                {Icons.Check}
+                                {Icons.Check()}
                                 {quote.status === 'Aprovado' ? 'Gerar Pedido' : 'Aprovar e Gerar Pedido'}
                             </button>
                         )}
@@ -1091,7 +1079,7 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                                 padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600',
                                 cursor: 'pointer'
                             }}>
-                                {Icons.Unlock}
+                                {Icons.Unlock()}
                                 Permitir Nova Edição
                             </button>
                         )}
@@ -1103,7 +1091,7 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                             padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600',
                             cursor: 'pointer'
                         }}>
-                            <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                            <Icons.Link />
                             Voltar para Orçamento
                         </button>
                         )}
@@ -1183,15 +1171,15 @@ const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEd
                     </dl>
                 </td>
                 <td role="cell" className="orders-card-art" data-attached={Boolean(quote.layout_path)}>
-                    {quote.layout_path ? <><span aria-hidden="true">{Icons.Image}</span>Arte anexada</> : 'Sem arte anexada'}
+                    {quote.layout_path ? <><span aria-hidden="true">{Icons.Image()}</span>Arte anexada</> : 'Sem arte anexada'}
                 </td>
                 <td role="cell" className="orders-card-actions quotes-card-actions">
                     <div>
-                        <button type="button" onClick={viewQuote}><span aria-hidden="true">{Icons.Eye}</span>Visualizar</button>
-                        {canConvertQuoteToOrder(quote) && <button type="button" className="quotes-card-convert" onClick={() => onApproveToOrder(quote)}><span aria-hidden="true">{Icons.Check}</span>{quote.status === 'Aprovado' ? 'Gerar pedido' : 'Aprovar'}</button>}
-                        {canEdit && <button type="button" disabled={editDisabled} onClick={() => onEdit(quote)}><span aria-hidden="true">{Icons.Edit}</span>Editar</button>}
-                        <button type="button" onClick={() => onPrint(quote)}><span aria-hidden="true">{Icons.Printer}</span>Imprimir</button>
-                        <button type="button" onClick={() => onExportJpg(quote)}><span aria-hidden="true">{Icons.Share}</span>Compartilhar</button>
+                        <button type="button" onClick={viewQuote}><span aria-hidden="true">{Icons.Eye()}</span>Visualizar</button>
+                        {canConvertQuoteToOrder(quote) && <button type="button" className="quotes-card-convert" onClick={() => onApproveToOrder(quote)}><span aria-hidden="true">{Icons.Check()}</span>{quote.status === 'Aprovado' ? 'Gerar pedido' : 'Aprovar'}</button>}
+                        {canEdit && <button type="button" disabled={editDisabled} onClick={() => onEdit(quote)}><span aria-hidden="true">{Icons.Edit()}</span>Editar</button>}
+                        <button type="button" onClick={() => onPrint(quote)}><span aria-hidden="true">{Icons.Printer()}</span>Imprimir</button>
+                        <button type="button" onClick={() => onExportJpg(quote)}><span aria-hidden="true">{Icons.Share()}</span>Compartilhar</button>
                     </div>
                 </td>
             </tr>
@@ -1208,7 +1196,7 @@ const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEd
             <td style={styles.td} onClick={(e) => e.stopPropagation()}>{selection}</td>
             <td style={{ ...styles.td, fontWeight: '600' }}>{quote.client_name}</td>
             <td style={styles.td}>{quote.tracking_code}</td>
-            <td style={styles.td}>{quote.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image} Anexado</span> : <span style={{color:'#94A3B8'}}>-</span>}</td>
+            <td style={styles.td}>{quote.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:'#94A3B8'}}>-</span>}</td>
             <td style={styles.td}><span onClick={(e) => { e.stopPropagation(); onStatusClick(quote); }} style={{ ...styles.statusBadge, ...getStatusStyle(quote.status), cursor: 'pointer' }}>{quote.status}</span></td>
             <td style={{...styles.td, fontWeight:'600', color:'#4B5563'}}>{formatDateSafe(quote.delivery_date)}</td>
             <td style={{...styles.td, fontWeight:'600'}}>{formatMoney(quote.total_price)}</td>
@@ -1221,13 +1209,13 @@ const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEd
                             style={styles.iconButtonApprove}
                             title={quote.status === 'Aprovado' ? 'Gerar Pedido' : 'Aprovar e Enviar p/ Pedidos'}
                         >
-                            {Icons.Check}
+                            {Icons.Check()}
                         </button>
                     )}
-                    <button onClick={viewQuote} aria-label="Ver Detalhes" style={styles.iconButton} title="Detalhes">{Icons.Eye}</button>
-                    {canEdit && <button onClick={() => onEdit(quote)} aria-label="Editar" style={styles.iconButton} title="Editar">{Icons.Edit}</button>}
-                    <button onClick={() => onPrint(quote)} aria-label="Imprimir" style={styles.iconButton} title="Imprimir Orçamento">{Icons.Printer}</button>
-                    <button onClick={() => onExportJpg(quote)} aria-label="Compartilhar imagem 1080 por 1350" style={styles.iconButton} title="Compartilhar com o cliente">{Icons.Share}</button>
+                    <button onClick={viewQuote} aria-label="Ver Detalhes" style={styles.iconButton} title="Detalhes">{Icons.Eye()}</button>
+                    {canEdit && <button onClick={() => onEdit(quote)} aria-label="Editar" style={styles.iconButton} title="Editar">{Icons.Edit()}</button>}
+                    <button onClick={() => onPrint(quote)} aria-label="Imprimir" style={styles.iconButton} title="Imprimir Orçamento">{Icons.Printer()}</button>
+                    <button onClick={() => onExportJpg(quote)} aria-label="Compartilhar imagem 1080 por 1350" style={styles.iconButton} title="Compartilhar com o cliente">{Icons.Share()}</button>
                 </div>
             </td>
         </tr>
@@ -1519,8 +1507,8 @@ const handleApproveToOrder = useCallback(async (quote) => {
             showCancelButton: true,
             reverseButtons: false, // Mantém a ordem: [Arte Pronta] [Precisa de Arte] [Cancelar]
             buttonsStyling: false, 
-            confirmButtonText: `<div style="display:flex; align-items:center; justify-content:center;"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 8px;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Arte Pronta</div>`,
-            denyButtonText: `<div style="display:flex; align-items:center; justify-content:center;"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 8px;"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"></path></svg> Precisa de Arte</div>`,
+            confirmButtonText: `<div style="display:flex; align-items:center; justify-content:center;"><span style="display:inline-flex;margin-right:8px">${alertIcon('check')}</span> Arte Pronta</div>`,
+            denyButtonText: `<div style="display:flex; align-items:center; justify-content:center;"><span style="display:inline-flex;margin-right:8px">${alertIcon('design')}</span> Precisa de Arte</div>`,
             cancelButtonText: `Cancelar`,
             customClass: {
                 popup: 'premium-swal-popup',
@@ -1636,23 +1624,10 @@ const handleApproveToOrder = useCallback(async (quote) => {
                 }
             `}</style>
 
-            <header className="orders-header" style={styles.header}>
-                <div>
-                    <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: '0 0 4px 0', letterSpacing: '-0.5px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span className={preview ? 'orders-header-icon' : undefined} style={{ backgroundColor: '#EFF6FF', color: '#2563EB', padding: '8px', borderRadius: '10px', display: 'flex', alignItems: 'center' }} aria-hidden="true">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
-                        </span>
-                        Painel de Orçamentos
-                    </h1>
-                    <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0, fontWeight: '500', marginLeft: '52px' }}>
-                        Criação e acompanhamento de propostas comerciais
-                    </p>
-                </div>
-                <div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
-                    {selectedQuoteIds.length > 0 && user?.role === 'admin' && (<button onClick={handleDeleteSelected} style={styles.deleteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Trash}</span> Excluir</button>)}
-                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn${preview ? ' orders-primary-button' : ''}`} style={styles.addButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus}</span> Novo Orçamento</button>
-                </div>
-            </header>
+            <PageHeader className="orders-header" title="Orçamentos" description="Criação e acompanhamento de propostas comerciais" icon={<Icons.Quote />} actions={<><div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
+                    {selectedQuoteIds.length > 0 && user?.role === 'admin' && (<button onClick={handleDeleteSelected} style={styles.deleteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Trash()}</span> Excluir</button>)}
+                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn${preview ? ' orders-primary-button' : ''}`} style={styles.addButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Orçamento</button>
+                </div></>} />
 
             <div className="orders-controls" style={styles.controlsContainer}>
                 <div ref={tabsRef} className="quotes-tabs" style={styles.tabsContainer}>
@@ -1662,11 +1637,11 @@ const handleApproveToOrder = useCallback(async (quote) => {
                 </div>
                 <div className="orders-filters" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <div style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
-                        <span style={{ color: '#94a3b8' }}>{Icons.Search}</span>
+                        <span style={{ color: '#94a3b8' }}>{Icons.Search()}</span>
                         <input aria-label="Buscar orçamentos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
                     </div>
                     <div className="quotes-status-filter" style={styles.selectBox}>
-                        <span style={{ color: '#94a3b8' }}>{Icons.Filter}</span>
+                        <span style={{ color: '#94a3b8' }}>{Icons.Filter()}</span>
                         <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => { const status = e.target.value || null; setFilterStatus(status); if (status) setCurrentTab(status); }} style={styles.selectInput}><option value="">Todos os Status</option>{statusTabs.map(s => <option key={s} value={s}>{s}</option>)}</select>
                     </div>
                     {!isMobile && <div style={styles.dateBox}>
@@ -1675,7 +1650,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
                         <span style={{ color: '#94a3b8' }}>-</span>
                         <input aria-label="Data final" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={(e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
                     </div>}
-                    {(filterStatus || searchTerm || (!isMobile && (startDate || endDate))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close}</span> Limpar</button>)}
+                    {(filterStatus || searchTerm || (!isMobile && (startDate || endDate))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
                 </div>
             </div>
             
@@ -1697,7 +1672,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
 
 // --- Estilos Globais Refatorados ---
 const styles = {
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', gap: '16px', flexWrap: 'wrap' },
+
     addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' },
     deleteButton: { backgroundColor: '#fff', color: '#dc2626', border: '1px solid #fee2e2', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease' },
     clearFilterButton: { backgroundColor: '#fff', color: '#475569', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' },
@@ -1709,11 +1684,11 @@ const styles = {
     dateBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', maxWidth: '100%', overflowX: 'auto' },
     dateInput: { border: 'none', outline: 'none', fontSize: '0.85rem', color: '#334155', fontFamily: 'inherit', fontWeight: '500' },
     tabsContainer: { display: 'flex', gap: '32px' },
-    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid #2563eb', backgroundColor: 'transparent', color: '#2563eb', fontWeight: '700', cursor: 'pointer', fontSize:'0.95rem' },
-    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: '#64748b', cursor: 'pointer', fontSize:'0.95rem', fontWeight: '500' },
+    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid #2563eb', backgroundColor: 'transparent', color: '#2563eb', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
+    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: '#64748b', cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
     tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid #e2e8f0' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '860px' },
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: '700', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
     td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
     tr: { transition: 'background-color 120ms cubic-bezier(0.23, 1, 0.32, 1)' },
     trHover: { backgroundColor: '#F8FAFC' },

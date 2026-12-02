@@ -1,11 +1,7 @@
+import { formatMoney } from '../../utils/format.js';
 import React from 'react';
 import { Icons } from '../Icons';
 import { styles } from '../../utils/ClientPortalStyles';
-
-const formatMoney = (value) => new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-}).format(Number(value || 0));
 
 const getLineQuantity = (sizes) => Object.values(sizes || {}).reduce((total, qty) => total + (Number(qty) || 0), 0);
 

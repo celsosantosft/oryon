@@ -30,12 +30,6 @@
     right: max(12px, env(safe-area-inset-right, 0px)) !important;
 }
 
-.dashboard-preview-topbar {
-    height: calc(56px + env(safe-area-inset-top, 0px)) !important;
-    padding-top: env(safe-area-inset-top, 0px) !important;
-    padding-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px)) !important;
-}
-
 .dashboard-preview-nav {
     min-height: 0;
     overscroll-behavior-y: contain;

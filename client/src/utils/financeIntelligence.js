@@ -1,3 +1,4 @@
+import { formatMoney as formatBRL } from './format.js';
 export const INITIAL_DRE = {
     receitas: 0,
     despesas: 0,
@@ -25,10 +26,7 @@ export const DEFAULT_FINANCE_THEME = {
 
 export const MARKETING_KEYWORDS = ['marketing', 'markenting', 'trafego', 'tráfego', 'ads', 'anuncio', 'anúncio', 'google', 'meta', 'facebook', 'instagram'];
 
-export const formatMoney = (value) => new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-}).format(Number(value) || 0);
+export const formatMoney = formatBRL;
 
 export const formatCompactMoney = (value) => {
     const numericValue = Number(value) || 0;

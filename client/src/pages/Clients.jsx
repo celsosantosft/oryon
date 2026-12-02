@@ -1,19 +1,13 @@
+import { PageHeader } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal.jsx';
 
 // --- Ícones SVG ---
-const Icons = {
-    Plus: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/></svg>,
-    Trash: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>,
-    Edit: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>,
-    Search: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>,
-    User: <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></svg>,
-    MapPin: <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>,
-    Check: <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
-};
+
 
 const SEGMENTS = ['Corporativo / Empresas', 'Escolar / Faculdades', 'Igrejas / Eventos Religiosos', 'Interclasse / Esportivo', 'Pessoa Física / Varejo', 'Outros'];
 
@@ -264,23 +258,14 @@ const Clients = () => {
             `}</style>
 
             {/* CABEÇALHO */}
-            <div style={styles.header}>
-                <div style={{display:'flex', alignItems:'center', gap:'15px'}}>
-                    <div style={styles.iconBox}>{Icons.User}</div>
-                    <div>
-                        <h2 style={styles.title}>CRM de Clientes</h2>
-                        <p style={styles.subtitle}>Gerencie sua base de contatos e nichos</p>
-                    </div>
-                </div>
-                <button onClick={() => handleOpenModal()} className="premium-btn" style={styles.addButton}>
-                    <span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus}</span> Novo Cliente
-                </button>
-            </div>
+            <PageHeader title="Clientes" description="Gestão de contatos e segmentos" icon={<Icons.Client />} actions={<><button onClick={() => handleOpenModal()} className="premium-btn" style={styles.addButton}>
+                    <span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Novo Cliente
+                </button></>} />
 
             {/* BARRA DE PESQUISA E FILTROS */}
             <div style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
                 <div style={styles.searchBox}>
-                    <span style={{marginRight:'10px', color:'#94a3b8'}}>{Icons.Search}</span>
+                    <span style={{marginRight:'10px', color:'#94a3b8'}}>{Icons.Search()}</span>
                     <input className="premium-input" placeholder="Buscar por nome ou WhatsApp..." value={searchTerm} onChange={handleSearchChange} style={styles.searchInput} />
                 </div>
                 <div style={styles.filterBox}>
@@ -334,8 +319,8 @@ const Clients = () => {
                                         </td>
                                         <td style={{...styles.td, textAlign:'right'}}>
                                             <div style={{display:'flex', gap:'8px', justifyContent:'flex-end'}}>
-                                                <button onClick={() => handleOpenModal(c)} style={styles.iconButton} title="Editar">{Icons.Edit}</button>
-                                                <button onClick={() => handleDelete(c.id, c.name)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash}</button>
+                                                <button onClick={() => handleOpenModal(c)} style={styles.iconButton} title="Editar">{Icons.Edit()}</button>
+                                                <button onClick={() => handleDelete(c.id, c.name)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash()}</button>
                                             </div>
                                         </td>
                                     </tr>
@@ -389,7 +374,7 @@ const Clients = () => {
                             <div style={{ display: 'flex', width: '100%', border: '1px solid #cbd5e1', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#f8fafc' }}>
                                 <input className="premium-input" name="cep" value={formData.cep || ''} onChange={handleFormChange} style={{...styles.input, border: 'none', borderRadius: '0', flex: 1, backgroundColor: 'transparent'}} placeholder="00000-000" />
                                 <div style={{ display: 'flex', alignItems: 'center', padding: '0 12px', color: isCepLoading ? '#2563EB' : '#94A3B8' }}>
-                                    {isCepLoading ? '...' : Icons.MapPin}
+                                    {isCepLoading ? '...' : Icons.MapPin()}
                                 </div>
                             </div>
                         </div>
@@ -405,7 +390,7 @@ const Clients = () => {
                             Cancelar
                         </button>
                         <button type="submit" className="premium-btn-solid-green" style={{ flex: 'none', padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            {clientToEdit ? Icons.Edit : Icons.Check}
+                            {clientToEdit ? Icons.Edit() : Icons.Check()}
                             {clientToEdit ? 'Salvar Alterações' : 'Cadastrar Cliente'}
                         </button>
                     </div>
@@ -417,11 +402,11 @@ const Clients = () => {
 
 // --- ESTILOS GLOBAIS ---
 const styles = {
-    mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '1400px', margin: '0 auto', paddingBottom: '40px' },
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', gap: '16px', flexWrap: 'wrap' },
-    title: { color: '#0f172a', fontSize: '1.75rem', fontWeight: '800', margin: '0 0 4px 0', letterSpacing: '-0.02em' },
-    subtitle: { margin: 0, color: '#64748b', fontSize: '0.9rem', fontWeight: '500' },
-    iconBox: { padding: '12px', background: '#EFF6FF', borderRadius: '10px', color: '#2563EB', display: 'flex' },
+    mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '40px' },
+
+
+
+
     searchBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 350px)' },
     searchInput: { border: 'none', outline: 'none', width: '100%', fontSize: '0.95rem', color: '#334155', backgroundColor: 'transparent' },
     filterBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', minWidth: '220px', maxWidth: '100%' },
@@ -429,7 +414,7 @@ const styles = {
     addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.95rem' },
     tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid #e2e8f0' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '760px' },
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: '700', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
     td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
     tr: { transition: 'background-color 0.15s ease' },
     trHover: { backgroundColor: '#F8FAFC' }, 
@@ -437,7 +422,7 @@ const styles = {
     iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '6px', color: '#64748b', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center' },
     
     // Form adjustments
-    sectionTitle: { margin: '10px 0 0 0', fontSize: '0.85rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '6px' },
+    sectionTitle: { margin: '10px 0 0 0', fontSize: '16px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '6px' },
     formGroup: { display: 'flex', flexDirection: 'column' },
     label: { marginBottom: '4px', fontWeight: '700', fontSize: '0.8rem', color: '#334155' },
     input: { width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: '#f8fafc', color: '#0f172a', boxSizing: 'border-box' },
