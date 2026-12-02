@@ -1,11 +1,13 @@
 .my-plan { max-width: 56rem; }
 .my-plan-card { padding: 24px; }
 .my-plan-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
-.my-plan-card h2 { margin: 0 0 8px; font-size: 1rem; }
-.my-plan-card h2 + strong { font-size: 1.5rem; }
-.my-plan-price { color: var(--oryon-primary); font-size: 1.75rem; font-weight: 700; margin: 16px 0; }
-.my-plan-price small { font-size: 1rem; }
-.my-plan-billing { border-top: 1px solid var(--oryon-border); padding-top: 16px; }
+.my-plan-summary, .my-plan-billing { border-top: 1px solid var(--oryon-border); margin-top: 16px; padding-top: 16px; }
+.my-plan-summary { justify-content: flex-start; gap: 16px 48px; }
+.my-plan-summary > div { display: grid; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.my-plan-summary span, .my-plan-billing p { color: var(--oryon-muted); font-size: .875rem; }
+.my-plan-summary strong { font-size: 1.25rem; }
+.my-plan-price { color: var(--oryon-accent); }
+.my-plan-price small { color: var(--oryon-muted); font-size: .875rem; }
 .my-plan-billing p { margin: 6px 0 0; }
 @media (max-width: 767px) {
     .my-plan-card { padding: 16px; }

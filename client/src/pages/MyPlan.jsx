@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, EmptyState, Modal, PageHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
+import { Button, Card, EmptyState, Modal, PageHeader, SectionHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
+import '../styles/oryon-tokens.css';
 import { dateLabel, elapsedDays, money, today, billingCycle, invoicePeriodLabel } from '../utils/platformDomain';
 import './MyPlan.css';
 
@@ -45,29 +46,36 @@ export default function MyPlan() {
         }
     }
 
-    return <div className="my-plan">
-        <PageHeader title="Meu plano" />
+    return <div className="ds-page my-plan">
+        <PageHeader title="Meu plano" description="Consulte sua assinatura e acompanhe as cobranças da empresa." />
         {error ? <EmptyState title="Não foi possível consultar a assinatura" action={
             <Button onClick={() => { setError(false); setRetry(value => value + 1); }}>Tentar novamente</Button>
         } /> : !data ? <Skeleton label="Carregando assinatura" /> : !subscription ?
             <EmptyState title="Assinatura ainda não configurada" description="A mensalidade será exibida aqui quando estiver disponível." /> :
+            <>
             <Card as="section" className="my-plan-card">
-                <div className="my-plan-row">
-                    <div><h2>Seu plano</h2><strong>{subscription.plan_name || 'Plano ainda não definido'}</strong></div>
+                <SectionHeader title="Assinatura" actions={
                     <StatusBadge tone={overdue ? 'danger' : status === 'Em dia' ? 'success' : 'neutral'}>{status}</StatusBadge>
+                } />
+                <div className="my-plan-row my-plan-summary">
+                    <div><span>Plano contratado</span><strong>{subscription.plan_name || 'Plano ainda não definido'}</strong></div>
+                    <div><span>Cobrança {billingCycle(subscription.billing_cycle).label.toLowerCase()}</span><strong className="my-plan-price">{money(subscription.monthly_cents)} <small>{billingCycle(subscription.billing_cycle).suffix}</small></strong></div>
                 </div>
-                <p className="my-plan-price">{money(subscription.monthly_cents)}<small>{billingCycle(subscription.billing_cycle).suffix}</small></p>
-                <p>Cobrança {billingCycle(subscription.billing_cycle).label.toLowerCase()}{invoice && ` · Período ${invoicePeriodLabel(invoice)}`}</p>
+            </Card>
+            <Card as="section" className="my-plan-card">
+                <SectionHeader title="Cobrança" />
                 <div className="my-plan-row my-plan-billing">
                     <div>
                         <strong>{invoice ? `Vencimento · ${dateLabel(invoice.due_date)}` : 'Nenhuma cobrança em aberto'}</strong>
                         {invoice && <p>{overdue ? `Vencida há ${elapsedDays(invoice.due_date, currentDay)} dia(s)`
                             : daysLeft === 0 ? 'Vence hoje' : daysLeft === 1 ? 'Falta 1 dia para vencer' : `Faltam ${daysLeft} dias para vencer`}</p>}
                         {invoice && !pixKey && <p>A chave Pix ainda não foi disponibilizada.</p>}
+                        {invoice && <p>Período {invoicePeriodLabel(invoice)} · {money(invoice.amount_cents)}</p>}
                     </div>
                     {invoice && pixKey && <Button onClick={() => { setFeedback(''); setPaying(true); }}>Pagar assinatura</Button>}
                 </div>
-            </Card>}
+            </Card>
+            </>}
         {invoice && pixKey && <Modal isOpen={paying} title="Pagar assinatura via Pix" manageFocus onClose={() => setPaying(false)}>
             <p>Valor da cobrança <strong>{money(invoice.amount_cents)}</strong></p>
             <p>Vencimento {dateLabel(invoice.due_date)}</p>

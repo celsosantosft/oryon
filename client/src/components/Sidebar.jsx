@@ -42,20 +42,22 @@ const SidebarLink = ({ to, icon, label, onLinkClick, isBackLink = false, preview
 // --- 2. COMPONENTE DE BOTÃO DE AÇÃO (Para o Portal) ---
 const SidebarActionBtn = ({ icon, label, onClick, preview, to }) => {
     const [isHovered, setIsHovered] = useState(false);
+    const { pathname } = useLocation();
+    const isActive = Boolean(to && pathname === to);
 
     const style = {
         display: 'flex', alignItems: 'center', padding: '12px 16px', textDecoration: 'none', 
         width: '100%', borderRadius: '6px', marginBottom: '2px', whiteSpace: 'nowrap', 
         cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '0.9rem', transition: 'all 0.2s ease-in-out',
-        backgroundColor: isHovered ? 'rgba(56, 189, 248, 0.1)' : 'transparent', // Um azulzinho mais claro no hover
-        color: isHovered ? '#38bdf8' : '#94a3b8',
-        transform: isHovered ? 'translateX(4px)' : 'translateX(0)',
-        fontWeight: '600', border: '1px dashed #334155', textAlign: 'left', outline: 'none'
+        backgroundColor: isActive ? 'var(--brand-nav-active, var(--brand-primary, #2563eb))' : isHovered ? 'rgba(56, 189, 248, 0.1)' : 'transparent',
+        color: isActive ? 'var(--oryon-primary-text, #fff)' : isHovered ? '#38bdf8' : 'var(--brand-sidebar-muted, #94a3b8)',
+        transform: isHovered && !isActive ? 'translateX(4px)' : 'translateX(0)',
+        fontWeight: '600', border: isActive ? '1px solid transparent' : '1px dashed #334155', textAlign: 'left'
     };
 
     const Control = to ? Link : 'button';
     return (
-        <Control to={to} style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
+        <Control to={to} aria-current={isActive ? 'page' : undefined} style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
             onMouseEnter={preview ? undefined : () => setIsHovered(true)} onMouseLeave={preview ? undefined : () => setIsHovered(false)} onClick={onClick}>
             <span style={{ marginRight: '12px', display: 'flex', alignItems: 'center', opacity: isHovered ? 1 : 0.8 }}>{icon}</span><span>{label}</span>
         </Control>
