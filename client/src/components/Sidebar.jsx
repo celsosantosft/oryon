@@ -144,7 +144,8 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
         { to: "/whatsapp", icon: Icons.Whatsapp, label: "WhatsApp", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
         { to: "/finance/dashboard", icon: Icons.Finance, label: "Financeiro", roles: ['admin'] },
         { to: "/users", icon: Icons.Users, label: "Gestão de Usuários", roles: ['admin'] },
-        { action: handleOpenPortal, icon: Icons.PortalLink, label: "Acessar Portal do Cliente", roles: ['admin', 'gerente_vendas', 'gerente_operacoes', 'designer'] }
+        { to: "/meu-plano", icon: Icons.Finance, label: "Meu plano", roles: ['admin'], separated: true },
+        { action: handleOpenPortal, icon: Icons.PortalLink, label: "Acessar Portal do Cliente", roles: ['gerente_vendas', 'gerente_operacoes', 'designer'] }
     ];
 
     const financeConfig = [
@@ -187,7 +188,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
                     {activeMenu.map((item, index) => {
                         if (item.roles.includes(userRole)) {
                             return (
-                                <li key={index} style={styles.menuItem}>
+                                <li key={index} style={item.separated ? { ...styles.menuItem, marginTop: '24px' } : styles.menuItem}>
                                     {item.to ? (
                                         <SidebarLink to={item.to} preview={preview} icon={item.icon}
                                             label={item.label} onLinkClick={handleLinkClick} />
@@ -211,9 +212,6 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             </nav>
 
             <div style={styles.footer}>
-                {!isFinanceModule && userRole === 'admin' && (
-                    <SidebarLink to="/meu-plano" icon={Icons.Finance} label="Meu plano" onLinkClick={handleLinkClick} preview={preview} />
-                )}
                 <button onClick={logout} style={styles.logoutButton} className={preview ? 'dashboard-preview-nav-item' : undefined}>
                     <span style={styles.icon}>{Icons.Logout}</span>Sair
                 </button>
