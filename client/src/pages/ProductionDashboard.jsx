@@ -1,8 +1,11 @@
+import { pluralize } from '../utils/format';
+import { PageHeader, KpiCard } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import Swal from 'sweetalert2'; 
+import Swal from '../utils/swal.jsx';
 
 // --- 1. CONFIGURAÇÃO VISUAL ---
 const THEME = {
@@ -34,13 +37,7 @@ const STATUS_CONFIG = [
 ];
 
 // --- 2. ÍCONES ---
-const Icons = {
-    Box: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>,
-    Alert: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>,
-    Check: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>,
-    Activity: () => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>,
-    Calendar: () => <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-};
+
 
 // --- FUNÇÕES DE DATA ---
 const parseDateSafe = (dateString) => {
@@ -77,33 +74,7 @@ const formatDateSimple = (dateObj) => {
 
 // --- 3. COMPONENTES VISUAIS ---
 
-const KPICard = ({ title, value, icon, color, subtext, onClick }) => {
-    const [hover, setHover] = useState(false);
-    return (
-        <div 
-            onClick={onClick} 
-            onMouseEnter={() => setHover(true)}
-            onMouseLeave={() => setHover(false)}
-            style={{
-                backgroundColor: THEME.colors.card,
-                padding: '20px',
-                borderRadius: '8px',
-                border: hover ? `1px solid ${color}` : `1px solid ${THEME.colors.border}`,
-                boxShadow: hover ? `0 4px 12px -2px ${color}22` : '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-                transform: hover ? 'translateY(-1px)' : 'translateY(0)',
-                transition: 'all 0.2s ease-out',
-                cursor: onClick ? 'pointer' : 'default' 
-            }}
-        >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                <span style={{ color: THEME.colors.text.secondary, fontSize: '0.7rem', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{title}</span>
-                <div style={{ color: color, opacity: 0.9 }}>{icon}</div>
-            </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: '700', color: THEME.colors.text.primary, letterSpacing: '-0.02em', lineHeight: 1 }}>{value}</div>
-            {subtext && <div style={{ fontSize: '0.7rem', color: THEME.colors.text.secondary, marginTop: '6px' }}>{subtext}</div>}
-        </div>
-    );
-};
+
 
 const ProductionCircle = ({ title, count, color }) => {
     const [hover, setHover] = useState(false);
@@ -232,7 +203,7 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
             <div style={{ visibility: isDragging ? 'hidden' : 'visible', opacity: isDragging ? 0 : 1, transition: 'opacity 0.15s ease', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                     <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#94A3B8' }}>{order.tracking_code}</span>
-                    <h4 style={{ margin: 0, fontSize: '0.85rem', color: '#0F172A', fontWeight: '700', lineHeight: '1.2' }}>{order.client}</h4>
+                    <h4 style={{ margin: 0, fontSize: '14px', color: '#0F172A', fontWeight: 600, lineHeight: '1.2' }}>{order.client}</h4>
                     <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748B', lineHeight: '1.2' }}>{order.items}</p>
                 </div>
                 
@@ -279,7 +250,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
         >
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
-                <h4 style={{ fontSize: '0.85rem', fontWeight: '700', color: THEME.colors.text.primary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.02em' }}>{stage.label}</h4>
+                <h4 style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
                 <span style={{ backgroundColor: isEmpty ? '#e2e8f0' : 'white', color: THEME.colors.text.secondary, borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>{count}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '8px', alignContent: 'start', flex: 1 }}>
@@ -313,8 +284,8 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 999 }} onClick={onClose}>
             <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }} onClick={e => e.stopPropagation()}>
                 <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '20px', borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '12px'}}>
-                    <div><span style={{fontSize:'0.8rem', color: THEME.colors.text.disabled, fontWeight:'700'}}>ORDEM #{order.id}</span><h2 style={{margin: '4px 0 0 0', fontSize: '1.5rem', color: THEME.colors.text.primary}}>{order.client}</h2></div>
-                    <button onClick={onClose} style={{background:'none', border:'none', fontSize:'24px', color: THEME.colors.text.secondary, cursor:'pointer'}}>&times;</button>
+                    <div><span style={{fontSize:'0.8rem', color: THEME.colors.text.disabled, fontWeight:'700'}}>ORDEM #{order.id}</span><h2 style={{margin: '4px 0 0 0', fontSize: '16px', color: THEME.colors.text.primary}}>{order.client}</h2></div>
+                    <button onClick={onClose} style={{background:'none', border:'none', fontSize:'24px', color: THEME.colors.text.secondary, cursor:'pointer'}} aria-label="Fechar detalhes"><Icons.Close /></button>
                 </div>
                 <div style={{display:'grid', gap:'16px'}}>
                     <div><strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary}}>ITENS</strong><span style={{fontSize:'1.1rem', color: THEME.colors.text.primary}}>{order.items}</span></div>
@@ -527,46 +498,19 @@ const ProductionDashboard = () => {
     return (
         <div style={{ fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', color: THEME.colors.text.primary, paddingBottom: '40px' }}>
             
-            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                <div>
-                    <h1 style={{ 
-                        fontSize: '1.5rem',      
-                        fontWeight: '700',       
-                        color: '#0f172a',        
-                        margin: '0 0 4px 0', 
-                        letterSpacing: '-0.5px',
-                        display: 'flex', 
-                        alignItems: 'center', 
-                        gap: '10px'
-                    }}>
-                        <span style={{ color: '#2563EB', display: 'flex', alignItems: 'center' }}>
-                            <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" /></svg>
-                        </span>
-                        Gerenciamento de Produção
-                    </h1>
-                    <p style={{ 
-                        fontSize: '0.875rem',    
-                        color: '#64748b',        
-                        margin: 0,
-                        fontWeight: '400',
-                        marginLeft: '38px' 
-                    }}>
-                        Controle de fluxo operacional
-                    </p>
-                </div>
-            </header>
+            <PageHeader title="Produção" description="Controle de fluxo operacional" icon={<Icons.Kanban />}  />
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '32px' }}>
-                <KPICard title="Em Produção" value={`${totalPieces} Peças`} icon={<Icons.Box />} color="#F59E0B" subtext="No chão de fábrica" />
-                <KPICard title="Atrasados" value={`${totalLate} Pedidos`} icon={<Icons.Alert />} color="#DC2626" subtext="Requer prioridade" />
-                <KPICard title="Prontos" value={`${totalReady} Pedidos`} icon={<Icons.Check />} color="#10B981" subtext="Aguardando entrega" />
+            <div className="ds-kpi-grid" >
+                <KpiCard label="Em Produção" value={pluralize(totalPieces, 'Peça')} icon={<Icons.Box />}  detail="No chão de fábrica" />
+                <KpiCard label="Atrasados" value={pluralize(totalLate, 'Pedido')} icon={<Icons.Alert />}  detail="Requer prioridade" />
+                <KpiCard label="Prontos" value={pluralize(totalReady, 'Pedido')} icon={<Icons.Check />}  detail="Aguardando entrega" />
                 
-                <KPICard 
-                    title="Eficiência" 
+                <KpiCard
+                    label="Eficiência"
                     value={`${efficiencyRate}%`} 
                     icon={<Icons.Activity />} 
-                    color="#7C3AED" 
-                    subtext="Ver Objetivos (Clique aqui)" 
+
+                    detail="Ver Objetivos (Clique aqui)"
                     onClick={() => navigate('/finance/goals')}
                 />
             </div>

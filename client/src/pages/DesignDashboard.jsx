@@ -1,7 +1,9 @@
+import { PageHeader } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
-import Swal from 'sweetalert2'; 
+import Swal from '../utils/swal.jsx';
 import Modal from '../components/Modal';
 
 // --- CONFIGURAÇÃO VISUAL PREMIUM SaaS ---
@@ -30,20 +32,7 @@ const STATUS_CONFIG = [
     { id: 'Arte Aprovada/Liberada', label: 'Aprovadas', color: '#10B981' }
 ];
 
-const Icons = {
-    Pen: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>,
-    Plus: () => <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>,
-    Archive: () => <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>,
-    Link: () => <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" /></svg>,
-    Check: () => <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>,
-    Dollar: () => <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
-    Info: () => <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
-    Eye: () => <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>,
-    Trash: () => <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>,
-    Edit: () => <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>,
-    User: () => <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>,
-    Bell: () => <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
-};
+
 
 const formatDateSimple = (dateString) => {
     if (!dateString) return '';
@@ -286,7 +275,7 @@ const OrderCard = ({
                         </span>
                     </div>
 
-                    <h4 style={{ margin: 0, fontSize: '0.9rem', color: THEME.colors.text.primary, fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={order.client_name}>
+                    <h4 style={{ margin: 0, fontSize: '14px', color: THEME.colors.text.primary, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={order.client_name}>
                         {order.client_name}
                     </h4>
                     
@@ -361,7 +350,7 @@ const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, o
         >
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px', paddingLeft: '4px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
-                <h4 style={{ fontSize: '0.8rem', fontWeight: '700', color: THEME.colors.text.primary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
+                <h4 style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
                 <span style={{ backgroundColor: 'white', color: THEME.colors.text.secondary, borderRadius: '9999px', padding: '2px 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: THEME.shadows.sm }}>{stageOrders.length}</span>
             </div>
             
@@ -459,7 +448,7 @@ const DesignDashboard = () => {
 
                 if (newlyArrived.length > 0) {
                     Swal.fire({
-                        title: '🔔 Nova Arte na Fila!',
+                        title: 'Nova arte na fila!',
                         text: newlyArrived.length === 1 ? `Cliente: ${newlyArrived[0].client_name}` : `${newlyArrived.length} novas artes aguardando criação.`,
                         icon: 'info', toast: true, position: 'top-end', showConfirmButton: false, timer: 5000, background: '#EFF6FF', color: '#1D4ED8', iconColor: '#2563EB',
                     });
@@ -755,20 +744,7 @@ const DesignDashboard = () => {
     return (
         <div style={{ fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
             
-            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
-                <div>
-                    <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: '0 0 6px 0', letterSpacing: '-0.5px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span style={{ backgroundColor: THEME.colors.brand.light, color: THEME.colors.brand.primary, padding: '8px', borderRadius: '10px', display: 'flex', alignItems: 'center' }}>
-                            <Icons.Pen />
-                        </span> 
-                        Painel de Criação (Design)
-                    </h1>
-                    <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0, fontWeight: '500', marginLeft: '52px' }}>
-                        Gestão de layouts, prioridades e aprovações
-                    </p>
-                </div>
-                
-                <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+            <PageHeader title="Criação" description="Gestão de layouts, prioridades e aprovações" icon={<Icons.Design />} actions={<><div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
                     
                     <div ref={notifRef} style={{ position: 'relative' }}>
                         <button 
@@ -832,8 +808,7 @@ const DesignDashboard = () => {
                             <Icons.Plus /> Nova Solicitação
                         </button>
                     )}
-                </div>
-            </header>
+                </div></>} />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: `1px solid ${THEME.colors.border}` }}>
                 <div style={{ display: 'flex', gap: '32px', paddingBottom: '10px' }}>
@@ -1010,8 +985,8 @@ const styles = {
     iconButton: { backgroundColor: 'transparent', border: 'none', color: '#64748B', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', transition: 'color 0.2s', borderRadius: '4px' },
     actionBtn: { width: '100%', padding: '8px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: '700', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'opacity 0.2s' },
     tabsContainer: { display: 'flex', gap: '24px', marginBottom: '24px', borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '10px' },
-    tabActive: { padding: '8px 0', border: 'none', borderBottom: `2px solid ${THEME.colors.brand.primary}`, backgroundColor: 'transparent', color: THEME.colors.brand.primary, fontWeight: '700', cursor: 'pointer', fontSize:'0.95rem' },
-    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: THEME.colors.text.disabled, fontWeight: '500', cursor: 'pointer', fontSize:'0.95rem' }
+    tabActive: { padding: '8px 0', border: 'none', borderBottom: `2px solid ${THEME.colors.brand.primary}`, backgroundColor: 'transparent', color: THEME.colors.brand.primary, fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
+    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: THEME.colors.text.disabled, fontWeight: 500, cursor: 'pointer', fontSize:'14px' }
 };
 
 export default DesignDashboard;

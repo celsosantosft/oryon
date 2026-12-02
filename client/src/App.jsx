@@ -16,6 +16,7 @@ const Products = lazy(() => import('./pages/Products'));
 const Clients = lazy(() => import('./pages/Clients'));
 const ProductionDashboard = lazy(() => import('./pages/ProductionDashboard'));
 const DesignDashboard = lazy(() => import('./pages/DesignDashboard'));
+const DesignSystem = lazy(() => import('./pages/DesignSystem'));
 const CutterDashboard = lazy(() => import('./pages/CutterDashboard'));
 const Goals = lazy(() => import('./pages/Goals'));
 const FinanceDashboard = lazy(() => import('./pages/FinanceDashboard'));
@@ -23,6 +24,7 @@ const FinanceTransactions = lazy(() => import('./pages/FinanceTransactions'));
 const FinanceExpenseReport = lazy(() => import('./pages/FinanceExpenseReport'));
 const FinanceSettings = lazy(() => import('./pages/FinanceSettings'));
 const FinanceMarketing = lazy(() => import('./pages/FinanceMarketing'));
+const FinancePageLayout = lazy(() => import('./components/FinancePageLayout'));
 const WhatsappDashboard = lazy(() => import('./pages/WhatsappDashboard'));
 const ClientPortal = lazy(() => import('./pages/ClientPortal'));
 const PortalHome = lazy(() => import('./pages/PortalHome'));
@@ -109,6 +111,7 @@ function App() {
                                 <Route path="/products" element={<Products />} /> 
                                 <Route path="/clients" element={<Clients />} />
                                 <Route path="/design" element={<DesignDashboard />} />
+                                <Route path="/design-system" element={<DesignSystem />} />
                                 <Route path="/production" element={<ProductionDashboard />} />
                                 <Route path="/corte" element={
                                     <CutterRoute>
@@ -126,6 +129,16 @@ function App() {
                                 <Route path="/finance/expenses" element={<FinanceExpenseReport />} />
                                 <Route path="/finance/settings" element={<FinanceSettings />} />
                                 <Route path="/finance/marketing" element={<FinanceMarketing />} />
+
+                                <Route path="/finance/preview" element={<FinancePageLayout />}>
+                                    <Route index element={<Navigate to="dashboard" replace />} />
+                                    <Route path="dashboard" element={<FinanceDashboard />} />
+                                    <Route path="transactions" element={<FinanceTransactions />} />
+                                    <Route path="expenses" element={<FinanceExpenseReport />} />
+                                    <Route path="settings" element={<FinanceSettings />} />
+                                    <Route path="marketing" element={<FinanceMarketing />} />
+                                    <Route path="goals" element={<Goals />} />
+                                </Route>
                                 
                                 <Route path="/goals" element={<Navigate to="/finance/goals" replace />} />
                                 <Route path="/finance/goals" element={<Goals />} />

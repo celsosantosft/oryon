@@ -1,3 +1,4 @@
+import { formatMoney } from '../utils/format.js';
 import { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { purchasePresentation, formatMetaDate } from '../utils/metaDashboard';
@@ -59,7 +60,7 @@ export default function MetaPurchasesPanel({ apiBaseUrl, authConfig, expanded = 
                     <thead className="sticky top-0 bg-slate-50 text-xs uppercase text-slate-500"><tr><th scope="col" className="px-5 py-3">Pedido / cliente</th><th scope="col" className="px-5 py-3">Valor do pedido</th><th scope="col" className="px-5 py-3">Situação</th><th scope="col" className="px-5 py-3">Atualização</th></tr></thead>
                     <tbody className="divide-y divide-slate-100">{visible.map(item => {
                         const presentation = purchasePresentation(item);
-                        return <tr key={item.order_id} className="align-top hover:bg-slate-50"><td className="px-5 py-4"><strong className="block font-semibold text-slate-900">{item.tracking_code || `Pedido ${item.order_id}`}</strong><span className="mt-1 block text-slate-500">{item.client_name || 'Cliente não informado'}</span></td><td className="whitespace-nowrap px-5 py-4 text-slate-800">{Number(item.purchase_value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td><td className="px-5 py-4"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ${tones[presentation.tone]}`}>{presentation.label}</span><p className="mt-2 max-w-sm text-xs leading-5 text-slate-500">{presentation.detail}</p></td><td className="whitespace-nowrap px-5 py-4 text-xs text-slate-500">{formatMetaDate(item.updated_at)}</td></tr>;
+                        return <tr key={item.order_id} className="align-top hover:bg-slate-50"><td className="px-5 py-4"><strong className="block font-semibold text-slate-900">{item.tracking_code || `Pedido ${item.order_id}`}</strong><span className="mt-1 block text-slate-500">{item.client_name || 'Cliente não informado'}</span></td><td className="whitespace-nowrap px-5 py-4 text-slate-800">{formatMoney(item.purchase_value)}</td><td className="px-5 py-4"><span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ${tones[presentation.tone]}`}>{presentation.label}</span><p className="mt-2 max-w-sm text-xs leading-5 text-slate-500">{presentation.detail}</p></td><td className="whitespace-nowrap px-5 py-4 text-xs text-slate-500">{formatMetaDate(item.updated_at)}</td></tr>;
                     })}</tbody>
                 </table> : !error && <p className="p-10 text-center text-sm text-slate-500">{data?.recent?.length ? 'Nenhuma compra corresponde ao filtro.' : 'Nenhuma nova compra registrada para envio.'}</p>}
             </div>
@@ -84,7 +85,7 @@ export default function MetaPurchasesPanel({ apiBaseUrl, authConfig, expanded = 
                     <thead><tr><th className="p-2">Pedido</th><th className="p-2">Valor</th><th className="p-2">Envio</th></tr></thead>
                     <tbody>{data.recent.map(item => <tr key={item.order_id} className="border-t border-slate-100">
                         <td className="p-2">{item.order_id}</td>
-                        <td className="p-2">{Number(item.purchase_value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                        <td className="p-2">{formatMoney(item.purchase_value)}</td>
                         <td className="p-2">{LABELS[item.status] || item.status}{item.last_error && <span className="block text-xs text-amber-800">{item.last_error === 'missing_customer_phone_or_email' ? 'Cadastre telefone ou e-mail válido no cliente.' : item.last_error === 'invalid_purchase_value' ? 'Confira o valor do pedido.' : item.status === 'expired' ? 'O prazo de envio expirou. Confira a integração.' : 'O envio ainda não foi confirmado. Confira a integração.'}</span>}</td>
                     </tr>)}</tbody>
                 </table>

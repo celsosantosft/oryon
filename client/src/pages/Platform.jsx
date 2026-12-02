@@ -1,11 +1,13 @@
 import React, { useCallback, useState } from 'react';
 import { appConfig } from '../config/appConfig';
-import { Button, Card, PageHeader, SectionHeader, MetricCard, FormField, Input, Select, StatusBadge, EmptyState } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
+import { formatMoney, pluralize } from '../utils/format.js';
+import { Button, Card, PageContainer, PageHeader, SectionHeader, MetricCard, FormField, Input, Select, StatusBadge, EmptyState } from '../components/oryon/ui';
 import '../styles/oryon-tokens.css';
 import './Platform.css';
 
 const blank = { slug: '', hostname: '', brandName: '', legalName: '', systemName: '', companyDocument: '', companyAddress: '', companyPhone: '', supportEmail: '', primaryColor: '#1d4ed8', theme: 'default', monthly_cents: 0, due_day: 10 };
-const money = cents => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const money = cents => formatMoney(cents / 100);
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
 
 export default function Platform() {
@@ -51,8 +53,8 @@ export default function Platform() {
         <FormField label="E-mail do administrador"><Input required type="email" maxLength={200} autoComplete="off" value={admin.email} onChange={e => setAdmin({ ...admin, email: e.target.value })} /></FormField>
         <FormField label="Senha inicial (12 a 72 caracteres)"><Input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={admin.password} onChange={e => setAdmin({ ...admin, password: e.target.value })} /></FormField>
     </>;
-    return <main className="platform-page">
-        <PageHeader title="Painel do desenvolvedor" description="Empresas, identidade visual e mensalidades do Oryon." actions={token && <><Button variant="outline" onClick={() => setChangingPassword(true)}>Alterar senha</Button><Button variant="outline" onClick={() => { setToken(''); setForm(null); setAdmin({ name: '', email: '', password: '' }); setPasswordForm({ currentPassword: '', newPassword: '', confirmation: '' }); setCompanies([]); setInvoices([]); }}>Sair do painel</Button></>} />
+    return <PageContainer as="main" className="platform-page">
+        <PageHeader icon={<Icons.Settings />} title="Painel do desenvolvedor" description="Empresas, identidade visual e mensalidades do Oryon." actions={token && <><Button variant="outline" onClick={() => setChangingPassword(true)}>Alterar senha</Button><Button variant="outline" onClick={() => { setToken(''); setForm(null); setAdmin({ name: '', email: '', password: '' }); setPasswordForm({ currentPassword: '', newPassword: '', confirmation: '' }); setCompanies([]); setInvoices([]); }}>Sair do painel</Button></>} />
         {error && <div role="alert" className="platform-error">{error}</div>}
         {notice && <div role="status" className="platform-notice">{notice}</div>}
         {!token ? <Card as="form" className="platform-login" onSubmit={event => { event.preventDefault(); action(async () => {
@@ -86,9 +88,9 @@ export default function Platform() {
             </Card>}
             {!mustChangePassword && <>
             <div className="platform-metrics">
-                <MetricCard label="Empresas ativas" value={companies.filter(c => c.status === 'active' && c.provisioned).length} detail="Com ambiente criado" />
-                <MetricCard label="Mensalidade contratada" value={money(companies.filter(c => c.status === 'active' && c.provisioned && c.billing_configured).reduce((sum, c) => sum + c.monthly_cents, 0))} detail="Somente mensalidades configuradas; não representa recebimentos" />
-                <MetricCard label="Mensalidades vencidas" value={money(overdue.reduce((sum, i) => sum + i.amount_cents, 0))} detail={`${overdue.length} cobranças em aberto`} />
+                <MetricCard icon={<Icons.Users />} label="Empresas ativas" value={companies.filter(c => c.status === 'active' && c.provisioned).length} detail="Com ambiente criado" />
+                <MetricCard icon={<Icons.Dollar />} label="Mensalidade contratada" value={money(companies.filter(c => c.status === 'active' && c.provisioned && c.billing_configured).reduce((sum, c) => sum + c.monthly_cents, 0))} detail="Somente mensalidades configuradas; não representa recebimentos" />
+                <MetricCard icon={<Icons.Clock />} label="Mensalidades vencidas" value={money(overdue.reduce((sum, i) => sum + i.amount_cents, 0))} detail={`${pluralize(overdue.length, 'cobrança')} em aberto`} />
             </div>
             <Card>
                 <SectionHeader title="Empresas" actions={<Button disabled={busy} onClick={() => { setForm({ ...blank }); setEditing(null); setAdmin({ name: '', email: '', password: '' }); setError(''); }}>Nova empresa</Button>} />
@@ -146,5 +148,5 @@ export default function Platform() {
             </Card>
             </>}
         </>}
-    </main>;
+    </PageContainer>;
 }

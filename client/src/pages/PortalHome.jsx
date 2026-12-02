@@ -1,3 +1,5 @@
+import { PageHeader } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { trackingService } from '../services/trackingService';
@@ -5,9 +7,7 @@ import { appConfig, normalizeTrackingCode } from '../config/appConfig';
 import { buildPortalTarget, getPortalErrorContent } from '../utils/portalRequestState';
 import '../styles/PortalPreview.css';
 
-const Icons = {
-    Search: () => <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-};
+
 
 const parsePortalInput = (value) => {
     const rawValue = String(value || '').trim();
@@ -31,7 +31,7 @@ const parsePortalInput = (value) => {
 };
 
 const showSearchError = async (error) => {
-    const Swal = (await import('sweetalert2')).default;
+    const Swal = (await import('../utils/swal.jsx')).default;
     const content = getPortalErrorContent(error);
     return Swal.fire({
         title: content.title,
@@ -167,15 +167,15 @@ const PortalHome = ({ preview = false, modern = false }) => {
                         onError={(e) => { 
                             e.target.onerror = null; 
                             e.target.style.display = 'none'; 
-                            e.target.parentNode.innerHTML = `<span style="color:#2563EB; font-weight:900; font-size:2rem; letter-spacing:1px;">${appConfig.orderPrefix}</span>`;
-                            e.target.parentNode.style.backgroundColor = '#EFF6FF';
-                            e.target.parentNode.style.borderRadius = '50%';
+                            const logoContainer = e.target.parentNode;
+                            logoContainer.innerHTML = `<span style="color:#2563EB; font-weight:900; font-size:2rem; letter-spacing:1px;">${appConfig.orderPrefix}</span>`;
+                            logoContainer.style.backgroundColor = '#EFF6FF';
+                            logoContainer.style.borderRadius = '50%';
                         }}
                     />
                 </div>
                 
-                <h1 style={styles.title}>Portal do Cliente</h1>
-                <p style={styles.subtitle}>Digite o número do pedido ou cole o link recebido para acompanhar e enviar a lista de tamanhos.</p>
+                <PageHeader title="Portal do Cliente" description="Digite o número do pedido ou cole o link recebido para acompanhar e enviar a lista de tamanhos." icon={<Icons.ExternalLink />} />
 
                 <form onSubmit={handleSearch} style={styles.form}>
                     <div className="premium-input-wrapper">

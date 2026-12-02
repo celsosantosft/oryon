@@ -1,3 +1,5 @@
+import { pluralize } from '../utils/format.js';
+import { PageHeader, KpiCard } from '../components/oryon/ui';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import axios from 'axios';
 import { Icons } from '../components/Icons';
@@ -172,7 +174,7 @@ function OrderCard({ order, selected, onToggle, onOpen }) {
             <GradePills grade={order.grade} compact />
 
             <div className="cutter-order-footer mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                <span className="text-sm font-black text-slate-900">{order.totalPieces || gradeTotal(order.grade)} peças</span>
+                <span className="text-sm font-black text-slate-900">{pluralize(order.totalPieces || gradeTotal(order.grade), 'peça')}</span>
                 <span className="text-xs font-bold text-slate-500">Prazo {formatDate(order.delivery_date)}</span>
             </div>
         </article>
@@ -661,31 +663,13 @@ export default function CutterDashboard({ preview = false, modern = false }) {
 
     return (
         <main className={`${useModernCutting ? `cutter-preview ${previewTheme}` : ''} min-h-screen bg-slate-50 text-slate-900 ${cuttingPlan ? 'pb-44' : ''}`}>
-            <div className="cutter-workspace mx-auto max-w-6xl px-3 py-4 sm:px-6 lg:px-8">
-                <header className="cutter-header mb-4">
-                    <div className="cutter-header-kicker">
-                        <p className="cutter-accent-text text-xs font-black uppercase tracking-widest text-blue-700">Corte PCP</p>
-                        {preview && <span className="cutter-preview-badge">Ambiente de teste</span>}
-                    </div>
-                    <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">Fila real de corte</h1>
-                    <p className="mt-1 text-sm font-medium text-slate-600">
-                        Escolha a malha da mesa, confira a modelagem e conclua o pedido real cortado.
-                    </p>
-                </header>
+            <div className="cutter-workspace">
+                <PageHeader title="Corte PCP" description="Planejamento e acompanhamento da fila de corte" icon={<Icons.Cutter />} actions={<>{preview && <span className="cutter-preview-badge">Ambiente de teste</span>}</>} />
 
-                <section className="cutter-metrics mb-4 grid grid-cols-3 gap-2">
-                    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-                        <p className="text-[10px] font-black uppercase text-slate-400">Pedidos</p>
-                        <p className="text-xl font-black text-slate-950">{totalOrders}</p>
-                    </div>
-                    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-                        <p className="text-[10px] font-black uppercase text-slate-400">Peças</p>
-                        <p className="cutter-accent-text text-xl font-black text-blue-700">{totalPieces}</p>
-                    </div>
-                    <div className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-                        <p className="text-[10px] font-black uppercase text-slate-400">Atenção</p>
-                        <p className="text-xl font-black text-red-700">{urgentOrders}</p>
-                    </div>
+                <section className="ds-kpi-grid">
+                    <KpiCard label="Pedidos" value={totalOrders} icon={<Icons.Orders />} />
+                    <KpiCard label="Peças" value={totalPieces} icon={<Icons.Box />} />
+                    <KpiCard label="Atenção" value={urgentOrders} icon={<Icons.Alert />} />
                 </section>
 
                 {notice && (
@@ -748,7 +732,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                             <h2 className="text-2xl font-black text-slate-950">{activeFabric.label}</h2>
                                         </div>
                                         <span className="cutter-accent-soft rounded-md bg-blue-50 px-3 py-2 text-sm font-black text-blue-700">
-                                            {activeFabric.totalPieces} peças
+                                            {pluralize(activeFabric.totalPieces, 'peça')}
                                         </span>
                                     </div>
                                     <GradePills grade={activeFabric.gradeTotals} compact />
@@ -887,7 +871,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                             <div>
                                                 <h3 className="text-xl font-black text-slate-950">{group.label}</h3>
                                                 <p className="text-sm font-bold text-slate-500">
-                                                    {group.orderCount} pedido{group.orderCount === 1 ? '' : 's'} · {group.totalPieces} peças
+                                                    {group.orderCount} pedido{group.orderCount === 1 ? '' : 's'} · {pluralize(group.totalPieces, 'peça')}
                                                 </p>
                                             </div>
                                         </div>
@@ -921,7 +905,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                         <div>
                             <p className="cutter-accent-text text-xs font-black uppercase tracking-widest text-blue-700">Plano de enfesto</p>
                             <p className="text-sm font-bold text-slate-700">
-                                {selectedCuttingOrders.length} pedido{selectedCuttingOrders.length === 1 ? '' : 's'} · {cuttingPlan.totalPieces} peças · {cuttingPlan.spreads.length} enfesto{cuttingPlan.spreads.length === 1 ? '' : 's'}
+                                {selectedCuttingOrders.length} pedido{selectedCuttingOrders.length === 1 ? '' : 's'} · {pluralize(cuttingPlan.totalPieces, 'peça')} · {cuttingPlan.spreads.length} enfesto{cuttingPlan.spreads.length === 1 ? '' : 's'}
                             </p>
                             <GradePills grade={cuttingPlan.gradeTotals} compact />
                             {cuttingPlan.shortages.length > 0 && (

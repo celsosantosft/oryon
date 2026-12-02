@@ -1,8 +1,12 @@
+import { pluralize } from '../utils/format.js';
+import { formatMoney as formatBRL } from '../utils/format';
+import { PageHeader } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
-import Swal from 'sweetalert2'; 
+import Swal from '../utils/swal.jsx';
 import { useAuth } from '../context/AuthContext';
 import { appConfig } from '../config/appConfig';
 import Modal from '../components/Modal';
@@ -12,24 +16,7 @@ import { normalizeGradeSize, sortGradeItems } from '../utils/cuttingGrouping';
 // ============================================================================
 // --- ÍCONES ---
 // ============================================================================
-const Icons = {
-    Plus: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/></svg>,
-    Trash: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>,
-    Edit: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>,
-    Eye: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>,
-    Close: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>,
-    Check: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>,
-    Search: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>,
-    Image: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>,
-    Printer: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>,
-    Filter: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>,
-    User: <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" /></svg>,
-    Download: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>,
-    Share: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 16V3m0 0L7 8m5-5l5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" /></svg>,
-    Return: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h11a4 4 0 010 8H7m-4-8l4-4m-4 4l4 4" /></svg>,
-    Unlock: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M8 11V7a4 4 0 118 0v2M5 11h14v10H5z" /></svg>,
-    Link: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M10 13a5 5 0 007.07 0l2-2a5 5 0 00-7.07-7.07l-1.15 1.15M14 11a5 5 0 00-7.07 0l-2 2A5 5 0 0012 20.07l1.15-1.15" /></svg>
-};
+
 
 // ============================================================================
 // --- CONSTANTES E UTILS ---
@@ -77,10 +64,7 @@ export const normalizeMoneyValue = (value) => {
 
 export const normalizePhoneDigits = (value) => String(value || '').replace(/\D/g, '');
 
-export const formatMoney = (value) => new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-}).format(normalizeMoneyValue(value));
+export const formatMoney = (value) => formatBRL(normalizeMoneyValue(value));
 
 export const getOrderAmountPaid = (order) => Math.max(
     normalizeMoneyValue(order?.amount_paid),
@@ -414,7 +398,7 @@ const ClientAutocomplete = ({ value, onChange, onSelectClient, onAddNew, clients
                 <div className="flex w-full rounded-md shadow-sm">
                     <input ref={inputRef} id="client_name" type="text" className="flex-1 border border-slate-300 border-r-0 rounded-l-md p-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" value={value || ''} onChange={handleChange} onFocus={() => value && setShowSuggestions(true)} placeholder="Digite o nome do cliente..." autoComplete="off" required />
                     <button type="button" className="shrink-0 px-3 border border-slate-300 rounded-r-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500 transition-colors" onClick={handleSearchClick} aria-label="Buscar cliente" title="Buscar cliente">
-                    <span style={{ color: isSuccess ? '#10B981' : '#94A3B8' }}>{isSuccess ? Icons.Check : Icons.Search}</span>
+                    <span style={{ color: isSuccess ? '#10B981' : '#94A3B8' }}>{isSuccess ? Icons.Check() : Icons.Search()}</span>
                     </button>
                 </div>
             </div>
@@ -422,13 +406,13 @@ const ClientAutocomplete = ({ value, onChange, onSelectClient, onAddNew, clients
                 <ul style={styles.autocompleteList} role="listbox">
                     {suggestions.map((s) => (
                         <li key={s.id} onClick={() => handleSelect(s)} style={styles.autocompleteItem} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F8FAFC'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'} role="option" aria-selected="false">
-                            <span style={{ color: '#94a3b8', marginRight: '8px' }}>{Icons.User}</span>{s.name}
+                            <span style={{ color: '#94a3b8', marginRight: '8px' }}>{Icons.User()}</span>{s.name}
                             {s.phone && <span style={{ marginLeft: '8px', color: '#64748B', fontSize: '0.78rem' }}>{s.phone}</span>}
                         </li>
                     ))}
                     {!exactMatch && value?.trim() && (
                         <li onClick={handleCreate} style={{ ...styles.autocompleteItem, color: '#2563EB', fontWeight: '600', backgroundColor: '#EFF6FF', borderTop: '1px solid #DBEAFE' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#DBEAFE'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#EFF6FF'} role="option" aria-selected="false">
-                            <span style={{ marginRight: '8px' }}>{Icons.Plus}</span>Cadastrar novo: "{value}"
+                            <span style={{ marginRight: '8px' }}>{Icons.Plus()}</span>Cadastrar novo: "{value}"
                         </li>
                     )}
                 </ul>
@@ -489,14 +473,14 @@ const FinancialSummary = ({ subtotal, totalCost, discount, onDiscountChange, amo
                     <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Subtotal</span>
                     <span style={{ fontSize: '0.85rem', color: '#94A3B8', fontWeight: '500' }}>Soma de todos os produtos</span>
                 </div>
-                <span style={{ fontSize: '1.1rem', color: '#0F172A', fontWeight: '800' }}>R$ {subtotal.toFixed(2)}</span>
+                <span style={{ fontSize: '1.1rem', color: '#0F172A', fontWeight: '800' }}>{formatMoney(subtotal)}</span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Custo estimado</span>
                 </div>
-                <span style={{ fontSize: '1rem', color: '#475569', fontWeight: '700' }}>R$ {totalCost.toFixed(2)}</span>
+                <span style={{ fontSize: '1rem', color: '#475569', fontWeight: '700' }}>{formatMoney(totalCost)}</span>
             </div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -527,7 +511,7 @@ const FinancialSummary = ({ subtotal, totalCost, discount, onDiscountChange, amo
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: remaining > 0 ? '#FEF2F2' : '#F8FAFC', padding: '16px', borderRadius: '8px', border: remaining > 0 ? '1px solid #FCA5A5' : '1px solid #E2E8F0', marginTop: '4px' }}>
                 <span style={{ fontSize: '0.9rem', color: remaining > 0 ? '#DC2626' : '#64748B', fontWeight: '800' }}>Falta Pagar</span>
-                <span style={{ fontSize: '1.2rem', color: remaining > 0 ? '#DC2626' : '#64748B', fontWeight: '800', letterSpacing: '-0.5px' }}>R$ {remaining.toFixed(2)}</span>
+                <span style={{ fontSize: '1.2rem', color: remaining > 0 ? '#DC2626' : '#64748B', fontWeight: '800', letterSpacing: '-0.5px' }}>{formatMoney(remaining)}</span>
             </div>
         </div>
     );
@@ -755,7 +739,7 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
         <Modal manageFocus={preview} isOpen={isOpen} onClose={onClose} title={isEditMode ? "Revisar e Aprovar Pedido" : "Novo Pedido"}>
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    <h4 style={{ margin: 0, fontSize: '0.85rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>Informações Básicas</h4>
+                    <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>Informações Básicas</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
                         <div className="flex flex-col gap-1 w-full">
                             <ClientAutocomplete value={orderData.client_name} onChange={handleClientNameChange} onSelectClient={handleClientSelect} onAddNew={handleQuickClientAdd} clients={auxData.dbClients} />
@@ -791,11 +775,11 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
 
                 <div style={styles.multiProductSectionHeader}>
                     <div>
-                        <h4 style={{ margin: 0, fontSize: '0.85rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Produtos do pedido</h4>
+                        <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Produtos do pedido</h4>
                         <p style={{ margin: '6px 0 0 0', color: '#64748B', fontSize: '0.92rem' }}>Agora você pode montar o mesmo pedido com vários produtos, grades e layouts separados.</p>
                     </div>
                     <button type="button" className={`premium-btn${preview ? ' orders-primary-button' : ''}`} onClick={handleAddProductLine} style={styles.addLineButton}>
-                        {Icons.Plus} Adicionar produto
+                        {Icons.Plus()} Adicionar produto
                     </button>
                 </div>
 
@@ -852,7 +836,7 @@ const StatusModal = ({ isOpen, onClose, orderToUpdate, onUpdateStatus, preview }
             <div style={styles.buttonsGrid}>
                 {ORDER_CONSTANTS.STATUS_OPTIONS.filter(s => s !== 'Criação de Arte').map(status => { 
                     const isActive = isStatusActive(status, orderToUpdate?.status); 
-                    return (<button key={status} onClick={() => onUpdateStatus(status, orderToUpdate?.tracking_code)} aria-label={`Mudar status para ${status}`} style={isActive ? styles.statusButtonCompleted : styles.statusButton}>{status} {isActive && Icons.Check}</button>); 
+                    return (<button key={status} onClick={() => onUpdateStatus(status, orderToUpdate?.tracking_code)} aria-label={`Mudar status para ${status}`} style={isActive ? styles.statusButtonCompleted : styles.statusButton}>{status} {isActive && Icons.Check()}</button>);
                 })}
             </div>
         </div>
@@ -939,7 +923,7 @@ const ProductLineEditor = ({
                 </div>
                 {canRemove && (
                     <button type="button" onClick={() => onRemove(line.line_key)} style={styles.removeLineButton}>
-                        {Icons.Trash} Remover
+                        {Icons.Trash()} Remover
                     </button>
                 )}
             </div>
@@ -1056,7 +1040,7 @@ const ProductLineEditor = ({
                     {selectedPrintingTypes.length > 0 ? selectedPrintingTypes.map((item) => (
                         <span key={item} style={styles.selectedPrintingTag}>
                             {item}
-                            <button type="button" onClick={() => handleRemovePrintingType(item)} style={styles.selectedPrintingRemove}>×</button>
+                            <button type="button" aria-label={`Remover ${item}`} onClick={() => handleRemovePrintingType(item)} style={styles.selectedPrintingRemove}><Icons.Close /></button>
                         </span>
                     )) : <small style={styles.productLineEnhancementsHint}>Nenhum acabamento definido para este item.</small>}
                 </div>
@@ -1109,7 +1093,7 @@ const ProductLineEditor = ({
                             </div>
                             <div>
                                 <span style={styles.productLineMetricLabel}>Subtotal</span>
-                                <strong style={styles.productLineMetricValue}>R$ {lineTotals.total.toFixed(2)}</strong>
+                                <strong style={styles.productLineMetricValue}>{formatMoney(lineTotals.total)}</strong>
                             </div>
                         </div>
                     </div>
@@ -1156,13 +1140,13 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
         {order ? (
             <div style={styles.detailsContainer}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', marginBottom: '15px' }}>
-                    <h4 style={{ fontSize: '1.1rem', fontWeight: '700', margin: 0, flex: '1 1 220px' }}>{order.client_name} - {order.tracking_code}</h4>
+                    <h4 style={{ fontSize: '14px', fontWeight: 600, margin: 0, flex: '1 1 220px' }}>{order.client_name} - {order.tracking_code}</h4>
                     <div style={{ display: 'flex', gap: '6px' }}>
                         <button type="button" onClick={() => onOpenPortal(order)} aria-label="Acessar portal do cliente" title="Acessar portal do cliente" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '32px', padding: '5px 10px', backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', borderRadius: '7px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}>
-                            <span style={{ display: 'flex' }}>{Icons.Eye}</span> Portal
+                            <span style={{ display: 'flex' }}>{Icons.Eye()}</span> Portal
                         </button>
                         <button type="button" onClick={() => onCopyPortal(order)} aria-label="Copiar link do portal para o WhatsApp" title="Copiar link para o WhatsApp" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '32px', padding: '5px 10px', backgroundColor: '#F8FAFC', color: '#334155', border: '1px solid #CBD5E1', borderRadius: '7px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}>
-                            <span style={{ display: 'flex' }}>{Icons.Link}</span> Link
+                            <span style={{ display: 'flex' }}>{Icons.Link()}</span> Link
                         </button>
                     </div>
                 </div>
@@ -1183,8 +1167,8 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                                         ) : null}
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                        <strong style={{ display: 'block', color: '#0F172A' }}>R$ {Number(line.total_price || 0).toFixed(2)}</strong>
-                                        <span style={{ color: '#64748B', fontSize: '0.8rem' }}>Unit.: R$ {Number(line.unit_price || 0).toFixed(2)}</span>
+                                        <strong style={{ display: 'block', color: '#0F172A' }}>{formatMoney(Number(line.total_price || 0))}</strong>
+                                        <span style={{ color: '#64748B', fontSize: '0.8rem' }}>Unit.: {formatMoney(Number(line.unit_price || 0))}</span>
                                     </div>
                                 </div>
 
@@ -1228,12 +1212,12 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                 
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' }}>
                     <button onClick={() => onExportTxt(order.id)} className="premium-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: '#10B981', color: 'white', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', boxShadow: '0 4px 6px -1px rgba(16, 185, 129, 0.2)' }}>
-                        <span style={{ display: 'flex' }}>{Icons.Download}</span> Baixar TXT para Produção (ZIP)
+                        <span style={{ display: 'flex' }}>{Icons.Download()}</span> Baixar TXT para Produção (ZIP)
                     </button>
                     
                     {order.is_locked_by_client === 1 && (userRole === 'admin' || userRole === 'gerente') && (
                         <button onClick={() => onUnlockClient(order.id)} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: '#FEF3C7', color: '#D97706', borderRadius: '8px', border: '1px solid #FCD34D', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}>
-                            <span style={{ display: 'flex' }}>{Icons.Unlock}</span> Permitir Nova Edição
+                            <span style={{ display: 'flex' }}>{Icons.Unlock()}</span> Permitir Nova Edição
                         </button>
                     )}
                 </div>
@@ -1245,13 +1229,13 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap', marginTop: '24px', borderTop: '1px solid #E2E8F0', paddingTop: '16px' }}>
                         {canRevertOrderToQuote(order) && (
                             <button onClick={() => onRevertToQuote(order)} className="premium-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer' }}>
-                                <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M3 10h11a4 4 0 010 8H7m-4-8l4-4m-4 4l4 4" /></svg>
+                                <Icons.Link />
                                 Retornar para Orçamento
                             </button>
                         )}
                         {userRole === 'admin' && (
                             <button onClick={onReset} className="premium-btn-danger" style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FCA5A5', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer' }}>
-                                <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                                <Icons.Link />
                                 Resetar Histórico
                             </button>
                         )}
@@ -1320,14 +1304,14 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
                     </dl>
                 </td>
                 <td role="cell" className="orders-card-art" data-attached={Boolean(order.layout_path)}>
-                    {order.layout_path ? <><span aria-hidden="true">{Icons.Image}</span>Arte anexada</> : 'Sem arte anexada'}
+                    {order.layout_path ? <><span aria-hidden="true">{Icons.Image()}</span>Arte anexada</> : 'Sem arte anexada'}
                 </td>
                 <td role="cell" className="orders-card-actions">
                     <div>
-                        <button type="button" onClick={viewOrder}><span aria-hidden="true">{Icons.Eye}</span>Visualizar</button>
-                        {canEdit && <button type="button" disabled={editDisabled} onClick={() => onEdit(order)}><span aria-hidden="true">{Icons.Edit}</span>Editar</button>}
-                        <button type="button" onClick={() => onPrint(order)}><span aria-hidden="true">{Icons.Printer}</span>Imprimir</button>
-                        <button type="button" onClick={() => onExportJpg(order)}><span aria-hidden="true">{Icons.Share}</span>Compartilhar</button>
+                        <button type="button" onClick={viewOrder}><span aria-hidden="true">{Icons.Eye()}</span>Visualizar</button>
+                        {canEdit && <button type="button" disabled={editDisabled} onClick={() => onEdit(order)}><span aria-hidden="true">{Icons.Edit()}</span>Editar</button>}
+                        <button type="button" onClick={() => onPrint(order)}><span aria-hidden="true">{Icons.Printer()}</span>Imprimir</button>
+                        <button type="button" onClick={() => onExportJpg(order)}><span aria-hidden="true">{Icons.Share()}</span>Compartilhar</button>
                     </div>
                 </td>
             </tr>
@@ -1339,7 +1323,7 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
             <td style={styles.td} onClick={(e) => e.stopPropagation()}>{selection}</td>
             <td style={{ ...styles.td, fontWeight: '600' }}>{order.client_name}</td>
             <td style={styles.td}>{order.tracking_code}</td>
-            <td style={styles.td}>{order.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image} Anexado</span> : <span style={{color:'#94A3B8'}}>-</span>}</td>
+            <td style={styles.td}>{order.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:'#94A3B8'}}>-</span>}</td>
             <td style={styles.td}><span onClick={(e) => { e.stopPropagation(); onStatusClick(order); }} style={{ ...styles.statusBadge, ...getStatusStyle(order.status), cursor: 'pointer' }}>{order.status}</span></td>
             <td style={{...styles.td, fontWeight:'600', color:'#4B5563'}}>{formatDateSafe(order.delivery_date)}</td>
             <td style={{...styles.td, fontWeight:'800', color:'#0F172A'}}>
@@ -1352,10 +1336,10 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
             </td>
             <td style={{...styles.td, textAlign:'right'}} onClick={(e) => e.stopPropagation()}>
                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                    <button onClick={viewOrder} aria-label="Ver Detalhes" style={styles.iconButton} title="Detalhes">{Icons.Eye}</button>
-                    {canEdit && <button disabled={editDisabled} onClick={() => onEdit(order)} aria-label="Editar e Aprovar" style={styles.iconButton} title="Editar e Aprovar">{Icons.Edit}</button>}
-                    <button onClick={() => onPrint(order)} aria-label="Imprimir" style={styles.iconButton} title="Imprimir O.S.">{Icons.Printer}</button>
-                    <button onClick={() => onExportJpg(order)} aria-label="Compartilhar imagem 1080 por 1350" style={styles.iconButton} title="Compartilhar com o cliente">{Icons.Share}</button>
+                    <button onClick={viewOrder} aria-label="Ver Detalhes" style={styles.iconButton} title="Detalhes">{Icons.Eye()}</button>
+                    {canEdit && <button disabled={editDisabled} onClick={() => onEdit(order)} aria-label="Editar e Aprovar" style={styles.iconButton} title="Editar e Aprovar">{Icons.Edit()}</button>}
+                    <button onClick={() => onPrint(order)} aria-label="Imprimir" style={styles.iconButton} title="Imprimir O.S.">{Icons.Printer()}</button>
+                    <button onClick={() => onExportJpg(order)} aria-label="Compartilhar imagem 1080 por 1350" style={styles.iconButton} title="Compartilhar com o cliente">{Icons.Share()}</button>
                 </div>
             </td>
         </tr>
@@ -1536,7 +1520,7 @@ const Orders = ({ preview: forcePreview = false }) => {
 
     const handleDeleteSelected = useCallback(async () => {
         if (!selectedOrderIds.length) return;
-        const result = await Swal.fire({ title: 'Confirmar exclusão?', text: `Deseja realmente excluir os ${selectedOrderIds.length} pedidos selecionados? Esta ação é definitiva.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#EF4444', confirmButtonText: 'Sim, excluir' });
+        const result = await Swal.fire({ title: 'Confirmar exclusão?', text: `Deseja realmente excluir ${pluralize(selectedOrderIds.length, 'pedido selecionado', 'pedidos selecionados')}? Esta ação é definitiva.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#EF4444', confirmButtonText: 'Sim, excluir' });
         if (result.isConfirmed) {
             await removeOrders(selectedOrderIds);
             Swal.fire({ title: 'Tudo certo!', text: 'Itens removidos do sistema.', icon: 'success', showConfirmButton: false, timer: 2500 });
@@ -1558,7 +1542,7 @@ const Orders = ({ preview: forcePreview = false }) => {
 
         const result = await Swal.fire({
             title: revertibleOrders.length === 1 ? 'Mover pedido para orçamento?' : 'Mover pedidos para orçamento?',
-            html: `O pedido será cancelado e o orçamento original voltará para <b>Em Análise</b>. Nenhum registro será excluído.${skippedCount > 0 ? `<br><br>${skippedCount} pedido(s) selecionado(s) serão ignorados por já estarem em produção, finalizados ou cancelados.` : ''}`,
+            html: `O pedido será cancelado e o orçamento original voltará para <b>Em Análise</b>. Nenhum registro será excluído.${skippedCount > 0 ? `<br><br>${pluralize(skippedCount, 'pedido selecionado', 'pedidos selecionados')} sem reversão: produção iniciada, finalização ou cancelamento.` : ''}`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#2563EB',
@@ -1579,7 +1563,7 @@ const Orders = ({ preview: forcePreview = false }) => {
 
         if (failed.length > 0) {
             const firstError = failed[0].reason?.response?.data?.error || 'Alguns pedidos não puderam ser movidos para orçamento.';
-            Swal.fire('Reversão parcial', `${succeededCount} pedido(s) movido(s). ${failed.length} falharam. ${firstError}`, 'warning');
+            Swal.fire('Reversão parcial', `${pluralize(succeededCount, 'pedido movido', 'pedidos movidos')}. ${failed.length} falharam. ${firstError}`, 'warning');
             return;
         }
 
@@ -1738,24 +1722,11 @@ const Orders = ({ preview: forcePreview = false }) => {
                 }
             `}</style>
             
-            <header className="orders-header" style={styles.header}>
-                <div>
-                    <h1 style={{ fontSize: '1.75rem', fontWeight: '800', color: '#0f172a', margin: '0 0 4px 0', letterSpacing: '-0.5px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span className={preview ? 'orders-header-icon' : undefined} style={{ backgroundColor: '#EFF6FF', color: '#2563EB', padding: '8px', borderRadius: '10px', display: 'flex', alignItems: 'center' }} aria-hidden="true">
-                            <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
-                        </span>
-                        Painel de Pedidos
-                    </h1>
-                    <p style={{ fontSize: '0.9rem', color: '#64748b', margin: 0, fontWeight: '500', marginLeft: '52px' }}>
-                        Acompanhamento e faturamento de vendas
-                    </p>
-                </div>
-                <div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
-                    {selectedOrderIds.length > 0 && user?.role === 'admin' && (<button onClick={handleDeleteSelected} style={styles.deleteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Trash}</span> Excluir</button>)}
-                    {selectedOrderIds.length > 0 && (user?.role === 'admin' || user?.role === 'gerente') && (<button onClick={handleRevertSelectedToQuote} style={styles.revertQuoteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Return}</span> Mover p/ Orçamento</button>)}
-                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn${preview ? ' orders-primary-button' : ''}`} style={{...styles.addButton, backgroundColor: '#2563eb'}}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus}</span> Novo Pedido</button>
-                </div>
-            </header>
+            <PageHeader className="orders-header" title="Pedidos" description="Acompanhamento de vendas e faturamento" icon={<Icons.Orders />} actions={<><div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
+                    {selectedOrderIds.length > 0 && user?.role === 'admin' && (<button onClick={handleDeleteSelected} style={styles.deleteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Trash()}</span> Excluir</button>)}
+                    {selectedOrderIds.length > 0 && (user?.role === 'admin' || user?.role === 'gerente') && (<button onClick={handleRevertSelectedToQuote} style={styles.revertQuoteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Return()}</span> Mover p/ Orçamento</button>)}
+                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn${preview ? ' orders-primary-button' : ''}`} style={{...styles.addButton, backgroundColor: '#2563eb'}}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Pedido</button>
+                </div></>} />
 
             <div className="orders-controls" style={styles.controlsContainer}>
                 <div style={styles.tabsContainer}>
@@ -1764,11 +1735,11 @@ const Orders = ({ preview: forcePreview = false }) => {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }} className="orders-filters">
                     <div style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
-                        <span style={{ color: '#94a3b8' }}>{Icons.Search}</span>
+                        <span style={{ color: '#94a3b8' }}>{Icons.Search()}</span>
                         <input aria-label="Buscar pedidos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
                     </div>
                     <div style={styles.selectBox}>
-                        <span style={{ color: '#94a3b8' }}>{Icons.Filter}</span>
+                        <span style={{ color: '#94a3b8' }}>{Icons.Filter()}</span>
                         <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
                     </div>
                     {!isMobile && <div style={styles.dateBox}>
@@ -1777,7 +1748,7 @@ const Orders = ({ preview: forcePreview = false }) => {
                         <span style={{ color: '#94a3b8' }}>-</span>
                         <input aria-label="Data final" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={preview ? undefined : (e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
                     </div>}
-                    {(filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close}</span> Limpar</button>)}
+                    {(filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
                 </div>
             </div>
 
@@ -1802,7 +1773,7 @@ const Orders = ({ preview: forcePreview = false }) => {
 };
 
 const styles = {
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', gap: '16px', flexWrap: 'wrap' },
+
     addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' },
     deleteButton: { backgroundColor: '#fff', color: '#dc2626', border: '1px solid #fee2e2', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
     revertQuoteButton: { backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
@@ -1815,11 +1786,11 @@ const styles = {
     dateBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', maxWidth: '100%', overflowX: 'auto' },
     dateInput: { border: 'none', outline: 'none', fontSize: '0.85rem', color: '#334155', fontFamily: 'inherit', fontWeight: '500' },
     tabsContainer: { display: 'flex', gap: '32px' },
-    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid #2563eb', backgroundColor: 'transparent', color: '#2563eb', fontWeight: '700', cursor: 'pointer', fontSize:'0.95rem' },
-    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: '#64748b', cursor: 'pointer', fontSize:'0.95rem', fontWeight: '500' },
+    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid #2563eb', backgroundColor: 'transparent', color: '#2563eb', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
+    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: '#64748b', cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
     tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid #e2e8f0' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '860px' },
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: '700', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
     td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
     tr: { transition: 'all 0.15s ease-out' },
     trHover: { backgroundColor: '#F8FAFC' },

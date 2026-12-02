@@ -1,8 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { pluralize } from '../utils/format.js';
+import { Icons } from '../components/Icons';
+import { useFinancePreview, useFinanceApi, useFinanceNavigate, notifyFinancePreview } from '../utils/financePreview';
+import FinanceOverviewHeader, { FinancePeriodFilter } from '../components/FinanceOverviewHeader';
+import { Button, MetricCard, StatusBadge } from '../components/oryon/ui';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal.jsx';
 import {
     Area,
     AreaChart,
@@ -19,8 +22,6 @@ import {
 } from 'recharts';
 import {
     MARKETING_KEYWORDS,
-    PRESET_OPTIONS,
-    buildFinanceGradient,
     buildPresetRange,
     calculateMarketingInsights,
     calculateRangeInsights,
@@ -29,14 +30,13 @@ import {
     formatDateInput,
     formatMoney,
     formatPercent,
+    formatPercentPtBr,
     getDisplayDate,
     getDaysBetweenInclusive,
     getPeriodLabel,
     parseDateFromInput,
-    getStoredFinanceTheme,
     normalizeNumber,
     normalizeText,
-    saveFinanceTheme,
     sanitizeCustomRange
 } from '../utils/financeIntelligence';
 
@@ -57,86 +57,8 @@ const FREQUENCY_OPTIONS = [
     { value: 'monthly', label: 'Mensal', multiplier: 30 }
 ];
 const CHANNEL_OPTIONS = ['Meta/Facebook', 'Google', 'Instagram', 'TikTok', 'LinkedIn', 'Outros'];
-const HERO_FALLBACK_THEME = getStoredFinanceTheme();
 
-const Icons = {
-    Megaphone: (
-        <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 11.5v1A2.5 2.5 0 0 0 5.5 15H8l4.8 3.2a1 1 0 0 0 1.55-.83V6.63a1 1 0 0 0-1.55-.83L8 9H5.5A2.5 2.5 0 0 0 3 11.5Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 9a5 5 0 0 1 0 6M17.5 7a8 8 0 0 1 0 10" />
-        </svg>
-    ),
-    Calendar: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path strokeLinecap="round" d="M16 2v4M8 2v4M3 10h18" />
-        </svg>
-    ),
-    ArrowRight: (
-        <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m9 18 6-6-6-6" />
-        </svg>
-    ),
-    Palette: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 3a9 9 0 0 0 0 18h1a2 2 0 1 0 0-4h-1a5 5 0 1 1 4.9-6H19a2 2 0 1 0 0-4h-2.1A9 9 0 0 0 12 3Z" />
-            <circle cx="7.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
-            <circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none" />
-            <circle cx="16.5" cy="10.5" r="1" fill="currentColor" stroke="none" />
-        </svg>
-    ),
-    Refresh: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
-        </svg>
-    ),
-    Money: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-9Z" />
-            <circle cx="12" cy="12" r="3" />
-        </svg>
-    ),
-    TrendUp: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m22 7-8.5 8.5-5-5L2 17" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16 7h6v6" />
-        </svg>
-    ),
-    Wallet: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 7.5A2.5 2.5 0 0 1 5.5 5h11A2.5 2.5 0 0 1 19 7.5v9A2.5 2.5 0 0 1 16.5 19h-11A2.5 2.5 0 0 1 3 16.5v-9Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M16 12h2.5" />
-        </svg>
-    ),
-    Target: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="8" />
-            <circle cx="12" cy="12" r="3" />
-            <path strokeLinecap="round" d="M12 2v2M12 20v2M2 12h2M20 12h2" />
-        </svg>
-    ),
-    Spark: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m12 3 1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8L12 3Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="m19 15 .8 2 .2.8.8.2 2 .8-2 .8-.8.2-.2.8-.8 2-.8-2-.2-.8-.8-.2-2-.8 2-.8.8-.2.2-.8.8-2Z" />
-        </svg>
-    ),
-    Check: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-    ),
-    Edit: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 20h4l10-10a2.12 2.12 0 1 0-3-3L5 17v3Z" />
-        </svg>
-    ),
-    Trash: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7 5 7M10 11v6M14 11v6M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" />
-        </svg>
-    )
-};
+
 
 const addDays = (date, days) => {
     const copy = new Date(date);
@@ -285,69 +207,16 @@ const buildChannelData = (transactions) => {
     return Object.values(grouped).sort((first, second) => second.value - first.value);
 };
 
-const KPI_THEMES = {
-    spend: {
-        surface: '#FAFAFA',
-        border: '#FED7AA',
-        iconBackground: '#FFF7ED',
-        iconColor: '#EA580C',
-        labelColor: '#64748B',
-        helperColor: '#475569'
-    },
-    share: {
-        surface: '#FAFAFA',
-        border: '#BFDBFE',
-        iconBackground: '#EFF6FF',
-        iconColor: '#1D4ED8',
-        labelColor: '#64748B',
-        helperColor: '#475569'
-    },
-    roas: {
-        surface: '#FAFAFA',
-        border: '#A7F3D0',
-        iconBackground: '#ECFDF5',
-        iconColor: '#15803D',
-        labelColor: '#64748B',
-        helperColor: '#475569'
-    },
-    profit: {
-        surface: '#FAFAFA',
-        border: '#CBD5E1',
-        iconBackground: '#F8FAFC',
-        iconColor: '#0F172A',
-        labelColor: '#64748B',
-        helperColor: '#475569'
-    }
-};
-
-const StatCard = ({ icon, label, value, helper, accent, tone = 'share' }) => {
-    const visual = KPI_THEMES[tone] || KPI_THEMES.share;
-
-    return (
-        <div className="marketing-stat-card" style={{ ...styles.statCard, background: visual.surface, border: `1px solid ${visual.border}` }}>
-            <div style={styles.statTop}>
-                <div style={styles.statHeading}>
-                    <p style={{ ...styles.statLabel, color: visual.labelColor }}>{label}</p>
-                    <h3 style={styles.statValue}>{value}</h3>
-                </div>
-                <div style={{ ...styles.statIcon, backgroundColor: visual.iconBackground, color: visual.iconColor }}>{icon}</div>
-            </div>
-            {accent ? <span style={{ ...styles.statAccent, backgroundColor: visual.iconBackground, color: visual.iconColor }}>{accent}</span> : null}
-            <p style={{ ...styles.statHelper, color: visual.helperColor }}>{helper}</p>
-        </div>
-    );
-};
-
-const ScenarioCard = ({ label, value, helper, tone = '#0F172A' }) => (
-    <div style={styles.scenarioCard}>
-        <span style={styles.scenarioLabel}>{label}</span>
-        <strong style={{ ...styles.scenarioValue, color: tone }}>{value}</strong>
-        <span style={styles.scenarioHelper}>{helper}</span>
-    </div>
+const StatCard = ({ icon, label, value, helper, accent }) => (
+    <MetricCard icon={icon} label={label} value={value} detail={helper}>
+        {accent && <div><StatusBadge tone="neutral">{accent}</StatusBadge></div>}
+    </MetricCard>
 );
 
+const ScenarioCard = ({ label, value, helper }) => <MetricCard label={label} value={value} detail={helper} />;
+
 const PendingChargeCard = ({ transaction, onPay, onEdit, onDelete }) => (
-    <div style={styles.pendingCard}>
+    <div className="finance-panel" style={styles.pendingCard}>
         <div style={styles.pendingTop}>
             <div>
                 <strong style={styles.pendingTitle}>{transaction.description}</strong>
@@ -362,23 +231,24 @@ const PendingChargeCard = ({ transaction, onPay, onEdit, onDelete }) => (
 
         <div style={styles.pendingActions}>
             <button type="button" onClick={() => onEdit(transaction)} style={styles.pendingSecondaryButton}>
-                {Icons.Edit} Editar
+                {Icons.Edit()} Editar
             </button>
             <button type="button" onClick={() => onDelete(transaction)} style={styles.pendingDeleteButton}>
-                {Icons.Trash} Excluir
+                {Icons.Trash()} Excluir
             </button>
             <button type="button" onClick={() => onPay(transaction)} style={styles.payButton}>
-                {Icons.Check} Efetuar pagamento
+                {Icons.Check()} Efetuar pagamento
             </button>
         </div>
     </div>
 );
 
 const FinanceMarketing = () => {
+    const preview = useFinancePreview();
+    const displayPercent = preview ? formatPercentPtBr : formatPercent;
+    const api = useFinanceApi();
     const { token, API_BASE_URL } = useAuth();
-    const navigate = useNavigate();
-    const customStartDateRef = useRef(null);
-    const customEndDateRef = useRef(null);
+    const navigate = useFinanceNavigate();
 
     const [transactions, setTransactions] = useState([]);
     const [pendingCharges, setPendingCharges] = useState([]);
@@ -391,9 +261,6 @@ const FinanceMarketing = () => {
     const [selectedPreset, setSelectedPreset] = useState('last-30');
     const [customRange, setCustomRange] = useState(buildPresetRange('last-30'));
     const [relativeNow, setRelativeNow] = useState(Date.now);
-    const [theme, setTheme] = useState(() => HERO_FALLBACK_THEME);
-    const [themeDraft, setThemeDraft] = useState(() => HERO_FALLBACK_THEME);
-    const [showThemePanel, setShowThemePanel] = useState(false);
     const [plan, setPlan] = useState(() => getStoredMarketingPlan());
 
     const marketingAccount = useMemo(
@@ -428,18 +295,14 @@ const FinanceMarketing = () => {
         [plan.dailyBudget, plan.frequency]
     );
 
-    const topGradient = useMemo(
-        () => buildFinanceGradient(theme),
-        [theme]
-    );
 
     const fetchData = async () => {
         setLoading(true);
 
         try {
             const [accountsResponse, paidResponse, pendingResponse] = await Promise.all([
-                axios.get(`${API_BASE_URL}/api/finance/accounts`, { headers: { Authorization: `Bearer ${token}` } }),
-                axios.get(`${API_BASE_URL}/api/finance/transactions`, {
+                api.get(`${API_BASE_URL}/api/finance/accounts`, { headers: { Authorization: `Bearer ${token}` } }),
+                api.get(`${API_BASE_URL}/api/finance/transactions`, {
                     headers: { Authorization: `Bearer ${token}` },
                     params: {
                         status: 'Pago',
@@ -447,7 +310,7 @@ const FinanceMarketing = () => {
                         end_date: activeRange.endDate
                     }
                 }),
-                axios.get(`${API_BASE_URL}/api/finance/transactions`, {
+                api.get(`${API_BASE_URL}/api/finance/transactions`, {
                     headers: { Authorization: `Bearer ${token}` },
                     params: {
                         type: 'Despesa',
@@ -485,35 +348,6 @@ const FinanceMarketing = () => {
         fetchData();
     }, [API_BASE_URL, token, activeRange]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const handleThemeToggle = () => {
-        if (!showThemePanel) setThemeDraft(theme);
-        setShowThemePanel((current) => !current);
-    };
-
-    const handleThemeConfirm = () => {
-        setTheme(themeDraft);
-        saveFinanceTheme(themeDraft);
-        setShowThemePanel(false);
-    };
-
-    const handleThemeCancel = () => {
-        setThemeDraft(theme);
-        setShowThemePanel(false);
-    };
-
-    const handlePresetClick = (presetId) => {
-        if (presetId === 'custom') {
-            setSelectedPreset('custom');
-            requestAnimationFrame(() => {
-                customStartDateRef.current?.showPicker?.();
-                customStartDateRef.current?.focus?.();
-            });
-            return;
-        }
-
-        setSelectedPreset(presetId);
-    };
-
     const updatePlan = (field, value) => {
         setPlan((current) => ({ ...current, [field]: value }));
     };
@@ -527,6 +361,7 @@ const FinanceMarketing = () => {
     };
 
     const handleSavePlan = () => {
+        if (preview) return notifyFinancePreview();
         saveMarketingPlan(plan);
         setFeedback('Planejamento salvo. Agora você pode gerar a cobrança ou pagar direto.');
         Swal.fire({
@@ -604,7 +439,7 @@ const FinanceMarketing = () => {
                 chart_of_account_id: marketingAccount.id
             };
 
-            await axios.post(`${API_BASE_URL}/api/finance/transactions`, payload, {
+            await api.post(`${API_BASE_URL}/api/finance/transactions`, payload, {
                 headers: { Authorization: `Bearer ${token}` }
             });
 
@@ -625,7 +460,7 @@ const FinanceMarketing = () => {
         setFeedback('');
 
         try {
-            await axios.put(`${API_BASE_URL}/api/finance/transactions/${transaction.id}/pay`, {
+            await api.put(`${API_BASE_URL}/api/finance/transactions/${transaction.id}/pay`, {
                 payment_date: financeDay(),
                 payment_method: transaction.payment_method || buildPaymentMethodLabel(plan.sourceType, plan.cardLabel)
             }, {
@@ -687,7 +522,7 @@ const FinanceMarketing = () => {
         setFeedback('');
 
         try {
-            await axios.put(`${API_BASE_URL}/api/finance/transactions/${transaction.id}`, {
+            await api.put(`${API_BASE_URL}/api/finance/transactions/${transaction.id}`, {
                 ...transaction,
                 description: result.value.description,
                 amount: result.value.amount,
@@ -725,7 +560,7 @@ const FinanceMarketing = () => {
         setFeedback('');
 
         try {
-            await axios.delete(`${API_BASE_URL}/api/finance/transactions/${transaction.id}`, {
+            await api.delete(`${API_BASE_URL}/api/finance/transactions/${transaction.id}`, {
                 headers: { Authorization: `Bearer ${token}` }
             });
 
@@ -744,7 +579,7 @@ const FinanceMarketing = () => {
     }
 
     return (
-        <div style={styles.mainContainer}>
+        <div className="finance-page" style={styles.mainContainer}>
             <style>{`
                 .glass-card {
                     background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.64) 100%);
@@ -777,13 +612,6 @@ const FinanceMarketing = () => {
                     box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.1);
                 }
 
-                .finance-hidden-date {
-                    position: absolute;
-                    inset: 0;
-                    opacity: 0;
-                    cursor: pointer;
-                }
-
                 .marketing-grid-4 {
                     display: grid;
                     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -804,148 +632,49 @@ const FinanceMarketing = () => {
                 }
             `}</style>
 
-            <div style={{ ...styles.heroCard, background: topGradient }}>
-                <div style={styles.heroGlow} />
-                <div style={styles.heroHeader}>
-                    <div style={{ position: 'relative', zIndex: 1 }}>
-                        <h1 style={styles.heroTitle}>Marketing & Tráfego</h1>
-                        <p style={styles.heroSubtitle}>{periodLabel}</p>
-                    </div>
-
-                    <div style={styles.heroActions}>
-                        <button className="preset-button" onClick={handleThemeToggle} style={styles.heroGhostButton}>
-                            {Icons.Palette} Cor
-                        </button>
-                        <button className="preset-button" onClick={() => navigate('/finance/dashboard')} style={styles.heroGhostButton}>
-                            Dashboard {Icons.ArrowRight}
-                        </button>
-                        <button className="preset-button" onClick={fetchData} style={styles.heroPrimaryButton}>
-                            {Icons.Refresh} Atualizar
-                        </button>
-                    </div>
-                </div>
-
-                {showThemePanel ? (
-                    <div style={styles.themePanel}>
-                        <div style={styles.themeField}>
-                            <label style={styles.themeLabel}>Primária</label>
-                            <input type="color" value={themeDraft.primary} onChange={(event) => setThemeDraft((current) => ({ ...current, primary: event.target.value }))} style={styles.colorInput} />
-                        </div>
-                        <div style={styles.themeField}>
-                            <label style={styles.themeLabel}>Secundária</label>
-                            <input type="color" value={themeDraft.secondary} onChange={(event) => setThemeDraft((current) => ({ ...current, secondary: event.target.value }))} style={styles.colorInput} />
-                        </div>
-                        <div style={styles.themeField}>
-                            <label style={styles.themeLabel}>Destaque</label>
-                            <input type="color" value={themeDraft.accent} onChange={(event) => setThemeDraft((current) => ({ ...current, accent: event.target.value }))} style={styles.colorInput} />
-                        </div>
-                        <div style={styles.themeActions}>
-                            <button type="button" onClick={handleThemeCancel} style={styles.themeSecondaryButton}>Cancelar</button>
-                            <button type="button" onClick={handleThemeConfirm} style={styles.themePrimaryButton}>OK</button>
-                        </div>
-                    </div>
-                ) : null}
-
-                <div style={styles.heroMetaRow}>
-                    <div style={styles.heroPill}>{Icons.Calendar} {formatCalendarDate(activeRange.startDate)} até {formatCalendarDate(activeRange.endDate)}</div>
-                    <div style={styles.heroPill}>Última atualização: {lastUpdated || 'agora'}</div>
-                </div>
-            </div>
+            <FinanceOverviewHeader icon={<Icons.Marketing />} compact={preview} title="Marketing & Tráfego" period={periodLabel} range={activeRange}
+                lastUpdated={lastUpdated} onRefresh={fetchData} busy={loading} refreshIcon={Icons.Refresh()}
+                linkLabel="Ver painel de caixa" onNavigate={() => navigate('/finance/dashboard')} />
 
             {error ? <div style={styles.errorBanner}>{error}</div> : null}
             {feedback ? <div style={styles.successBanner}>{feedback}</div> : null}
 
-            <div className="glass-card" style={styles.filterCard}>
-                <div style={styles.filterHeader}>
-                    <h2 style={styles.filterTitle}>Período</h2>
-                    <button className="preset-button" onClick={() => navigate('/finance/transactions')} style={styles.inlineButton}>
-                        Lançamentos {Icons.ArrowRight}
-                    </button>
-                </div>
+            <FinancePeriodFilter preset={selectedPreset} onPresetChange={setSelectedPreset} customRange={customRange}
+                onRangeChange={setCustomRange} linkLabel="Ver transações" onNavigate={() => navigate('/finance/transactions')} />
 
-                <div style={styles.presetGrid}>
-                    {PRESET_OPTIONS.map((preset) => (
-                        <button
-                            key={preset.id}
-                            type="button"
-                            className={`preset-button ${selectedPreset === preset.id ? 'active' : ''}`}
-                            onClick={() => handlePresetClick(preset.id)}
-                            style={{
-                                ...styles.presetButton,
-                                ...(selectedPreset === preset.id ? {
-                                    background: ACTIVE_FILTER_GRADIENT,
-                                    borderColor: 'rgba(96,165,250,0.42)',
-                                    color: '#1D4ED8',
-                                    boxShadow: '0 10px 24px rgba(59,130,246,0.14), inset 0 1px 0 rgba(255,255,255,0.9)'
-                                } : {})
-                            }}
-                        >
-                            {preset.label}
-                        </button>
-                    ))}
-                </div>
-
-                {selectedPreset === 'custom' ? (
-                    <div style={styles.customRangeGrid}>
-                        <button type="button" onClick={() => customStartDateRef.current?.showPicker?.()} style={styles.dateButton}>
-                            <span style={styles.dateButtonLabel}>De</span>
-                            <strong style={styles.dateButtonValue}>{formatCalendarDate(customRange.startDate)}</strong>
-                            <input
-                                ref={customStartDateRef}
-                                className="finance-hidden-date"
-                                type="date"
-                                value={customRange.startDate}
-                                onChange={(event) => setCustomRange((current) => ({ ...current, startDate: event.target.value }))}
-                            />
-                        </button>
-                        <button type="button" onClick={() => customEndDateRef.current?.showPicker?.()} style={styles.dateButton}>
-                            <span style={styles.dateButtonLabel}>Até</span>
-                            <strong style={styles.dateButtonValue}>{formatCalendarDate(customRange.endDate)}</strong>
-                            <input
-                                ref={customEndDateRef}
-                                className="finance-hidden-date"
-                                type="date"
-                                value={customRange.endDate}
-                                onChange={(event) => setCustomRange((current) => ({ ...current, endDate: event.target.value }))}
-                            />
-                        </button>
-                    </div>
-                ) : null}
-            </div>
-
-            <div className="marketing-grid-4" style={{ marginBottom: 24 }}>
+            <div className="marketing-grid-4 finance-metrics" style={{ marginBottom: 24 }}>
                 <StatCard
-                    icon={Icons.Money}
+                    icon={Icons.Money()}
                     label="Investimento"
                     value={formatMoney(marketingInsights.marketingSpend)}
-                    helper={`${marketingTransactions.length} lançamento(s) pagos`}
+                    helper={`${pluralize(marketingTransactions.length, 'lançamento')} ${marketingTransactions.length === 1 ? 'pago' : 'pagos'}`}
                     tone="spend"
                 />
                 <StatCard
-                    icon={Icons.Target}
+                    icon={Icons.Target()}
                     label="Peso nas saídas"
-                    value={formatPercent(marketingInsights.marketingShare)}
+                    value={displayPercent(marketingInsights.marketingShare)}
                     helper="Participação do marketing no caixa"
                     tone="share"
                 />
                 <StatCard
-                    icon={Icons.TrendUp}
+                    icon={Icons.TrendUp()}
                     label="Recebimentos por R$ de mídia"
                     value={marketingInsights.receiptsPerMarketingReal === null ? 'Sem gasto' : formatMoney(marketingInsights.receiptsPerMarketingReal)}
                     helper="Pedidos de todas as origens no período"
                     tone="roas"
                 />
                 <StatCard
-                    icon={Icons.Wallet}
+                    icon={Icons.Wallet()}
                     label="Recebido por pedido"
                     value={marketingInsights.averageRevenuePerOrder === null ? 'Sem recebimentos' : formatMoney(marketingInsights.averageRevenuePerOrder)}
-                    helper={`${marketingInsights.paidOrderCount} pedido(s) com recebimento`}
+                    helper={`${pluralize(marketingInsights.paidOrderCount, 'pedido')} com recebimento`}
                     tone="profit"
                 />
             </div>
 
             <div className="marketing-grid-2" style={{ marginBottom: 24 }}>
-                <div className="glass-card" style={styles.sectionCard}>
+                <div className="glass-card finance-panel" style={styles.sectionCard}>
                     <div style={styles.sectionHeader}>
                         <h3 style={styles.sectionTitle}>Mídia x receita</h3>
                     </div>
@@ -972,8 +701,8 @@ const FinanceMarketing = () => {
                                         labelFormatter={(label, payload) => payload?.[0]?.payload?.fullLabel || label}
                                         contentStyle={styles.tooltipCard}
                                     />
-                                    <Area type="monotone" dataKey="Receita" stroke="#2563EB" strokeWidth={2.5} fill="url(#marketingRevenueFill)" />
-                                    <Area type="monotone" dataKey="Marketing" stroke="#FB923C" strokeWidth={2.5} fill="url(#marketingSpendFill)" />
+                                    <Area isAnimationActive={preview ? false : undefined} type="monotone" dataKey="Receita" className="finance-chart-brand" stroke="#2563EB" strokeWidth={2.5} fill="url(#marketingRevenueFill)" />
+                                    <Area isAnimationActive={preview ? false : undefined} type="monotone" dataKey="Marketing" className="finance-chart-expense" stroke="#FB923C" strokeWidth={2.5} fill="url(#marketingSpendFill)" />
                                 </AreaChart>
                             </ResponsiveContainer>
                         ) : (
@@ -982,13 +711,13 @@ const FinanceMarketing = () => {
                     </div>
                 </div>
 
-                <div className="glass-card" style={styles.sectionCard}>
+                <div className="glass-card finance-panel" style={styles.sectionCard}>
                     <div style={styles.sectionHeader}>
                         <h3 style={styles.sectionTitle}>Controle da verba</h3>
                     </div>
 
                     <div style={styles.controlGrid}>
-                        <div style={styles.inputCard}>
+                        <div className="finance-panel" style={styles.inputCard}>
                             <span style={styles.inputLabel}>Verba por dia</span>
                             <div style={styles.inputRow}>
                                 <span style={styles.inputPrefix}>R$</span>
@@ -1003,7 +732,7 @@ const FinanceMarketing = () => {
                             </div>
                         </div>
 
-                        <div style={styles.quickBudgetRow}>
+                        <div className="finance-budget-options" style={styles.quickBudgetRow}>
                             {[10, 20, 50, 100].map((amount) => (
                                 <button
                                     key={amount}
@@ -1083,7 +812,7 @@ const FinanceMarketing = () => {
                         </div>
 
                         <div style={styles.controlActions}>
-                            <button type="button" onClick={handleSavePlan} style={styles.secondaryButton}>Salvar planejamento</button>
+                            <button className="finance-action" type="button" onClick={handleSavePlan} style={styles.secondaryButton}>Salvar planejamento</button>
                             <button type="button" onClick={() => createCharge({ markAsPaid: false })} disabled={savingCharge} style={styles.ghostButton}>
                                 Gerar cobrança
                             </button>
@@ -1096,7 +825,7 @@ const FinanceMarketing = () => {
             </div>
 
             <div className="marketing-grid-2" style={{ marginBottom: 24 }}>
-                <div className="glass-card" style={styles.sectionCard}>
+                <div className="glass-card finance-panel" style={styles.sectionCard}>
                     <div style={styles.sectionHeader}>
                         <h3 style={styles.sectionTitle}>Planejamento de verba</h3>
                     </div>
@@ -1107,7 +836,7 @@ const FinanceMarketing = () => {
                     </div>
                 </div>
 
-                <div className="glass-card" style={styles.sectionCard}>
+                <div className="glass-card finance-panel" style={styles.sectionCard}>
                     <div style={styles.sectionHeader}>
                         <h3 style={styles.sectionTitle}>Cobranças pendentes</h3>
                     </div>
@@ -1131,11 +860,11 @@ const FinanceMarketing = () => {
             </div>
 
             <div className="marketing-grid-2">
-                <div className="glass-card" style={styles.sectionCard}>
+                <div className="glass-card finance-panel" style={styles.sectionCard}>
                     <div style={styles.sectionHeader}>
                         <h3 style={styles.sectionTitle}>Canais e movimentos</h3>
                         <button className="preset-button" onClick={() => navigate('/finance/transactions')} style={styles.inlineButton}>
-                            Ver mais {Icons.ArrowRight}
+                            Ver mais {Icons.ArrowRight()}
                         </button>
                     </div>
 
@@ -1144,7 +873,7 @@ const FinanceMarketing = () => {
                             {channelData.length > 0 ? (
                                 <ResponsiveContainer width="100%" height="100%">
                                     <PieChart>
-                                        <Pie data={channelData} innerRadius={58} outerRadius={84} paddingAngle={4} dataKey="value" stroke="none">
+                                        <Pie isAnimationActive={preview ? false : undefined} data={channelData} innerRadius={58} outerRadius={84} paddingAngle={4} dataKey="value" stroke="none">
                                             {channelData.map((item, index) => (
                                                 <Cell key={item.name} fill={CHANNEL_COLORS[index % CHANNEL_COLORS.length]} />
                                             ))}
@@ -1184,7 +913,7 @@ const FinanceMarketing = () => {
                     </div>
                 </div>
 
-                <div className="glass-card" style={styles.sectionCard}>
+                <div className="glass-card finance-panel" style={styles.sectionCard}>
                     <div style={styles.sectionHeader}>
                         <h3 style={styles.sectionTitle}>Recebimentos e despesas de mídia</h3>
                     </div>
@@ -1202,7 +931,7 @@ const FinanceMarketing = () => {
                                 <XAxis dataKey="name" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
                                 <YAxis tickFormatter={formatCompactMoney} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
                                 <Tooltip formatter={(value) => formatMoney(value)} contentStyle={styles.tooltipCard} />
-                                <Bar dataKey="value" radius={[12, 12, 0, 0]} barSize={44}>
+                                <Bar isAnimationActive={preview ? false : undefined} dataKey="value" radius={[12, 12, 0, 0]} barSize={44}>
                                     <Cell fill="#2563EB" />
                                     <Cell fill="#FB923C" />
                                 </Bar>
@@ -1239,7 +968,7 @@ const FinanceMarketing = () => {
 const styles = {
     mainContainer: {
         fontFamily: "'Inter', sans-serif",
-        maxWidth: '1460px',
+        maxWidth: '100%',
         margin: '0 auto',
         paddingBottom: '40px',
         color: '#0F172A'
@@ -1248,149 +977,6 @@ const styles = {
         padding: '60px',
         textAlign: 'center',
         color: '#64748B'
-    },
-    heroCard: {
-        position: 'relative',
-        overflow: 'hidden',
-        borderRadius: '30px',
-        padding: '26px',
-        marginBottom: '24px',
-        color: '#FFFFFF',
-        boxShadow: '0 18px 38px rgba(15,23,42,0.14)'
-    },
-    heroGlow: {
-        position: 'absolute',
-        inset: 0,
-        background: 'radial-gradient(circle at top right, rgba(255,255,255,0.18), transparent 36%)',
-        pointerEvents: 'none'
-    },
-    heroHeader: {
-        position: 'relative',
-        zIndex: 1,
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        gap: '18px',
-        flexWrap: 'wrap',
-        marginBottom: '18px'
-    },
-    heroTitle: {
-        margin: '0 0 8px 0',
-        fontSize: '2.15rem',
-        lineHeight: 1.08,
-        letterSpacing: '-0.05em'
-    },
-    heroSubtitle: {
-        margin: 0,
-        fontSize: '1rem',
-        color: 'rgba(255,255,255,0.82)',
-        lineHeight: 1.5
-    },
-    heroActions: {
-        position: 'relative',
-        zIndex: 1,
-        display: 'flex',
-        gap: '10px',
-        flexWrap: 'wrap'
-    },
-    heroGhostButton: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '10px',
-        borderRadius: '14px',
-        border: '1px solid rgba(255,255,255,0.14)',
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        color: '#FFFFFF',
-        padding: '12px 16px',
-        fontWeight: '700',
-        cursor: 'pointer'
-    },
-    heroPrimaryButton: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '10px',
-        borderRadius: '14px',
-        border: 'none',
-        backgroundColor: '#FFFFFF',
-        color: '#0F172A',
-        padding: '12px 16px',
-        fontWeight: '800',
-        cursor: 'pointer'
-    },
-    themePanel: {
-        position: 'relative',
-        zIndex: 1,
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-        gap: '12px',
-        padding: '16px',
-        borderRadius: '18px',
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        border: '1px solid rgba(255,255,255,0.14)',
-        marginBottom: '18px'
-    },
-    themeField: {
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px'
-    },
-    themeLabel: {
-        fontSize: '0.76rem',
-        textTransform: 'uppercase',
-        letterSpacing: '0.06em',
-        color: 'rgba(255,255,255,0.78)',
-        fontWeight: '800'
-    },
-    colorInput: {
-        width: '100%',
-        height: '42px',
-        border: 'none',
-        borderRadius: '12px',
-        backgroundColor: 'transparent',
-        cursor: 'pointer'
-    },
-    themeActions: {
-        gridColumn: '1 / -1',
-        display: 'flex',
-        justifyContent: 'flex-end',
-        gap: '10px'
-    },
-    themeSecondaryButton: {
-        border: '1px solid rgba(255,255,255,0.2)',
-        backgroundColor: 'rgba(255,255,255,0.08)',
-        color: '#FFFFFF',
-        borderRadius: '12px',
-        padding: '10px 14px',
-        fontWeight: '700',
-        cursor: 'pointer'
-    },
-    themePrimaryButton: {
-        border: 'none',
-        backgroundColor: '#FFFFFF',
-        color: '#0F172A',
-        borderRadius: '12px',
-        padding: '10px 14px',
-        fontWeight: '800',
-        cursor: 'pointer'
-    },
-    heroMetaRow: {
-        position: 'relative',
-        zIndex: 1,
-        display: 'flex',
-        gap: '10px',
-        flexWrap: 'wrap'
-    },
-    heroPill: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '8px',
-        backgroundColor: 'rgba(255,255,255,0.1)',
-        border: '1px solid rgba(255,255,255,0.14)',
-        color: 'rgba(255,255,255,0.88)',
-        padding: '10px 12px',
-        borderRadius: '999px',
-        fontSize: '0.84rem',
-        fontWeight: '700'
     },
     errorBanner: {
         backgroundColor: '#FEF2F2',
@@ -1410,25 +996,6 @@ const styles = {
         marginBottom: '24px',
         fontWeight: '700'
     },
-    filterCard: {
-        borderRadius: '24px',
-        padding: '20px',
-        marginBottom: '24px'
-    },
-    filterHeader: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        gap: '16px',
-        flexWrap: 'wrap',
-        marginBottom: '14px'
-    },
-    filterTitle: {
-        margin: 0,
-        fontSize: '1rem',
-        fontWeight: '800',
-        color: '#0F172A'
-    },
     inlineButton: {
         display: 'inline-flex',
         alignItems: 'center',
@@ -1440,107 +1007,6 @@ const styles = {
         padding: '10px 12px',
         fontWeight: '700',
         cursor: 'pointer'
-    },
-    presetGrid: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-        gap: '10px',
-        marginBottom: '14px'
-    },
-    presetButton: {
-        borderRadius: '16px',
-        border: '1px solid rgba(226,232,240,0.86)',
-        backgroundColor: '#FFFFFF',
-        padding: '14px 12px',
-        fontWeight: '800',
-        color: '#0F172A',
-        cursor: 'pointer',
-        boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.04)'
-    },
-    customRangeGrid: {
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-        gap: '12px'
-    },
-    dateButton: {
-        position: 'relative',
-        borderRadius: '14px',
-        border: '1px solid rgba(203,213,225,0.9)',
-        backgroundColor: 'rgba(255,255,255,0.68)',
-        color: '#0F172A',
-        padding: '12px 14px',
-        fontWeight: '700',
-        minHeight: '74px',
-        cursor: 'pointer',
-        textAlign: 'left'
-    },
-    dateButtonLabel: {
-        display: 'block',
-        color: '#64748B',
-        textTransform: 'uppercase',
-        letterSpacing: '0.08em',
-        fontSize: '0.72rem',
-        fontWeight: '800',
-        marginBottom: '6px'
-    },
-    dateButtonValue: {
-        display: 'block',
-        color: '#0F172A',
-        fontSize: '1rem',
-        fontWeight: '800'
-    },
-    statCard: {
-        borderRadius: '16px',
-        padding: '24px',
-        boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px rgba(15, 23, 42, 0.04)'
-    },
-    statTop: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        marginBottom: '16px'
-    },
-    statHeading: {
-        flex: 1,
-        minWidth: 0,
-        paddingRight: '14px'
-    },
-    statIcon: {
-        width: '48px',
-        height: '48px',
-        borderRadius: '12px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-    },
-    statAccent: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        width: 'fit-content',
-        marginBottom: '12px',
-        fontSize: '0.76rem',
-        fontWeight: '800',
-        padding: '8px 12px',
-        borderRadius: '10px'
-    },
-    statLabel: {
-        margin: '0 0 6px 0',
-        textTransform: 'uppercase',
-        letterSpacing: '0.06em',
-        fontSize: '0.8rem',
-        fontWeight: '800'
-    },
-    statValue: {
-        margin: 0,
-        fontSize: '1.95rem',
-        lineHeight: 1.14,
-        letterSpacing: '-0.02em',
-        color: '#0F172A'
-    },
-    statHelper: {
-        margin: 0,
-        lineHeight: 1.58,
-        fontSize: '0.9rem'
     },
     sectionCard: {
         borderRadius: '24px',
@@ -1556,8 +1022,8 @@ const styles = {
     },
     sectionTitle: {
         margin: 0,
-        fontSize: '1.05rem',
-        fontWeight: '800',
+        fontSize: '16px',
+        fontWeight: 600,
         color: '#0F172A'
     },
     tooltipCard: {

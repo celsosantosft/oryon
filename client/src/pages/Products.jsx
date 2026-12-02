@@ -1,17 +1,13 @@
+import { formatMoney } from '../utils/format';
+import { PageHeader } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
 
 // --- ÍCONES (SVG) ---
-const Icons = {
-    Plus: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4"/></svg>,
-    Edit: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-7-7l4-4m-4 4l5 5m-9 0L19 7"/></svg>,
-    Trash: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V7a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>,
-    Search: <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>,
-    Box: <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M20 7L12 3 4 7l8 4 8-4zM4 17l8 4 8-4M4 12l8 4 8-4"/></svg>,
-    Fabric: <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-};
+
 
 // =====================================================================================
 // 🧵 ABA 2: GESTÃO DE MALHAS
@@ -68,7 +64,7 @@ const FabricsManager = () => {
         <div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px' }}>
                 <button onClick={() => { setFabricToEdit(null); setFormData({ name: '', description: '' }); setIsModalOpen(true); }} style={styles.addButton}>
-                    <span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus}</span> Nova Malha
+                    <span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Nova Malha
                 </button>
             </div>
             <div style={styles.tableContainer}>
@@ -94,8 +90,8 @@ const FabricsManager = () => {
                                     <td style={styles.td}>{f.description || '-'}</td>
                                     <td style={{...styles.td, textAlign:'right'}}>
                                         <div style={styles.actionButtons}>
-                                            <button onClick={(e) => handleEditClick(e, f)} style={styles.iconButton} title="Editar">{Icons.Edit}</button>
-                                            <button onClick={(e) => handleDelete(e, f.id)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash}</button>
+                                            <button onClick={(e) => handleEditClick(e, f)} style={styles.iconButton} title="Editar">{Icons.Edit()}</button>
+                                            <button onClick={(e) => handleDelete(e, f.id)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash()}</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -378,7 +374,7 @@ const ProductForm = ({ productToEdit, onClose, onSave }) => {
                     {normalizePrintingTypes(formData.printing_types_json).length > 0 ? normalizePrintingTypes(formData.printing_types_json).map((item) => (
                         <span key={item} style={styles.selectedTag}>
                             {item}
-                            <button type="button" onClick={() => handleRemovePrintingType(item)} style={styles.selectedTagRemove}>×</button>
+                            <button type="button" aria-label={`Remover ${item}`} onClick={() => handleRemovePrintingType(item)} style={styles.selectedTagRemove}><Icons.Close /></button>
                         </span>
                     )) : <small style={styles.helperText}>Nenhum tipo de impressão ou acabamento selecionado.</small>}
                 </div>
@@ -432,8 +428,8 @@ const ProductsManager = () => {
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
-                <div style={styles.searchBox}><span style={{marginRight:'10px', color:'#94a3b8'}}>{Icons.Search}</span><input placeholder="Buscar produto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyUp={e => e.key === 'Enter' && fetchProducts(searchTerm)} style={styles.searchInput} /></div>
-                <button onClick={() => { setProductToEdit(null); setIsModalOpen(true); }} style={styles.addButton}><span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus}</span> Novo Produto</button>
+                <div style={styles.searchBox}><span style={{marginRight:'10px', color:'#94a3b8'}}>{Icons.Search()}</span><input placeholder="Buscar produto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyUp={e => e.key === 'Enter' && fetchProducts(searchTerm)} style={styles.searchInput} /></div>
+                <button onClick={() => { setProductToEdit(null); setIsModalOpen(true); }} style={styles.addButton}><span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Novo Produto</button>
             </div>
             <div style={styles.tableContainer}>
                 <table style={styles.table}>
@@ -472,11 +468,11 @@ const ProductsManager = () => {
                                         ) : <span style={{color:'#cbd5e1'}}>-</span>}
                                     </td>
                                     <td style={styles.td}>{p.tecido_principal_id ? fabricsMap[p.tecido_principal_id] : <span style={{color:'#cbd5e1'}}>-</span>}</td>
-                                    <td style={styles.td}>R$ {Number(p.sale_price).toFixed(2)}</td>
+                                    <td style={styles.td}>{formatMoney(Number(p.sale_price))}</td>
                                     <td style={{...styles.td, textAlign:'right'}}>
                                         <div style={styles.actionButtons}>
-                                            <button onClick={(e) => handleEditClick(e, p)} style={styles.iconButton} title="Editar">{Icons.Edit}</button>
-                                            <button onClick={(e) => handleDelete(e, p.id)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash}</button>
+                                            <button onClick={(e) => handleEditClick(e, p)} style={styles.iconButton} title="Editar">{Icons.Edit()}</button>
+                                            <button onClick={(e) => handleDelete(e, p.id)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash()}</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -499,10 +495,10 @@ const Products = () => {
     const [activeTab, setActiveTab] = useState('products');
     return (
         <div style={styles.mainContainer}>
-            <div style={styles.header}><div style={{display:'flex', alignItems:'center', gap:'15px'}}><div style={styles.iconBox}>{Icons.Box}</div><div><h2 style={styles.title}>Catálogo e Materiais</h2><p style={styles.subtitle}>Gestão de produtos e cadastro de malhas.</p></div></div></div>
+            <PageHeader title="Produtos" description="Gestão de produtos e materiais" icon={<Icons.Box />}  />
             <div style={styles.tabsBar}>
-                <button onClick={() => setActiveTab('products')} style={{ ...styles.tabButton, borderBottom: activeTab === 'products' ? '3px solid #2563eb' : '3px solid transparent', color: activeTab === 'products' ? '#2563eb' : '#64748b' }}><span style={{marginRight:'8px', display:'inline-flex', alignItems:'center'}}>{Icons.Box}</span> Produtos (Peças)</button>
-                <button onClick={() => setActiveTab('fabrics')} style={{ ...styles.tabButton, borderBottom: activeTab === 'fabrics' ? '3px solid #2563eb' : '3px solid transparent', color: activeTab === 'fabrics' ? '#2563eb' : '#64748b' }}><span style={{marginRight:'8px', display:'inline-flex', alignItems:'center'}}>{Icons.Fabric}</span> Malhas (Tecidos)</button>
+                <button onClick={() => setActiveTab('products')} style={{ ...styles.tabButton, borderBottom: activeTab === 'products' ? '3px solid #2563eb' : '3px solid transparent', color: activeTab === 'products' ? '#2563eb' : '#64748b' }}><span style={{marginRight:'8px', display:'inline-flex', alignItems:'center'}}>{Icons.Box()}</span> Produtos (Peças)</button>
+                <button onClick={() => setActiveTab('fabrics')} style={{ ...styles.tabButton, borderBottom: activeTab === 'fabrics' ? '3px solid #2563eb' : '3px solid transparent', color: activeTab === 'fabrics' ? '#2563eb' : '#64748b' }}><span style={{marginRight:'8px', display:'inline-flex', alignItems:'center'}}>{Icons.Fabric()}</span> Malhas (Tecidos)</button>
             </div>
             {activeTab === 'products' ? <ProductsManager /> : <FabricsManager />}
         </div>
@@ -510,13 +506,13 @@ const Products = () => {
 };
 
 const styles = {
-    mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' },
-    header: { marginBottom: '20px' },
-    title: { color: '#0f172a', fontSize: '1.5rem', fontWeight: '700', margin: 0 },
-    subtitle: { margin:0, color:'#64748b', fontSize:'0.9rem' },
-    iconBox: { padding:'12px', background:'#ECFDF5', borderRadius:'10px', color:'#059669', display:'flex' },
+    mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '40px' },
+
+
+
+
     tabsBar: { display: 'flex', gap: '16px', marginBottom: '20px', borderBottom: '1px solid #e2e8f0', overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
-    tabButton: { background: 'none', border: 'none', padding: '10px 14px', fontSize: '0.95rem', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s', display:'flex', alignItems:'center', whiteSpace: 'nowrap' },
+    tabButton: { background: 'none', border: 'none', padding: '10px 14px', fontSize: '14px', fontWeight: 500, cursor: 'pointer', transition: 'all 0.2s', display:'flex', alignItems:'center', whiteSpace: 'nowrap' },
     addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', display:'flex', alignItems:'center', minHeight: '44px' },
     submitButton: { padding: '12px 24px', backgroundColor: '#2563EB', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700' },
     cancelButton: { padding: '12px 24px', border: '1px solid #CBD5E1', borderRadius: '6px', backgroundColor: 'white', color: '#475569', cursor: 'pointer', fontWeight: '600' },
@@ -527,7 +523,7 @@ const styles = {
     searchInput: { border: 'none', outline: 'none', width: '100%', padding: '10px 0', fontSize: '0.9rem' },
     tableContainer: { backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid #e2e8f0' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '600px' },
-    th: { backgroundColor: '#f8fafc', padding: '16px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: '600', fontSize: '0.8rem', textTransform: 'uppercase' },
+    th: { backgroundColor: '#f8fafc', padding: '16px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase' },
     td: { padding: '16px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.9rem' },
     
     tr: { transition: 'all 0.1s ease-in-out', cursor: 'pointer' },
@@ -553,7 +549,7 @@ const styles = {
     selectedTagRemove: { border: 'none', background: 'transparent', color: '#FFFFFF', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: 0 },
     tableTagsWrap: { display: 'flex', flexWrap: 'wrap', gap: '6px' },
     tableTag: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: '#EFF6FF', color: '#1D4ED8', fontSize: '0.75rem', fontWeight: '700', border: '1px solid #BFDBFE' },
-    sectionTitle: { margin: '20px 0 10px 0', fontSize: '1rem', color: '#0F172A', fontWeight: '800', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' },
+    sectionTitle: { margin: '20px 0 10px 0', fontSize: '16px', color: '#0F172A', fontWeight: 600, borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' },
     formActions: { display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: '1px solid #E2E8F0', paddingTop: '20px', marginTop: '10px', flexWrap: 'wrap' }
 };
 

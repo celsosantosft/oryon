@@ -1,6 +1,11 @@
+import { formatMoney as formatBRL } from '../utils/format';
+import { Icons } from '../components/Icons';
+import { useFinancePreview, useFinanceApi, notifyFinancePreview } from '../utils/financePreview';
+import { Button, MetricCard as SharedMetricCard, PageHeader, ProgressBar, Skeleton } from '../components/oryon/ui';
+import FinanceOverlay from '../components/FinanceOverlay';
+import '../components/finance-overview.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import axios from 'axios';
-import Swal from 'sweetalert2';
+import Swal from '../utils/swal.jsx';
 import { useAuth } from '../context/AuthContext';
 
 const GOALS_STORAGE_KEY = 'production_goals';
@@ -19,155 +24,7 @@ const THEME = {
 
 const OBJECTIVE_COLORS = ['#0EA5E9', '#9333EA', '#65A30D', '#F97316', '#DC2626', '#38BDF8', '#B784E3', '#84CC16', '#FBBF24', '#FF4D4F'];
 
-const Icons = {
-    Target: ({ size = 24 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-    ),
-    Settings: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-        </svg>
-    ),
-    Dollar: ({ size = 22 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-    ),
-    Box: ({ size = 22 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M20 7L12 3 4 7l8 4 8-4zM4 17l8 4 8-4M4 12l8 4 8-4" />
-        </svg>
-    ),
-    Activity: ({ size = 22 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 12h4l3-8 4 16 3-8h4" />
-        </svg>
-    ),
-    Edit: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-        </svg>
-    ),
-    Save: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-        </svg>
-    ),
-    Close: ({ size = 20 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-    ),
-    Plus: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
-        </svg>
-    ),
-    Calendar: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path strokeLinecap="round" d="M16 2v4M8 2v4M3 10h18" />
-        </svg>
-    ),
-    ArrowLeft: ({ size = 20 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 18l-6-6 6-6" />
-        </svg>
-    ),
-    ChevronRight: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M9 18l6-6-6-6" />
-        </svg>
-    ),
-    More: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-            <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none" />
-            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-            <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none" />
-        </svg>
-    ),
-    Trash: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7H5m2 0V5a1 1 0 011-1h8a1 1 0 011 1v2m-9 4v6m4-6v6m4-6v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12" />
-        </svg>
-    ),
-    Check: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.4" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-        </svg>
-    ),
-    Deposit: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <rect x="3" y="5" width="18" height="14" rx="2" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v8M8 12h8" />
-        </svg>
-    ),
-    Spark: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 3l1.7 4.3L18 9l-4.3 1.7L12 15l-1.7-4.3L6 9l4.3-1.7L12 3z" />
-        </svg>
-    ),
-    Custom: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="9" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v8M8 12h8" />
-        </svg>
-    ),
-    Emergency: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <circle cx="12" cy="12" r="8" />
-            <path strokeLinecap="round" d="M12 8v8M9 11h6" />
-        </svg>
-    ),
-    Car: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 16l1.5-4.5A2 2 0 018.4 10h7.2a2 2 0 011.9 1.5L19 16" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 16h16v3H4zM7 19h.01M17 19h.01" />
-        </svg>
-    ),
-    House: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m4 11 8-6 8 6" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6 10v10h12V10" />
-        </svg>
-    ),
-    Renovation: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M14 5 5 14l5 5 9-9-5-5z" />
-            <path strokeLinecap="round" d="m12 7 5 5" />
-        </svg>
-    ),
-    Travel: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M2 16l20-6-6 8-4-2-2 4-2-5-6 1z" />
-        </svg>
-    ),
-    Medical: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z" />
-        </svg>
-    ),
-    Debt: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <rect x="3" y="6" width="18" height="12" rx="2" />
-            <path strokeLinecap="round" d="M7 12h10M15 9l2 3-2 3" />
-        </svg>
-    ),
-    Note: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M14 3v6h6" />
-        </svg>
-    ),
-    Bank: ({ size = 18 }) => (
-        <svg width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M5 10v8m4-8v8m6-8v8m4-8v8M3 20h18M12 4l9 4H3l9-4z" />
-        </svg>
-    )
-};
+
 
 const OBJECTIVE_ICON_COMPONENTS = {
     custom: Icons.Custom,
@@ -377,12 +234,7 @@ const buildObjectivePayload = (objective, fallbackAccountId = null) => ({
     financial_account_id: objective.financialAccountId ? Number(objective.financialAccountId) : fallbackAccountId
 });
 
-const formatMoney = (value) =>
-    new Intl.NumberFormat('pt-BR', {
-        style: 'currency',
-        currency: 'BRL',
-        minimumFractionDigits: 2
-    }).format(Number(value || 0));
+const formatMoney = (value) => formatBRL(value);
 
 const formatDate = (value) =>
     value
@@ -413,104 +265,16 @@ const getWeeklyContribution = (objective) => {
     return (remaining / diffDays) * 7;
 };
 
-const MetricCard = ({ title, current, target, unit = '', type = 'number', icon, isEfficiency = false, colorTheme = 'blue' }) => {
+const MetricCard = ({ title, current, target, unit = '', type = 'number', icon, isEfficiency = false }) => {
     const rawPercentage = target > 0 ? (current / target) * 100 : 0;
     const displayPercentage = Math.round(rawPercentage);
-
-    const formatValue = (value) => {
-        if (type === 'money') return formatMoney(value);
-        return Number(value || 0).toLocaleString('pt-BR');
-    };
-
-    const palettes = {
-        purple: { border: '#DDD6FE', accent: '#8B5CF6', badgeBg: '#EDE9FE', textDark: '#6D28D9' },
-        blue: { border: '#BFDBFE', accent: '#3B82F6', badgeBg: '#EFF6FF', textDark: '#1D4ED8' },
-        amber: { border: '#FDE68A', accent: '#F59E0B', badgeBg: '#FEF3C7', textDark: '#B45309' }
-    };
-
-    let theme = palettes[colorTheme] || palettes.blue;
-    let accentColor = theme.accent;
-    let progressBarColor = theme.accent;
-    let badgeBg = theme.badgeBg;
-    let badgeText = theme.textDark;
-    let cardBorder = theme.border;
-
-    if (isEfficiency) {
-        if (displayPercentage < 70) {
-            accentColor = '#DC2626';
-            badgeBg = '#FEE2E2';
-            badgeText = '#991B1B';
-            cardBorder = '#FECACA';
-        } else if (displayPercentage < 90) {
-            accentColor = '#D97706';
-            badgeBg = '#FEF3C7';
-            badgeText = '#B45309';
-            cardBorder = '#FDE68A';
-        } else {
-            accentColor = '#10B981';
-            badgeBg = '#D1FAE5';
-            badgeText = '#065F46';
-            cardBorder = '#A7F3D0';
-        }
-    } else if (displayPercentage >= 100) {
-        progressBarColor = '#10B981';
-        badgeText = '#10B981';
-    }
-
-    return (
-        <div
-            className="objective-hover-card"
-            style={{
-                backgroundColor: '#FAFAFA',
-                padding: '24px',
-                borderRadius: '16px',
-                border: `1px solid ${cardBorder}`,
-                boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.05)',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                height: '100%'
-            }}
-        >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '24px' }}>
-                <div>
-                    <h3 style={{ margin: 0, fontSize: '0.8rem', color: '#64748B', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{title}</h3>
-                    <div style={{ fontSize: '1.85rem', fontWeight: '800', color: '#0F172A', marginTop: '6px', lineHeight: '1.2', letterSpacing: '-0.02em' }}>
-                        {isEfficiency ? `${displayPercentage}%` : formatValue(current)}
-                    </div>
-                </div>
-                <div style={{ color: accentColor, backgroundColor: badgeBg, padding: '12px', borderRadius: '12px', display: 'flex' }}>{icon}</div>
-            </div>
-
-            <div>
-                {!isEfficiency ? (
-                    <>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', fontSize: '0.9rem', fontWeight: '700' }}>
-                            <span style={{ color: '#94A3B8' }}>Meta: {formatValue(target)} {unit}</span>
-                            <span style={{ color: badgeText }}>{displayPercentage}%</span>
-                        </div>
-                        <div style={{ width: '100%', height: '8px', backgroundColor: '#E2E8F0', borderRadius: '4px', overflow: 'hidden', position: 'relative' }}>
-                            <div
-                                style={{
-                                    width: `${Math.min(displayPercentage, 100)}%`,
-                                    height: '100%',
-                                    backgroundColor: progressBarColor,
-                                    borderRadius: '4px',
-                                    transition: 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)'
-                                }}
-                            />
-                        </div>
-                    </>
-                ) : (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '12px 16px', backgroundColor: badgeBg, borderRadius: '10px', border: `1px solid ${cardBorder}` }}>
-                        <div style={{ width: '10px', height: '10px', borderRadius: '50%', backgroundColor: accentColor, boxShadow: `0 0 8px ${accentColor}` }} />
-                        <span style={{ fontSize: '0.95rem', fontWeight: '800', color: badgeText }}>{displayPercentage >= 90 ? 'Excelente' : displayPercentage >= 70 ? 'Atenção' : 'Crítico'}</span>
-                        <span style={{ fontSize: '0.85rem', color: badgeText, marginLeft: 'auto', fontWeight: '700' }}>Meta: {target}%</span>
-                    </div>
-                )}
-            </div>
-        </div>
-    );
+    const formatValue = value => type === 'money' ? formatMoney(value) : Number(value || 0).toLocaleString('pt-BR');
+    return <SharedMetricCard icon={icon} label={isEfficiency ? 'Atingimento da meta de qualidade' : title}
+        value={isEfficiency ? `${displayPercentage}%` : formatValue(current)}
+        detail={isEfficiency ? `Índice: ${current}% · Meta: ${target}%` : `Meta: ${formatValue(target)}${unit ? ' ' + unit : ''}`}>
+        <ProgressBar value={displayPercentage} label={`Atingimento: ${displayPercentage}%`} />
+        {isEfficiency && <span className={displayPercentage >= 90 ? 'ds-badge ds-badge--success' : displayPercentage >= 70 ? 'ds-badge ds-badge--warning' : 'ds-badge ds-badge--danger'}>{displayPercentage >= 90 ? 'Excelente' : displayPercentage >= 70 ? 'Atenção' : 'Crítico'}</span>}
+    </SharedMetricCard>;
 };
 
 const StatusPill = ({ status }) => {
@@ -714,14 +478,14 @@ const AccountManagerModal = ({
     if (!open) return null;
 
     return (
-        <div style={styles.modalOverlay}>
-            <div style={{ ...styles.modalCard, maxWidth: '920px' }}>
+        <FinanceOverlay title="Gerenciar bancos" onClose={onClose} legacyStyle={styles.modalOverlay}>
+            <div className="finance-legacy-dialog" style={{ ...styles.modalCard, maxWidth: '920px' }}>
                 <div style={styles.modalHeader}>
                     <div>
-                        <h3 style={styles.modalTitle}>Gerenciar bancos</h3>
+                        <h3 className="finance-legacy-dismiss" style={styles.modalTitle}>Gerenciar bancos</h3>
                         <p style={styles.modalSubtitle}>Adicione, edite e organize as contas usadas nos seus objetivos.</p>
                     </div>
-                    <button type="button" onClick={onClose} style={styles.modalCloseButton}>
+                    <button type="button" onClick={onClose} className="finance-legacy-dismiss" aria-label="Fechar" style={styles.modalCloseButton}>
                         <Icons.Close size={18} />
                     </button>
                 </div>
@@ -730,7 +494,7 @@ const AccountManagerModal = ({
                     <div style={styles.accountFormCard}>
                         <div style={styles.sectionHeader}>
                             <div>
-                                <h4 style={{ ...styles.sectionTitle, fontSize: '1rem', marginBottom: '4px' }}>
+                                <h4 style={{ ...styles.sectionTitle, fontSize: '14px', marginBottom: '4px' }}>
                                     {editingAccountId ? 'Editar banco' : 'Adicionar banco'}
                                 </h4>
                                 <p style={styles.sectionSubtitle}>Escolha nome, cor e se essa conta será a principal.</p>
@@ -788,13 +552,13 @@ const AccountManagerModal = ({
                             Definir como banco principal
                         </button>
 
-                        <button type="button" onClick={onSubmit} style={styles.modalSubmitButton}>
+                        <button className="finance-action finance-action--primary" type="button" onClick={onSubmit} style={styles.modalSubmitButton}>
                             {editingAccountId ? 'SALVAR BANCO' : 'ADICIONAR BANCO'}
                         </button>
                     </div>
 
                     <div style={styles.accountListCard}>
-                        <h4 style={{ ...styles.sectionTitle, fontSize: '1rem' }}>Bancos cadastrados</h4>
+                        <h4 style={{ ...styles.sectionTitle, fontSize: '14px' }}>Bancos cadastrados</h4>
                         <div style={styles.accountList}>
                             {accounts.map((account) => (
                                 <div key={account.id} style={styles.accountRow}>
@@ -808,10 +572,10 @@ const AccountManagerModal = ({
                                         </div>
                                     </div>
                                     <div style={styles.accountActions}>
-                                        <button type="button" onClick={() => onEdit(account)} style={styles.accountIconButton}>
+                                        <button type="button" aria-label="Editar banco" onClick={() => onEdit(account)} style={styles.accountIconButton}>
                                             <Icons.Edit size={14} />
                                         </button>
-                                        <button type="button" onClick={() => onDelete(account)} style={{ ...styles.accountIconButton, color: '#DC2626', borderColor: '#FECACA', backgroundColor: '#FEF2F2' }}>
+                                        <button type="button" aria-label="Excluir banco" onClick={() => onDelete(account)} style={{ ...styles.accountIconButton, color: '#DC2626', borderColor: '#FECACA', backgroundColor: '#FEF2F2' }}>
                                             <Icons.Trash size={14} />
                                         </button>
                                     </div>
@@ -821,7 +585,7 @@ const AccountManagerModal = ({
                     </div>
                 </div>
             </div>
-        </div>
+        </FinanceOverlay>
     );
 };
 
@@ -840,21 +604,22 @@ const CreateObjectiveModal = ({
 }) => {
     const colorInputRef = useRef(null);
 
+    const preview = useFinancePreview();
     if (!open) return null;
 
     return (
-        <div style={styles.modalOverlay}>
-            <div style={styles.modalCard}>
+        <FinanceOverlay title={step === 'template' ? 'Modelos de objetivo' : isEditing ? 'Editar objetivo' : 'Novo objetivo'} onClose={onClose} legacyStyle={styles.modalOverlay}>
+            <div className="finance-legacy-dialog" style={styles.modalCard}>
                 <div style={styles.modalHeader}>
                     <div>
-                        <h3 style={styles.modalTitle}>Criar objetivo</h3>
+                        <h3 className="finance-legacy-dismiss" style={styles.modalTitle}>Criar objetivo</h3>
                         {step === 'form' && !isEditing ? <p style={styles.modalSubtitle}>Configure o objetivo com o mesmo padrão visual do seu painel.</p> : null}
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                         {step === 'form' && !isEditing ? (
-                            <button type="button" onClick={onBack} style={styles.modalGhostButton}>Modelos</button>
+                            <button className="finance-action" type="button" onClick={onBack} style={styles.modalGhostButton}>Modelos</button>
                         ) : null}
-                        <button type="button" onClick={onClose} style={styles.modalCloseButton}>
+                        <button type="button" onClick={onClose} className="finance-legacy-dismiss" aria-label="Fechar" style={styles.modalCloseButton}>
                             <Icons.Close size={18} />
                         </button>
                     </div>
@@ -907,7 +672,7 @@ const CreateObjectiveModal = ({
                         <label style={styles.fieldBlock}>
                             <div style={styles.fieldTitleRow}>
                                 <span style={styles.fieldTitle}>Conta</span>
-                                <button type="button" onClick={onOpenAccountManager} style={styles.inlineTextButton}>Gerenciar bancos</button>
+                                <button className="finance-action" type="button" onClick={onOpenAccountManager} style={styles.inlineTextButton}>Gerenciar bancos</button>
                             </div>
                             <div style={styles.fieldLine}>
                                 <span style={styles.fieldPrefix}><Icons.Bank size={16} /></span>
@@ -976,28 +741,29 @@ const CreateObjectiveModal = ({
                             </div>
                         </label>
 
-                        <button type="button" onClick={onSubmit} style={styles.modalSubmitButton}>
-                            {isEditing ? 'SALVAR OBJETIVO' : 'CRIAR OBJETIVO'}
+                        <button className="finance-action finance-action--primary" type="button" onClick={onSubmit} style={styles.modalSubmitButton}>
+                            {preview ? (isEditing ? 'Salvar alterações' : 'Novo objetivo') : (isEditing ? 'SALVAR OBJETIVO' : 'CRIAR OBJETIVO')}
                         </button>
                     </div>
                 )}
             </div>
-        </div>
+        </FinanceOverlay>
     );
 };
 
 const AddDepositModal = ({ open, depositDraft, onChange, onClose, onSubmit }) => {
+    const preview = useFinancePreview();
     if (!open) return null;
 
     return (
-        <div style={styles.modalOverlay}>
-            <div style={{ ...styles.modalCard, maxWidth: '480px' }}>
+        <FinanceOverlay title="Adicionar depósito" onClose={onClose} legacyStyle={styles.modalOverlay} drawer>
+            <div className="finance-legacy-dialog" style={{ ...styles.modalCard, maxWidth: '480px' }}>
                 <div style={styles.modalHeader}>
                     <div>
-                        <h3 style={styles.modalTitle}>Adicionar depósito</h3>
+                        <h3 className="finance-legacy-dismiss" style={styles.modalTitle}>Adicionar depósito</h3>
                         <p style={styles.modalSubtitle}>Registre os aportes feitos para este objetivo.</p>
                     </div>
-                    <button type="button" onClick={onClose} style={styles.modalCloseButton}>
+                    <button type="button" onClick={onClose} className="finance-legacy-dismiss" aria-label="Fechar" style={styles.modalCloseButton}>
                         <Icons.Close size={18} />
                     </button>
                 </div>
@@ -1021,16 +787,18 @@ const AddDepositModal = ({ open, depositDraft, onChange, onClose, onSubmit }) =>
                         </div>
                     </label>
 
-                    <button type="button" onClick={onSubmit} style={styles.modalSubmitButton}>
-                        ADICIONAR DEPÓSITO
+                    <button className="finance-action finance-action--primary" type="button" onClick={onSubmit} style={styles.modalSubmitButton}>
+                        {preview ? "Registrar depósito" : "ADICIONAR DEPÓSITO"}
                     </button>
                 </div>
             </div>
-        </div>
+        </FinanceOverlay>
     );
 };
 
 const Goals = () => {
+    const preview = useFinancePreview();
+    const api = useFinanceApi();
     const { token, API_BASE_URL } = useAuth();
     const [metrics, setMetrics] = useState({
         revenueMonthly: 0,
@@ -1038,13 +806,14 @@ const Goals = () => {
         piecesMonthly: 0,
         efficiencyMonthly: 0
     });
-    const [targets, setTargets] = useState(readStoredTargets);
-    const [tempTargets, setTempTargets] = useState(readStoredTargets);
+    const [metricsStatus, setMetricsStatus] = useState('loading');
+    const [targets, setTargets] = useState(() => preview ? defaultTargets : readStoredTargets());
+    const [tempTargets, setTempTargets] = useState(() => preview ? defaultTargets : readStoredTargets());
     const [objectiveAccounts, setObjectiveAccounts] = useState([]);
     const [isEditingTargets, setIsEditingTargets] = useState(false);
     const [loadingObjectives, setLoadingObjectives] = useState(true);
 
-    const [objectives, setObjectives] = useState(() => readStoredObjectives().map(normalizeObjective));
+    const [objectives, setObjectives] = useState(() => preview ? [] : readStoredObjectives().map(normalizeObjective));
     const [objectiveTab, setObjectiveTab] = useState('active');
     const [sortMode, setSortMode] = useState('deadline');
     const [activeObjectiveId, setActiveObjectiveId] = useState(null);
@@ -1064,19 +833,19 @@ const Goals = () => {
     }), [token]);
 
     useEffect(() => {
-        persistObjectivesCache(objectives);
-    }, [objectives]);
+        if (!preview) persistObjectivesCache(objectives);
+    }, [objectives, preview]);
 
     useEffect(() => {
-        persistTargetsCache(targets);
-    }, [targets]);
+        if (!preview) persistTargetsCache(targets);
+    }, [targets, preview]);
 
     useEffect(() => {
         if (!token) return;
 
         const fetchMetrics = async () => {
             try {
-                const response = await axios.get(`${API_BASE_URL}/api/orders`, authConfig);
+                const response = await api.get(`${API_BASE_URL}/api/orders`, authConfig);
                 const activeOrders = response.data.orders.filter((order) => order.status !== 'Cancelado');
                 const now = new Date();
                 const currentMonth = now.getMonth();
@@ -1128,13 +897,15 @@ const Goals = () => {
                     piecesMonthly: sumPieces(monthlyOrders),
                     efficiencyMonthly: efficiency
                 });
+                setMetricsStatus('ready');
             } catch (error) {
                 console.error('Erro ao carregar métricas.', error);
+                setMetricsStatus('failed');
             }
         };
 
         fetchMetrics();
-    }, [API_BASE_URL, authConfig, token]);
+    }, [API_BASE_URL, api, authConfig, token]);
 
     const fetchGoalSystemData = async (preferredObjectiveId = null) => {
         if (!token) return;
@@ -1142,9 +913,9 @@ const Goals = () => {
 
         try {
             const [settingsResponse, accountsResponse, objectivesResponse] = await Promise.all([
-                axios.get(`${API_BASE_URL}/api/finance/goal-settings`, authConfig),
-                axios.get(`${API_BASE_URL}/api/finance/objective-accounts`, authConfig),
-                axios.get(`${API_BASE_URL}/api/finance/objectives`, authConfig)
+                api.get(`${API_BASE_URL}/api/finance/goal-settings`, authConfig),
+                api.get(`${API_BASE_URL}/api/finance/objective-accounts`, authConfig),
+                api.get(`${API_BASE_URL}/api/finance/objectives`, authConfig)
             ]);
 
             const fetchedAccounts = accountsResponse.data || [];
@@ -1162,8 +933,8 @@ const Goals = () => {
             const hasCachedTargets = typeof window !== 'undefined' && Boolean(window.localStorage.getItem(GOALS_STORAGE_KEY));
             let nextTargets = serverTargets;
 
-            if (hasCachedTargets && isDefaultTargets(serverTargets) && !isDefaultTargets(cachedTargets)) {
-                await axios.put(`${API_BASE_URL}/api/finance/goal-settings`, cachedTargets, authConfig);
+            if (!preview && hasCachedTargets && isDefaultTargets(serverTargets) && !isDefaultTargets(cachedTargets)) {
+                await api.put(`${API_BASE_URL}/api/finance/goal-settings`, cachedTargets, authConfig);
                 nextTargets = cachedTargets;
             }
 
@@ -1177,9 +948,9 @@ const Goals = () => {
             const cachedObjectives = readStoredObjectives().map(normalizeObjective);
             const hasCachedObjectives = typeof window !== 'undefined' && Boolean(window.localStorage.getItem(OBJECTIVES_STORAGE_KEY));
 
-            if (hasCachedObjectives && fetchedObjectives.length === 0 && cachedObjectives.length > 0) {
+            if (!preview && hasCachedObjectives && fetchedObjectives.length === 0 && cachedObjectives.length > 0) {
                 for (const objective of cachedObjectives) {
-                    const createdResponse = await axios.post(
+                    const createdResponse = await api.post(
                         `${API_BASE_URL}/api/finance/objectives`,
                         buildObjectivePayload(objective, defaultAccountId ? Number(defaultAccountId) : null),
                         authConfig
@@ -1188,7 +959,7 @@ const Goals = () => {
                     const createdObjectiveId = createdResponse.data?.id;
                     if (createdObjectiveId && objective.deposits?.length) {
                         for (const deposit of objective.deposits) {
-                            await axios.post(
+                            await api.post(
                                 `${API_BASE_URL}/api/finance/objectives/${createdObjectiveId}/deposits`,
                                 {
                                     amount: Number(deposit.amount || 0),
@@ -1201,7 +972,7 @@ const Goals = () => {
                     }
                 }
 
-                const migratedObjectives = await axios.get(`${API_BASE_URL}/api/finance/objectives`, authConfig);
+                const migratedObjectives = await api.get(`${API_BASE_URL}/api/finance/objectives`, authConfig);
                 fetchedObjectives = Array.isArray(migratedObjectives.data) ? migratedObjectives.data.map(normalizeObjective) : [];
             }
 
@@ -1271,7 +1042,8 @@ const Goals = () => {
     };
 
     const handleSaveGoals = async () => {
-        await axios.put(`${API_BASE_URL}/api/finance/goal-settings`, tempTargets, authConfig);
+        if (preview) return notifyFinancePreview();
+        await api.put(`${API_BASE_URL}/api/finance/goal-settings`, tempTargets, authConfig);
         setTargets(tempTargets);
         await Swal.fire({ title: 'Metas salvas', icon: 'success', timer: 1200, showConfirmButton: false });
         setIsEditingTargets(false);
@@ -1305,6 +1077,7 @@ const Goals = () => {
     };
 
     const handleSaveAccount = async () => {
+        if (preview) return notifyFinancePreview();
         const payload = {
             name: accountDraft.name.trim(),
             color: accountDraft.color || '#2563EB',
@@ -1318,10 +1091,10 @@ const Goals = () => {
 
         try {
             if (editingAccountId) {
-                await axios.put(`${API_BASE_URL}/api/finance/objective-accounts/${editingAccountId}`, payload, authConfig);
+                await api.put(`${API_BASE_URL}/api/finance/objective-accounts/${editingAccountId}`, payload, authConfig);
                 await Swal.fire({ title: 'Banco atualizado', icon: 'success', timer: 1200, showConfirmButton: false });
             } else {
-                await axios.post(`${API_BASE_URL}/api/finance/objective-accounts`, payload, authConfig);
+                await api.post(`${API_BASE_URL}/api/finance/objective-accounts`, payload, authConfig);
                 await Swal.fire({ title: 'Banco adicionado', icon: 'success', timer: 1200, showConfirmButton: false });
             }
 
@@ -1333,6 +1106,7 @@ const Goals = () => {
     };
 
     const handleDeleteAccount = async (account) => {
+        if (preview) return notifyFinancePreview();
         const result = await Swal.fire({
             title: `Excluir ${account.name}?`,
             text: 'Os objetivos vinculados serão movidos para outra conta principal.',
@@ -1347,7 +1121,7 @@ const Goals = () => {
         if (!result.isConfirmed) return;
 
         try {
-            await axios.delete(`${API_BASE_URL}/api/finance/objective-accounts/${account.id}`, authConfig);
+            await api.delete(`${API_BASE_URL}/api/finance/objective-accounts/${account.id}`, authConfig);
             await fetchGoalSystemData(activeObjectiveId);
             resetAccountDraft();
             await Swal.fire({ title: 'Banco removido', icon: 'success', timer: 1200, showConfirmButton: false });
@@ -1384,6 +1158,7 @@ const Goals = () => {
     };
 
     const handleSaveObjective = async () => {
+        if (preview) return notifyFinancePreview();
         const name = draftObjective.name.trim();
         const targetAmount = parseMoneyValue(draftObjective.targetAmount);
 
@@ -1409,11 +1184,11 @@ const Goals = () => {
         );
 
         if (editingObjectiveId) {
-            const response = await axios.put(`${API_BASE_URL}/api/finance/objectives/${editingObjectiveId}`, payload, authConfig);
+            const response = await api.put(`${API_BASE_URL}/api/finance/objectives/${editingObjectiveId}`, payload, authConfig);
             await fetchGoalSystemData(response.data?.id || editingObjectiveId);
             await Swal.fire({ title: 'Objetivo atualizado', icon: 'success', timer: 1200, showConfirmButton: false });
         } else {
-            const response = await axios.post(`${API_BASE_URL}/api/finance/objectives`, payload, authConfig);
+            const response = await api.post(`${API_BASE_URL}/api/finance/objectives`, payload, authConfig);
             const createdId = response.data?.id || null;
             setObjectiveTab('active');
             await fetchGoalSystemData(createdId);
@@ -1442,7 +1217,8 @@ const Goals = () => {
     };
 
     const handleToggleObjectiveStatus = async (objective) => {
-        await axios.put(
+        if (preview) return notifyFinancePreview();
+        await api.put(
             `${API_BASE_URL}/api/finance/objectives/${objective.id}`,
             {
                 ...buildObjectivePayload(objective, objectiveAccounts[0]?.id || null),
@@ -1457,6 +1233,7 @@ const Goals = () => {
     };
 
     const handleDeleteObjective = async (objective) => {
+        if (preview) return notifyFinancePreview();
         const result = await Swal.fire({
             title: 'Excluir objetivo?',
             text: 'Os depósitos vinculados também serão removidos.',
@@ -1470,7 +1247,7 @@ const Goals = () => {
 
         if (!result.isConfirmed) return;
 
-        await axios.delete(`${API_BASE_URL}/api/finance/objectives/${objective.id}`, authConfig);
+        await api.delete(`${API_BASE_URL}/api/finance/objectives/${objective.id}`, authConfig);
         if (activeObjectiveId === objective.id) setActiveObjectiveId(null);
         setDetailMenuOpen(false);
         await fetchGoalSystemData();
@@ -1487,6 +1264,7 @@ const Goals = () => {
     };
 
     const handleSaveDeposit = async () => {
+        if (preview) return notifyFinancePreview();
         if (!selectedObjective) return;
 
         const amount = parseMoneyValue(depositDraft.amount);
@@ -1495,7 +1273,7 @@ const Goals = () => {
             return;
         }
 
-        await axios.post(
+        await api.post(
             `${API_BASE_URL}/api/finance/objectives/${selectedObjective.id}/deposits`,
             {
                 amount,
@@ -1511,6 +1289,7 @@ const Goals = () => {
     };
 
     const handleDeleteDeposit = async (objectiveId, depositId) => {
+        if (preview) return notifyFinancePreview();
         const result = await Swal.fire({
             title: 'Remover depósito?',
             icon: 'warning',
@@ -1523,7 +1302,7 @@ const Goals = () => {
 
         if (!result.isConfirmed) return;
 
-        await axios.delete(`${API_BASE_URL}/api/finance/objective-deposits/${depositId}`, authConfig);
+        await api.delete(`${API_BASE_URL}/api/finance/objective-deposits/${depositId}`, authConfig);
         await fetchGoalSystemData(objectiveId);
     };
 
@@ -1545,7 +1324,7 @@ const Goals = () => {
     const SelectedIcon = selectedObjective ? (OBJECTIVE_ICON_COMPONENTS[selectedObjective.iconKey] || Icons.Custom) : Icons.Custom;
 
     return (
-        <div style={styles.page}>
+        <div className="finance-page" style={styles.page}>
             <style>{`
                 .objective-hover-card {
                     transition: transform 0.2s ease, box-shadow 0.2s ease;
@@ -1565,24 +1344,14 @@ const Goals = () => {
                 }
             `}</style>
 
-            <header style={styles.header}>
-                <div>
-                    <h1 style={styles.pageTitle}>
-                        <span style={{ color: '#6D28D9', display: 'flex', alignItems: 'center' }}><Icons.Target size={28} /></span>
-                        Objetivos
-                    </h1>
-                    <p style={styles.pageSubtitle}>Metas mensais, objetivos financeiros e acompanhamentos em andamento.</p>
-                </div>
-                <button type="button" onClick={openAccountManager} style={styles.primaryAction}>
-                    <Icons.Bank size={16} /> Adicionar banco
-                </button>
-            </header>
+            <PageHeader icon={<Icons.Target />} className="ds-finance-heading" title={preview ? "Metas e objetivos" : "Objetivos"} description="Acompanhe metas mensais e objetivos financeiros."
+                actions={<Button icon={<Icons.Bank size={16} />} onClick={openAccountManager}>Adicionar banco</Button>} />
 
-            <section style={styles.sectionShell}>
+            <section className="finance-panel" style={styles.sectionShell}>
                 <div style={styles.sectionHeader}>
                     <div>
-                        <h2 style={styles.sectionTitle}>Metas mensais</h2>
-                        <p style={styles.sectionSubtitle}>Configuração sincronizada no banco para o painel inteiro.</p>
+                        <h2 className="finance-section-title" style={styles.sectionTitle}>Metas mensais</h2>
+                        <p style={styles.sectionSubtitle}>{preview ? "Acompanhe o valor definido para cada meta." : "Configuração sincronizada no banco para o painel inteiro."}</p>
                     </div>
                     <button type="button" onClick={() => { setIsEditingTargets((current) => !current); setTempTargets(targets); }} style={styles.secondaryAction}>
                         {isEditingTargets ? <Icons.Close size={16} /> : <Icons.Edit size={16} />}
@@ -1598,7 +1367,7 @@ const Goals = () => {
                     transition: 'all 0.35s ease',
                     marginBottom: isEditingTargets ? '24px' : '0px'
                 }}>
-                    <div style={styles.editCard}>
+                    <div className="finance-panel" style={styles.editCard}>
                         <h4 style={styles.editCardTitle}><Icons.Settings size={16} /> Configurar metas mensais</h4>
 
                         <div className="objective-form-grid" style={styles.metricEditGrid}>
@@ -1621,27 +1390,30 @@ const Goals = () => {
                         </div>
 
                         <div style={{ textAlign: 'right', marginTop: '20px' }}>
-                            <button type="button" onClick={handleSaveGoals} style={styles.saveTargetsButton}>
+                            <button className="finance-action finance-action--primary" type="button" onClick={handleSaveGoals} style={styles.saveTargetsButton}>
                                 <Icons.Save size={16} /> Salvar alterações
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <div className="objective-toolbar-grid" style={styles.metricsGrid}>
+                {preview && metricsStatus !== 'ready' ? (
+                    metricsStatus === 'failed' ? <p role="alert">Não foi possível carregar os indicadores dos pedidos.</p>
+                        : <Skeleton label="Carregando indicadores dos pedidos" />
+                ) : <div className="objective-toolbar-grid finance-metrics" style={styles.metricsGrid}>
                     <MetricCard title="Faturamento anual" current={metrics.revenueAnnual} target={targets.revenue_annual} type="money" icon={<Icons.Dollar />} colorTheme="purple" />
                     <MetricCard title="Faturamento mensal" current={metrics.revenueMonthly} target={targets.revenue} type="money" icon={<Icons.Dollar />} colorTheme="blue" />
                     <MetricCard title="Produção de peças" current={metrics.piecesMonthly} target={targets.pieces} unit="unid." icon={<Icons.Box />} colorTheme="amber" />
                     <MetricCard title="Qualidade operacional" current={metrics.efficiencyMonthly} target={targets.efficiency} unit="%" icon={<Icons.Activity />} isEfficiency={true} />
-                </div>
+                </div>}
             </section>
 
-            <section style={styles.sectionShell}>
+            <section className="finance-panel" style={styles.sectionShell}>
                 {!selectedObjective ? (
                     <>
                         <div style={styles.sectionHeader}>
                             <div>
-                                <h2 style={styles.sectionTitle}>Objetivos</h2>
+                                <h2 className="finance-section-title" style={styles.sectionTitle}>Objetivos</h2>
                                 <p style={styles.sectionSubtitle}>Crie objetivos patrimoniais, financeiros e acompanhe depósitos até concluir.</p>
                             </div>
                             <div style={styles.objectivesToolbar}>
@@ -1650,7 +1422,7 @@ const Goals = () => {
                                         <option key={option.value} value={option.value}>{option.label}</option>
                                     ))}
                                 </select>
-                                <button type="button" onClick={openCreateObjective} style={styles.primaryAction}>
+                                <button className="finance-action finance-action--primary" type="button" onClick={openCreateObjective} style={styles.primaryAction}>
                                     <Icons.Plus size={16} /> Criar novo
                                 </button>
                             </div>
@@ -1737,7 +1509,7 @@ const Goals = () => {
                         </div>
 
                         <div className="objective-detail-grid" style={styles.detailGrid}>
-                            <div style={styles.detailCard}>
+                            <div className="finance-panel" style={styles.detailCard}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '14px', alignItems: 'flex-start', marginBottom: '18px' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                         <span style={{ ...styles.objectiveIconBubble, backgroundColor: selectedObjective.color, width: '44px', height: '44px' }}>
@@ -1786,9 +1558,9 @@ const Goals = () => {
                                 </div>
                             </div>
 
-                            <div style={styles.detailCard}>
+                            <div className="finance-panel" style={styles.detailCard}>
                                 <div style={styles.depositHeader}>
-                                    <h3 style={{ ...styles.sectionTitle, fontSize: '1.05rem', marginBottom: 0 }}>Depósitos</h3>
+                                    <h3 style={{ ...styles.sectionTitle, fontSize: '16px', marginBottom: 0 }}>Depósitos</h3>
                                     <button type="button" onClick={handleOpenDepositModal} style={styles.depositAction}>
                                         <Icons.Plus size={16} />
                                     </button>
@@ -1868,29 +1640,13 @@ const Goals = () => {
 
 const styles = {
     page: {
-        maxWidth: '1400px',
+        maxWidth: '100%',
         margin: '0 auto',
         fontFamily: "'Inter', sans-serif",
         paddingBottom: '40px'
     },
-    header: {
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'flex-start',
-        gap: '20px',
-        flexWrap: 'wrap',
-        marginBottom: '28px'
-    },
-    pageTitle: {
-        margin: '0 0 8px 0',
-        fontSize: '2rem',
-        fontWeight: '800',
-        letterSpacing: '-0.03em',
-        color: '#0F172A',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '12px'
-    },
+
+
     pageSubtitle: {
         margin: 0,
         color: '#64748B',
@@ -1941,8 +1697,8 @@ const styles = {
     sectionTitle: {
         margin: '0 0 6px 0',
         color: '#0F172A',
-        fontSize: '1.2rem',
-        fontWeight: '800'
+        fontSize: '16px',
+        fontWeight: 600
     },
     sectionSubtitle: {
         margin: 0,

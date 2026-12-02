@@ -1,35 +1,14 @@
+import { Icons } from './Icons';
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useLocation } from 'react-router-dom'; // <--- IMPORTANTE: Adicionado para detectar a rota
 import Sidebar from './Sidebar';
+import { PageContainer, Toast } from './oryon/ui';
 import '../styles/dashboard-preview.css';
 
-// Componente de Notificação
-const Notification = ({ message, type }) => {
-    const notificationStyle = {
-        position: 'fixed',
-        top: '20px',
-        right: '20px',
-        backgroundColor: type === 'error' ? '#EF4444' : '#10B981',
-        color: 'white',
-        padding: '16px 24px',
-        borderRadius: '8px',
-        boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)',
-        zIndex: 2000, 
-        fontWeight: '600',
-        animation: 'fadeIn 0.3s ease-out'
-    };
-
-    return (
-        <div style={notificationStyle}>
-            {message}
-        </div>
-    );
-};
-
 // Ícones Mobile / Toggle
-const MenuIcon = <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>;
-const CloseIcon = <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>;
+const MenuIcon = <Icons.Menu />;
+const CloseIcon = <Icons.Close />;
 
 const Layout = ({ children }) => {
     const { user, notification } = useAuth();
@@ -40,7 +19,7 @@ const Layout = ({ children }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
     const preview = location.pathname === '/visao';
-    const drawerOpen = preview && isMobile && isMenuOpen;
+    const drawerOpen = isMobile && isMenuOpen;
     const drawer = useRef(null);
     const menuTrigger = useRef(null);
 
@@ -48,7 +27,7 @@ const Layout = ({ children }) => {
         if (drawerOpen) drawer.current?.querySelector('button')?.focus();
     }, [drawerOpen]);
 
-    const closePreviewMenu = () => {
+    const closeMenu = () => {
         setIsMenuOpen(false);
         requestAnimationFrame(() => menuTrigger.current?.focus());
     };
@@ -56,7 +35,7 @@ const Layout = ({ children }) => {
     const handleDrawerKey = (event) => {
         if (event.key === 'Escape') {
             event.preventDefault();
-            closePreviewMenu();
+            closeMenu();
         }
         if (event.key !== 'Tab') return;
         const controls = drawer.current.querySelectorAll('button, a[href]');
@@ -70,19 +49,6 @@ const Layout = ({ children }) => {
             first.focus();
         }
     };
-
-    // Verifica se estamos em uma página de foco, com a sidebar principal recolhida.
-    const isFocusMode = location.pathname === '/production'
-        || location.pathname === '/whatsapp'
-        || location.pathname === '/corte'
-        || location.pathname === '/corte-preview';
-
-    // Lógica para fechar o menu automaticamente ao entrar em modo foco.
-    useEffect(() => {
-        if (isFocusMode) {
-            setIsMenuOpen(false);
-        }
-    }, [location.pathname]); // Executa toda vez que muda de rota
 
     // Efeito de Resize
     useEffect(() => {
@@ -100,47 +66,44 @@ const Layout = ({ children }) => {
         return () => window.removeEventListener('resize', handleResize);
     }, [isMenuOpen]);
 
-    // --- LÓGICA VISUAL DA SIDEBAR ---
-    // No desktop, ela deve sumir (width: 0) se estiver em FocusMode e o menu não estiver aberto manualmente.
-    const isSidebarVisible = isMobile 
-        ? true // No mobile, a visibilidade é controlada pelo transform translateX, então a largura base mantém-se
-        : (!isFocusMode || isMenuOpen); // No desktop: visível se NÃO for modo foco, OU se usuário abriu.
-
     const sidebarStyle = {
         ...styles.sidebarBase,
         position: isMobile ? 'fixed' : 'relative',
         left: 0,
         top: 0,
         height: '100dvh',
-        // Mágica do Desktop: Se for para esconder, largura vira 0. Se não, 280px.
-        width: isMobile ? 'min(86vw, 320px)' : (isSidebarVisible ? '280px' : '0px'),
-        overflow: 'hidden', // Importante para o conteúdo não vazar quando width for 0
+        // Desktop routes share a stable sidebar width.
+        width: isMobile ? 'min(86vw, 320px)' : '280px',
+        overflow: 'hidden',
         
         // Transformação apenas para mobile
         transform: isMobile 
             ? (!isMenuOpen ? 'translateX(-100%)' : 'translateX(0)') 
             : 'none',
             
-        transition: 'width 0.25s ease-out, transform 0.25s ease-out',
+        transition: isMobile
+            ? 'transform var(--oryon-motion-overlay) var(--oryon-ease-out)'
+            : 'none',
+        pointerEvents: isMobile && !isMenuOpen ? 'none' : undefined,
         zIndex: 100
     };
 
     return (
         <div style={styles.container} className={preview ? 'dashboard-preview' : undefined}>
             
-            {notification && <Notification message={notification.message} type={notification.type} />}
+            {notification && <div className="ds-shell-toast"><Toast tone={notification.type === 'error' ? 'danger' : 'success'}>{notification.message}</Toast></div>}
 
             {/* 1. SIDEBAR */}
             <div style={sidebarStyle} ref={drawer} className={preview ? 'dashboard-preview-drawer' : undefined}
-                id={preview ? 'dashboard-preview-menu' : undefined} inert={preview && isMobile && !drawerOpen ? true : undefined}
+                id="oryon-sidebar" inert={(isMobile && !drawerOpen) || undefined}
                 role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined}
                 aria-label={drawerOpen ? 'Menu lateral' : undefined} onKeyDown={drawerOpen ? handleDrawerKey : undefined}>
-                <Sidebar setIsMenuOpen={setIsMenuOpen} isMobile={isMobile} preview={preview} onClose={closePreviewMenu} />
+                <Sidebar setIsMenuOpen={setIsMenuOpen} isMobile={isMobile} preview={preview} onClose={closeMenu} />
             </div>
             
             {/* 1b. Overlay em Mobile */}
             {isMobile && isMenuOpen && (
-                <div style={styles.mobileOverlay} onClick={preview ? closePreviewMenu : () => setIsMenuOpen(false)} />
+                <div style={styles.mobileOverlay} onClick={closeMenu} />
             )}
 
             {/* 2. ÁREA DE CONTEÚDO */}
@@ -149,13 +112,13 @@ const Layout = ({ children }) => {
                 {/* Barra de Topo */}
                 <header className={preview ? 'dashboard-preview-topbar' : undefined} style={{ ...styles.topBar, ...(isMobile ? styles.topBarMobile : {}) }}>
                     
-                    {/* Botão Hamburguer: Aparece no Mobile OU se estiver no Modo Foco Desktop Fechado */}
-                    {(isMobile || (isFocusMode && !isMenuOpen)) && (
+                    {/* Mobile navigation drawer */}
+                    {isMobile && (
                         <button onClick={() => setIsMenuOpen(!isMenuOpen)} style={{ ...styles.menuButton, ...(isMobile ? styles.menuButtonMobile : {}) }} ref={menuTrigger}
                             className={preview ? 'dashboard-preview-toggle' : undefined}
                             aria-label={isMenuOpen ? 'Fechar menu lateral' : 'Abrir menu lateral'}
                             aria-expanded={isMenuOpen}
-                            aria-controls={preview ? 'dashboard-preview-menu' : undefined}>
+                            aria-controls="oryon-sidebar">
                             {isMenuOpen ? CloseIcon : MenuIcon}
                         </button>
                     )}
@@ -168,9 +131,9 @@ const Layout = ({ children }) => {
 
                 {/* Conteúdo da Página */}
                 <div style={styles.pageScrollArea}>
-                    <div style={{ ...styles.pageContent, ...(isMobile ? styles.pageContentMobile : {}) }}>
+                    <PageContainer>
                         {children}
-                    </div>
+                    </PageContainer>
                 </div>
 
             </main>
@@ -183,7 +146,7 @@ const styles = {
         display: 'flex',
         height: '100dvh',
         width: '100vw',
-        backgroundColor: '#f8fafc', 
+        backgroundColor: 'var(--oryon-background)',
         overflow: 'hidden'
     },
 
@@ -204,8 +167,8 @@ const styles = {
 
     topBar: {
         height: '64px',
-        backgroundColor: '#ffffff',
-        borderBottom: '1px solid #e2e8f0',
+        backgroundColor: 'var(--oryon-surface)',
+        borderBottom: '1px solid var(--oryon-border)',
         display: 'flex',
         alignItems: 'center',
         padding: '0 20px', 
@@ -280,17 +243,9 @@ const styles = {
         overflowX: 'hidden'
     },
 
-    pageContent: {
-        padding: '20px', 
-        maxWidth: '1600px',
-        margin: '0 auto',
-        width: '100%'
-    },
 
-    pageContentMobile: {
-        padding: '12px',
-        paddingBottom: 'calc(24px + env(safe-area-inset-bottom))'
-    },
+
+
     
     mobileOverlay: {
         position: 'fixed',

@@ -2,8 +2,8 @@
     --oryon-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --oryon-text-sm: .875rem;
     --oryon-text: 1rem;
-    --oryon-text-section: 1.125rem;
-    --oryon-text-page: clamp(1.5rem, 3vw, 2rem);
+    --oryon-text-section: 1rem;
+    --oryon-text-page: 1.5rem;
     --oryon-space-1: .25rem;
     --oryon-space-2: .5rem;
     --oryon-space-3: .75rem;
@@ -12,7 +12,7 @@
     --oryon-space-6: 1.5rem;
     --oryon-space-8: 2rem;
     --oryon-control: 44px;
-    --oryon-icon: 18px;
+    --oryon-icon: 16px;
     --oryon-radius-sm: 8px;
     --oryon-radius: 12px;
     --oryon-radius-lg: 16px;

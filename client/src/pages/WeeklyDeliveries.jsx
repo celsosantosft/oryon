@@ -1,8 +1,10 @@
+import { PageHeader } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
 import Modal from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
-import Swal from 'sweetalert2';
+import Swal, { alertIcon } from '../utils/swal.jsx';
 import { formatMoney } from '../utils/helpers';
 import { buildWeeklyDeliveryView, getDeliveryFinancialSummary } from '../utils/weeklyDeliveries';
 import GoogleCalendarIntegrationPanel from '../components/GoogleCalendarIntegrationPanel';
@@ -11,11 +13,7 @@ import { isCalendarAdministrator } from '../utils/calendarIntegration';
 // ============================================================================
 // --- ÍCONES ---
 // ============================================================================
-const Icons = {
-    Eye: <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>,
-    Clock: <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>,
-    Check: <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
-};
+
 
 // ============================================================================
 // --- FUNÇÕES AUXILIARES DE DATA E STATUS ---
@@ -118,7 +116,7 @@ const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails }) => {
                     title="Marcar como Entregue"
                     aria-label="Marcar como Entregue"
                 >
-                    {Icons.Check}
+                    {Icons.Check()}
                 </button>
             </td>
             
@@ -137,7 +135,7 @@ const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails }) => {
             </td>
             <td style={{...styles.td, textAlign:'right', padding: styles.reducedPadding}} onClick={(e) => e.stopPropagation()}>
                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                    <button onClick={() => onViewDetails(order.tracking_code)} style={styles.iconButton} title="Detalhes" aria-label="Ver Detalhes">{Icons.Eye}</button>
+                    <button onClick={() => onViewDetails(order.tracking_code)} style={styles.iconButton} title="Detalhes" aria-label="Ver Detalhes">{Icons.Eye()}</button>
                 </div>
             </td>
         </tr>
@@ -184,7 +182,7 @@ const WeeklyDeliveries = () => {
             showCancelButton: true,
             reverseButtons: true, // Confirma na direita, cancela na esquerda
             buttonsStyling: false, 
-            confirmButtonText: `<div style="display:flex; align-items:center; justify-content:center;"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin-right: 8px;"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg> Confirmar Entrega</div>`,
+            confirmButtonText: `<div style="display:flex; align-items:center; justify-content:center;"><span style="display:inline-flex;margin-right:8px">${alertIcon('check')}</span> Confirmar Entrega</div>`,
             cancelButtonText: `Cancelar`,
             customClass: {
                 popup: 'premium-swal-popup',
@@ -294,20 +292,7 @@ const WeeklyDeliveries = () => {
                 @media (max-width: 1000px) { .th, .td { padding: 10px 12px !important; } }
             `}</style>
 
-            <header style={styles.header}>
-                <div style={{display:'flex', alignItems:'center', gap:'15px'}}>
-                    <div style={{padding:'12px', background:'#FFF7ED', borderRadius:'10px', color:'#B45309', display:'flex'}}>
-                        {Icons.Clock}
-                    </div>
-                    <div>
-                        <h2 style={styles.title}>Entregas da Semana</h2>
-                        <p style={{margin:0, color:'#64748b', fontSize:'0.9rem', fontWeight: '500'}}>
-                            {showAllDeliveries ? 'Todos os pedidos com prazo de entrega' : 'Pedidos com prazo de entrega nos próximos 7 dias'}
-                        </p>
-                    </div>
-                </div>
-                {isCalendarAdmin && <GoogleCalendarIntegrationPanel token={token} apiBaseUrl={API_BASE_URL} label="Google Agenda" />}
-            </header>
+            <PageHeader title="Entregas da Semana" description={showAllDeliveries ? 'Todos os pedidos com prazo de entrega' : 'Pedidos com prazo de entrega nos próximos 7 dias'} icon={<Icons.Truck />} actions={<>{isCalendarAdmin && <GoogleCalendarIntegrationPanel token={token} apiBaseUrl={API_BASE_URL} label="Google Agenda" />}</>} />
 
             <div style={styles.tableContainer}>
                 <div style={styles.responsiveTableWrapper}>
@@ -353,10 +338,10 @@ const WeeklyDeliveries = () => {
             <Modal isOpen={detailsModalOpen} onClose={() => setDetailsModalOpen(false)} title="Detalhes da Entrega">
                 {selectedOrder ? (
                     <div style={styles.detailsContainer}>
-                        <h4 style={{fontSize:'1.1rem', fontWeight:'700', marginBottom:'15px'}}>{selectedOrder.client_name} - {selectedOrder.tracking_code}</h4>
+                        <h4 style={{fontSize:'14px', fontWeight:600, marginBottom:'15px'}}>{selectedOrder.client_name} - {selectedOrder.tracking_code}</h4>
                         
                         <div style={{marginBottom:'20px', padding:'16px', background:'#FFF7ED', borderRadius:'8px', border:'1px solid #FED7AA', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                            <span style={{color: '#B45309'}}>{Icons.Clock}</span>
+                            <span style={{color: '#B45309'}}>{Icons.Clock()}</span>
                             <p style={{fontWeight:'700', color:'#B45309', margin:0}}>PRAZO OFICIAL: {formatDateSafe(selectedOrder.delivery_date)}</p>
                         </div>
 
@@ -417,14 +402,14 @@ const WeeklyDeliveries = () => {
 const styles = {
     reducedPadding: '14px 20px',
     mainContainer: { fontFamily: "'Inter', sans-serif", paddingBottom: '40px' },
-    header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', gap: '16px', flexWrap: 'wrap' },
-    title: { color: '#0f172a', fontSize: 'clamp(1.35rem, 5vw, 1.75rem)', fontWeight: '800', margin: '0 0 4px 0', letterSpacing: '0' },
+
+
     tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflow: 'hidden', border: '1px solid #e2e8f0', maxWidth: '100%' },
     responsiveTableWrapper: { overflowX: 'auto', WebkitOverflowScrolling: 'touch' }, 
     showMoreFooter: { padding: '16px', display: 'flex', justifyContent: 'center', borderTop: '1px solid #e2e8f0', backgroundColor: '#F8FAFC' },
     showMoreButton: { width: '100%', maxWidth: '360px', minHeight: '44px', border: '1px solid #CBD5E1', borderRadius: '8px', backgroundColor: '#FFFFFF', color: '#1D4ED8', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '700px' }, 
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: '700', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
     td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
     tr: { transition: 'all 0.15s ease-out' },
     trHover: { backgroundColor: '#F8FAFC' },

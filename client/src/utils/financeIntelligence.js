@@ -1,3 +1,4 @@
+import { formatMoney as formatBRL } from './format.js';
 import { financeDay } from './financeEntry.js';
 
 export const INITIAL_CASH_SUMMARY = {
@@ -27,10 +28,7 @@ export const DEFAULT_FINANCE_THEME = {
 
 export const MARKETING_KEYWORDS = ['marketing', 'markenting', 'trafego', 'tráfego', 'ads', 'anuncio', 'anúncio', 'google', 'meta', 'facebook', 'instagram'];
 
-export const formatMoney = (value) => new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL'
-}).format(Number(value) || 0);
+export const formatMoney = (value) => formatBRL(value);
 
 export const formatCompactMoney = (value) => {
     const numericValue = Number(value) || 0;
@@ -46,6 +44,8 @@ export const formatCompactMoney = (value) => {
 };
 
 export const formatPercent = (value) => `${(Number.isFinite(value) ? value : 0).toFixed(1)}%`;
+const percentPtBr = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const formatPercentPtBr = (value) => percentPtBr.format((Number.isFinite(value) ? value : 0) / 100);
 export const normalizeNumber = (value) => Number(value) || 0;
 export const clampPercentage = (value) => Math.max(0, Math.min(Number(value) || 0, 100));
 
@@ -302,20 +302,20 @@ export const calculateMarketingInsights = (transactions, marketingTransactions, 
     };
 };
 
-export const getStoredFinanceTheme = () => {
-    if (typeof window === 'undefined') return DEFAULT_FINANCE_THEME;
+export const getStoredFinanceTheme = (fallback = DEFAULT_FINANCE_THEME) => {
+    if (typeof window === 'undefined') return fallback;
 
     try {
         const stored = window.localStorage.getItem('oryon_finance_theme');
-        if (!stored) return DEFAULT_FINANCE_THEME;
+        if (!stored) return fallback;
         const parsed = JSON.parse(stored);
         return {
-            primary: parsed.primary || DEFAULT_FINANCE_THEME.primary,
-            secondary: parsed.secondary || DEFAULT_FINANCE_THEME.secondary,
-            accent: parsed.accent || DEFAULT_FINANCE_THEME.accent
+            primary: parsed.primary || fallback.primary,
+            secondary: parsed.secondary || fallback.secondary,
+            accent: parsed.accent || fallback.accent
         };
     } catch {
-        return DEFAULT_FINANCE_THEME;
+        return fallback;
     }
 };
 

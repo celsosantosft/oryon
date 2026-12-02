@@ -1,0 +1,22 @@
+.ds-finance-overview, .ds-finance-filter {
+    margin-bottom: var(--oryon-space-5);
+}
+.ds-finance-period, .ds-finance-colors, .ds-finance-accounts-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--oryon-space-3);
+}
+.ds-finance-period { margin-top: var(--oryon-space-3); font-size: var(--oryon-text-sm); color: var(--oryon-muted); }
+.ds-finance-swatch { width: 36px; height: 6px; border-radius: var(--oryon-radius-sm); }
+.ds-finance-colors { padding-top: var(--oryon-space-3); margin-top: var(--oryon-space-3); border-top: 1px solid var(--oryon-border); }
+.ds-finance-colors label { display: grid; gap: var(--oryon-space-1); font-size: var(--oryon-text-sm); font-weight: 600; }
+.ds-finance-colors input { width: 64px; height: var(--oryon-control); }
+.ds-finance-filter { display: grid; gap: var(--oryon-space-3); justify-items: start; }
+.ds-finance-period-filter { display: grid; gap: var(--oryon-space-3); margin-bottom: var(--oryon-space-5); }
+.ds-finance-period-filter label { display: grid; gap: var(--oryon-space-1); font-size: var(--oryon-text-sm); font-weight: 600; }
+.ds-finance-expense-fields { width: 100%; }
+.ds-finance-expense-fields label { flex: 1 1 min(100%, 145px); }
+.ds-finance-accounts { width: min(100%, 820px); }
+.ds-finance-accounts-form .ds-field { flex: 1 1 150px; }
+.ds-finance-heading :is(input, button):focus-visible { outline-color: var(--oryon-focus); }

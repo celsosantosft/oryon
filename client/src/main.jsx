@@ -2,11 +2,13 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';
+import './styles/oryon-tokens.css';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext'; // Importação do Provedor de Auth
 import { appConfig, loadCompanyConfig } from './config/appConfig';
 
 document.title = appConfig.brandName;
+document.documentElement.dataset.oryonTheme = appConfig.theme === 'monochrome' ? 'pd' : 'atos';
 
 loadCompanyConfig().then(() => ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

@@ -1,3 +1,6 @@
+import { formatMoney as formatBRL } from '../utils/format';
+import { PageHeader, KpiCard } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
@@ -18,14 +21,7 @@ const THEME = {
     }
 };
 
-const Icons = {
-    Money: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>,
-    Alert: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>,
-    Box: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>,
-    Check: () => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>,
-    Clock: () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>,
-    ArrowRight: () => <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>
-};
+
 
 const getRelativeLabel = (dateString) => {
     if (!dateString) return '';
@@ -42,7 +38,7 @@ const getRelativeLabel = (dateString) => {
     return weekDay.charAt(0).toUpperCase() + weekDay.slice(1);
 };
 
-const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
 
 const Dashboard = ({ preview = false }) => {
     const { token, API_BASE_URL } = useAuth();
@@ -93,7 +89,7 @@ const Dashboard = ({ preview = false }) => {
 
     const maxProductCount = Math.max(1, ...data.productCounts.map(({ count }) => count));
 
-    const formatCurrency = (value) => preview ? currency.format(value) : `R$ ${value.toFixed(2)}`;
+    const formatCurrency = formatBRL;
     const OrderRow = preview ? Link : 'div';
 
     const getCount = (statusName) => {
@@ -118,25 +114,13 @@ const Dashboard = ({ preview = false }) => {
     return (
         <div className={preview ? 'dashboard-preview-content' : undefined} style={{ fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', color: THEME.colors.text.primary, paddingBottom: '40px' }}>
             
-            <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: isMobile ? '24px' : '32px', gap: '16px', flexWrap: 'wrap' }}>
-                <div>
-                    <h1 style={{ fontSize: '1.5rem', fontWeight: '700', color: '#0f172a', margin: '0 0 4px 0', letterSpacing: '-0.5px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                        <span style={{ color: '#2563EB', display: 'flex', alignItems: 'center' }}>
-                            <svg width="28" height="28" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2h-2a2 2 0 01-2-2v-2z" /></svg>
-                        </span>
-                        Painel de Controle
-                    </h1>
-                    <p style={{ fontSize: '0.875rem', color: '#64748b', margin: 0, fontWeight: '400', marginLeft: '38px' }}>
-                        Visão geral das operações
-                    </p>
-                </div>
-            </header>
+            <PageHeader title="Painel de Controle" description="Visão geral das operações" icon={<Icons.Dashboard />}  />
 
-            <div style={isMobile ? styles.topGridMobile : styles.topGrid}>
-                <KPICard preview={preview} title="Total dos Pedidos" value={formatCurrency(data.totals.active_value || 0)} icon={<Icons.Money />} color="#3B82F6" />
-                <KPICard preview={preview} title="Falta Receber" value={formatCurrency(Math.max(0, (data.totals.active_value || 0) - (data.totals.active_paid || 0)))} icon={<Icons.Alert />} color="#EF4444" />
-                <KPICard preview={preview} title="Em Produção" value={data.totals.active_count || 0} icon={<Icons.Box />} color="#F59E0B" />
-                <KPICard preview={preview} title="Pedidos Concluídos" value={data.totals.completed_count || 0} icon={<Icons.Check />} color="#10B981" />
+            <div className="ds-kpi-grid" >
+                <KpiCard  label="Total dos Pedidos" value={formatCurrency(data.totals.active_value || 0)} icon={<Icons.Money />}  />
+                <KpiCard  label="Falta Receber" value={formatCurrency(Math.max(0, (data.totals.active_value || 0) - (data.totals.active_paid || 0)))} icon={<Icons.Alert />}  />
+                <KpiCard  label="Em Produção" value={data.totals.active_count || 0} icon={<Icons.Box />}  />
+                <KpiCard  label="Pedidos Concluídos" value={data.totals.completed_count || 0} icon={<Icons.Check />}  />
             </div>
 
             <section style={{ marginBottom: '40px' }}>
@@ -177,7 +161,7 @@ const Dashboard = ({ preview = false }) => {
                                 </div>
                             </div>
                             {data.overdueList.length === 0 ? (
-                                <div style={{padding:'20px', textAlign:'center', color:'#059669', fontSize:'0.9rem'}}>Nenhum pedido atrasado! 🎉</div>
+                                <div style={{padding:'20px', textAlign:'center', color:'#059669', fontSize:'0.9rem'}}>Nenhum pedido atrasado!</div>
                             ) : (
                                 <div>
                                     {data.overdueList.map((order, idx) => (
@@ -271,34 +255,7 @@ const DeliveryCard = ({ order, onClick, formatDate, preview }) => {
     );
 };
 
-const KPICard = ({ title, value, icon, color, preview }) => {
-    const [hover, setHover] = useState(false);
 
-    return (
-        <div 
-            onMouseEnter={preview ? undefined : () => setHover(true)}
-            onMouseLeave={preview ? undefined : () => setHover(false)}
-            className={preview ? 'dashboard-preview-kpi' : undefined}
-            style={{
-                ...styles.kpiCard,
-                border: hover ? `1px solid ${color}` : `1px solid ${THEME.colors.border}`,
-                boxShadow: hover ? `0 6px 15px -3px ${color}33` : '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-                transform: hover ? 'translateY(-2px)' : 'translateY(0)',
-                transition: 'all 0.3s ease-out'
-            }}
-        >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                <span style={{ color: THEME.colors.text.secondary, fontSize: '0.75rem', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    {title}
-                </span>
-                <div style={{ color: color, opacity: 0.8 }}>{icon}</div>
-            </div>
-            <div className={preview ? 'dashboard-preview-value' : undefined} style={{ fontSize: '1.75rem', fontWeight: '700', color: THEME.colors.text.primary, letterSpacing: '-0.03em' }}>
-                {value}
-            </div>
-        </div>
-    );
-};
 
 const ProductionCircle = ({ title, count, color, onClick, compact = false, preview }) => {
     const [hover, setHover] = useState(false);
@@ -321,7 +278,7 @@ const ProductionCircle = ({ title, count, color, onClick, compact = false, previ
             }}
         >
             <span style={{
-                width: compact ? '68px' : '90px',
+                width: compact ? '68px' : '70px',
                 height: compact ? '68px' : '90px',
                 borderRadius: '50%',
                 border: `2px solid ${finalColor}`,
@@ -333,12 +290,12 @@ const ProductionCircle = ({ title, count, color, onClick, compact = false, previ
                 transition: 'all 0.2s ease-out',
                 boxShadow: hover && !isZero ? `0 4px 12px ${finalColor}33` : 'none'
             }}>
-                <span style={{ fontSize: compact ? '1.5rem' : '2rem', fontWeight: '700', color: textColor, letterSpacing: '-0.02em' }}>
+                <span style={{ fontSize: '1.5rem', fontWeight: '700', color: textColor, letterSpacing: '-0.02em' }}>
                     {count}
                 </span>
             </span>
             <span style={{ 
-                fontSize: compact ? '0.68rem' : '0.75rem',
+                fontSize: '0.6875rem',
                 fontWeight: '600', 
                 color: isZero && !preview ? THEME.colors.text.disabled : THEME.colors.text.secondary,
                 textAlign: 'center',
@@ -352,21 +309,14 @@ const ProductionCircle = ({ title, count, color, onClick, compact = false, previ
 };
 
 const styles = {
-    topGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '24px', marginBottom: '48px' },
-    topGridMobile: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px', marginBottom: '32px' },
+
+
     statusGrid: { display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }, 
     statusGridMobile: { alignItems: 'flex-start' },
     bottomGrid: { display: 'grid', gridTemplateColumns: '1.8fr 1fr', gap: '24px', alignItems: 'start' },
     bottomGridMobile: { display: 'flex', flexDirection: 'column', gap: '24px' },
-    sectionTitle: { fontSize: '1rem', color: THEME.colors.text.primary, marginBottom: '24px', fontWeight: '600' },
-    kpiCard: { 
-        backgroundColor: THEME.colors.card, 
-        padding: '20px',
-        borderRadius: '8px', 
-        border: `1px solid ${THEME.colors.border}`,
-        boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-        cursor: 'pointer',
-    },
+    sectionTitle: { fontSize: '16px', color: THEME.colors.text.primary, marginBottom: '24px', fontWeight: 600 },
+
     cardContainer: { 
         backgroundColor: THEME.colors.card, 
         borderRadius: '8px', 
@@ -375,7 +325,7 @@ const styles = {
         overflow: 'hidden'
     },
     cardHeader: { padding: '20px 24px', borderBottom: `1px solid ${THEME.colors.border}` },
-    cardTitle: { fontSize: '0.95rem', color: THEME.colors.text.primary, fontWeight: '600', margin: 0 },
+    cardTitle: { fontSize: '16px', color: THEME.colors.text.primary, fontWeight: 600, margin: 0 },
     productionCircleContainer: { 
         display: 'flex', 
         flexDirection: 'column', 

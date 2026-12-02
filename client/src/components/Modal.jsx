@@ -1,7 +1,8 @@
+import { Icons } from './Icons';
 import React, { useEffect, useId, useRef } from 'react';
 import { shouldCloseFromOverlayPointer } from '../utils/modalInteraction';
 
-const Modal = ({ isOpen, onClose, title, children, manageFocus = false }) => {
+const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presentation }) => {
     const overlayPointerDownTarget = useRef(null);
     const cardRef = useRef(null);
     const titleId = useId();
@@ -70,7 +71,7 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false }) => {
 
     return (
         <div
-            className="oryon-modal-overlay"
+            className={presentation === 'drawer' ? 'oryon-modal-overlay oryon-modal-overlay--drawer' : 'oryon-modal-overlay'}
             style={styles.overlay}
             onPointerDown={handleOverlayPointerDown}
             onPointerUp={handleOverlayPointerUp}
@@ -80,10 +81,8 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false }) => {
                 {/* Cabeçalho */}
                 <div className="oryon-modal-header" style={styles.header}>
                     <h3 id={manageFocus ? titleId : undefined} className="oryon-modal-title" style={styles.title}>{title}</h3>
-                    <button onClick={onClose} style={styles.closeButton} title="Fechar (ESC)">
-                        <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
+                    <button type="button" onClick={onClose} style={styles.closeButton} aria-label="Fechar (ESC)" title="Fechar (ESC)">
+                        <Icons.Close />
                     </button>
                 </div>
 
@@ -107,7 +106,7 @@ const styles = {
         alignItems: 'center',
         zIndex: 1000,
         padding: '20px',
-        animation: 'fadeIn 0.2s ease-out'
+        animation: 'fadeIn var(--oryon-motion-overlay, 200ms) var(--oryon-ease-out, ease-out)'
     },
     modal: {
         backgroundColor: 'white',
@@ -117,8 +116,8 @@ const styles = {
         maxHeight: '90dvh',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
-        animation: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
+        boxShadow: 'var(--oryon-shadow-overlay)',
+        animation: 'slideUp var(--oryon-motion-overlay, 200ms) var(--oryon-ease-out, ease-out)'
     },
     header: {
         padding: '20px 24px',
@@ -139,9 +138,9 @@ const styles = {
         border: 'none',
         cursor: 'pointer',
         color: '#64748b',
-        padding: '4px',
+        width: 'var(--oryon-control, 44px)',
+        minHeight: 'var(--oryon-control, 44px)',
         borderRadius: '4px',
-        transition: 'all 0.2s',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center'
@@ -154,8 +153,20 @@ const styles = {
     }
 };
 
+if (typeof document !== 'undefined') {
 const styleSheet = document.createElement("style");
 styleSheet.innerText = `
+    .oryon-modal-overlay--drawer {
+        align-items: stretch !important;
+        justify-content: flex-end !important;
+        padding: 0 !important;
+    }
+    .oryon-modal-overlay--drawer .oryon-modal-card {
+        width: min(100%, 440px) !important;
+        max-height: 100dvh !important;
+        border-radius: var(--oryon-radius) 0 0 var(--oryon-radius) !important;
+        animation: none;
+    }
     @keyframes fadeIn { 
         from { opacity: 0; } 
         to { opacity: 1; } 
@@ -193,5 +204,6 @@ styleSheet.innerText = `
     }
 `;
 document.head.appendChild(styleSheet);
+}
 
 export default Modal;

@@ -1,4 +1,5 @@
-.platform-page { max-width: 1280px; min-height: 100vh; margin: auto; padding: 24px; display: grid; align-content: start; gap: 24px; font-family: var(--oryon-font); color: var(--oryon-ink); background: var(--oryon-background); }
+.platform-page { max-width: 1600px; min-height: 100vh; margin: auto; padding: 24px; display: grid; align-content: start; gap: 24px; font-family: var(--oryon-font); color: var(--oryon-ink); background: var(--oryon-background); }
+.platform-page > .ds-page-header { margin-bottom: 0; }
 .platform-page .ds-card { padding: 24px; }
 .platform-login { width: min(100%, 440px); margin: 24px auto; display: grid; gap: 20px; }
 .platform-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }

@@ -1,13 +1,10 @@
+import { Icons } from './Icons';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import Modal from './Modal';
 import { getCalendarConnectionTone, normalizeCalendarReminderInputs } from '../utils/calendarIntegration';
 
-const CalendarIcon = ({ size = 18 }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>
-    </svg>
-);
+const CalendarIcon = Icons.Calendar;
 
 const initialIntegration = {
     configured: false,
@@ -218,7 +215,7 @@ export default function GoogleCalendarIntegrationPanel({ token, apiBaseUrl, labe
                                             <span>{index + 1}º</span>
                                             <div className="calendar-reminder-input">
                                                 <input type="number" min="0" max="28" step="1" value={value} onChange={event => updateReminder(index, event.target.value)} aria-label={`Lembrete ${index + 1} em dias`} />
-                                                <button type="button" onClick={() => removeReminder(index)} disabled={reminders.length === 1} aria-label={`Remover lembrete ${index + 1}`} title="Remover lembrete">×</button>
+                                                <button type="button" onClick={() => removeReminder(index)} disabled={reminders.length === 1} aria-label={`Remover lembrete ${index + 1}`} title="Remover lembrete"><Icons.Close /></button>
                                             </div>
                                         </label>
                                     ))}

@@ -1,0 +1,39 @@
+# Auditoria e progresso do Design System
+
+Revisão de 25/11/2026 a partir de `9006969`. Capturas do app rodando em navegador, com banco local isolado. O conjunto inicial contém 42 capturas de 21 rotas em 1280 e 390 px. As telas vazias retratam a disponibilidade de dados no ambiente de teste.
+
+## Rotas e achados
+
+| Superfície | Evidência observada | Próxima migração |
+| --- | --- | --- |
+| Painel e visão (`/`, `/visao`) | Cards, fluxo de produção e entregas têm densidades e títulos diferentes. | Alinhar títulos, métricas, seções, ícones e tamanhos de toque. |
+| Pedidos, orçamentos e entregas | Pedidos já usa cartões móveis com ações visíveis. Orçamentos tem abas roláveis. A lista de entregas corta colunas em 390 px. | Preservar a experiência aprovada e alinhar ações, pesquisa, abas, estados e paginação. Converter entregas em cartões ou definir uma tabela com rolagem localizada. |
+| Clientes, catálogo e equipe | Tabelas de desktop ocupam mais que a largura de um celular. Busca, criação e estados vazios têm estilos próprios. | Migrar campos, ações e tabelas com suas permissões atuais. |
+| Criação, produção e corte | O título de Criação quebra em várias linhas perto da ação principal. Kanbans e a fila de Corte apresentam navegações e cartões próprios. | Padronizar cabeçalhos, situação e feedback sem mudar os movimentos do Kanban ou os controles de corte. |
+| Financeiro | Caixa e Marketing usavam cabeçalhos altos e filtros duplicados. Plano de contas, Objetivos, Transações e Saídas tinham hierarquias distintas. | Primeira adoção feita nos seis caminhos. Migrar estados e detalhes internos restantes, incluindo gráficos, formulários secundários e diálogos existentes. |
+| Relatórios legados | `/reports` usa blocos de métricas próprios e contém texto de funcionalidade futura. | Rever apresentação e disponibilidade com o time. |
+| WhatsApp | A base local mostrou o módulo sem conexão, com logo desproporcional nesse estado. A jornada com integração ativa não foi verificada. | Conferir estados de conexão e carregamento com dados autorizados antes de alterar o módulo. |
+| Portal e login | Os dois usam um shell separado. Foram conferidas as telas de entrada. | Conferir acesso, erro e fluxos internos do portal executados por perfil antes de migrar. |
+
+## Inventário de duplicações
+
+| Família | Exemplos no código e na auditoria | Padronização |
+| --- | --- | --- |
+| Títulos, botões, ícones e ações | Títulos em H1 e H2, cabeçalhos com gradiente ou ícones, botões indigo, azul, verde de exportação e roxo de objetivos. Ícones SVG aparecem em módulos e no catálogo existente. | `PageHeader`, `Button`, `IconButton` e ícones do catálogo compartilhado. |
+| Cards, bordas, sombras e estados | Caixa, Marketing, Objetivos, Produção e relatórios tinham cartões diferentes para métricas. Situações aparecem em badges ou texto com maiúsculas. | `Card`, `MetricCard` e `StatusBadge` com tokens semânticos. |
+| Campos, filtros, pesquisa e abas | Caixa e Marketing repetiam o mesmo filtro de período e inputs de data dentro de botões. Saídas tinha botão de aplicar fora do padrão. | `FilterBar`, `Tabs`, `SearchInput`, `Input`, `Select` e `DatePicker`. O período comum agora usa campos nativos rotulados. |
+| Tabelas, paginação e vazio | Listas próprias e diferentes soluções de reflow. Estados vazios variavam entre linhas de tabela e cartões. | `DataTable`, `Pagination` e `EmptyState`. Contas a Pagar e a Receber já usa tabela e apresentação móvel compartilhando os mesmos dados. |
+| Modais, menus e animações | Há base Modal reaproveitada, variações de diálogo e múltiplas chamadas a SweetAlert. O menu lateral fechado podia receber foco fora da visão principal. | Modal e Drawer na mesma base, fechamento por Escape, retorno de foco e menu inerte quando fechado. Usar `ConfirmDialog` nos próximos fluxos que forem migrados. |
+| Carregamento, mensagens e feedback | Texto simples de carregamento, alertas e pop-ups independentes. | `Skeleton`, `Toast` e estilo de erro semântico. O shell já usa o Toast compartilhado. |
+
+## Retomada
+
+1. A base, o catálogo e a primeira aplicação Financeiro estão no diff local. Nenhum arquivo de servidor ou banco foi alterado por esta rodada.
+2. A validação em browser fez 84 verificações de largura, cobrindo o catálogo e os seis caminhos financeiros em Atos e PD a 360, 390, 430, 768, 1280 e 1920 px. Foram testados teclado, foco, sobreposições, dropdown, toast, paginação, filtro de período e registro de uma transação na base local PD.
+3. A migração seguinte é Pedidos, Orçamentos e Entregas. Depois, Clientes, Catálogo e Equipe. Repita a auditoria das interações que forem migradas e confira um aparelho físico.
+4. Passaram 121 testes de frontend, 95 de servidor e a compilação do frontend. A comparação do lint nos arquivos tocados com a base não apontou erros novos. O lint global tem falhas preexistentes, e o repositório não define typecheck para o frontend JavaScript.
+5. A captura inicial é um recorte de navegação. Ainda é necessário validar dados representativos, permissões, o portal autenticado, integrações ativas e um aparelho físico.
+
+## Padronização global — 02/12/2026
+
+Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base compartilhada, com Produção como referência. Painel, Criação, Produção, Corte, Comercial, Entregas, Equipe, WhatsApp, Financeiro e shells públicos foram conferidos. Detalhes, validação e lista exata de arquivos em [Padronização visual global](ui-standardization.md).

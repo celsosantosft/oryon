@@ -1,0 +1,12 @@
+.ds-preview { max-width: 1320px; margin-inline: auto; padding-bottom: var(--oryon-space-8); }
+.ds-preview .ds-card { display: grid; gap: var(--oryon-space-3); }
+.ds-preview-grid { display: grid; gap: var(--oryon-space-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ds-preview .ds-filter-bar > label { display: grid; gap: var(--oryon-space-1); min-width: min(100%, 9rem); font-size: var(--oryon-text-sm); font-weight: 600; }
+.ds-preview .ds-filter-bar > input { flex: 1 1 13rem; }
+.ds-preview-dialog { display: grid; gap: var(--oryon-space-4); }
+.ds-preview-dialog label { display: grid; gap: var(--oryon-space-1); }
+.ds-preview .ds-table td:last-child, .ds-preview .ds-table th:last-child { text-align: end; }
+
+@media (max-width: 480px) {
+    .ds-preview-grid { grid-template-columns: 1fr; }
+}

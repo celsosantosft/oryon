@@ -1,3 +1,5 @@
+import { PageContainer, PageHeader } from '../components/oryon/ui';
+import { Icons } from '../components/Icons';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
 import Modal from '../components/Modal';
@@ -10,79 +12,7 @@ import { filterMetaLeads, formatMetaDate } from '../utils/metaDashboard';
 
 const IS_ATOS = appConfig.orderPrefix === 'ATOS';
 
-const Icons = {
-    Tag: (
-        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M20 13.5 13.5 20a2.1 2.1 0 0 1-3 0L4 13.5V4h9.5L20 10.5a2.1 2.1 0 0 1 0 3Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 8h.01" />
-        </svg>
-    ),
-    Refresh: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M20 11a8 8 0 0 0-14.5-4.5L4 8" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M20 20v-4h-4" />
-        </svg>
-    ),
-    Settings: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19.4 15a1.8 1.8 0 0 0 .36 1.98l.04.04a2.1 2.1 0 0 1-2.97 2.97l-.04-.04a1.8 1.8 0 0 0-1.98-.36 1.8 1.8 0 0 0-1.1 1.66V21a2.1 2.1 0 0 1-4.2 0v-.06a1.8 1.8 0 0 0-1.1-1.66 1.8 1.8 0 0 0-1.98.36l-.04.04a2.1 2.1 0 0 1-2.97-2.97l.04-.04A1.8 1.8 0 0 0 4.6 15a1.8 1.8 0 0 0-1.66-1.1H3a2.1 2.1 0 0 1 0-4.2h.06A1.8 1.8 0 0 0 4.72 8.6a1.8 1.8 0 0 0-.36-1.98l-.04-.04a2.1 2.1 0 0 1 2.97-2.97l.04.04A1.8 1.8 0 0 0 9.3 4a1.8 1.8 0 0 0 1.1-1.66V2a2.1 2.1 0 0 1 4.2 0v.06A1.8 1.8 0 0 0 15.7 4a1.8 1.8 0 0 0 1.98-.36l.04-.04a2.1 2.1 0 0 1 2.97 2.97l-.04.04A1.8 1.8 0 0 0 19.4 8.6a1.8 1.8 0 0 0 1.66 1.1H21a2.1 2.1 0 0 1 0 4.2h-.06A1.8 1.8 0 0 0 19.4 15Z" />
-        </svg>
-    ),
-    Back: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10 19 3 12m0 0 7-7m-7 7h18" />
-        </svg>
-    ),
-    Qr: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M4 4h6v6H4V4ZM14 4h6v6h-6V4ZM4 14h6v6H4v-6ZM14 14h2v2h-2v-2ZM18 14h2v6h-4v-2h2v-4ZM14 18h2v2h-2v-2Z" />
-        </svg>
-    ),
-    Power: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v8" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M7 6.75a8 8 0 1 0 10 0" />
-        </svg>
-    ),
-    Search: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m21 21-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Z" />
-        </svg>
-    ),
-    Phone: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 4.75 8.4 3.6a1.8 1.8 0 0 1 2.45.6l1.05 1.78a1.8 1.8 0 0 1-.35 2.25l-1.15 1.06a11.7 11.7 0 0 0 4.31 4.31l1.06-1.15a1.8 1.8 0 0 1 2.25-.35l1.78 1.05a1.8 1.8 0 0 1 .6 2.45l-1.15 1.9a2.5 2.5 0 0 1-2.64 1.16C10.96 17.7 6.3 13.04 5.34 7.39A2.5 2.5 0 0 1 6.5 4.75Z" />
-        </svg>
-    ),
-    Check: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m5 12 4.5 4.5L19 7" />
-        </svg>
-    ),
-    List: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
-        </svg>
-    ),
-    Trash: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-        </svg>
-    ),
-    Audio: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" />
-        </svg>
-    ),
-    Edit: (
-        <svg width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.89 1.127l-3.196.853.853-3.196a4.5 4.5 0 0 1 1.127-1.89L16.862 4.487Z" />
-            <path strokeLinecap="round" strokeLinejoin="round" d="M15 6.5l2.5 2.5" />
-        </svg>
-    )
-};
+
 
 const STATUS_META = {
     open: {
@@ -195,7 +125,7 @@ function getMetaCapiFeedback(metaCapi) {
 }
 
 const WhatsappDashboard = () => {
-    const { token, API_BASE_URL } = useAuth();
+    const { token, API_BASE_URL, user } = useAuth();
     const navigate = useNavigate();
 
     const [activeView, setActiveView] = useState(IS_ATOS ? 'history' : 'labels');
@@ -235,16 +165,16 @@ const WhatsappDashboard = () => {
     ), [leadHistory, manualLeadPhone]);
 
     const navigationItems = useMemo(() => (IS_ATOS ? [
-        { id: 'history', label: 'Histórico de leads', icon: Icons.List },
-        { id: 'labels', label: 'Enviar lead', icon: Icons.Tag },
-        { id: 'purchases', label: 'Compras automáticas', icon: Icons.Check },
-        { id: 'settings', label: 'Conexão', icon: Icons.Settings }
+        { id: 'history', label: 'Histórico de leads', icon: Icons.List() },
+        { id: 'labels', label: 'Enviar lead', icon: Icons.Tag() },
+        { id: 'purchases', label: 'Compras automáticas', icon: Icons.Check() },
+        { id: 'settings', label: 'Conexão', icon: Icons.Settings() }
     ] : [
-        { id: 'labels', label: 'Novo Envio', icon: Icons.Tag },
-        { id: 'history', label: 'Histórico', icon: Icons.List },
-        { id: 'auto_reply', label: 'Robô de Áudio', icon: Icons.Audio },
-        { id: 'typebot', label: 'Typebot (Fluxos)', icon: Icons.List },
-        { id: 'settings', label: 'Conexão', icon: Icons.Settings }
+        { id: 'labels', label: 'Novo Envio', icon: Icons.Tag() },
+        { id: 'history', label: 'Histórico', icon: Icons.List() },
+        { id: 'auto_reply', label: 'Robô de Áudio', icon: Icons.Audio() },
+        { id: 'typebot', label: 'Typebot (Fluxos)', icon: Icons.List() },
+        { id: 'settings', label: 'Conexão', icon: Icons.Settings() }
     ]), []);
 
     const fetchStatus = useCallback(async () => {
@@ -651,7 +581,7 @@ const WhatsappDashboard = () => {
                             disabled={actionLoading === 'save_auto_reply'}
                             className="h-12 w-full md:w-64 inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {actionLoading === 'save_auto_reply' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : Icons.Check}
+                            {actionLoading === 'save_auto_reply' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : Icons.Check()}
                             {editingRule ? 'Atualizar Regra' : 'Salvar Regra'}
                         </button>
                     </div>
@@ -697,7 +627,7 @@ const WhatsappDashboard = () => {
                                                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100"
                                                 title="Editar"
                                             >
-                                                {Icons.Edit}
+                                                {Icons.Edit()}
                                             </button>
                                             <button
                                                 type="button"
@@ -706,7 +636,7 @@ const WhatsappDashboard = () => {
                                                 className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                                                 title="Excluir"
                                             >
-                                                {actionLoading === `delete_auto_reply_${reply.id}` ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-600" /> : Icons.Trash}
+                                                {actionLoading === `delete_auto_reply_${reply.id}` ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-600" /> : Icons.Trash()}
                                             </button>
                                         </div>
                                     </div>
@@ -802,7 +732,7 @@ const WhatsappDashboard = () => {
                                 disabled={actionLoading === 'save_typebot'}
                                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
                             >
-                                {actionLoading === 'save_typebot' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" /> : Icons.Check}
+                                {actionLoading === 'save_typebot' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" /> : Icons.Check()}
                                 Salvar Configuração Typebot
                             </button>
                         </div>
@@ -830,7 +760,7 @@ const WhatsappDashboard = () => {
                         disabled={actionLoading === 'clear_history'}
                         className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {actionLoading === 'clear_history' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-700" /> : Icons.Trash}
+                        {actionLoading === 'clear_history' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-700" /> : Icons.Trash()}
                         Limpar Histórico
                     </button>}
                     <button
@@ -839,7 +769,7 @@ const WhatsappDashboard = () => {
                         disabled={loadingLeadHistory}
                         className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {loadingLeadHistory ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-slate-700" /> : Icons.Refresh}
+                        {loadingLeadHistory ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-slate-700" /> : Icons.Refresh()}
                         Atualizar
                     </button>
                 </div>
@@ -847,7 +777,7 @@ const WhatsappDashboard = () => {
 
             {IS_ATOS && <div className="grid shrink-0 gap-3 border-b border-slate-100 p-4 sm:grid-cols-[1fr_200px]">
                 <label className="flex h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-500 focus-within:ring-2 focus-within:ring-blue-200">
-                    {Icons.Search}<input type="search" aria-label="Buscar lead por nome ou telefone" value={historyQuery} onChange={event => setHistoryQuery(event.target.value)} placeholder="Buscar por nome ou telefone" className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none" />
+                    {Icons.Search()}<input type="search" aria-label="Buscar lead por nome ou telefone" value={historyQuery} onChange={event => setHistoryQuery(event.target.value)} placeholder="Buscar por nome ou telefone" className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none" />
                 </label>
                 <select aria-label="Filtrar status dos leads" value={historyFilter} onChange={event => setHistoryFilter(event.target.value)} className="h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700">
                     <option value="all">Todos os status</option><option value="sent">Recebidos pela Meta</option><option value="attention">Precisam de atenção</option><option value="pending">Aguardando envio</option>
@@ -900,7 +830,7 @@ const WhatsappDashboard = () => {
                     </label>
                     {manualLeadPhone && <p className="text-sm text-slate-600">Contato: <strong className="text-slate-950">{formatPhone(manualLeadPhone)}</strong></p>}
                     <button type="submit" disabled={!manualLeadPhone || manualLeadSent || Boolean(conversationLeadLoading) || !metaInfo?.hasAccessToken || !(metaInfo?.hasPixelId || metaInfo?.hasMessagingDatasetId)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
-                        {manualLeadSent ? Icons.Check : Icons.Tag}{manualLeadSent ? 'Lead já recebido pela Meta' : conversationLeadLoading ? 'Enviando…' : 'Enviar lead à Meta'}
+                        {manualLeadSent ? Icons.Check() : Icons.Tag()}{manualLeadSent ? 'Lead já recebido pela Meta' : conversationLeadLoading ? 'Enviando…' : 'Enviar lead à Meta'}
                     </button>
                     <p className="text-xs leading-5 text-slate-500">O resultado do envio aparece no Histórico de leads.</p>
                 </form>
@@ -908,8 +838,8 @@ const WhatsappDashboard = () => {
             <aside className="self-start rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h3 className="font-semibold text-slate-950">Fechou uma venda?</h3>
                 <p className="mt-3 text-sm leading-6 text-slate-600">No pedido, escolha a origem “Anúncio Facebook/Instagram” e registre o sinal pago. O sistema cuida do envio da compra.</p>
-                <button type="button" onClick={() => navigate('/orders')} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline">Abrir pedidos →</button>
-                <button type="button" onClick={() => setActiveView('purchases')} className="block min-h-11 text-sm font-semibold text-blue-700 hover:underline">Acompanhar compras →</button>
+                <button type="button" onClick={() => navigate('/orders')} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline">Abrir pedidos <Icons.ArrowRight /></button>
+                <button type="button" onClick={() => setActiveView('purchases')} className="block min-h-11 text-sm font-semibold text-blue-700 hover:underline">Acompanhar compras <Icons.ArrowRight /></button>
             </aside>
         </div>;
 
@@ -950,7 +880,7 @@ const WhatsappDashboard = () => {
                                 <label className="block">
                                     <span className="text-xs font-semibold uppercase text-slate-400">Telefone</span>
                                     <div className="mt-2 flex h-12 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-slate-400 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
-                                        {Icons.Phone}
+                                        {Icons.Phone()}
                                         <input
                                             value={conversationSearch}
                                             onChange={(event) => setConversationSearch(event.target.value)}
@@ -986,10 +916,10 @@ const WhatsappDashboard = () => {
                                     className={`mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-70 ${manualLeadSent ? 'bg-emerald-600' : 'bg-blue-600 hover:bg-blue-700'}`}
                                 >
                                     {manualLeadSent
-                                        ? Icons.Check
+                                        ? Icons.Check()
                                         : conversationLeadLoading === `manual-${manualLeadPhone}`
                                         ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                                        : Icons.Tag}
+                                        : Icons.Tag()}
                                     {manualLeadSent ? 'Já enviado' : 'Enviar Meta'}
                                 </button>
                             </div>
@@ -1061,7 +991,7 @@ const WhatsappDashboard = () => {
                     ) : isConnected ? (
                         <div className="max-w-sm">
                             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                                {Icons.Power}
+                                {Icons.Power()}
                             </div>
                             <h3 className="text-xl font-semibold text-slate-950">Sessão ativa</h3>
                             <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">
@@ -1071,7 +1001,7 @@ const WhatsappDashboard = () => {
                     ) : (
                         <div className="max-w-sm">
                             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-700">
-                                {Icons.Qr}
+                                {Icons.Qr()}
                             </div>
                             <h3 className="text-xl font-semibold text-slate-950">Aguardando conexão</h3>
                             <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">
@@ -1089,7 +1019,7 @@ const WhatsappDashboard = () => {
                             disabled={actionLoading === 'logout'}
                             className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {actionLoading === 'logout' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-700" /> : Icons.Power}
+                            {actionLoading === 'logout' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-700" /> : Icons.Power()}
                             Desconectar
                         </button>
                     ) : (
@@ -1099,7 +1029,7 @@ const WhatsappDashboard = () => {
                             disabled={actionLoading === 'connect'}
                             className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {actionLoading === 'connect' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : Icons.Qr}
+                            {actionLoading === 'connect' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : Icons.Qr()}
                             Gerar QR Code
                         </button>
                     )}
@@ -1198,7 +1128,7 @@ const WhatsappDashboard = () => {
             <h2 className="text-lg font-semibold text-slate-950">WhatsApp da ATOS</h2>
             <span className={`mt-4 inline-flex rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${currentStatus.badge}`}>{statusLoading ? 'Consultando…' : currentStatus.label}</span>
             <p className="mt-4 text-sm leading-6 text-slate-600">{isConnected ? 'A conexão está ativa. Os sinais de contato e de anúncio podem ser recebidos pelo sistema.' : 'Conecte o WhatsApp para receber os sinais de contato e anúncio.'}</p>
-            <button type="button" onClick={isConnected ? fetchStatus : handleConnect} disabled={statusLoading || Boolean(actionLoading)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{Icons.Refresh}{isConnected ? 'Atualizar conexão' : actionLoading ? 'Conectando…' : 'Conectar WhatsApp'}</button>
+            <button type="button" onClick={isConnected ? fetchStatus : handleConnect} disabled={statusLoading || Boolean(actionLoading)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{Icons.Refresh()}{isConnected ? 'Atualizar conexão' : actionLoading ? 'Conectando…' : 'Conectar WhatsApp'}</button>
             {qrcode && !isConnected && <img src={qrcode} alt="QR Code para conectar o WhatsApp da ATOS" className="mt-5 h-56 w-56 max-w-full" />}
             {isConnected && <details className="mt-6 border-t border-slate-100 pt-4 text-sm text-slate-500"><summary className="cursor-pointer py-2">Opções da conexão</summary><button type="button" onClick={handleLogout} disabled={Boolean(actionLoading)} className="mt-2 min-h-11 rounded-lg border border-red-200 px-4 text-red-700 disabled:opacity-50">Desconectar WhatsApp</button></details>}
         </section>
@@ -1206,7 +1136,7 @@ const WhatsappDashboard = () => {
             <h2 className="text-lg font-semibold text-slate-950">Envio para a Meta</h2>
             <p className="mt-4 text-sm font-semibold text-slate-800">{!metaInfo ? 'Consultando configuração…' : metaInfo.hasAccessToken && (metaInfo.hasPixelId || metaInfo.hasMessagingDatasetId) ? 'Credenciais de envio carregadas' : 'Configuração de envio pendente'}</p>
             <p className="mt-3 text-sm leading-6 text-slate-600">{metaInfo?.messagingConfigured ? 'Configuração de conversões do WhatsApp carregada. Confira o recebimento dos eventos na Meta.' : 'A conexão específica de conversões do WhatsApp ainda precisa ser concluída na Meta.'}</p>
-            <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline">Abrir Gerenciador de Eventos ↗</a>
+            <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline">Abrir Gerenciador de Eventos <Icons.ExternalLink /></a>
             <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">Credenciais carregadas não comprovam recebimento ou atribuição. Consulte os resultados em Histórico de leads e Compras automáticas.</p>
         </section>
     </div>;
@@ -1250,7 +1180,7 @@ const WhatsappDashboard = () => {
 
     return (
         <div className={`flex ${IS_ATOS ? 'h-dvh' : 'h-screen'} w-full flex-col overflow-hidden bg-slate-50 lg:w-screen lg:flex-row`}>
-            <aside className="flex shrink-0 flex-col bg-[#091A2D] px-3 py-3 text-slate-100 lg:h-full lg:w-64 lg:px-5 lg:py-6">
+            <aside className="ds-sidebar flex shrink-0 flex-col bg-[#091A2D] px-3 py-3 text-slate-100 lg:h-full lg:w-[280px] lg:px-5 lg:py-6">
                 <div className="hidden shrink-0 border-b border-slate-800 pb-5 text-center lg:block">
                     <img
                         src={appConfig.logoWhiteUrl}
@@ -1297,22 +1227,19 @@ const WhatsappDashboard = () => {
                         onClick={() => navigate('/')}
                         className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-500 hover:bg-slate-800 hover:text-white"
                     >
-                        {Icons.Back}
+                        {Icons.Back()}
                         <span>Voltar ao ERP Principal</span>
                     </button>
                 </div>
             </aside>
 
             <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-slate-50 lg:h-screen">
-                {IS_ATOS && <header className="shrink-0 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div><p className="text-xs font-semibold uppercase tracking-wider text-blue-700">ATOS Fardamentos</p><h1 className="mt-1 text-xl font-semibold text-slate-950 sm:text-2xl">Leads e vendas dos anúncios</h1></div>
-                        <div className="flex items-center gap-3"><span className="text-sm text-slate-600"><strong className="text-slate-950">{loadingLeadHistory ? '…' : sentLeadsTotal}</strong> leads recebidos pela Meta</span><button type="button" onClick={() => navigate('/')} aria-label="Voltar ao ERP" className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden">{Icons.Back}</button></div>
-                    </div>
-                </header>}
+                <div className="ds-whatsapp-userbar"><span>{user?.role === 'admin' ? 'ADMINISTRADOR' : 'COLABORADOR'}</span><strong>{user?.name}</strong></div>
+                <PageContainer className="ds-whatsapp-heading"><PageHeader title="WhatsApp" description="Gestão de conversas, leads e integrações" icon={<Icons.Whatsapp />}
+    actions={<div className="ds-actions">{IS_ATOS && <span className="text-sm text-slate-600"><strong>{loadingLeadHistory ? '…' : sentLeadsTotal}</strong> leads recebidos pela Meta</span>}<button type="button" onClick={() => navigate('/')} aria-label="Voltar ao ERP" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"><Icons.Back /></button></div>} /></PageContainer>
                 {IS_ATOS && error && <p role="alert" className="mx-4 mt-3 shrink-0 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
                 {IS_ATOS && success && <p role="status" className="mx-4 mt-3 shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{success}</p>}
-                <div className="min-h-0 flex-1 overflow-hidden p-3 lg:p-5">
+                <div className="ds-whatsapp-content min-h-0 flex-1 overflow-hidden">
                     {renderMainContent()}
                 </div>
             </main>
