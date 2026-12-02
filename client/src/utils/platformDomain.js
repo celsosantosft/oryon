@@ -27,6 +27,7 @@ export const companyLogo = company => {
 };
 export function companyState(company, invoices, now = today()) {
     if (company.status === 'suspended') return { label: 'Bloqueada', tone: 'neutral', key: 'suspended' };
+    if (company.billing_status === 'cancelled') return { label: 'Cancelada', tone: 'danger', key: 'cancelled' };
     const overdue = invoices.filter(row => row.company_slug === company.slug && invoiceState(row, now) === 'overdue');
     if (overdue.length) return { label: `Atrasada há ${Math.max(...overdue.map(row => elapsedDays(row.due_date, now)))} dias`, tone: 'danger', key: 'overdue' };
     if (!company.billing_configured) return { label: 'Mensalidade não definida', tone: 'neutral', key: 'active' };

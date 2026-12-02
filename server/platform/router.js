@@ -13,7 +13,7 @@ function billingMetadata(body) {
     const billing_status = body.billing_status || 'active';
     const grace_days = Number(body.grace_days ?? 0);
     const notes = String(body.notes || '').trim();
-    if (!['active', 'exempt', 'trial'].includes(billing_status) || !Number.isInteger(grace_days) || grace_days < 0 || grace_days > 90 || notes.length > 2000) throw new Error('Configuração de plano inválida.');
+    if (!['active', 'exempt', 'trial', 'cancelled'].includes(billing_status) || !Number.isInteger(grace_days) || grace_days < 0 || grace_days > 90 || notes.length > 2000) throw new Error('Configuração de plano inválida.');
     return { billing_status, grace_days, notes };
 }
 
@@ -216,7 +216,7 @@ function createPlatformRouter(store, runtime, config) {
     });
     router.post('/companies/:slug/invoices', async (req, res) => {
         if (!req.company.billing_configured) return res.status(409).json({ message: 'Configure a mensalidade e o vencimento antes de registrar cobranças.' });
-        if (req.company.billing_status !== 'active') return res.status(409).json({ message: 'Empresa isenta ou em período de teste.' });
+        if (req.company.billing_status !== 'active') return res.status(409).json({ message: 'A assinatura precisa estar ativa para gerar uma cobrança.' });
         const period = String(req.body.period || '');
         if (!validPeriod(period)) return res.status(400).json({ message: 'Competência inválida.' });
         if (!isBillingPeriod(req.company, period)) return res.status(400).json({ message: 'Esta competência não é um vencimento do ciclo configurado.' });

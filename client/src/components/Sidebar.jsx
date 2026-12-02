@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { today } from '../utils/platformDomain';
 import axios from 'axios';
 import { appConfig, normalizeTrackingCode } from '../config/appConfig';
 import { canVisit, hasModule, catalog } from '../utils/moduleAccess';
@@ -165,6 +166,48 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
     const canOpenPlan = !isFinanceModule && userRole === 'admin' && canVisit(planPath);
     const planName = appConfig.subscription?.planName?.trim().replace(/^(?:plano\s+)+/i, '').trim();
     const isPlanActive = location.pathname === planPath;
+    const [planStatus, setPlanStatus] = useState(null);
+
+    useEffect(() => {
+        if (!canOpenPlan || !token) return;
+        let request;
+        const refresh = async () => {
+            if (document.hidden) return;
+            request?.abort();
+            const controller = new AbortController();
+            request = controller;
+            try {
+                const response = await fetch(`${API_BASE_URL}/my-plan`, {
+                    headers: { Authorization: `Bearer ${token}` },
+                    signal: controller.signal
+                });
+                if (!response.ok) throw new Error('Assinatura indisponível');
+                const { subscription, invoice } = await response.json();
+                if (!controller.signal.aborted) setPlanStatus({ subscription, invoice });
+            } catch {
+                if (!controller.signal.aborted) setPlanStatus(null);
+            }
+        };
+        refresh();
+        const interval = window.setInterval(refresh, 60_000);
+        document.addEventListener('visibilitychange', refresh);
+        return () => {
+            request?.abort();
+            window.clearInterval(interval);
+            document.removeEventListener('visibilitychange', refresh);
+        };
+    }, [API_BASE_URL, canOpenPlan, token]);
+
+    const billingStatus = planStatus?.subscription?.billing_status;
+    let indicator = { label: 'Situação indisponível', color: '#94a3b8' };
+    if (billingStatus === 'cancelled') indicator = { label: 'Assinatura cancelada', color: '#f87171' };
+    else if (billingStatus === 'exempt') indicator.label = 'Assinatura isenta';
+    else if (billingStatus === 'trial') indicator.label = 'Assinatura em teste';
+    else if (billingStatus === 'active') {
+        indicator = planStatus.invoice?.due_date < today()
+            ? { label: 'Pagamento atrasado', color: '#fb923c' }
+            : { label: 'Pagamento em dia', color: '#4ade80' };
+    }
 
     return (
         <aside style={{ ...styles.sidebar, ...(isMobile ? styles.sidebarMobile : {}) }} className={preview ? 'dashboard-preview-sidebar' : undefined}>
@@ -226,7 +269,11 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
                         data-sidebar-plan>
                         <span className="flex min-w-0 flex-col gap-0.5">
                             <span className="text-[10px] font-medium uppercase tracking-wider opacity-80">Plano atual</span>
-                            <span className="break-words text-sm font-semibold leading-tight">{planName || 'Meu plano'}</span>
+                            <span className="flex items-center gap-1.5 text-sm font-semibold leading-tight">
+                                <span className="min-w-0 break-words">{planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || 'Meu plano'}</span>
+                                <span className="h-1.5 w-1.5 shrink-0 rounded-full" title={indicator.label} role="img"
+                                    aria-label={indicator.label} style={{ backgroundColor: indicator.color, boxShadow: 'inset 0 1px 1px rgba(255,255,255,.55)' }} />
+                            </span>
                         </span>
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 opacity-70 group-hover:opacity-100">
                             <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />

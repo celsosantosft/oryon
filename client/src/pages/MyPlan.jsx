@@ -34,7 +34,8 @@ export default function MyPlan() {
     const currentDay = today();
     const overdue = invoice && invoice.due_date < currentDay;
     const daysLeft = invoice && elapsedDays(currentDay, invoice.due_date);
-    const status = overdue ? 'Em atraso' : subscription?.billing_status === 'exempt' ? 'Isenta'
+    const cancelled = subscription?.billing_status === 'cancelled';
+    const status = cancelled ? 'Cancelada' : overdue ? 'Em atraso' : subscription?.billing_status === 'exempt' ? 'Isenta'
         : subscription?.billing_status === 'trial' ? 'Em teste' : 'Em dia';
 
     async function copyPix() {
@@ -55,7 +56,7 @@ export default function MyPlan() {
             <>
             <Card as="section" className="my-plan-card">
                 <SectionHeader title="Assinatura" actions={
-                    <StatusBadge tone={overdue ? 'danger' : status === 'Em dia' ? 'success' : 'neutral'}>{status}</StatusBadge>
+                    <StatusBadge tone={cancelled || overdue ? 'danger' : status === 'Em dia' ? 'success' : 'neutral'}>{status}</StatusBadge>
                 } />
                 <div className="my-plan-row my-plan-summary">
                     <div><span>Plano contratado</span><strong>{subscription.plan_name || 'Plano ainda não definido'}</strong></div>
