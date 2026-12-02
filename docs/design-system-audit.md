@@ -37,3 +37,10 @@ Revisão de 25/11/2026 a partir de `9006969`. Capturas do app rodando em navegad
 ## Padronização global — 02/12/2026
 
 Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base compartilhada, com Produção como referência. Painel, Criação, Produção, Corte, Comercial, Entregas, Equipe, WhatsApp, Financeiro e shells públicos foram conferidos. Detalhes, validação e lista exata de arquivos em [Padronização visual global](ui-standardization.md).
+
+## Frontend fiscal — 02/12/2026
+
+- `client/src/pages/Fiscal.jsx` e `Fiscal.css`: espaçamento do cabeçalho alinhado ao shell, aviso de ambiente organizado, histórico com título/atualização/tipo de nota na mesma superfície, configurações agrupadas por fieldsets e rodapés de formulário alinhados. A tabela ganha leitura em cartões até 860 px, com rótulos e ações visíveis. Componentes, ícones e tokens compartilhados preservam Atos/PD.
+- A skill existente `.agents/skills/oryon-design-system/SKILL.md` foi incorporada ao versionamento do projeto. Backend, permissões, cálculos, endpoints e payloads fiscais não foram alterados.
+- Verificação: 126 testes de frontend, lint de `Fiscal.jsx`, build e detector visual aprovados. Browser com cópia isolada do banco local, gravações e requisições externas bloqueadas: 24 verificações de histórico vazio/configuração em Atos/PD a 360, 390, 430, 768, 1280 e 1920 px; sem transbordamento ou erros de renderização. Conferidos seleção NF-e/NFS-e, foco por teclado e recuperação de falha de consulta.
+- Lacunas: a base consultada não tinha notas nem configuração fiscal; lista preenchida e formulário de rascunho não foram exercitados nesta rodada. Validação em aparelho físico permanece pendente.
