@@ -39,6 +39,8 @@ async function encodeAsset(buffer, kind) {
 
 async function saveProfile(store, runtime, company, profile) {
     // Profiles contain public configuration only. Operational databases remain in their original installations.
+    const [current] = await store.all('SELECT * FROM companies WHERE slug=?', [company.slug]);
+    profile.subscription = (await require('./plans').assignment(store, {}, current)).subscription;
     writeProfile(runtime.directory(company.slug), profile);
     await store.run('UPDATE companies SET profile=? WHERE slug=?', [JSON.stringify(profile), company.slug]);
 }

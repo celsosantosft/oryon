@@ -6,6 +6,7 @@ const sharp = require('sharp');
 const { rateLimit } = require('express-rate-limit');
 const { validateCompany, validateSubscription, writeProfile } = require('./profile');
 const { validateBranding, saveAsset, saveProfile } = require('./branding');
+const { validatePlan, assignment, syncCompanyPlan } = require('./plans');
 
 function billingMetadata(body) {
     const billing_status = body.billing_status || 'active';
@@ -67,7 +68,24 @@ function createPlatformRouter(store, runtime, config) {
         await store.ready;
         const rows = await store.all('SELECT * FROM companies ORDER BY created_at DESC, slug');
         const settings = (await store.all('SELECT value FROM platform_settings WHERE id=1'))[0];
-        res.json({ companies: rows.map(row => ({ ...row, profile: JSON.parse(row.profile) })), invoices: await store.all('SELECT * FROM invoices ORDER BY due_date DESC'), settings: settings ? JSON.parse(settings.value) : {} });
+        const plans = await store.all('SELECT * FROM plans ORDER BY name, id');
+        res.json({ companies: rows.map(row => ({ ...row, module_overrides: JSON.parse(row.module_overrides), profile: JSON.parse(row.profile) })), plans: plans.map(plan => ({ ...plan, modules: JSON.parse(plan.modules) })), invoices: await store.all('SELECT * FROM invoices ORDER BY due_date DESC'), settings: settings ? JSON.parse(settings.value) : {} });
+    });
+    router.post('/plans', async (req, res) => {
+        let plan;
+        try { plan = validatePlan(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        const result = await store.run('INSERT INTO plans(name,description,modules) VALUES (?,?,?)', [plan.name, plan.description, JSON.stringify(plan.modules)]);
+        await audit(req.actor, `plan_created:${result.id}`, 'platform');
+        res.status(201).json({ id: result.id, message: 'Plano criado. Agora você pode vincular as empresas.' });
+    });
+    router.put('/plans/:id', async (req, res) => {
+        let plan;
+        try { plan = validatePlan(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        const result = await store.run('UPDATE plans SET name=?,description=?,modules=? WHERE id=?', [plan.name, plan.description, JSON.stringify(plan.modules), req.params.id]);
+        if (!result.changes) return res.status(404).json({ message: 'Plano não encontrado.' });
+        for (const company of await store.all('SELECT slug FROM companies WHERE plan_id=?', [req.params.id])) await syncCompanyPlan(store, runtime, company.slug);
+        await audit(req.actor, `plan_updated:${req.params.id}`, 'platform');
+        res.json({ message: 'Plano atualizado nas empresas vinculadas. As exceções individuais foram preservadas.' });
     });
     router.post('/companies', async (req, res) => {
         let company;
@@ -79,8 +97,11 @@ function createPlatformRouter(store, runtime, config) {
             return res.status(400).json({ message: 'Informe administrador, e-mail e senha inicial de 12 a 72 caracteres.' });
         }
         await store.ready;
+        let access;
+        try { access = await assignment(store, req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        company.profile.subscription = access.subscription;
         try {
-            await store.run('INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,billing_status,grace_days,notes) VALUES (?,?,?,?,?,?,?,?)', [company.slug, company.hostname, JSON.stringify(company.profile), company.monthly_cents, company.due_day, metadata.billing_status, metadata.grace_days, metadata.notes]);
+            await store.run('INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,billing_status,grace_days,notes,plan_id,module_overrides) VALUES (?,?,?,?,?,?,?,?,?,?)', [company.slug, company.hostname, JSON.stringify(company.profile), company.monthly_cents, company.due_day, metadata.billing_status, metadata.grace_days, metadata.notes, access.plan_id, JSON.stringify(access.module_overrides)]);
         } catch (error) {
             if (error.code === 'SQLITE_CONSTRAINT') return res.status(409).json({ message: 'Identificador ou domínio já cadastrado.' });
             throw error;
@@ -106,11 +127,19 @@ function createPlatformRouter(store, runtime, config) {
         if (preserveEmptyLegalName) company.profile.legalName = '';
         company.profile = { ...req.company.profile, ...company.profile, brandingManaged: true };
         company.profile.logoUrl = req.company.profile.logoUrl || '';
-        writeProfile(runtime.directory(company.slug), company.profile);
+        await saveProfile(store, runtime, req.company, company.profile);
         await store.run('UPDATE companies SET profile=?,monthly_cents=?,due_day=? WHERE slug=?', [JSON.stringify(company.profile), company.monthly_cents, company.due_day, company.slug]);
         await store.run('UPDATE companies SET billing_status=?,grace_days=?,notes=?,billing_configured=? WHERE slug=?', [metadata.billing_status, metadata.grace_days, metadata.notes, req.body.billing_configured === false ? req.company.billing_configured : 1, company.slug]);
         await audit(req.actor, 'update', company.slug);
         res.json({ message: 'Dados e identidade visual atualizados.' });
+    });
+    router.put('/companies/:slug/access', async (req, res) => {
+        let access;
+        try { access = await assignment(store, req.body, req.company); } catch (error) { return res.status(400).json({ message: error.message }); }
+        await store.run('UPDATE companies SET plan_id=?,module_overrides=? WHERE slug=?', [access.plan_id, JSON.stringify(access.module_overrides), req.company.slug]);
+        await syncCompanyPlan(store, runtime, req.company.slug);
+        await audit(req.actor, 'plan_and_modules', req.company.slug);
+        res.json({ message: 'Plano e recursos da empresa atualizados.' });
     });
     router.post('/companies/:slug/resume', async (req, res) => {
         if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'Esta empresa já possui sua instalação.' });

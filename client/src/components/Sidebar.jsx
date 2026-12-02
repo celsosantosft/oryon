@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import { appConfig, normalizeTrackingCode } from '../config/appConfig';
+import { canVisit, hasModule, catalog } from '../utils/moduleAccess';
 
 const fireSidebarAlert = async (...args) => {
     const Swal = (await import('sweetalert2')).default;
@@ -142,7 +143,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
         { to: "/orders", icon: Icons.Orders, label: "Pedidos", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
         { to: "/deliveries", icon: Icons.Truck, label: "Entregas da Semana", roles: ['admin', 'gerente_producao', 'gerente_operacoes'] },
         { to: "/whatsapp", icon: Icons.Whatsapp, label: "WhatsApp", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
-        { to: "/finance/dashboard", icon: Icons.Finance, label: "Financeiro", roles: ['admin'] },
+        { to: catalog.find(module => module.id.startsWith('finance_') && hasModule(module.id) && module.roles.includes(userRole))?.path || "/finance/dashboard", icon: Icons.Finance, label: "Financeiro", roles: ['admin', 'gerente_operacoes'] },
         { to: "/users", icon: Icons.Users, label: "Gestão de Usuários", roles: ['admin'] },
         { to: "/meu-plano", icon: Icons.Finance, label: "Meu plano", roles: ['admin'], separated: true },
         { action: handleOpenPortal, icon: Icons.PortalLink, label: "Acessar Portal do Cliente", roles: ['gerente_vendas', 'gerente_operacoes', 'designer'] }
@@ -186,7 +187,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             <nav style={styles.nav} className={preview ? 'dashboard-preview-nav' : 'hide-scrollbar'} aria-label={preview ? 'Módulos do Oryon' : undefined}>
                 <ul style={styles.menu}>
                     {activeMenu.map((item, index) => {
-                        if (item.roles.includes(userRole)) {
+                        if (item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal'))) {
                             return (
                                 <li key={index} style={item.separated ? { ...styles.menuItem, marginTop: '24px' } : styles.menuItem}>
                                     {item.to ? (
@@ -212,6 +213,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             </nav>
 
             <div style={styles.footer}>
+                {appConfig.subscription?.planName && <p style={{ color: 'var(--brand-sidebar-muted, #94a3b8)', fontSize: '0.875rem', margin: '0 0 12px' }}>Plano: <strong>{appConfig.subscription.planName}</strong></p>}
                 <button onClick={logout} style={styles.logoutButton} className={preview ? 'dashboard-preview-nav-item' : undefined}>
                     <span style={styles.icon}>{Icons.Logout}</span>Sair
                 </button>

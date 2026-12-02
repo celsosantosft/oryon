@@ -12,7 +12,8 @@ test('a empresa usa sua API, prefixo e dados comerciais recebidos em runtime', a
         globalThis.fetch = async () => ({ ok: true, json: async () => ({
             brandName: 'Nova empresa', systemName: 'Nova empresa System', legalName: 'Nova empresa LTDA', orderPrefix: 'NOVA',
             companyDocument: '11222333000181', companyAddress: 'Rua da empresa, 10',
-            logoUrl: '', primaryColor: '#123456', apiBaseUrl: 'https://outra-empresa.example.com/api'
+            logoUrl: '', primaryColor: '#123456', apiBaseUrl: 'https://outra-empresa.example.com/api',
+            subscription: { planName: 'Básico', modules: { orders: true, whatsapp: false } }
         }) });
         await loadCompanyConfig();
         assert.equal(normalizeTrackingCode('1234'), '#NOVA-1234');
@@ -21,6 +22,8 @@ test('a empresa usa sua API, prefixo e dados comerciais recebidos em runtime', a
         assert.equal(appConfig.companyAddress, 'Rua da empresa, 10');
         assert.equal(document.title, 'Nova empresa System');
         assert.equal(appConfig.logoUrl, '');
+        assert.equal(appConfig.subscription.planName, 'Básico');
+        assert.equal(appConfig.subscription.modules.whatsapp, false);
         globalThis.fetch = async () => ({ ok: false });
         await assert.rejects(loadCompanyConfig());
     } finally {

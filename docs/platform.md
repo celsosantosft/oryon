@@ -26,7 +26,7 @@ Atos e PD aparecem no cadastro central por vínculo com as instalações existen
 
 Atos e PD continuam identificadas como instalações existentes, com seus bancos e usuários originais. O registro grava somente seu perfil público em `PLATFORM_DATA_DIR/companies/<slug>/profile.json` e o vínculo `server/.env.branding` com `APP_PROFILE_PATH`. Depois do primeiro restart, alterações de marca e acesso passam a valer dinamicamente. Reimportações preservam um perfil já personalizado (`brandingManaged`). O provisionamento de outro worker continua bloqueado para essas instalações.
 
-O proprietário usa as seções Visão geral, Empresas, Mensalidades e Configurações. Empresas têm tabela com filtros e ações; cadastro e edição usam um drawer com abas de dados, identidade, plano e administrador. A identidade inclui logo principal, variante para fundo escuro, favicon, nome do sistema, duas cores e estilo da sidebar. O preview é apenas uma representação visual dos controles, sem registros operacionais demonstrativos.
+O proprietário usa as seções Visão geral, Empresas, Planos e recursos, Mensalidades e Configurações. Empresas têm tabela com filtros e ações; cadastro e edição usam um drawer com abas de dados, identidade, plano e administrador. A identidade inclui logo principal, variante para fundo escuro, favicon, nome do sistema, duas cores e estilo da sidebar. O preview é apenas uma representação visual dos controles, sem registros operacionais demonstrativos.
 
 Uploads ficam em `PLATFORM_DATA_DIR/assets/<slug>/`, com nomes versionados e limite de 2 MB. PNG, JPEG, WebP e SVG são decodificados e gravados como PNG; SVG com conteúdo ativo ou referências externas é rejeitado. Favicons PNG usam canvas 32 × 32; ICO é validado por estrutura. `/api/platform-assets` serve somente imagens públicas, com CORS/CORP para uso entre os domínios das empresas. O navegador carrega branding em `/api/public-config` (alias `/api/public/branding`) e aplica CSS variables, título e favicon. As rotas administrativas mantêm `/api/platform` para compatibilidade com o Nginx existente.
 
@@ -37,6 +37,18 @@ Alterações de dados e logo passam a valer ao recarregar o sistema do cliente; 
 Uma falha na inicialização deixa o cadastro como pendente. O menu de ações abre a aba Administrador para retomar a criação. Informar os mesmos dados iniciais: a retomada preserva os dados existentes e não redefine uma senha já criada. Falha de upload depois da criação permite corrigir a imagem e salvar sem duplicar a empresa.
 
 ## Mensalidades
+
+### Planos e recursos
+
+Em **Planos e recursos → Novo plano**, informe o nome (por exemplo, Básico) e marque os módulos incluídos. Em **Empresas → Mais ações → Plano e recursos**, escolha o plano da empresa. Cada recurso pode **Herdar**, **Liberar para esta empresa** ou **Bloquear para esta empresa**. As exceções prevalecem sobre o plano, inclusive quando ele é editado. A seleção pode ser feita já no cadastro de uma nova empresa. Mensalidades e vencimentos continuam configurados individualmente; mudar o plano não altera cobranças.
+
+Sem plano, a empresa mantém todos os módulos atuais, com possibilidade de exceções individuais. O catálogo em `shared/modules.json` reúne 19 seções reais, incluindo as seis seções financeiras. O nome do plano aparece no menu do ERP do cliente. O painel do proprietário continua fora dessa navegação.
+
+O menu oculta os recursos bloqueados e `ModuleGate` impede abrir suas páginas e prévias diretamente. A API verifica `subscription.modules` no perfil do servidor a cada requisição, sem depender do token ou de valores enviados pelo cliente. Alterações valem imediatamente para novas requisições; a navegação é atualizada ao recarregar a página. Os cargos existentes continuam sendo verificados. Se o painel inicial estiver bloqueado, a entrada leva ao primeiro módulo permitido para o cargo.
+
+Módulos compartilham registros: pedidos precisam consultar clientes/produtos/malhas, produção precisa consultar pedidos, e as telas financeiras compartilham transações e contas. Essas leituras e o cadastro rápido de cliente no pedido/orçamento/criação acompanham a tela habilitada, mesmo quando a seção de cadastro está oculta. Editar/excluir cadastros e as demais ações continuam exigindo seus módulos. As regras ficam em `server/platform/moduleAccess.js`; conversões entre pedido e orçamento exigem os dois módulos. Integrações que já precisavam de configuração por empresa continuam dependendo dela.
+
+Validação desta entrega (02/12/2026): testes de propagação, exceções, reimportação Atos/PD, isolamento e bloqueio com workers reais em `server/test/platform-plans.test.js`, `platform-existing.test.js` e `platform.test.js`. A interface usa os controles compartilhados do design system e os tokens existentes.
 
 `Gerar cobranças do mês` cria a competência para empresas ativas, provisionadas, com mensalidade configurada e cobrança ativa. Empresas isentas, em teste, suspensas ou sem valor definido são excluídas. Repetir não duplica a cobrança. Valores são persistidos em centavos, com vencimento entre 1 e 28. Cada cobrança conserva seu valor mesmo se o contrato mudar depois.
 

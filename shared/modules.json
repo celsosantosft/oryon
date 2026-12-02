@@ -1,0 +1,21 @@
+[
+  { "id": "dashboard", "name": "Painel de controle", "path": "/", "roles": ["admin", "gerente_producao", "gerente_vendas", "gerente_operacoes"] },
+  { "id": "design", "name": "Criação", "path": "/design", "roles": ["admin", "designer"] },
+  { "id": "production", "name": "Produção", "path": "/production", "roles": ["admin", "gerente_producao", "gerente_operacoes"] },
+  { "id": "cutting", "name": "Corte PCP", "path": "/corte", "roles": ["admin", "gerente", "gerente_producao", "gerente_operacoes", "corte"] },
+  { "id": "clients", "name": "Clientes", "path": "/clients", "roles": ["admin", "gerente_vendas", "gerente_operacoes"] },
+  { "id": "quotes", "name": "Orçamentos", "path": "/quotes", "roles": ["admin", "gerente_vendas", "gerente_operacoes"] },
+  { "id": "products", "name": "Produtos", "path": "/products", "roles": ["admin", "gerente_producao", "gerente_vendas", "gerente_operacoes"] },
+  { "id": "orders", "name": "Pedidos", "path": "/orders", "roles": ["admin", "gerente_vendas", "gerente_operacoes"] },
+  { "id": "reports", "name": "Relatórios de pedidos", "path": "/reports", "roles": ["admin", "gerente_vendas", "gerente_operacoes"] },
+  { "id": "deliveries", "name": "Entregas da semana e agenda", "path": "/deliveries", "roles": ["admin", "gerente_producao", "gerente_operacoes"] },
+  { "id": "whatsapp", "name": "WhatsApp", "path": "/whatsapp", "roles": ["admin", "gerente_vendas", "gerente_operacoes"] },
+  { "id": "finance_dashboard", "name": "Financeiro: dashboard e DRE", "path": "/finance/dashboard", "roles": ["admin"] },
+  { "id": "finance_transactions", "name": "Financeiro: contas a pagar e receber", "path": "/finance/transactions", "roles": ["admin"] },
+  { "id": "finance_expenses", "name": "Financeiro: relatório de saídas", "path": "/finance/expenses", "roles": ["admin"] },
+  { "id": "finance_settings", "name": "Financeiro: plano de contas", "path": "/finance/settings", "roles": ["admin"] },
+  { "id": "finance_marketing", "name": "Financeiro: marketing e tráfego", "path": "/finance/marketing", "roles": ["admin"] },
+  { "id": "finance_goals", "name": "Financeiro: objetivos", "path": "/finance/goals", "roles": ["admin", "gerente_operacoes"] },
+  { "id": "users", "name": "Gestão de usuários", "path": "/users", "roles": ["admin"] },
+  { "id": "portal", "name": "Portal do cliente", "path": "/portal", "roles": ["admin", "gerente_vendas", "gerente_operacoes", "designer"] }
+]

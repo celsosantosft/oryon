@@ -2,6 +2,7 @@ import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { useAuth } from './context/AuthContext';
+import ModuleGate from './components/ModuleGate';
 
 const Layout = lazy(() => import('./components/Layout'));
 const Login = lazy(() => import('./pages/Login'));
@@ -82,20 +83,21 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/platform" element={<Platform />} />
 
-                <Route path="/portal" element={<PortalHome modern />} />
-                <Route path="/portal/:code" element={<ClientPortal modern />} />
-                <Route path="/portal-preview" element={<PortalHome preview />} />
-                <Route path="/portal-preview/:code" element={<ClientPortal preview />} />
+                <Route path="/portal" element={<ModuleGate><PortalHome modern /></ModuleGate>} />
+                <Route path="/portal/:code" element={<ModuleGate><ClientPortal modern /></ModuleGate>} />
+                <Route path="/portal-preview" element={<ModuleGate><PortalHome preview /></ModuleGate>} />
+                <Route path="/portal-preview/:code" element={<ModuleGate><ClientPortal preview /></ModuleGate>} />
 
                 <Route path="/whatsapp" element={
                     <ProtectedRoute>
-                        <WhatsappDashboard />
+                        <ModuleGate><WhatsappDashboard /></ModuleGate>
                     </ProtectedRoute>
                 } />
 
                 <Route path="/*" element={
                     <ProtectedRoute>
                         <Layout>
+                            <ModuleGate>
                             <Routes>
                                 <Route path="/" element={<SmartHomeRoute />} />
                                 <Route path="/visao" element={<SmartHomeRoute preview />} />
@@ -136,6 +138,7 @@ function App() {
 
                                 <Route path="*" element={<h1 style={{ textAlign: 'center', marginTop: '50px', color: '#64748B' }}>404 | Módulo não encontrado</h1>} />
                             </Routes>
+                            </ModuleGate>
                         </Layout>
                     </ProtectedRoute>
                 } />

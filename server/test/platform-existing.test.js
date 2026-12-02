@@ -54,6 +54,13 @@ test('vincula instalações reais sem modificar seus bancos, criar ambientes ou 
         rows = await store.all("SELECT * FROM companies WHERE slug='pd-fardamentos'");
         assert.equal(rows[0].monthly_cents, 14990);
         assert.equal(rows[0].billing_configured, 1);
+        const plan = await store.run("INSERT INTO plans(name,modules) VALUES('Básico',?)", [JSON.stringify({ orders: true })]);
+        await store.run("UPDATE companies SET plan_id=?,module_overrides=? WHERE slug='pd-fardamentos'", [plan.id, JSON.stringify({ whatsapp: true })]);
+        await registerExisting(store, 'pd-fardamentos', profiles[1]);
+        const subscription = JSON.parse((await store.all("SELECT profile FROM companies WHERE slug='pd-fardamentos'"))[0].profile).subscription;
+        assert.equal(subscription.modules.orders, true);
+        assert.equal(subscription.modules.whatsapp, true);
+        assert.equal(subscription.modules.users, false);
         const custom = { ...JSON.parse(rows[0].profile), brandingManaged: true, primaryColor: '#047857', systemName: 'Marca personalizada' };
         await store.run("UPDATE companies SET profile=? WHERE slug='pd-fardamentos'", [JSON.stringify(custom)]);
         await registerExisting(store, 'pd-fardamentos', profiles[1]);

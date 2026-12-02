@@ -170,4 +170,18 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal(receipt.paid_date, '2026-11-01'); assert.equal(receipt.payment_method, 'card'); assert.equal(receipt.note, 'Conferido');
     assert.equal((await call(`${prefix}/settings`, { token, method: 'PUT', body: { pixKey: 'pix-test@example.com', billingTemplate: 'Olá {empresa}, valor {valor}', defaultMonthlyCents: 12000, defaultDueDay: 12 } })).status, 200);
     assert.equal((await call(`${prefix}/companies`, { token })).data.settings.defaultMonthlyCents, 12000);
+    const plan = await call(`${prefix}/plans`, { token, method: 'POST', body: { name: 'Básico', modules: { orders: true } } });
+    assert.equal(plan.status, 201);
+    assert.equal((await call(`${prefix}/companies/beta/access`, { token, method: 'PUT', body: { plan_id: plan.data.id, module_overrides: {} } })).status, 200);
+    assert.equal((await call('/api/public-config', { host: 'beta.example.com' })).data.subscription.planName, 'Básico');
+    for (const url of ['/api/api/users', '/api/whatsapp/status', '/api/api/finance/dre', '/api/corte/pedidos']) {
+        const denied = await call(url, { host: 'beta.example.com', token: beta.data.token });
+        assert.equal(denied.status, 403, url);
+        assert.equal(denied.data.code, 'MODULE_NOT_INCLUDED');
+    }
+    assert.equal((await call('/api/api/products', { host: 'beta.example.com', token: beta.data.token })).status, 200);
+    assert.equal((await call('/api/api/orders', { host: 'beta.example.com', token: beta.data.token })).status, 200);
+    assert.equal((await call(`${prefix}/plans/${plan.data.id}`, { token, method: 'PUT', body: { name: 'Básico', modules: { orders: true, users: true } } })).status, 200);
+    // An already running worker reads changed entitlements without restart or relogin.
+    assert.equal((await call('/api/api/users', { host: 'beta.example.com', token: beta.data.token })).status, 200);
 });

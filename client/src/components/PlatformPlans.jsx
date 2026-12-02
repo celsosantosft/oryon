@@ -1,0 +1,19 @@
+import React, { useState } from 'react';
+import { Plus, Pencil, Layers } from 'lucide-react';
+import { Button, Drawer, EmptyState, FormField, Input } from './oryon/ui';
+import { catalog } from '../utils/moduleAccess';
+
+export function PlanEditor({ plan, count, busy, onClose, onSave }) {
+    const [form, setForm] = useState(() => ({ name: plan?.name || '', description: plan?.description || '', modules: plan?.modules || Object.fromEntries(catalog.map(module => [module.id, false])) }));
+    const [error, setError] = useState('');
+    return <Drawer isOpen onClose={busy ? () => {} : onClose} title={plan ? `Editar ${plan.name}` : 'Novo plano'}><form className="pa-company-form" onSubmit={async event => { event.preventDefault(); setError(''); try { await onSave(form); } catch (err) { setError(err.message); } }}>
+        <fieldset disabled={busy} className="pa-drawer-fields"><FormField label="Nome do plano"><Input required maxLength={80} placeholder="Ex.: Básico" value={form.name} onChange={event => setForm({ ...form, name: event.target.value })} /></FormField><FormField label="Descrição"><textarea className="ds-field" rows={3} maxLength={500} value={form.description} onChange={event => setForm({ ...form, description: event.target.value })} /></FormField>
+        <div className="pa-section-intro"><h3>Recursos incluídos</h3><p>Marque as seções disponíveis neste plano. Os cargos da equipe continuam limitando o acesso de cada usuário.</p></div><div className="pa-actions"><Button variant="outline" onClick={() => setForm({ ...form, modules: Object.fromEntries(catalog.map(module => [module.id, true])) })}>Marcar todos</Button><Button variant="ghost" onClick={() => setForm({ ...form, modules: Object.fromEntries(catalog.map(module => [module.id, false])) })}>Desmarcar todos</Button></div>
+        <div className="pa-module-list">{catalog.map(module => <label className="pa-module-check" key={module.id}><input type="checkbox" checked={Boolean(form.modules[module.id])} onChange={event => setForm({ ...form, modules: { ...form.modules, [module.id]: event.target.checked } })} /><span>{module.name}</span></label>)}</div>
+        <p className="pa-muted">{plan ? `Ao salvar, ${count} empresa(s) vinculada(s) receberão as alterações. Exceções individuais serão mantidas.` : 'Depois de criar, vincule este plano na configuração de cada empresa.'} A mensalidade é definida por empresa.</p>{error && <div className="pa-error" role="alert">{error}</div>}</fieldset>
+        <footer className="pa-drawer-footer"><Button variant="outline" disabled={busy} onClick={onClose}>Cancelar</Button><Button type="submit" busy={busy}>Salvar plano</Button></footer></form></Drawer>;
+}
+
+export default function PlatformPlans({ plans, companies, onEdit }) {
+    return <><div className="pa-actions"><Button onClick={() => onEdit(null)}><Plus size={18} />Novo plano</Button></div>{plans.length ? <div className="pa-plan-grid">{plans.map(plan => <section className="pa-card pa-plan-card" key={plan.id}><div className="pa-card-header"><div><Layers size={20} /><h2>{plan.name}</h2><p>{plan.description || 'Recursos configurados pelo proprietário.'}</p></div><Button variant="outline" onClick={() => onEdit(plan)}><Pencil size={16} />Editar</Button></div><p><strong>{catalog.filter(module => plan.modules[module.id]).length}</strong> de {catalog.length} recursos · {companies.filter(company => company.plan_id === plan.id).length} empresas</p><ul>{catalog.filter(module => plan.modules[module.id]).map(module => <li key={module.id}>{module.name}</li>)}</ul>{!Object.values(plan.modules).some(Boolean) && <p className="pa-muted">Nenhum recurso liberado.</p>}</section>)}</div> : <section className="pa-card"><EmptyState title="Crie seu primeiro plano" description="Defina o que o Básico e os outros planos incluem. Depois, escolha o plano de cada empresa." /></section>}</>;
+}

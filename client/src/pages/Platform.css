@@ -16,3 +16,12 @@
 @media(max-width:767px){.pa-shell .ds-button,.pa-shell .pa-icon-link{min-height:44px}.pa-shell .pa-icon-link{min-width:44px}.pa-shell .pa-nav-bottom>button{min-height:44px}}
 @media(max-width:767px){.pa-table,.pa-table tbody{display:block;min-width:0;width:100%}.pa-table thead{display:none}.pa-table tbody>tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;padding:16px;border-bottom:1px solid #e2e8f0}.pa-table td{display:block;padding:7px 0!important;border:0;white-space:normal;min-width:0}.pa-table td:first-child,.pa-table td:last-child{grid-column:1/-1}.pa-table td:first-child{margin-bottom:8px}.pa-table td:last-child{margin-top:8px}.pa-table td:not(:first-child):not(:last-child)::before{display:block;color:#94a3b8;font-size:9px;margin-bottom:5px}.pa-company-table td:nth-child(2){display:none}.pa-company-table td:nth-child(3)::before{content:'Mensalidade'}.pa-company-table td:nth-child(4)::before{content:'Financeiro e acesso'}.pa-invoice-table td:nth-child(2)::before{content:'Vencimento'}.pa-invoice-table td:nth-child(3)::before{content:'Valor'}.pa-invoice-table td:nth-child(4)::before{content:'Situação'}.pa-invoice-table td:nth-child(5)::before{content:'Pagamento'}.pa-row-actions{justify-content:flex-start}.pa-table .pa-actions-compact{justify-content:flex-start}.pa-table .pa-company-identity strong{font-size:13px}.pa-table .pa-existing-tag{margin-top:5px}}
 @media(max-width:767px){.pa-swatches button{width:44px;height:44px}}
+.pa-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 20px; margin-top: 20px; }
+.pa-plan-card > p, .pa-plan-card > ul { margin: 20px 24px; }
+.pa-plan-card ul { padding-left: 20px; line-height: 1.8; }
+.pa-module-list { display: grid; gap: 8px; margin: 20px 0; }
+.pa-module-check { display: flex; align-items: center; gap: 12px; min-height: 44px; border: 1px solid var(--oryon-border, #e2e8f0); padding: 8px 12px; border-radius: 8px; cursor: pointer; }
+.pa-module-check input { width: 18px; height: 18px; accent-color: var(--oryon-primary); }
+.pa-module-override { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 1fr); align-items: center; gap: 12px; border-bottom: 1px solid var(--oryon-border, #e2e8f0); padding: 12px 0; }
+.pa-module-override small { display: block; color: var(--oryon-text-muted, #64748b); margin-top: 4px; }
+@media (max-width: 600px) { .pa-module-override { grid-template-columns: 1fr; } }

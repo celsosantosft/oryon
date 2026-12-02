@@ -78,6 +78,7 @@ export const appConfig = Object.seal({
     faviconUrl: '',
     logoDarkUrl: '',
     accessStatus: 'active',
+    subscription: null,
     logoUrl: readEnv('VITE_APP_LOGO_URL', '/logo.png'),
     logoSmallUrl: readEnv('VITE_APP_LOGO_SMALL_URL', '/logo-120.png'),
     logoMediumUrl: readEnv('VITE_APP_LOGO_MEDIUM_URL', '/logo-240.png'),
@@ -90,6 +91,7 @@ export async function loadCompanyConfig() {
     const response = await fetch(`${appConfig.apiBaseUrl}/public-config`, { cache: 'no-store' });
     if (!response.ok) throw new Error('Não foi possível carregar a configuração da empresa.');
     const profile = await response.json();
+    appConfig.subscription = profile.subscription && typeof profile.subscription === 'object' ? profile.subscription : null;
     for (const key of Object.keys(appConfig)) {
         if (key !== 'apiBaseUrl' && typeof profile[key] === 'string') appConfig[key] = profile[key];
     }

@@ -46,6 +46,7 @@ async function registerExisting(store, slug, installation) {
     if (current && (current.installation_mode !== 'external' || current.slug !== slug)) throw new Error('Cadastro conflitante. A empresa existente foi preservada.');
     const existingProfile = current ? JSON.parse(current.profile) : null;
     const profile = existingProfile?.brandingManaged ? existingProfile : installation.profile;
+    if (current) profile.subscription = (await require('./plans').assignment(store, {}, current)).subscription;
     await store.run(`INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,provisioned,installation_mode,billing_configured)
         VALUES (?,?,?,0,1,1,'external',0)
         ON CONFLICT(slug) DO UPDATE SET hostname=excluded.hostname,profile=excluded.profile
