@@ -13,3 +13,8 @@ export function moduleForPath(pathname) {
 }
 export const canVisit = path => { const id = moduleForPath(path); return !id || hasModule(id); };
 export const availableModules = role => catalog.filter(module => module.id !== 'portal' && module.roles.includes(role) && hasModule(module.id));
+export function homeDestination(role) {
+    const preferred = { designer: '/design', gerente_producao: '/production', corte: '/corte' }[String(role || '').toLowerCase()];
+    if (!preferred || canVisit(preferred)) return preferred;
+    return availableModules(role).some(module => module.id === 'dashboard') ? undefined : preferred;
+}

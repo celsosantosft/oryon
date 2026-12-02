@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { appConfig } from '../config/appConfig';
+import { homeDestination } from '../utils/moduleAccess';
 import { AUTH_NOTICE_KEY, getLoginErrorMessage, normalizeAuthNotice } from '../context/authSession';
 
 const Login = () => {
@@ -9,7 +10,10 @@ const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
+    const [notice, setNotice] = useState(() => {
+        const storedNotice = localStorage.getItem(AUTH_NOTICE_KEY);
+        return storedNotice ? normalizeAuthNotice(storedNotice) : '';
+    });
     const [loading, setLoading] = useState(false);
     
     // Estados de Visual
@@ -21,11 +25,7 @@ const Login = () => {
 
     useEffect(() => {
         document.title = appConfig.brandName;
-        const storedNotice = localStorage.getItem(AUTH_NOTICE_KEY);
-        if (storedNotice) {
-            setNotice(normalizeAuthNotice(storedNotice));
-            localStorage.removeItem(AUTH_NOTICE_KEY);
-        }
+        localStorage.removeItem(AUTH_NOTICE_KEY);
     }, []);
 
     // --- FUNÇÃO DE AJUDA PARA LER O CARGO ---
@@ -81,16 +81,7 @@ const Login = () => {
             // 3. SALVA NO SISTEMA
             await login(token, userWithSafeRole);
 
-            // 4. ⭐ REDIRECIONAMENTO INTELIGENTE POR CARGO ⭐
-            if (safeRole === 'designer') {
-                navigate('/design'); // Manda o Designer direto pro Painel de Criação
-            } else if (safeRole === 'gerente_producao') {
-                navigate('/production'); // Manda a Produção pro Kanban Deles
-            } else if (safeRole === 'corte') {
-                navigate('/corte'); // Manda o cortador direto para sua bancada
-            } else {
-                navigate('/'); // Manda o Admin ou outros para o Dashboard Central
-            }
+            navigate(homeDestination(safeRole) || '/');
 
         } catch (err) {
             console.error("Erro no login:", err);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { appConfig } from '../config/appConfig.js';
-import { hasModule, canVisit, moduleForPath, availableModules } from './moduleAccess.js';
+import { hasModule, canVisit, moduleForPath, availableModules, homeDestination } from './moduleAccess.js';
 
 test('empresas sem configuração mantêm acesso; mapas explícitos bloqueiam módulos ausentes', () => {
     const previous = appConfig.subscription;
@@ -22,4 +22,16 @@ test('empresas sem configuração mantêm acesso; mapas explícitos bloqueiam m�
 
 test('rotas oficiais e prévias apontam para o mesmo recurso', () => {
     for (const [path, module] of [['/visao', 'dashboard'], ['/corte-preview', 'cutting'], ['/portal-preview/ABC', 'portal'], ['/finance', 'finance_dashboard'], ['/ORDERS/', 'orders']]) assert.equal(moduleForPath(path), module);
+});
+
+test('o cargo usa o painel quando sua tela habitual está bloqueada e o painel está permitido', () => {
+    const previous = appConfig.subscription;
+    try {
+        appConfig.subscription = { modules: { dashboard: true, production: false } };
+        assert.equal(homeDestination('gerente_producao'), undefined);
+        assert.equal(homeDestination('designer'), '/design'); // this role has no dashboard permission
+        appConfig.subscription = { modules: { production: true } };
+        assert.equal(homeDestination('gerente_producao'), '/production');
+        assert.equal(homeDestination('admin'), undefined);
+    } finally { appConfig.subscription = previous; }
 });

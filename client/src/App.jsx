@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { useAuth } from './context/AuthContext';
 import ModuleGate from './components/ModuleGate';
+import { homeDestination } from './utils/moduleAccess';
 
 const Layout = lazy(() => import('./components/Layout'));
 const Login = lazy(() => import('./pages/Login'));
@@ -61,9 +62,8 @@ const ProtectedRoute = ({ children }) => {
 const SmartHomeRoute = ({ preview = false }) => {
     const { user } = useAuth();
     if (!user) return <Navigate to="/login" replace />;
-    if (user.role === 'designer') return <Navigate to="/design" replace />;
-    if (user.role === 'gerente_producao') return <Navigate to="/production" replace />;
-    if (String(user.role || '').toLowerCase() === 'corte') return <Navigate to="/corte" replace />;
+    const destination = homeDestination(user.role);
+    if (destination) return <Navigate to={destination} replace />;
     return <Dashboard preview={preview} />;
 };
 
