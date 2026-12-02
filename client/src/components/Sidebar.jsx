@@ -148,7 +148,6 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
         { to: "/whatsapp", icon: Icons.Whatsapp, label: "WhatsApp", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
         { to: catalog.find(module => module.id.startsWith('finance_') && hasModule(module.id) && module.roles.includes(userRole))?.path || "/finance/dashboard", icon: Icons.Finance, label: "Financeiro", roles: ['admin', 'gerente_operacoes'] },
         { to: "/users", icon: Icons.Users, label: "Gestão de Usuários", roles: ['admin'] },
-        { to: "/meu-plano", icon: Icons.PortalLink, label: "Meu plano", roles: ['admin'], separated: true },
         { action: handleOpenPortal, icon: Icons.PortalLink, label: "Acessar Portal do Cliente", roles: ['gerente_vendas', 'gerente_operacoes', 'designer'] }
     ];
 
@@ -162,6 +161,10 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
     ];
 
     const activeMenu = isFinanceModule ? financeConfig : mainConfig;
+    const planPath = '/meu-plano';
+    const canOpenPlan = !isFinanceModule && userRole === 'admin' && canVisit(planPath);
+    const planName = appConfig.subscription?.planName?.trim().replace(/^(?:plano\s+)+/i, '').trim();
+    const isPlanActive = location.pathname === planPath;
 
     return (
         <aside style={{ ...styles.sidebar, ...(isMobile ? styles.sidebarMobile : {}) }} className={preview ? 'dashboard-preview-sidebar' : undefined}>
@@ -187,18 +190,18 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
                 </span>
             </div>
             
-            <nav style={styles.nav} className={preview ? 'dashboard-preview-nav' : 'hide-scrollbar'} aria-label={preview ? 'Módulos do Oryon' : undefined}>
+            <nav style={styles.nav} className={preview ? 'dashboard-preview-nav' : undefined} aria-label={preview ? 'Módulos do Oryon' : undefined}>
                 <ul style={styles.menu}>
                     {activeMenu.map((item, index) => {
                         if (item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal'))) {
                             return (
                                 <li key={index} style={styles.menuItem}>
-                                    {item.to && !item.separated ? (
+                                    {item.to ? (
                                         <SidebarLink to={item.to} preview={preview} icon={item.icon}
                                             label={item.label} onLinkClick={handleLinkClick} />
                                     ) : (
                                         <div style={{ marginTop: '24px' }}> 
-                                            <SidebarActionBtn to={item.to} preview={preview} icon={item.icon} label={item.label} onClick={item.to ? handleLinkClick : item.action} />
+                                            <SidebarActionBtn preview={preview} icon={item.icon} label={item.label} onClick={item.action} />
                                         </div>
                                     )}
                                 </li>
@@ -216,7 +219,20 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             </nav>
 
             <div style={styles.footer}>
-                {appConfig.subscription?.planName && <p style={{ color: 'var(--brand-sidebar-muted, #94a3b8)', fontSize: '0.875rem', margin: '0 0 12px' }}>Plano: <strong>{appConfig.subscription.planName}</strong></p>}
+                {canOpenPlan ? (
+                    <Link to={planPath} onClick={handleLinkClick} aria-current={isPlanActive ? 'page' : undefined}
+                        className="group flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 no-underline transition-colors hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                        style={isPlanActive ? styles.planActive : { color: 'var(--brand-sidebar-text, #f8fafc)' }}
+                        data-sidebar-plan>
+                        <span className="flex min-w-0 flex-col gap-0.5">
+                            <span className="text-[10px] font-medium uppercase tracking-wider opacity-80">Plano atual</span>
+                            <span className="break-words text-sm font-semibold leading-tight">{planName || 'Meu plano'}</span>
+                        </span>
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 opacity-70 group-hover:opacity-100">
+                            <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                    </Link>
+                ) : planName && <p className="m-0 text-sm" style={{ color: 'var(--brand-sidebar-muted, #94a3b8)' }}>Plano: <strong>{planName}</strong></p>}
                 <button onClick={logout} style={styles.logoutButton} className={preview ? 'dashboard-preview-nav-item' : undefined}>
                     <span style={styles.icon}>{Icons.Logout}</span>Sair
                 </button>
@@ -237,12 +253,13 @@ const styles = {
     logoImageMobile: { maxWidth: 'min(180px, calc(100% - 88px))' },
     logoText: { display: 'none', color: 'var(--brand-sidebar-text, #ffffff)', fontSize: '1.25rem', letterSpacing: '1px', margin: '0 0 5px 0', fontWeight: '800' },
     systemSubtitle: { color: '#64748b', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1.5px', fontWeight: '600' },
-    nav: { flexGrow: 1, overflowY: 'auto', overflowX: 'hidden' }, 
+    nav: { flex: '1 1 0%', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'thin', scrollbarColor: 'rgba(148,163,184,.36) transparent' },
     menu: { listStyle: 'none', padding: 0, margin: 0 },
     menuItem: { marginBottom: '0px' },
-    footer: { borderTop: '1px solid #1e293b', paddingTop: '16px', marginTop: 'auto' },
+    footer: { borderTop: '1px solid rgba(148,163,184,.18)', paddingTop: '8px', flexShrink: 0, display: 'grid', gap: '8px' },
+    planActive: { backgroundColor: 'var(--brand-nav-active, var(--brand-primary, #2563eb))', color: 'var(--oryon-primary-text, #fff)' },
     icon: { marginRight: '12px', display: 'flex', alignItems: 'center' },
-    logoutButton: { width: '100%', padding: '12px 16px', backgroundColor: 'transparent', border: '1px solid #334155', color: '#94a3b8', borderRadius: '6px', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '500', fontSize: '0.9rem', fontFamily: "'Inter', sans-serif" }
+    logoutButton: { width: '100%', minHeight: '44px', padding: '8px 16px', backgroundColor: 'transparent', border: '1px solid #334155', color: '#94a3b8', borderRadius: '6px', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '500', fontSize: '0.9rem', fontFamily: "'Inter', sans-serif" }
 };
 
 export default Sidebar;
