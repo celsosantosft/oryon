@@ -13,6 +13,8 @@ export default function MyPlan() {
     const [retry, setRetry] = useState(0);
     const [paying, setPaying] = useState(false);
     const [feedback, setFeedback] = useState('');
+    const [checkoutBusy, setCheckoutBusy] = useState(false);
+    const [checkoutError, setCheckoutError] = useState('');
     const isAdmin = user?.role === 'admin';
 
     useEffect(() => {
@@ -30,13 +32,31 @@ export default function MyPlan() {
     }, [API_BASE_URL, token, isAdmin, retry]);
 
     if (!isAdmin) return <Navigate to="/" replace />;
-    const { subscription, invoice, pixKey } = data || {};
+    const { subscription, invoice, pixKey, mercadoPago } = data || {};
     const currentDay = today();
     const overdue = invoice && invoice.due_date < currentDay;
     const daysLeft = invoice && elapsedDays(currentDay, invoice.due_date);
     const cancelled = subscription?.billing_status === 'cancelled';
     const status = cancelled ? 'Cancelada' : overdue ? 'Em atraso' : subscription?.billing_status === 'exempt' ? 'Isenta'
         : subscription?.billing_status === 'trial' ? 'Em teste' : 'Em dia';
+
+    async function openCheckout() {
+        setCheckoutBusy(true);
+        setCheckoutError('');
+        try {
+            const response = await fetch(`${API_BASE_URL}/my-plan/checkout`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ period: invoice.period })
+            });
+            const result = await response.json();
+            if (!response.ok || !result.checkoutUrl) throw new Error(result.message);
+            window.location.assign(result.checkoutUrl);
+        } catch (error) {
+            setCheckoutError(error.message || 'Não foi possível abrir o checkout.');
+            setCheckoutBusy(false);
+        }
+    }
 
     async function copyPix() {
         try {
@@ -70,11 +90,13 @@ export default function MyPlan() {
                         <strong>{invoice ? `Vencimento · ${dateLabel(invoice.due_date)}` : 'Nenhuma cobrança em aberto'}</strong>
                         {invoice && <p>{overdue ? `Vencida há ${elapsedDays(invoice.due_date, currentDay)} dia(s)`
                             : daysLeft === 0 ? 'Vence hoje' : daysLeft === 1 ? 'Falta 1 dia para vencer' : `Faltam ${daysLeft} dias para vencer`}</p>}
-                        {invoice && !pixKey && <p>A chave Pix ainda não foi disponibilizada.</p>}
+                        {invoice && !pixKey && !mercadoPago && <p>A chave Pix ainda não foi disponibilizada.</p>}
                         {invoice && <p>Período {invoicePeriodLabel(invoice)} · {money(invoice.amount_cents)}</p>}
                     </div>
-                    {invoice && pixKey && <Button onClick={() => { setFeedback(''); setPaying(true); }}>Pagar assinatura</Button>}
+                    {mercadoPago && <Button busy={checkoutBusy} onClick={openCheckout}>Pagar com Mercado Pago</Button>}
+                    {invoice && pixKey && <Button variant={mercadoPago ? 'outline' : 'primary'} onClick={() => { setFeedback(''); setPaying(true); }}>{mercadoPago ? 'Pix manual' : 'Pagar assinatura'}</Button>}
                 </div>
+                {checkoutError && <p role="alert">{checkoutError}</p>}
             </Card>
             </>}
         {invoice && pixKey && <Modal isOpen={paying} title="Pagar assinatura via Pix" manageFocus onClose={() => setPaying(false)}>

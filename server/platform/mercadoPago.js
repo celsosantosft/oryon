@@ -1,0 +1,122 @@
+const { createHmac, timingSafeEqual, randomUUID } = require('node:crypto');
+const path = require('node:path');
+const sqlite3 = require('sqlite3');
+const { authenticateToken, authorizeRole } = require('../middlewares/auth');
+const { appConfig } = require('../config/appConfig');
+
+function validSignature(secret, orderId, requestId, signature) {
+    const fields = new URLSearchParams(String(signature || '').replace(/,\s*/g, '&'));
+    const timestamp = fields.get('ts');
+    const digest = fields.get('v1');
+    if (!requestId || !/^\d+$/.test(timestamp || '') || !/^[a-f\d]{64}$/i.test(digest || '')) return false;
+    const manifest = `id:${orderId.toLowerCase()};request-id:${requestId};ts:${timestamp};`;
+    const expected = createHmac('sha256', secret).update(manifest).digest();
+    return timingSafeEqual(expected, Buffer.from(digest, 'hex'));
+}
+
+function isCredited(order, amountCents) {
+    return order.status === 'processed' && order.status_detail === 'accredited'
+        && order.currency === 'BRL' && Number(order.total_paid_amount) === amountCents / 100;
+}
+
+function checkoutEnabled() {
+    return Boolean(process.env.APP_PROFILE_PATH && process.env.MERCADO_PAGO_ACCESS_TOKEN && process.env.MERCADO_PAGO_WEBHOOK_SECRET);
+}
+
+async function withBillingDb(action) {
+    const companyDir = path.dirname(process.env.APP_PROFILE_PATH);
+    const slug = path.basename(companyDir);
+    const database = path.resolve(companyDir, '..', '..', 'platform.sqlite');
+    const db = await new Promise((resolve, reject) => {
+        const connection = new sqlite3.Database(database, sqlite3.OPEN_READWRITE, error => error ? reject(error) : resolve(connection));
+    });
+    db.configure('busyTimeout', 3000);
+    const get = (sql, args) => new Promise((resolve, reject) => db.get(sql, args, (error, row) => error ? reject(error) : resolve(row)));
+    const run = (sql, args) => new Promise((resolve, reject) => db.run(sql, args, error => error ? reject(error) : resolve()));
+    try { return await action({ slug, get, run }); }
+    finally { db.close(); }
+}
+
+async function orderRequest(endpoint, options = {}) {
+    const response = await fetch(`https://api.mercadopago.com/v1/orders${endpoint}`, {
+        ...options, signal: AbortSignal.timeout(9000),
+        headers: { Authorization: `Bearer ${process.env.MERCADO_PAGO_ACCESS_TOKEN}`, ...options.headers }
+    });
+    if (!response.ok) throw new Error(`Mercado Pago HTTP ${response.status}`);
+    return response.json();
+}
+
+function installMercadoPago(app) {
+    app.post('/api/my-plan/checkout', authenticateToken, authorizeRole(['admin']), async (req, res) => {
+        res.set('Cache-Control', 'no-store');
+        if (!checkoutEnabled()) return res.sendStatus(503);
+        try {
+            await withBillingDb(async ({ slug, get, run }) => {
+                const invoice = await get(`SELECT i.id,i.period,i.amount_cents FROM invoices i JOIN companies c ON c.slug=i.company_slug
+                    WHERE i.company_slug=? AND i.paid_at IS NULL AND c.status='active' AND c.billing_status='active'
+                    AND c.billing_configured=1 ORDER BY i.due_date,i.id LIMIT 1`, [slug]);
+                if (!invoice || invoice.amount_cents <= 0 || invoice.period !== req.body?.period) {
+                    return res.status(409).json({ message: 'A cobrança mudou. Atualize a página para consultar o valor atual.' });
+                }
+                const live = Number(process.env.MERCADO_PAGO_LIVE === '1');
+                await run('INSERT OR IGNORE INTO mercado_pago_orders(invoice_id, live, request_key) VALUES (?,?,?)', [invoice.id, live, randomUUID()]);
+                const attempt = await get('SELECT request_key,order_id FROM mercado_pago_orders WHERE invoice_id=? AND live=?', [invoice.id, live]);
+                const amount = (invoice.amount_cents / 100).toFixed(2);
+                const returnUrl = new URL('/meu-plano', appConfig.publicAppUrl).href;
+                const order = attempt.order_id ? await orderRequest(`/${encodeURIComponent(attempt.order_id)}`) : await orderRequest('', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': attempt.request_key },
+                    body: JSON.stringify({
+                        type: 'online', processing_mode: 'manual', total_amount: amount,
+                        external_reference: attempt.request_key,
+                        items: [{ title: 'Assinatura Oryon', quantity: 1, unit_price: amount }],
+                        config: { online: { success_url: returnUrl, pending_url: returnUrl, failure_url: returnUrl, auto_return: 'all' } }
+                    })
+                });
+                if (!attempt.order_id) await run('UPDATE mercado_pago_orders SET order_id=? WHERE request_key=?', [order.id, attempt.request_key]);
+                if (['expired', 'canceled'].includes(order.status)) {
+                    await run('DELETE FROM mercado_pago_orders WHERE request_key=? AND order_id=?', [attempt.request_key, order.id]);
+                    return res.status(409).json({ message: 'O checkout anterior expirou ou foi cancelado. Clique em pagar novamente para abrir outro.' });
+                }
+                if (!['created', 'action_required'].includes(order.status)) {
+                    return res.status(409).json({ message: 'O checkout já foi processado ou expirou. Confira a cobrança antes de pagar novamente.' });
+                }
+                const checkout = new URL(order.checkout_url);
+                if (checkout.protocol !== 'https:' || checkout.hostname !== 'www.mercadopago.com.br') throw new Error('Checkout inválido');
+                res.json({ checkoutUrl: checkout.href });
+            });
+        } catch {
+            res.status(502).json({ message: 'Não foi possível abrir o Mercado Pago agora.' });
+        }
+    });
+
+    app.post('/api/my-plan/mercado-pago/webhook', async (req, res) => {
+        if (!checkoutEnabled()) return res.sendStatus(503);
+        const orderId = req.query['data.id'];
+        if (typeof orderId !== 'string' || !/^ORD[A-Z0-9]{8,60}$/i.test(orderId)
+            || !validSignature(process.env.MERCADO_PAGO_WEBHOOK_SECRET, orderId, req.get('x-request-id'), req.get('x-signature'))) {
+            return res.sendStatus(401);
+        }
+        if (req.query.type !== 'order' || req.body?.live_mode !== true || process.env.MERCADO_PAGO_LIVE !== '1') return res.sendStatus(200);
+        try {
+            await withBillingDb(async ({ slug, get, run }) => {
+                const invoice = await get(`SELECT i.id,i.amount_cents,i.paid_at,o.request_key FROM invoices i JOIN mercado_pago_orders o ON o.invoice_id=i.id
+                    WHERE i.company_slug=? AND o.order_id=? AND o.live=1`, [slug, orderId]);
+                if (!invoice || invoice.paid_at) return;
+                const order = await orderRequest(`/${encodeURIComponent(orderId)}`);
+                if (order.id !== orderId || order.external_reference !== invoice.request_key || !isCredited(order, invoice.amount_cents)) return;
+                const paidAt = new Date(order.last_updated_date);
+                if (Number.isNaN(paidAt.getTime())) throw new Error('Data de pagamento inválida');
+                const paidDate = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(paidAt);
+                const method = order.transactions?.payments?.find(payment => payment.status === 'processed')?.payment_method;
+                const paymentMethod = method?.id === 'pix' ? 'pix' : ({ credit_card: 'card', debit_card: 'card', ticket: 'boleto' })[method?.type] || 'other';
+                await run(`UPDATE invoices SET paid_at=CURRENT_TIMESTAMP, paid_date=?, paid_by='Mercado Pago', payment_method=?, note=?
+                    WHERE id=? AND company_slug=? AND paid_at IS NULL`, [paidDate, paymentMethod, orderId, invoice.id, slug]);
+            });
+            res.sendStatus(200);
+        } catch {
+            res.sendStatus(503);
+        }
+    });
+}
+
+module.exports = { checkoutEnabled, installMercadoPago, validSignature, isCredited };

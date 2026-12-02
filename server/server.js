@@ -29,6 +29,7 @@ app.use(cors({
 }));
 
 app.use(express.json());
+require('./platform/mercadoPago').installMercadoPago(app);
 if (platformRouter) app.use('/api/platform', platformRouter);
 if (platformRouter) app.use('/api/platform-assets', platformRouter.publicAssets);
 app.get(['/api/public-config', '/api/public/branding'], (_req, res) => {

@@ -81,3 +81,9 @@ A interface usa `lucide-react` e os componentes compartilhados do Oryon. O azul 
 `node --test server/test/platform.test.js` verifica provisionamento real de duas empresas, acesso, tokens e arquivos isolados, atualização de identidade, competência idempotente, pagamento e suspensão. Os testes usam pastas temporárias e encerram os processos ao terminar.
 
 Verificação da reformulação em 28/11/2026: compilação, testes de servidor/frontend e lint dos novos componentes passaram. O navegador conferiu baixa com data/método, geração idempotente de competência, configurações, preview de cor, upload de logo com persistência após recarregar e criação real de um cliente isolado, incluindo logo, título, CSS variables e favicon aplicados no login. Foram conferidos 360, 390, 430, 768, 1280, 1440 e 1920 px, além de Ctrl+K, menu de ações, Escape e drawer mobile. Os registros usados nessa verificação são isolados e não são inseridos na produção. A validação não substitui teste em aparelho físico.
+
+## Mercado Pago em Meu plano
+
+Configure `MERCADO_PAGO_ACCESS_TOKEN` e `MERCADO_PAGO_WEBHOOK_SECRET` no ambiente privado do servidor da instalação. Use uma aplicação Checkout Pro via Orders e configure o evento `orders_v2` para `https://<domínio-da-instalação>/api/my-plan/mercado-pago/webhook`. Use uma aplicação ou configuração de notificações que entregue o evento no domínio da instalação que criou a order.
+
+Comece com as credenciais de teste. O modo de teste permite abrir o checkout, sem baixar cobranças operacionais. Após validar a entrega do webhook em ambiente separado, configure as credenciais de produção e `MERCADO_PAGO_LIVE=1` para habilitar a baixa de pagamentos reais. Mantenha os segredos fora do Git. Reembolsos e contestações devem ser conciliados pelo responsável financeiro.

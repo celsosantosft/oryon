@@ -36,6 +36,10 @@ function createStore(root) {
             if (!invoiceColumns.some(column => column.name === name)) await run(`ALTER TABLE invoices ADD COLUMN ${name} ${definition}`);
         }
         await run("CREATE TABLE IF NOT EXISTS platform_settings (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL DEFAULT '{}')");
+        await run(`CREATE TABLE IF NOT EXISTS mercado_pago_orders (
+            invoice_id INTEGER NOT NULL, live INTEGER NOT NULL, request_key TEXT NOT NULL UNIQUE,
+            order_id TEXT UNIQUE, PRIMARY KEY (invoice_id, live)
+        )`);
         await run("CREATE TABLE IF NOT EXISTS plans (id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', modules TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         const planColumns = await all('PRAGMA table_info(plans)');
         if (!planColumns.some(column => column.name === 'prices')) await run("ALTER TABLE plans ADD COLUMN prices TEXT NOT NULL DEFAULT '{}'");

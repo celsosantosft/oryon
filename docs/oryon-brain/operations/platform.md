@@ -1,5 +1,7 @@
 # Plataforma SaaS
 
+- O Checkout Pro via Orders paga uma cobrança já gerada em Meu plano. A baixa exige webhook assinado, consulta da order vinculada à cobrança e crédito integral em BRL. O ambiente de teste não dá baixa. O gateway é habilitado por instalação.
+
 - O painel `/platform` usa autenticação própria por variáveis `PLATFORM_*`, independente dos cargos do ERP. Não conceder acesso global por ser admin de uma empresa.
 - O acesso a `/platform` é exclusivo do proprietário pelo endereço direto e nunca deve aparecer na navegação do ERP dos clientes, inclusive para administradores das empresas.
 - A plataforma é optativa e fica na instalação central da Atos. Novas empresas usam banco, uploads, chave JWT e processo separados, com roteamento pelo Host exato. Instalações existentes não são migradas pelo cadastro.
