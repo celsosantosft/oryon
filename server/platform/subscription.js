@@ -19,7 +19,7 @@ function installSubscription(app) {
             });
             try {
                 const subscription = await read(
-                    'SELECT monthly_cents, due_day, billing_status FROM companies WHERE slug=? AND billing_configured=1', [slug]
+                    'SELECT c.monthly_cents, c.due_day, c.billing_status, p.name AS plan_name FROM companies c LEFT JOIN plans p ON p.id=c.plan_id WHERE c.slug=? AND c.billing_configured=1', [slug]
                 );
                 if (!subscription) return res.json({ subscription: null });
                 const invoice = await read(

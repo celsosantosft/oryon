@@ -53,7 +53,7 @@ export default function MyPlan() {
             <EmptyState title="Assinatura ainda não configurada" description="A mensalidade será exibida aqui quando estiver disponível." /> :
             <Card as="section" className="my-plan-card">
                 <div className="my-plan-row">
-                    <div><h2>Seu plano</h2><strong>Oryon Profissional</strong></div>
+                    <div><h2>Seu plano</h2><strong>{subscription.plan_name || 'Plano ainda não definido'}</strong></div>
                     <StatusBadge tone={overdue ? 'danger' : status === 'Em dia' ? 'success' : 'neutral'}>{status}</StatusBadge>
                 </div>
                 <p className="my-plan-price">{money(subscription.monthly_cents)}<small>/mês</small></p>

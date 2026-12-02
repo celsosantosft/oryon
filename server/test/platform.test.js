@@ -174,6 +174,7 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal(plan.status, 201);
     assert.equal((await call(`${prefix}/companies/beta/access`, { token, method: 'PUT', body: { plan_id: plan.data.id, module_overrides: {} } })).status, 200);
     assert.equal((await call('/api/public-config', { host: 'beta.example.com' })).data.subscription.planName, 'Básico');
+    assert.equal((await call('/api/my-plan', { host: 'beta.example.com', token: beta.data.token })).data.subscription.plan_name, 'Básico');
     for (const url of ['/api/api/users', '/api/whatsapp/status', '/api/api/finance/dre', '/api/corte/pedidos']) {
         const denied = await call(url, { host: 'beta.example.com', token: beta.data.token });
         assert.equal(denied.status, 403, url);
