@@ -1,6 +1,7 @@
 import billingCycles from '../../../shared/billingCycles.json' with { type: 'json' };
 export { billingCycles };
 export const billingCycle = value => billingCycles.find(cycle => cycle.id === value) || billingCycles[0];
+export const planPrice = (plan, cycle) => Number.isSafeInteger(plan?.prices?.[cycle]) ? plan.prices[cycle] : null;
 export function invoicePeriodLabel(invoice) {
     const start = invoice.period.split('-').reverse().join('/');
     const months = billingCycle(invoice.billing_cycle).months;

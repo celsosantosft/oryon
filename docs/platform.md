@@ -50,6 +50,10 @@ Validação: `server/test/platform-billing.test.js` verifica calendário, virada
 
 ### Recursos incluídos
 
+A página **Planos e recursos** apresenta cartões compactos com as categorias **Mensal**, **Trimestral** e **Anual**. O cartão mostra o preço da categoria selecionada, quantidade de recursos e empresas vinculadas. A lista completa de recursos fica somente em **Editar**.
+
+No editor, defina o valor total de cada ciclo. Um campo vazio é **não definido**; zero é um valor definido. Os preços ficam em `plans.prices` (JSON em centavos). Ao escolher plano ou periodicidade no editor da empresa, o preço do catálogo preenche o valor, que pode ser ajustado por negociação. Editar preços do plano não reajusta empresas já vinculadas nem cobranças existentes. Clientes não recebem a tabela interna de preços no perfil público.
+
 Em **Planos e recursos → Novo plano**, informe o nome (por exemplo, Básico) e marque os módulos incluídos. Em **Empresas → Mais ações → Plano e recursos**, escolha o plano da empresa. Cada recurso pode **Herdar**, **Liberar para esta empresa** ou **Bloquear para esta empresa**. As exceções prevalecem sobre o plano, inclusive quando ele é editado. A seleção pode ser feita já no cadastro de uma nova empresa. Mensalidades e vencimentos continuam configurados individualmente; mudar o plano não altera cobranças.
 
 Sem plano, a empresa mantém todos os módulos atuais, com possibilidade de exceções individuais. O catálogo em `shared/modules.json` reúne 19 seções reais, incluindo as seis seções financeiras. O nome do plano aparece no menu do ERP do cliente. O painel do proprietário continua fora dessa navegação.

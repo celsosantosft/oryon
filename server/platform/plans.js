@@ -1,6 +1,13 @@
 const catalog = require('../../shared/modules.json');
 const { writeProfile } = require('./profile');
 const ids = new Set(catalog.map(module => module.id));
+const billingCycles = require('../../shared/billingCycles.json');
+
+function validatePrices(prices) {
+    if (!prices || typeof prices !== 'object' || Array.isArray(prices)) throw new Error('Informe os preços por periodicidade.');
+    if (Object.entries(prices).some(([cycle, cents]) => !billingCycles.some(item => item.id === cycle) || (cents !== null && (!Number.isSafeInteger(cents) || cents < 0 || cents > 100000000)))) throw new Error('Preço inválido. Use valores em centavos entre zero e R$ 1.000.000.');
+    return Object.fromEntries(billingCycles.map(cycle => [cycle.id, prices[cycle.id] ?? null]));
+}
 
 function validateModules(value, partial = false) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Selecione os recursos do plano.');
@@ -12,7 +19,7 @@ function validatePlan(body) {
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     const description = typeof body.description === 'string' ? body.description.trim() : '';
     if (!name || name.length > 80 || description.length > 500) throw new Error('Informe um nome de até 80 caracteres e uma descrição de até 500.');
-    return { name, description, modules: validateModules(body.modules) };
+    return { name, description, modules: validateModules(body.modules), prices: body.prices === undefined ? undefined : validatePrices(body.prices) };
 }
 
 async function assignment(store, body, current = {}) {
@@ -34,4 +41,4 @@ async function syncCompanyPlan(store, runtime, slug) {
     return subscription;
 }
 
-module.exports = { catalog, validateModules, validatePlan, assignment, syncCompanyPlan };
+module.exports = { catalog, validateModules, validatePlan, validatePrices, assignment, syncCompanyPlan };

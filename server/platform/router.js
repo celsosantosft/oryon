@@ -70,19 +70,19 @@ function createPlatformRouter(store, runtime, config) {
         const rows = await store.all('SELECT * FROM companies ORDER BY created_at DESC, slug');
         const settings = (await store.all('SELECT value FROM platform_settings WHERE id=1'))[0];
         const plans = await store.all('SELECT * FROM plans ORDER BY name, id');
-        res.json({ companies: rows.map(row => ({ ...row, module_overrides: JSON.parse(row.module_overrides), profile: JSON.parse(row.profile) })), plans: plans.map(plan => ({ ...plan, modules: JSON.parse(plan.modules) })), invoices: await store.all('SELECT * FROM invoices ORDER BY due_date DESC'), settings: settings ? JSON.parse(settings.value) : {} });
+        res.json({ companies: rows.map(row => ({ ...row, module_overrides: JSON.parse(row.module_overrides), profile: JSON.parse(row.profile) })), plans: plans.map(plan => ({ ...plan, modules: JSON.parse(plan.modules), prices: JSON.parse(plan.prices) })), invoices: await store.all('SELECT * FROM invoices ORDER BY due_date DESC'), settings: settings ? JSON.parse(settings.value) : {} });
     });
     router.post('/plans', async (req, res) => {
         let plan;
         try { plan = validatePlan(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
-        const result = await store.run('INSERT INTO plans(name,description,modules) VALUES (?,?,?)', [plan.name, plan.description, JSON.stringify(plan.modules)]);
+        const result = await store.run('INSERT INTO plans(name,description,modules,prices) VALUES (?,?,?,?)', [plan.name, plan.description, JSON.stringify(plan.modules), JSON.stringify(plan.prices || {})]);
         await audit(req.actor, `plan_created:${result.id}`, 'platform');
         res.status(201).json({ id: result.id, message: 'Plano criado. Agora você pode vincular as empresas.' });
     });
     router.put('/plans/:id', async (req, res) => {
         let plan;
         try { plan = validatePlan(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
-        const result = await store.run('UPDATE plans SET name=?,description=?,modules=? WHERE id=?', [plan.name, plan.description, JSON.stringify(plan.modules), req.params.id]);
+        const result = await store.run('UPDATE plans SET name=?,description=?,modules=?,prices=COALESCE(?,prices) WHERE id=?', [plan.name, plan.description, JSON.stringify(plan.modules), plan.prices === undefined ? null : JSON.stringify(plan.prices), req.params.id]);
         if (!result.changes) return res.status(404).json({ message: 'Plano não encontrado.' });
         for (const company of await store.all('SELECT slug FROM companies WHERE plan_id=?', [req.params.id])) await syncCompanyPlan(store, runtime, company.slug);
         await audit(req.actor, `plan_updated:${req.params.id}`, 'platform');

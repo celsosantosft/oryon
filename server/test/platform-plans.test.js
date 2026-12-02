@@ -7,12 +7,14 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { createStore } = require('../platform/store');
 const { createPlatformRouter } = require('../platform/router');
-const { catalog, validatePlan, assignment } = require('../platform/plans');
+const { catalog, validatePlan, validatePrices, assignment } = require('../platform/plans');
 const { moduleAccess, requiredModules } = require('../platform/moduleAccess');
 
 test('valida recursos e bloqueia rotas por módulo, preservando dependências de leitura', () => {
     assert.throws(() => validatePlan({ name: 'Básico', modules: { unknown: true } }));
     assert.throws(() => validatePlan({ name: 'Básico', modules: { orders: 'true' } }));
+    for (const prices of [null, [], { weekly: 100 }, { monthly: -1 }, { annual: 1.5 }, { quarterly: '27000' }, { annual: 100000001 }]) assert.throws(() => validatePrices(prices));
+    assert.deepEqual(validatePrices({ monthly: 0, annual: null }), { monthly: 0, quarterly: null, annual: null });
     assert.equal(validatePlan({ name: 'Básico', modules: { orders: true } }).modules.whatsapp, false);
     assert.deepEqual(requiredModules('/api/api/WhAtSaPp/connect', 'POST'), ['whatsapp']);
     assert.deepEqual(requiredModules('/api/%77hatsapp/connect', 'POST'), ['whatsapp']);
@@ -50,7 +52,7 @@ test('planos propagam para empresas, exceções prevalecem e personalização/re
     }
     assert.equal((await call('/plans', 'POST', { name: 'Básico', modules: {} })).status, 401);
     token = (await call('/session', 'POST', { email: 'owner@example.com', password: 'owner-test-password' })).data.token;
-    const created = await call('/plans', 'POST', { name: 'Básico', description: 'Vendas', modules: { dashboard: true, orders: true } });
+    const created = await call('/plans', 'POST', { name: 'Básico', description: 'Vendas', modules: { dashboard: true, orders: true }, prices: { monthly: 9900, quarterly: 27000, annual: 99000 } });
     assert.equal(created.status, 201);
     const id = created.data.id;
     for (const slug of ['alpha', 'beta']) await store.run("INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,installation_mode,provisioned) VALUES(?,?,?,9900,10,'external',1)", [slug, `${slug}.example.com`, JSON.stringify({ brandName: slug, systemName: slug, logoUrl: '/logo.png', primaryColor: '#123456' })]);
@@ -71,6 +73,13 @@ test('planos propagam para empresas, exceções prevalecem e personalização/re
     assert.equal(beta.profile.subscription.modules.whatsapp, false);
     assert.equal(alpha.monthly_cents, 9900);
     assert.equal(alpha.due_day, 10);
+    assert.deepEqual(state.plans[0].prices, { monthly: 9900, quarterly: 27000, annual: 99000 }); // legacy updates preserve prices
+    await store.run("INSERT INTO invoices(company_slug,period,due_date,amount_cents) VALUES('alpha','2026-11','2026-11-10',9900)");
+    assert.equal((await call(`/plans/${id}`, 'PUT', { ...state.plans[0], prices: { monthly: 19900, quarterly: null, annual: 0 } })).status, 200);
+    const repriced = (await call('/companies')).data;
+    assert.deepEqual(repriced.plans[0].prices, { monthly: 19900, quarterly: null, annual: 0 });
+    assert.equal(repriced.companies.find(company => company.slug === 'alpha').monthly_cents, 9900);
+    assert.equal(repriced.invoices[0].amount_cents, 9900);
     assert.equal((await call('/companies/alpha/branding', 'PATCH', { primaryColor: '#047857', secondaryColor: '#123456', themeMode: 'light', systemName: 'Alpha' })).status, 200);
     const disk = JSON.parse(fs.readFileSync(path.join(root, 'companies/alpha/profile.json'), 'utf8'));
     assert.deepEqual(disk.subscription, alpha.profile.subscription);

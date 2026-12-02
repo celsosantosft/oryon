@@ -37,6 +37,8 @@ function createStore(root) {
         }
         await run("CREATE TABLE IF NOT EXISTS platform_settings (id INTEGER PRIMARY KEY CHECK(id=1), value TEXT NOT NULL DEFAULT '{}')");
         await run("CREATE TABLE IF NOT EXISTS plans (id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', modules TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
+        const planColumns = await all('PRAGMA table_info(plans)');
+        if (!planColumns.some(column => column.name === 'prices')) await run("ALTER TABLE plans ADD COLUMN prices TEXT NOT NULL DEFAULT '{}'");
         if (!columns.some(column => column.name === 'plan_id')) await run('ALTER TABLE companies ADD COLUMN plan_id INTEGER REFERENCES plans(id)');
         if (!columns.some(column => column.name === 'module_overrides')) await run("ALTER TABLE companies ADD COLUMN module_overrides TEXT NOT NULL DEFAULT '{}'");
     });

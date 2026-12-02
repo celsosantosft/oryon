@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { platformMetrics, companyState, invoiceState, elapsedDays, paidDay, contrastText, billingMessage, whatsappUrl, invoicePeriodLabel, billingCycle } from './platformDomain.js';
+import { platformMetrics, companyState, invoiceState, elapsedDays, paidDay, contrastText, billingMessage, whatsappUrl, invoicePeriodLabel, billingCycle, planPrice } from './platformDomain.js';
 
 test('indicadores distinguem MRR, recebimentos e empresas inadimplentes sem contar isenções ou valores não definidos', () => {
     const companies = [
@@ -40,4 +40,13 @@ test('MRR normaliza trimestral/anual; cobrança e mensagem mantêm o valor total
     const message = billingMessage({ profile: { brandName: 'Empresa' } }, { period: '2026-11', billing_cycle: 'quarterly', amount_cents: 27000, due_date: '2026-11-10' }, {});
     assert.match(message, /11\/2026 a 01\/2027/);
     assert.match(message, /270,00/);
+});
+
+test('preços do catálogo distinguem valor zero de preço não definido', () => {
+    const plan = { prices: { monthly: 0, quarterly: 27000, annual: null } };
+    assert.equal(planPrice(plan, 'monthly'), 0);
+    assert.equal(planPrice(plan, 'quarterly'), 27000);
+    assert.equal(planPrice(plan, 'annual'), null);
+    assert.equal(planPrice({ prices: {} }, 'monthly'), null);
+    assert.equal(planPrice(undefined, 'monthly'), null);
 });
