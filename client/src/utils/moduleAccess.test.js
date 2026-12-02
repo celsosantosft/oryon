@@ -35,3 +35,15 @@ test('o cargo usa o painel quando sua tela habitual está bloqueada e o painel e
         assert.equal(homeDestination('admin'), undefined);
     } finally { appConfig.subscription = previous; }
 });
+
+test('notas fiscais seguem o acesso às contas financeiras sem liberar módulos bloqueados', () => {
+    const previous = appConfig.subscription;
+    try {
+        assert.equal(moduleForPath('/fiscal'), 'finance_transactions');
+        assert.equal(moduleForPath('/fiscal/configuracao'), 'finance_transactions');
+        appConfig.subscription = { modules: { finance_transactions: true } };
+        assert.equal(canVisit('/fiscal'), true);
+        appConfig.subscription = { modules: { finance_dashboard: true, finance_transactions: false } };
+        assert.equal(canVisit('/fiscal'), false);
+    } finally { appConfig.subscription = previous; }
+});

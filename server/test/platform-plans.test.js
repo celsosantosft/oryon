@@ -19,6 +19,7 @@ test('valida recursos e bloqueia rotas por módulo, preservando dependências de
     assert.deepEqual(requiredModules('/api/api/WhAtSaPp/connect', 'POST'), ['whatsapp']);
     assert.deepEqual(requiredModules('/api/%77hatsapp/connect', 'POST'), ['whatsapp']);
     assert.deepEqual(requiredModules('/api/platform/plans', 'POST'), []);
+    assert.deepEqual(requiredModules('/api/fiscal/documents/1/emit', 'POST'), ['finance_transactions']);
     function blocked(url, method, modules) {
         let denied = false, passed = false;
         moduleAccess(() => ({ subscription: { modules } }))({ path: url, method }, { set() {}, status(code) { assert.equal(code, 403); return this; }, json(body) { assert.equal(body.code, 'MODULE_NOT_INCLUDED'); denied = true; } }, () => { passed = true; });
@@ -34,6 +35,8 @@ test('valida recursos e bloqueia rotas por módulo, preservando dependências de
     assert.equal(blocked('/api/api/orders', 'POST', { production: true }), true);
     assert.equal(blocked('/api/api/orders/1/status', 'POST', { production: true }), false);
     assert.equal(blocked('/api/api/whatsapp/status', 'GET', null), true);
+    assert.equal(blocked('/api/fiscal/documents', 'GET', { finance_dashboard: true }), true);
+    assert.equal(blocked('/api/fiscal/documents/1/emit', 'POST', { finance_transactions: true }), false);
 });
 
 test('planos propagam para empresas, exceções prevalecem e personalização/reimportação preservam regras', async t => {

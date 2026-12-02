@@ -1,5 +1,7 @@
 # Pedidos e Orçamentos
 
+- O módulo fiscal `/fiscal` é exclusivo de administradores, acompanha o acesso `finance_transactions` e aparece nos menus principal e financeiro. Começa em homologação; salvar pedido ou rascunho nunca transmite nota. Certificado A1 fica criptografado por instalação; numeração e documentos de produtos/serviços são separados por ambiente. Timeouts exigem consulta da mesma chave/DPS antes de qualquer correção. Escopo e ativação: `docs/fiscal.md`.
+
 - Meta: só pedidos com origem `meta_ads` enviam `Purchase`, após o primeiro sinal pago, com o valor total em BRL uma vez por pedido. Indicação, cliente antigo, orgânico e loja/outros não são enviados; origem desconhecida aguarda classificação. Parcelas e pedidos históricos não geram novos envios. Ver `docs/meta-purchase-on-deposit.md`.
 - `Como o cliente chegou?` fica junto ao WhatsApp na criação/edição de pedidos, com padrão `unknown`. Escolhas explícitas são respeitadas; só um clique real e recente (últimos sete dias), de uma conversa sem ambiguidade, pode preencher a origem desconhecida automaticamente ao salvar. Telefone, sozinho, nunca prova origem de anúncio.
 

@@ -17,6 +17,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 const WeeklyDeliveries = lazy(() => import('./pages/WeeklyDeliveries'));
 const Products = lazy(() => import('./pages/Products'));
 const Clients = lazy(() => import('./pages/Clients'));
+const Fiscal = lazy(() => import('./pages/Fiscal'));
 const ProductionDashboard = lazy(() => import('./pages/ProductionDashboard'));
 const DesignDashboard = lazy(() => import('./pages/DesignDashboard'));
 const CutterDashboard = lazy(() => import('./pages/CutterDashboard'));
@@ -112,6 +113,7 @@ function App() {
                                 <Route path="/deliveries" element={<WeeklyDeliveries />} />
                                 <Route path="/products" element={<Products />} /> 
                                 <Route path="/clients" element={<Clients />} />
+                                <Route path="/fiscal" element={<Fiscal />} />
                                 <Route path="/design" element={<DesignDashboard />} />
                                 <Route path="/production" element={<ProductionDashboard />} />
                                 <Route path="/corte" element={

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Icons as FiscalIcons } from './Icons';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { today } from '../utils/platformDomain';
@@ -148,6 +149,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
         { to: "/deliveries", icon: Icons.Truck, label: "Entregas da Semana", roles: ['admin', 'gerente_producao', 'gerente_operacoes'] },
         { to: "/whatsapp", icon: Icons.Whatsapp, label: "WhatsApp", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
         { to: catalog.find(module => module.id.startsWith('finance_') && hasModule(module.id) && module.roles.includes(userRole))?.path || "/finance/dashboard", icon: Icons.Finance, label: "Financeiro", roles: ['admin', 'gerente_operacoes'] },
+        { to: "/fiscal", icon: <FiscalIcons.Printer />, label: "Notas fiscais", roles: ['admin'] },
         { to: "/users", icon: Icons.Users, label: "Gestão de Usuários", roles: ['admin'] },
         { action: handleOpenPortal, icon: Icons.PortalLink, label: "Acessar Portal do Cliente", roles: ['gerente_vendas', 'gerente_operacoes', 'designer'] }
     ];
@@ -155,6 +157,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
     const financeConfig = [
         { to: "/finance/dashboard", icon: Icons.Chart, label: "Dashboard & DRE", roles: ['admin'] },
         { to: "/finance/transactions", icon: Icons.Finance, label: "Contas a Pagar/Receber", roles: ['admin'] },
+        { to: "/fiscal", icon: <FiscalIcons.Printer />, label: "Notas fiscais", roles: ['admin'] },
         { to: "/finance/expenses", icon: Icons.Statement, label: "Relatório de Saídas", roles: ['admin'] },
         { to: "/finance/settings", icon: Icons.Settings, label: "Plano de Contas", roles: ['admin'] },
         { to: "/finance/marketing", icon: Icons.Marketing, label: "Marketing & Tráfego", roles: ['admin'] },

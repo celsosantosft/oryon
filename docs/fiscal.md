@@ -1,0 +1,44 @@
+# Emissão fiscal no Oryon
+
+O módulo `/fiscal` aparece como **Notas fiscais** no menu de administradores. Usa `@brasil-fiscal/nfe` 2.0.7, `@brasil-fiscal/nfse` 1.3.6 e `@brasil-fiscal/core` 1.6.0 (MIT), com PDF local por `pdfkit` 0.17.2. Código e licenças: [NF-e](https://github.com/brasil-fiscal/nfe), [NFS-e](https://github.com/brasil-fiscal/nfse), [core](https://github.com/brasil-fiscal/core).
+
+## Instalação e configuração
+
+1. Instalar dependências com `npm ci --prefix server`, compilar o frontend e reiniciar o backend. As tabelas são criadas idempotentemente no banco da instalação, sem migrar dados comerciais existentes.
+2. O servidor precisa de OpenSSL. Se não estiver no PATH, configurar `OPENSSL_PATH` com o caminho absoluto do executável. A senha do certificado passa ao subprocesso por variável de ambiente temporária, nunca por argumento de linha de comando.
+3. Em **Configuração fiscal**, cadastrar emitente, endereço com código IBGE, inscrições, enquadramento, séries e próximas numerações. Conferir os números usados por outros emissores antes de iniciar. Cada rascunho preserva a configuração vigente na criação; se ela estiver errada, excluir o rascunho e criar outro.
+4. Instalar o certificado A1 `.pfx`/`.p12` de até 48 KB e sua senha. O módulo confere validade e CNPJ do titular. Arquivo e senha são criptografados com AES-GCM no banco, usando a chave persistente da instalação já empregada nas credenciais do calendário. O módulo não exige conexão com Google Agenda.
+5. Criar um rascunho de produto ou serviço, opcionalmente vinculado a um pedido real. Selecionar a tributação com o contador e confirmar explicitamente **Emitir teste sem valor fiscal**. Nenhuma emissão é automática ao salvar pedido, rascunho ou configuração.
+
+**Produção permanece desabilitada por padrão.** A autorização real na SEFAZ/SEFIN não foi testada sem certificado e credenciamento da empresa. Não habilitar `FISCAL_PRODUCTION_ENABLED=1` antes de validar o leiaute vigente (incluindo IBS/CBS e notas técnicas aplicáveis), credenciamento, município, tributação, numeração e uma emissão autorizada em homologação. Essa variável somente libera a escolha de produção; notas de teste continuam sem validade fiscal e não são convertidas em notas reais.
+
+## Escopo inicial e limites
+
+- Na versão publicada, o acesso acompanha **Contas a Pagar/Receber** (`finance_transactions`) e exige administrador. O link aparece tanto no menu principal quanto no submenu financeiro, preservando o controle de módulos da assinatura.
+
+- NF-e modelo 55: venda nacional a consumidor final não contribuinte, CRT 1, CSOSN 102/103/300/400 e CST PIS/COFINS 04/06/07/08/09. Sem frete, desconto, IPI ou tributos destacados. Não atribui NCM/CFOP/CSOSN/CST automaticamente nem calcula enquadramento. Operações fora desse escopo precisam de ampliação e validação fiscal antes do uso.
+- NFS-e: emissão no padrão nacional, ME/EPP optante pelo Simples, serviço tributável sem retenção de ISS. Não implementa provedores municipais próprios. A adesão e disponibilidade do emissor nacional para o município devem ser verificadas. Não implementar retenções, regimes ou campos adicionais atribuindo valores fictícios para contornar rejeições.
+- Interface: configuração, certificado, rascunhos, transmissão confirmada, consulta manual, cancelamento e download do XML autorizado/DANFE/DANFSe. Histórico exibe as últimas 200 notas de cada tipo. Rascunhos podem ser excluídos; documentos enviados preservam histórico. Não cria nem dá baixa em lançamentos financeiros.
+- Sem certificado ou configuração válida, o rascunho pode ser salvo; a transmissão fica bloqueada com orientação explícita.
+
+## Persistência e recuperação
+
+`fiscal_settings`, `fiscal_sequences` e `fiscal_documents` pertencem ao banco de cada instalação e filtram também `tenant_key`. Somente administradores acessam todas as rotas `/api/fiscal/*`; credenciais e documentos não ficam em uploads públicos.
+
+A sequência é atômica por empresa, CNPJ, ambiente, tipo e série. A próxima numeração configurada funciona como piso; números reservados nunca são reutilizados. Confirmar uma emissão duas vezes não transmite duas vezes. Por pedido, há no máximo uma nota ativa de cada tipo e ambiente; emissão parcial não está implementada.
+
+O XML e a chave NF-e/identificador DPS são persistidos antes do envio. Um timeout, rejeição ou resposta incompleta mantém a nota em **Conferir autorização**, sem permitir novo envio automático. Usar **Consultar** para reconciliar a mesma chave/DPS. Se o emissor confirmar que o documento não existe ou rejeitou definitivamente, a correção e eventual inutilização da numeração ainda precisam de suporte técnico/contábil; não excluir registros enviados para liberar tentativas. Uma interrupção durante o envio permite consulta depois de dois minutos.
+
+Conservar backups consistentes do banco e da chave `.calendar-encryption-key` da instalação (ou da variável `CALENDAR_TOKEN_ENCRYPTION_KEY`, se configurada), separadamente de código e logs. Perder a chave impede recuperar o certificado. O XML autorizado é o documento preservado; gerar PDF local não exige senha ou nova transmissão. Na reconciliação NF-e, sem XML protocolado recuperável, a interface mantém o download indisponível.
+
+## Verificação
+
+`node --test server/test/fiscal.test.js` verifica geração de XML pelas bibliotecas instaladas, validações fiscais básicas, isolamento, criptografia, permissões, concorrência, sequência, bloqueio de reenvio, recuperação por consulta e cancelamento. Os testes usam banco em memória e respostas controladas, sem transmitir documentos reais.
+
+Validação em 02/12/2026: 109 testes de servidor e 126 de frontend passaram; lint de `Fiscal.jsx` e build passaram. Os 10 testes fiscais incluem os SDKs reais com assinatura sintética, transporte controlado e geração local de DANFE em PDF. Não equivalem a autorização real na SEFAZ/SEFIN.
+
+A conferência no Chrome com banco isolado cobriu configuração persistida, criação/exclusão de rascunho de produto, bloqueio sem certificado, abertura do formulário de serviço e fechamento por Escape. Configuração e modal passaram por 24 verificações de reflow em Atos/PD nas larguras 360, 390, 430, 768, 1280 e 1920 px. Aparelho físico e autorização com certificado da empresa permanecem pendentes.
+
+Integração sobre a versão atual da `main`, em 02/12/2026: 107 testes do servidor, 126 do frontend, lint dos arquivos novos/alterados de acesso, build e as 24 verificações de reflow passaram. Foram preservados os planos, a cobrança, o controle de módulos e a navegação já publicados. Publicar o módulo no site não habilita a emissão real.
+
+XMLs de NF-e dos quatro CSOSNs disponíveis passaram na validação estrutural contra o XSD distribuído pelo pacote instalado. O adaptador corrige o agrupamento XML de CSOSN 103/300/400 em `ICMSSN102`, incorreto no builder 2.0.7. A classificação selecionada é preservada. Isso não valida regras tributárias da operação nem substitui a homologação do leiaute vigente.

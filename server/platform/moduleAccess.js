@@ -25,6 +25,7 @@ function requiredModules(pathname, method = 'GET') {
     if (/^\/reports(?:\/|$)/.test(p)) return ['reports'];
     if (/^\/corte(?:\/|$)/.test(p)) return ['cutting'];
     if (/^\/calendar(?:\/|$)/.test(p)) return ['deliveries'];
+    if (/^\/fiscal(?:\/|$)/.test(p)) return ['finance_transactions'];
     if (/^\/whatsapp(?:\/|$)/.test(p)) return ['whatsapp'];
     if (/^\/users(?:\/|$)/.test(p)) return ['users'];
     if (/^\/finance(?:\/|$)/.test(p)) {

@@ -8,6 +8,7 @@ export function moduleForPath(pathname) {
     if (path === '/visao') return 'dashboard';
     if (path === '/goals') return 'finance_goals';
     if (path === '/finance') return 'finance_dashboard';
+    if (path === '/fiscal' || path.startsWith('/fiscal/')) return 'finance_transactions';
     const base = path.replace(/-preview(?=\/|$)/, '');
     return catalog.find(module => module.path === base || (module.path !== '/' && base.startsWith(`${module.path}/`)))?.id;
 }

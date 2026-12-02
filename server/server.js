@@ -81,6 +81,12 @@ app.use('/api', reverterPedidoParaOrcamentoRoutes);
 app.use('/api', financeRoutes); // ?? M�dulo Financeiro ativado no motor!
 app.use('/api', corteRoutes);
 app.use('/api', calendarRoutes);
+app.use('/api', require('./routes/fiscal').createFiscalRouter({
+    db: require('./database'),
+    ...require('./middlewares/auth'),
+    tenantKey: appConfig.tenantKey,
+    encryptionKey: require('./services/calendarCredentials').resolveCalendarEncryptionKey
+}));
 if (whatsappRoutes) {
     app.use('/api', whatsappRoutes);
 }
