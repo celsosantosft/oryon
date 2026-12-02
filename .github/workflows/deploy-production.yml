@@ -48,7 +48,7 @@ jobs:
             exit 1
           }
           node --check server/server.js
-          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js server/test/platform-existing.test.js server/test/platform-branding.test.js server/test/platform-backup.test.js server/test/platform-plans.test.js
+          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js server/test/platform-existing.test.js server/test/platform-branding.test.js server/test/platform-backup.test.js server/test/platform-plans.test.js server/test/platform-billing.test.js
           node --test client/src/config/appConfig.test.js client/src/utils/platformDomain.test.js client/src/utils/moduleAccess.test.js
 
       - name: Prepare SSH

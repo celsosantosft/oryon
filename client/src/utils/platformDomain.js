@@ -1,3 +1,14 @@
+import billingCycles from '../../../shared/billingCycles.json' with { type: 'json' };
+export { billingCycles };
+export const billingCycle = value => billingCycles.find(cycle => cycle.id === value) || billingCycles[0];
+export function invoicePeriodLabel(invoice) {
+    const start = invoice.period.split('-').reverse().join('/');
+    const months = billingCycle(invoice.billing_cycle).months;
+    if (months === 1) return start;
+    const end = new Date(Date.UTC(Number(invoice.period.slice(0, 4)), Number(invoice.period.slice(5, 7)) + months - 2, 1)).toISOString().slice(0, 7).split('-').reverse().join('/');
+    return `${start} a ${end}`;
+}
+
 export const money = cents => ((Number(cents) || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 export const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
 export const dateLabel = date => date ? date.slice(0, 10).split('-').reverse().join('/') : '—';
@@ -31,7 +42,7 @@ export function platformMetrics(companies, invoices, now = today()) {
         active: companies.filter(company => company.status === 'active' && company.provisioned).length,
         suspended: companies.filter(company => company.status === 'suspended').length,
         trial: companies.filter(company => company.billing_status === 'trial').length,
-        mrr: companies.filter(company => company.status === 'active' && company.provisioned && company.billing_configured && company.billing_status === 'active').reduce((total, company) => total + company.monthly_cents, 0),
+        mrr: companies.filter(company => company.status === 'active' && company.provisioned && company.billing_configured && company.billing_status === 'active').reduce((total, company) => total + company.monthly_cents / billingCycle(company.billing_cycle).months, 0),
         received: invoices.filter(row => row.paid_at && paidDay(row).startsWith(month)).reduce((total, row) => total + row.amount_cents, 0),
         compliance: current.length ? Math.round(current.filter(row => row.paid_at).length / current.length * 100) : null,
         debt: overdue.reduce((total, row) => total + row.amount_cents, 0),
@@ -39,9 +50,9 @@ export function platformMetrics(companies, invoices, now = today()) {
         attention: invoices.filter(row => !row.paid_at && Date.parse(`${row.due_date}T12:00:00Z`) <= Date.parse(`${now}T12:00:00Z`) + 5 * 86400000).sort((a, b) => a.due_date.localeCompare(b.due_date))
     };
 }
-export const defaultBillingTemplate = 'Olá, {empresa}! A mensalidade do Oryon referente a {competencia}, no valor de {valor}, venceu/vence em {vencimento}. Chave Pix: {pix}. Se já realizou o pagamento, envie o comprovante para conferência. Obrigado!';
+export const defaultBillingTemplate = 'Olá, {empresa}! A cobrança da assinatura do Oryon referente a {competencia}, no valor de {valor}, venceu/vence em {vencimento}. Chave Pix: {pix}. Se já realizou o pagamento, envie o comprovante para conferência. Obrigado!';
 export function billingMessage(company, invoice, settings) {
-    const values = { empresa: company.profile.brandName, competencia: invoice.period.split('-').reverse().join('/'), valor: money(invoice.amount_cents), vencimento: dateLabel(invoice.due_date), pix: settings.pixKey || 'solicite os dados de pagamento' };
+    const values = { empresa: company.profile.brandName, competencia: invoicePeriodLabel(invoice), valor: money(invoice.amount_cents), vencimento: dateLabel(invoice.due_date), pix: settings.pixKey || 'solicite os dados de pagamento' };
     return (settings.billingTemplate || defaultBillingTemplate).replace(/\{(empresa|competencia|valor|vencimento|pix)\}/g, (_, key) => values[key]);
 }
 export function whatsappUrl(company, invoice, settings) {

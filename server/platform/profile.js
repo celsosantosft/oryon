@@ -19,8 +19,8 @@ function validateCompany(body) {
     if (!/^#[a-f0-9]{6}$/i.test(primaryColor)) throw new Error('Cor inválida.');
     const supportEmail = text('supportEmail');
     if (supportEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) throw new Error('E-mail inválido.');
-    const { monthly_cents, due_day } = validateSubscription(body);
-    return { slug, hostname, monthly_cents, due_day, profile: {
+    const subscription = validateSubscription(body);
+    return { slug, hostname, ...subscription, profile: {
         brandName, legalName, systemName: text('systemName') || brandName,
         companyDocument, companyAddress: text('companyAddress', 500),
         companyPhone: text('companyPhone', 40), supportEmail, primaryColor,
@@ -34,7 +34,7 @@ function validateSubscription(body) {
     const due_day = Number(body.due_day);
     if (!Number.isSafeInteger(monthly_cents) || monthly_cents < 0 || monthly_cents > 100000000) throw new Error('Mensalidade inválida.');
     if (!Number.isInteger(due_day) || due_day < 1 || due_day > 28) throw new Error('Vencimento deve estar entre 1 e 28.');
-    return { monthly_cents, due_day };
+    return { monthly_cents, due_day, ...require('./billing').validateCycle(body) };
 }
 
 function validCnpj(value) {

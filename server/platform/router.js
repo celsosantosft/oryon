@@ -7,6 +7,7 @@ const { rateLimit } = require('express-rate-limit');
 const { validateCompany, validateSubscription, writeProfile } = require('./profile');
 const { validateBranding, saveAsset, saveProfile } = require('./branding');
 const { validatePlan, assignment, syncCompanyPlan } = require('./plans');
+const { validPeriod, isBillingPeriod, generateInvoice } = require('./billing');
 
 function billingMetadata(body) {
     const billing_status = body.billing_status || 'active';
@@ -101,7 +102,7 @@ function createPlatformRouter(store, runtime, config) {
         try { access = await assignment(store, req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
         company.profile.subscription = access.subscription;
         try {
-            await store.run('INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,billing_status,grace_days,notes,plan_id,module_overrides) VALUES (?,?,?,?,?,?,?,?,?,?)', [company.slug, company.hostname, JSON.stringify(company.profile), company.monthly_cents, company.due_day, metadata.billing_status, metadata.grace_days, metadata.notes, access.plan_id, JSON.stringify(access.module_overrides)]);
+            await store.run('INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,billing_status,grace_days,notes,plan_id,module_overrides,billing_cycle,billing_start_period) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', [company.slug, company.hostname, JSON.stringify(company.profile), company.monthly_cents, company.due_day, metadata.billing_status, metadata.grace_days, metadata.notes, access.plan_id, JSON.stringify(access.module_overrides), company.billing_cycle, company.billing_start_period]);
         } catch (error) {
             if (error.code === 'SQLITE_CONSTRAINT') return res.status(409).json({ message: 'Identificador ou domínio já cadastrado.' });
             throw error;
@@ -123,12 +124,12 @@ function createPlatformRouter(store, runtime, config) {
         let company;
         let metadata;
         const preserveEmptyLegalName = !req.company.profile.legalName && !req.body.legalName;
-        try { company = validateCompany({ ...req.body, legalName: preserveEmptyLegalName ? req.company.profile.brandName : req.body.legalName, slug: req.company.slug, hostname: req.company.hostname, ...(req.body.billing_configured === false ? { monthly_cents: req.company.monthly_cents, due_day: req.company.due_day } : {}) }); metadata = billingMetadata(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        try { company = validateCompany({ billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period, ...req.body, legalName: preserveEmptyLegalName ? req.company.profile.brandName : req.body.legalName, slug: req.company.slug, hostname: req.company.hostname, ...(req.body.billing_configured === false ? { monthly_cents: req.company.monthly_cents, due_day: req.company.due_day, billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period } : {}) }); metadata = billingMetadata(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
         if (preserveEmptyLegalName) company.profile.legalName = '';
         company.profile = { ...req.company.profile, ...company.profile, brandingManaged: true };
         company.profile.logoUrl = req.company.profile.logoUrl || '';
         await saveProfile(store, runtime, req.company, company.profile);
-        await store.run('UPDATE companies SET profile=?,monthly_cents=?,due_day=? WHERE slug=?', [JSON.stringify(company.profile), company.monthly_cents, company.due_day, company.slug]);
+        await store.run('UPDATE companies SET profile=?,monthly_cents=?,due_day=?,billing_cycle=?,billing_start_period=? WHERE slug=?', [JSON.stringify(company.profile), company.monthly_cents, company.due_day, company.billing_cycle, company.billing_start_period, company.slug]);
         await store.run('UPDATE companies SET billing_status=?,grace_days=?,notes=?,billing_configured=? WHERE slug=?', [metadata.billing_status, metadata.grace_days, metadata.notes, req.body.billing_configured === false ? req.company.billing_configured : 1, company.slug]);
         await audit(req.actor, 'update', company.slug);
         res.json({ message: 'Dados e identidade visual atualizados.' });
@@ -208,8 +209,8 @@ function createPlatformRouter(store, runtime, config) {
     });
     router.put('/companies/:slug/subscription', async (req, res) => {
         let values;
-        try { values = validateSubscription(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
-        await store.run('UPDATE companies SET monthly_cents=?,due_day=?,billing_configured=1 WHERE slug=?', [values.monthly_cents, values.due_day, req.company.slug]);
+        try { values = validateSubscription({ ...req.company, ...req.body }); } catch (error) { return res.status(400).json({ message: error.message }); }
+        await store.run('UPDATE companies SET monthly_cents=?,due_day=?,billing_cycle=?,billing_start_period=?,billing_configured=1 WHERE slug=?', [values.monthly_cents, values.due_day, values.billing_cycle, values.billing_start_period, req.company.slug]);
         await audit(req.actor, 'subscription', req.company.slug);
         res.json({ message: 'Mensalidade configurada.' });
     });
@@ -217,11 +218,11 @@ function createPlatformRouter(store, runtime, config) {
         if (!req.company.billing_configured) return res.status(409).json({ message: 'Configure a mensalidade e o vencimento antes de registrar cobranças.' });
         if (req.company.billing_status !== 'active') return res.status(409).json({ message: 'Empresa isenta ou em período de teste.' });
         const period = String(req.body.period || '');
-        if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(period) || Number(period.slice(0, 4)) < 2020 || Number(period.slice(0, 4)) > 2100) return res.status(400).json({ message: 'Competência inválida.' });
-        const due = `${period}-${String(req.company.due_day).padStart(2, '0')}`;
-        await store.run('INSERT OR IGNORE INTO invoices(company_slug,period,due_date,amount_cents) VALUES (?,?,?,?)', [req.company.slug, period, due, req.company.monthly_cents]);
+        if (!validPeriod(period)) return res.status(400).json({ message: 'Competência inválida.' });
+        if (!isBillingPeriod(req.company, period)) return res.status(400).json({ message: 'Esta competência não é um vencimento do ciclo configurado.' });
+        const generated = await generateInvoice(store, req.company, period);
         await audit(req.actor, `invoice:${period}`, req.company.slug);
-        res.json({ message: 'Mensalidade registrada para a competência.' });
+        res.json({ generated, message: generated ? 'Cobrança registrada para o período.' : 'Já existe cobrança cobrindo este período.' });
     });
     router.post('/invoices/:id/pay', async (req, res) => {
         const date = req.body.paid_date || new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
@@ -235,12 +236,12 @@ function createPlatformRouter(store, runtime, config) {
     });
     router.post('/billing/generate-month', async (req, res) => {
         const period = String(req.body.period || '');
-        if (!/^(20[2-9]\d|2100)-(0[1-9]|1[0-2])$/.test(period)) return res.status(400).json({ message: 'Competência inválida.' });
-        const result = await store.run(`INSERT OR IGNORE INTO invoices(company_slug,period,due_date,amount_cents)
-            SELECT slug,?,? || '-' || printf('%02d',due_day),monthly_cents FROM companies
-            WHERE status='active' AND billing_configured=1 AND billing_status='active' AND provisioned=1`, [period, period]);
+        if (!validPeriod(period)) return res.status(400).json({ message: 'Competência inválida.' });
+        const companies = await store.all("SELECT * FROM companies WHERE status='active' AND billing_configured=1 AND billing_status='active' AND provisioned=1");
+        let generated = 0;
+        for (const company of companies) generated += await generateInvoice(store, company, period);
         await audit(req.actor, `generate:${period}`, 'platform');
-        res.json({ generated: result.changes, message: `${result.changes} cobranças geradas para a competência.` });
+        res.json({ generated, message: `${generated} cobranças geradas para a competência, respeitando o ciclo de cada empresa.` });
     });
     router.put('/settings', async (req, res) => {
         const settings = { pixKey: String(req.body.pixKey || '').trim(), billingTemplate: String(req.body.billingTemplate || '').trim(), defaultMonthlyCents: Number(req.body.defaultMonthlyCents ?? 0), defaultDueDay: Number(req.body.defaultDueDay ?? 10) };

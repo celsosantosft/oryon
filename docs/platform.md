@@ -38,7 +38,17 @@ Uma falha na inicialização deixa o cadastro como pendente. O menu de ações a
 
 ## Mensalidades
 
-### Planos e recursos
+### Periodicidade da assinatura
+
+Na aba **Plano e cobrança** da empresa, escolha **Mensal**, **Trimestral** ou **Anual** e informe o **valor total do período**. Para trimestral/anual, defina também o mês da primeira cobrança; o dia de vencimento continua entre 1 e 28. Não há desconto automático: o proprietário informa o preço contratado.
+
+**Gerar cobranças do mês** considera somente os ciclos que começam na competência escolhida. Exemplo: um trimestral iniciado em novembro gera em novembro, fevereiro, maio e agosto. Não são enviados pagamentos ou mensagens automaticamente. A geração é idempotente e impede sobreposição com cobranças anteriores, inclusive após uma troca de periodicidade. Cobranças já emitidas preservam valor, vencimento e ciclo.
+
+O banco conserva `monthly_cents` por compatibilidade; ele representa o total do ciclo. `billing_cycle` e `billing_start_period` ficam na empresa, e cada cobrança guarda seu próprio `billing_cycle`. Dados anteriores recebem ciclo mensal. MRR divide o valor contratado por 1, 3 ou 12; recebimentos e inadimplência continuam usando os valores integrais reais. **Meu plano**, a tabela e as mensagens exibem o ciclo e a cobertura correta.
+
+Validação: `server/test/platform-billing.test.js` verifica calendário, virada do ano, geração, troca de ciclo, preservação do histórico e concorrência. `client/src/utils/platformDomain.test.js` confere MRR, valor integral e textos de período. A interface reutiliza os controles compartilhados do design system.
+
+### Recursos incluídos
 
 Em **Planos e recursos → Novo plano**, informe o nome (por exemplo, Básico) e marque os módulos incluídos. Em **Empresas → Mais ações → Plano e recursos**, escolha o plano da empresa. Cada recurso pode **Herdar**, **Liberar para esta empresa** ou **Bloquear para esta empresa**. As exceções prevalecem sobre o plano, inclusive quando ele é editado. A seleção pode ser feita já no cadastro de uma nova empresa. Mensalidades e vencimentos continuam configurados individualmente; mudar o plano não altera cobranças.
 

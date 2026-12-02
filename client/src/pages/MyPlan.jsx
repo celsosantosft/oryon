@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, EmptyState, Modal, PageHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
-import { dateLabel, elapsedDays, money, today } from '../utils/platformDomain';
+import { dateLabel, elapsedDays, money, today, billingCycle, invoicePeriodLabel } from '../utils/platformDomain';
 import './MyPlan.css';
 
 export default function MyPlan() {
@@ -56,7 +56,8 @@ export default function MyPlan() {
                     <div><h2>Seu plano</h2><strong>{subscription.plan_name || 'Plano ainda não definido'}</strong></div>
                     <StatusBadge tone={overdue ? 'danger' : status === 'Em dia' ? 'success' : 'neutral'}>{status}</StatusBadge>
                 </div>
-                <p className="my-plan-price">{money(subscription.monthly_cents)}<small>/mês</small></p>
+                <p className="my-plan-price">{money(subscription.monthly_cents)}<small>{billingCycle(subscription.billing_cycle).suffix}</small></p>
+                <p>Cobrança {billingCycle(subscription.billing_cycle).label.toLowerCase()}{invoice && ` · Período ${invoicePeriodLabel(invoice)}`}</p>
                 <div className="my-plan-row my-plan-billing">
                     <div>
                         <strong>{invoice ? `Vencimento · ${dateLabel(invoice.due_date)}` : 'Nenhuma cobrança em aberto'}</strong>
@@ -64,10 +65,10 @@ export default function MyPlan() {
                             : daysLeft === 0 ? 'Vence hoje' : daysLeft === 1 ? 'Falta 1 dia para vencer' : `Faltam ${daysLeft} dias para vencer`}</p>}
                         {invoice && !pixKey && <p>A chave Pix ainda não foi disponibilizada.</p>}
                     </div>
-                    {invoice && pixKey && <Button onClick={() => { setFeedback(''); setPaying(true); }}>Pagar mensalidade</Button>}
+                    {invoice && pixKey && <Button onClick={() => { setFeedback(''); setPaying(true); }}>Pagar assinatura</Button>}
                 </div>
             </Card>}
-        {invoice && pixKey && <Modal isOpen={paying} title="Pagar mensalidade via Pix" manageFocus onClose={() => setPaying(false)}>
+        {invoice && pixKey && <Modal isOpen={paying} title="Pagar assinatura via Pix" manageFocus onClose={() => setPaying(false)}>
             <p>Valor da cobrança <strong>{money(invoice.amount_cents)}</strong></p>
             <p>Vencimento {dateLabel(invoice.due_date)}</p>
             <label>Chave Pix <input className="ds-field" value={pixKey} readOnly /></label>

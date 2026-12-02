@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { platformMetrics, companyState, invoiceState, elapsedDays, paidDay, contrastText, billingMessage, whatsappUrl } from './platformDomain.js';
+import { platformMetrics, companyState, invoiceState, elapsedDays, paidDay, contrastText, billingMessage, whatsappUrl, invoicePeriodLabel, billingCycle } from './platformDomain.js';
 
 test('indicadores distinguem MRR, recebimentos e empresas inadimplentes sem contar isenções ou valores não definidos', () => {
     const companies = [
@@ -27,4 +27,17 @@ test('mensagem e link do WhatsApp preservam os dados e só apontam para um telef
 test('pagamento antigo em UTC é classificado pelo dia financeiro de Fortaleza', () => {
     assert.equal(paidDay({ paid_at: '2026-12-01 01:00:00' }), '2026-11-30');
     assert.equal(paidDay({ paid_at: '2026-12-01 01:00:00', paid_date: '2026-12-01' }), '2026-12-01');
+});
+
+test('MRR normaliza trimestral/anual; cobrança e mensagem mantêm o valor total e a cobertura', () => {
+    const company = { status: 'active', provisioned: 1, billing_status: 'active', billing_configured: 1 };
+    const metrics = platformMetrics([{ ...company, billing_cycle: 'monthly', monthly_cents: 10000 }, { ...company, billing_cycle: 'quarterly', monthly_cents: 27000 }, { ...company, billing_cycle: 'annual', monthly_cents: 120000 }], [], '2026-11-01');
+    assert.equal(metrics.mrr, 29000);
+    assert.equal(invoicePeriodLabel({ period: '2026-11', billing_cycle: 'quarterly' }), '11/2026 a 01/2027');
+    assert.equal(invoicePeriodLabel({ period: '2026-11', billing_cycle: 'annual' }), '11/2026 a 10/2027');
+    assert.equal(invoicePeriodLabel({ period: '2026-11' }), '11/2026');
+    assert.equal(billingCycle('annual').suffix, '/ano');
+    const message = billingMessage({ profile: { brandName: 'Empresa' } }, { period: '2026-11', billing_cycle: 'quarterly', amount_cents: 27000, due_date: '2026-11-10' }, {});
+    assert.match(message, /11\/2026 a 01\/2027/);
+    assert.match(message, /270,00/);
 });
