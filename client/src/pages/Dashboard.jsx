@@ -117,10 +117,10 @@ const Dashboard = ({ preview = false }) => {
             <PageHeader title="Painel de Controle" description="Visão geral das operações" icon={<Icons.Dashboard />}  />
 
             <div className="ds-kpi-grid" >
-                <KpiCard  label="Total dos Pedidos" value={formatCurrency(data.totals.active_value || 0)} icon={<Icons.Money />}  />
-                <KpiCard  label="Falta Receber" value={formatCurrency(Math.max(0, (data.totals.active_value || 0) - (data.totals.active_paid || 0)))} icon={<Icons.Alert />}  />
-                <KpiCard  label="Em Produção" value={data.totals.active_count || 0} icon={<Icons.Box />}  />
-                <KpiCard  label="Pedidos Concluídos" value={data.totals.completed_count || 0} icon={<Icons.Check />}  />
+                <KpiCard  label="Total dos Pedidos" value={formatCurrency(data.totals.active_value || 0)} icon={<Icons.Money />} iconColor="#3B82F6"  />
+                <KpiCard  label="Falta Receber" value={formatCurrency(Math.max(0, (data.totals.active_value || 0) - (data.totals.active_paid || 0)))} icon={<Icons.Alert />} iconColor="#EF4444"  />
+                <KpiCard  label="Em Produção" value={data.totals.active_count || 0} icon={<Icons.Box />} iconColor="#F59E0B"  />
+                <KpiCard  label="Pedidos Concluídos" value={data.totals.completed_count || 0} icon={<Icons.Check />} iconColor="#10B981"  />
             </div>
 
             <section style={{ marginBottom: '40px' }}>
@@ -278,7 +278,7 @@ const ProductionCircle = ({ title, count, color, onClick, compact = false, previ
             }}
         >
             <span style={{
-                width: compact ? '68px' : '70px',
+                width: compact ? '68px' : '90px',
                 height: compact ? '68px' : '90px',
                 borderRadius: '50%',
                 border: `2px solid ${finalColor}`,

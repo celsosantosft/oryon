@@ -501,14 +501,14 @@ const ProductionDashboard = () => {
             <PageHeader title="Produção" description="Controle de fluxo operacional" icon={<Icons.Kanban />}  />
 
             <div className="ds-kpi-grid" >
-                <KpiCard label="Em Produção" value={pluralize(totalPieces, 'Peça')} icon={<Icons.Box />}  detail="No chão de fábrica" />
-                <KpiCard label="Atrasados" value={pluralize(totalLate, 'Pedido')} icon={<Icons.Alert />}  detail="Requer prioridade" />
-                <KpiCard label="Prontos" value={pluralize(totalReady, 'Pedido')} icon={<Icons.Check />}  detail="Aguardando entrega" />
+                <KpiCard label="Em Produção" value={pluralize(totalPieces, 'Peça')} icon={<Icons.Box />} iconColor="#F59E0B"  detail="No chão de fábrica" />
+                <KpiCard label="Atrasados" value={pluralize(totalLate, 'Pedido')} icon={<Icons.Alert />} iconColor="#DC2626"  detail="Requer prioridade" />
+                <KpiCard label="Prontos" value={pluralize(totalReady, 'Pedido')} icon={<Icons.Check />} iconColor="#10B981"  detail="Aguardando entrega" />
                 
                 <KpiCard
                     label="Eficiência"
                     value={`${efficiencyRate}%`} 
-                    icon={<Icons.Activity />} 
+                    icon={<Icons.Activity />} iconColor="#7C3AED"
 
                     detail="Ver Objetivos (Clique aqui)"
                     onClick={() => navigate('/finance/goals')}

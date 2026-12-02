@@ -41,3 +41,5 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Use `utils/format.js` para moeda BRL e contagens. Preserve os parsers de entrada de cada fluxo; a padronização é da exibição. Alertas usam `utils/swal.jsx`, que aplica os mesmos SVGs nos slots do SweetAlert.
 - Confira estados de foco, envio, erro e sucesso, além do reflow nos dois temas. Para alterações com foco mobile, use 360, 390, 430, 768, 1280 e 1920 px. Use aparelho físico para avaliar teclado, gestos e safe areas.
 - Em uma migração, substitua os estilos e controles locais da superfície que estiver editando. Evite criar outra variante de componente antes de avaliar o padrão existente.
+
+- A tipografia foi aprovada. Ajustes tipográficos devem preservar as cores semânticas já existentes nos indicadores e a geometria das formas; não substituir todos os ícones de KPI pela cor de marca.

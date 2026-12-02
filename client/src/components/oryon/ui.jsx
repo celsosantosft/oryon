@@ -51,10 +51,10 @@ export function Card({ as = 'div', className, ...props }) {
     return React.createElement(as, { ...props, className: classes('ds-card', className) });
 }
 
-export function KpiCard({ label, value, detail, children, icon, className, onClick, ...props }) {
+export function KpiCard({ label, value, detail, children, icon, iconColor, className, onClick, ...props }) {
     return (
         <Card {...props} as={onClick ? 'button' : 'div'} type={onClick ? 'button' : undefined} onClick={onClick} className={classes('ds-metric', className)}>
-            <div className="ds-metric-top"><span className="ds-metric-label">{label}</span>{icon && <span className="ds-metric-icon" aria-hidden="true">{icon}</span>}</div>
+            <div className="ds-metric-top"><span className="ds-metric-label">{label}</span>{icon && <span className="ds-metric-icon" style={{ color: iconColor }} aria-hidden="true">{icon}</span>}</div>
             <strong className="ds-metric-value">{value}</strong>
             {detail && <div className="ds-metric-detail">{detail}</div>}
             {children}
