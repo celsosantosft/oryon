@@ -81,6 +81,8 @@ jobs:
           PRODUCTION_BACKUP_ENCRYPTION_KEY: ${{ secrets.PRODUCTION_BACKUP_ENCRYPTION_KEY }}
           MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
           MERCADO_PAGO_WEBHOOK_SECRET: ${{ secrets.MERCADO_PAGO_WEBHOOK_SECRET }}
+          MERCADO_PAGO_PIX_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_PIX_ACCESS_TOKEN }}
+          MERCADO_PAGO_PIX_WEBHOOK_SECRET: ${{ secrets.MERCADO_PAGO_PIX_WEBHOOK_SECRET }}
         run: |
           set -euo pipefail
 
@@ -158,8 +160,12 @@ jobs:
                   echo 'Invalid Mercado Pago test credential format.'
                   exit 1
               fi
-              printf 'MERCADO_PAGO_ACCESS_TOKEN=%s\nMERCADO_PAGO_WEBHOOK_SECRET=%s\nMERCADO_PAGO_LIVE=0\n' \
-                "$MERCADO_PAGO_ACCESS_TOKEN" "$MERCADO_PAGO_WEBHOOK_SECRET" |
+              if ! [[ "$MERCADO_PAGO_PIX_ACCESS_TOKEN" =~ ^[a-zA-Z0-9_-]*$ && "$MERCADO_PAGO_PIX_WEBHOOK_SECRET" =~ ^[a-zA-Z0-9_-]*$ ]]; then
+                  echo 'Invalid Mercado Pago Pix test credential format.'
+                  exit 1
+              fi
+              printf 'MERCADO_PAGO_ACCESS_TOKEN=%s\nMERCADO_PAGO_WEBHOOK_SECRET=%s\nMERCADO_PAGO_LIVE=0\nMERCADO_PAGO_PIX_ACCESS_TOKEN=%s\nMERCADO_PAGO_PIX_WEBHOOK_SECRET=%s\n' \
+                "$MERCADO_PAGO_ACCESS_TOKEN" "$MERCADO_PAGO_WEBHOOK_SECRET" "$MERCADO_PAGO_PIX_ACCESS_TOKEN" "$MERCADO_PAGO_PIX_WEBHOOK_SECRET" |
                 ssh -i ~/.ssh/oryon_deploy_key -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
                   "set -eu; umask 077; cd '$DEPLOY_PATH/server'; config=\$(mktemp .env.mercado-pago.XXXXXXXX); trap 'rm -f \"\$config\"' EXIT; cat > \"\$config\"; mv -f \"\$config\" .env.mercado-pago"
           fi

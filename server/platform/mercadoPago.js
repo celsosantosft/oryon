@@ -8,10 +8,12 @@ function validSignature(secret, orderId, requestId, signature) {
     const fields = new URLSearchParams(String(signature || '').replace(/,\s*/g, '&'));
     const timestamp = fields.get('ts');
     const digest = fields.get('v1');
-    if (!requestId || !/^\d+$/.test(timestamp || '') || !/^[a-f\d]{64}$/i.test(digest || '')) return false;
-    const manifest = `id:${orderId.toLowerCase()};request-id:${requestId};ts:${timestamp};`;
-    const expected = createHmac('sha256', secret).update(manifest).digest();
-    return timingSafeEqual(expected, Buffer.from(digest, 'hex'));
+    if (!/^\d+$/.test(timestamp || '') || !/^[a-f\d]{64}$/i.test(digest || '')) return false;
+    const received = Buffer.from(digest, 'hex');
+    return [...new Set([orderId.toLowerCase(), orderId])].some(id => {
+        const manifest = `id:${id};${requestId ? `request-id:${requestId};` : ''}ts:${timestamp};`;
+        return timingSafeEqual(createHmac('sha256', secret).update(manifest).digest(), received);
+    });
 }
 
 function isCredited(order, amountCents) {
@@ -19,8 +21,15 @@ function isCredited(order, amountCents) {
         && order.currency === 'BRL' && Number(order.total_paid_amount) === amountCents / 100;
 }
 
-function checkoutEnabled() {
-    return Boolean(process.env.APP_PROFILE_PATH && process.env.MERCADO_PAGO_ACCESS_TOKEN && process.env.MERCADO_PAGO_WEBHOOK_SECRET);
+function credentials(method) {
+    return method === 'pix'
+        ? { token: process.env.MERCADO_PAGO_PIX_ACCESS_TOKEN, secret: process.env.MERCADO_PAGO_PIX_WEBHOOK_SECRET }
+        : { token: process.env.MERCADO_PAGO_ACCESS_TOKEN, secret: process.env.MERCADO_PAGO_WEBHOOK_SECRET };
+}
+
+function checkoutEnabled(method = 'checkout') {
+    const { token, secret } = credentials(method);
+    return Boolean(process.env.APP_PROFILE_PATH && token && secret);
 }
 
 async function withBillingDb(action) {
@@ -37,10 +46,10 @@ async function withBillingDb(action) {
     finally { db.close(); }
 }
 
-async function orderRequest(endpoint, options = {}) {
+async function orderRequest(endpoint, options = {}, method = 'checkout') {
     const response = await fetch(`https://api.mercadopago.com/v1/orders${endpoint}`, {
         ...options, signal: AbortSignal.timeout(9000),
-        headers: { Authorization: `Bearer ${process.env.MERCADO_PAGO_ACCESS_TOKEN}`, ...options.headers }
+        headers: { Authorization: `Bearer ${credentials(method).token}`, ...options.headers }
     });
     if (!response.ok) throw new Error(`Mercado Pago HTTP ${response.status}`);
     return response.json();
@@ -49,7 +58,11 @@ async function orderRequest(endpoint, options = {}) {
 function installMercadoPago(app) {
     app.post('/api/my-plan/checkout', authenticateToken, authorizeRole(['admin']), async (req, res) => {
         res.set('Cache-Control', 'no-store');
-        if (!checkoutEnabled()) return res.sendStatus(503);
+        const method = req.body?.method === 'pix' ? 'pix' : 'checkout';
+        if (!checkoutEnabled(method)) return res.sendStatus(503);
+        if (method === 'pix' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.user.email || '')) {
+            return res.status(422).json({ message: 'Cadastre um e-mail válido no seu usuário para gerar o Pix.' });
+        }
         try {
             await withBillingDb(async ({ slug, get, run }) => {
                 const invoice = await get(`SELECT i.id,i.period,i.amount_cents FROM invoices i JOIN companies c ON c.slug=i.company_slug
@@ -59,19 +72,35 @@ function installMercadoPago(app) {
                     return res.status(409).json({ message: 'A cobrança mudou. Atualize a página para consultar o valor atual.' });
                 }
                 const live = Number(process.env.MERCADO_PAGO_LIVE === '1');
-                await run('INSERT OR IGNORE INTO mercado_pago_orders(invoice_id, live, request_key) VALUES (?,?,?)', [invoice.id, live, randomUUID()]);
-                const attempt = await get('SELECT request_key,order_id FROM mercado_pago_orders WHERE invoice_id=? AND live=?', [invoice.id, live]);
+                await run('INSERT OR IGNORE INTO mercado_pago_orders(invoice_id, live, request_key, method) VALUES (?,?,?,?)', [invoice.id, live, randomUUID(), method]);
+                const attempt = await get('SELECT request_key,order_id,method FROM mercado_pago_orders WHERE invoice_id=? AND live=?', [invoice.id, live]);
+                if (attempt.method !== method) {
+                    if (attempt.order_id) {
+                        const existing = await orderRequest(`/${encodeURIComponent(attempt.order_id)}`, {}, attempt.method);
+                        if (['expired', 'canceled'].includes(existing.status)) {
+                            await run('DELETE FROM mercado_pago_orders WHERE request_key=? AND order_id=?', [attempt.request_key, existing.id]);
+                            return res.status(409).json({ message: 'A tentativa anterior expirou. Clique novamente para trocar a forma de pagamento.' });
+                        }
+                    }
+                    return res.status(409).json({ message: 'Já existe uma tentativa para esta cobrança. Use a forma de pagamento selecionada anteriormente.' });
+                }
                 const amount = (invoice.amount_cents / 100).toFixed(2);
                 const returnUrl = new URL('/meu-plano', appConfig.publicAppUrl).href;
-                const order = attempt.order_id ? await orderRequest(`/${encodeURIComponent(attempt.order_id)}`) : await orderRequest('', {
+                const pix = method === 'pix';
+                const order = attempt.order_id ? await orderRequest(`/${encodeURIComponent(attempt.order_id)}`, {}, method) : await orderRequest('', {
                     method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': attempt.request_key },
                     body: JSON.stringify({
-                        type: 'online', processing_mode: 'manual', total_amount: amount,
+                        type: 'online', processing_mode: pix ? 'automatic' : 'manual', total_amount: amount,
                         external_reference: attempt.request_key,
-                        items: [{ title: 'Assinatura Oryon', quantity: 1, unit_price: amount }],
-                        config: { online: { success_url: returnUrl, pending_url: returnUrl, failure_url: returnUrl, auto_return: 'all' } }
+                        ...(pix ? {
+                            payer: { email: req.user.email },
+                            transactions: { payments: [{ amount, expiration_time: 'PT30M', payment_method: { id: 'pix', type: 'bank_transfer' } }] }
+                        } : {
+                            items: [{ title: 'Assinatura Oryon', quantity: 1, unit_price: amount }],
+                            config: { online: { success_url: returnUrl, pending_url: returnUrl, failure_url: returnUrl, auto_return: 'all' } }
+                        })
                     })
-                });
+                }, method);
                 if (!attempt.order_id) await run('UPDATE mercado_pago_orders SET order_id=? WHERE request_key=?', [order.id, attempt.request_key]);
                 if (['expired', 'canceled'].includes(order.status)) {
                     await run('DELETE FROM mercado_pago_orders WHERE request_key=? AND order_id=?', [attempt.request_key, order.id]);
@@ -80,29 +109,36 @@ function installMercadoPago(app) {
                 if (!['created', 'action_required'].includes(order.status)) {
                     return res.status(409).json({ message: 'O checkout já foi processado ou expirou. Confira a cobrança antes de pagar novamente.' });
                 }
+                if (pix) {
+                    const payment = order.transactions?.payments?.[0]?.payment_method;
+                    if (!payment?.qr_code || !/^[A-Za-z0-9+/=]+$/.test(payment.qr_code_base64 || '')) throw new Error('Pix inválido');
+                    return res.json({ pix: { code: payment.qr_code, image: payment.qr_code_base64, amountCents: invoice.amount_cents, sandbox: !live } });
+                }
                 const checkout = new URL(order.checkout_url);
                 if (checkout.protocol !== 'https:' || checkout.hostname !== 'www.mercadopago.com.br') throw new Error('Checkout inválido');
                 res.json({ checkoutUrl: checkout.href });
             });
         } catch {
-            res.status(502).json({ message: 'Não foi possível abrir o Mercado Pago agora.' });
+            res.status(502).json({ message: 'Não foi possível preparar o pagamento no Mercado Pago agora.' });
         }
     });
 
-    app.post('/api/my-plan/mercado-pago/webhook', async (req, res) => {
-        if (!checkoutEnabled()) return res.sendStatus(503);
+    app.post(['/api/my-plan/mercado-pago/webhook', '/api/my-plan/mercado-pago/pix/webhook'], async (req, res) => {
+        const method = req.path.endsWith('/pix/webhook') ? 'pix' : 'checkout';
+        if (!checkoutEnabled(method)) return res.sendStatus(503);
         const orderId = req.query['data.id'];
         if (typeof orderId !== 'string' || !/^ORD[A-Z0-9]{8,60}$/i.test(orderId)
-            || !validSignature(process.env.MERCADO_PAGO_WEBHOOK_SECRET, orderId, req.get('x-request-id'), req.get('x-signature'))) {
+            || !validSignature(credentials(method).secret, orderId, req.get('x-request-id'), req.get('x-signature'))) {
+            console.warn('[Mercado Pago] Webhook rejeitado', { method, validOrderId: typeof orderId === 'string' && /^ORD[A-Z0-9]{8,60}$/i.test(orderId), hasSignature: Boolean(req.get('x-signature')), hasRequestId: Boolean(req.get('x-request-id')) });
             return res.sendStatus(401);
         }
         if (req.query.type !== 'order' || req.body?.live_mode !== true || process.env.MERCADO_PAGO_LIVE !== '1') return res.sendStatus(200);
         try {
             await withBillingDb(async ({ slug, get, run }) => {
                 const invoice = await get(`SELECT i.id,i.amount_cents,i.paid_at,o.request_key FROM invoices i JOIN mercado_pago_orders o ON o.invoice_id=i.id
-                    WHERE i.company_slug=? AND o.order_id=? AND o.live=1`, [slug, orderId]);
+                    WHERE i.company_slug=? AND o.order_id=? AND o.live=1 AND o.method=?`, [slug, orderId, method]);
                 if (!invoice || invoice.paid_at) return;
-                const order = await orderRequest(`/${encodeURIComponent(orderId)}`);
+                const order = await orderRequest(`/${encodeURIComponent(orderId)}`, {}, method);
                 if (order.id !== orderId || order.external_reference !== invoice.request_key || !isCredited(order, invoice.amount_cents)) return;
                 const paidAt = new Date(order.last_updated_date);
                 if (Number.isNaN(paidAt.getTime())) throw new Error('Data de pagamento inválida');

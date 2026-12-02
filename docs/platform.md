@@ -84,6 +84,8 @@ Verificação da reformulação em 28/11/2026: compilação, testes de servidor/
 
 ## Mercado Pago em Meu plano
 
+Para oferecer Pix com QR Code na tela, use uma aplicação Checkout Transparente via Orders com Pix disponível. Configure `MERCADO_PAGO_PIX_ACCESS_TOKEN` e `MERCADO_PAGO_PIX_WEBHOOK_SECRET` como Secrets do deploy e selecione `orders_v2` para `https://<domínio-da-instalação>/api/my-plan/mercado-pago/pix/webhook`. O deploy da Atos mantém a baixa real desativada. Uma cobrança reutiliza uma tentativa por ambiente e o sistema só permite trocar o método após expiração ou cancelamento no provedor.
+
 Configure `MERCADO_PAGO_ACCESS_TOKEN` e `MERCADO_PAGO_WEBHOOK_SECRET` no ambiente privado do servidor da instalação. Use uma aplicação Checkout Pro via Orders e configure o evento `orders_v2` para `https://<domínio-da-instalação>/api/my-plan/mercado-pago/webhook`. Use uma aplicação ou configuração de notificações que entregue o evento no domínio da instalação que criou a order.
 
 Comece com as credenciais de teste. O modo de teste permite abrir o checkout, sem baixar cobranças operacionais. Após validar a entrega do webhook em ambiente separado, configure as credenciais de produção e `MERCADO_PAGO_LIVE=1` para habilitar a baixa de pagamentos reais. Mantenha os segredos fora do Git. Reembolsos e contestações devem ser conciliados pelo responsável financeiro.

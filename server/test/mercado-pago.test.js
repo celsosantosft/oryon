@@ -10,6 +10,8 @@ test('Mercado Pago exige assinatura íntegra e crédito integral em reais', () =
     const signature = `ts=${ts},v1=${digest}`;
     assert.equal(validSignature('fixture', id, 'abc', signature), true);
     assert.equal(validSignature('fixture', id, 'other', signature), false);
+    const rawDigest = createHmac('sha256', 'fixture').update(`id:${id};ts:${ts};`).digest('hex');
+    assert.equal(validSignature('fixture', id, undefined, `ts=${ts},v1=${rawDigest}`), true);
     const order = { status: 'processed', status_detail: 'accredited', currency: 'BRL', total_paid_amount: '10.10' };
     assert.equal(isCredited(order, 1010), true);
     assert.equal(isCredited(order, 1000), false);

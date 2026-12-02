@@ -40,6 +40,10 @@ function createStore(root) {
             invoice_id INTEGER NOT NULL, live INTEGER NOT NULL, request_key TEXT NOT NULL UNIQUE,
             order_id TEXT UNIQUE, PRIMARY KEY (invoice_id, live)
         )`);
+        const paymentColumns = await all('PRAGMA table_info(mercado_pago_orders)');
+        if (!paymentColumns.some(column => column.name === 'method')) {
+            await run("ALTER TABLE mercado_pago_orders ADD COLUMN method TEXT NOT NULL DEFAULT 'checkout'");
+        }
         await run("CREATE TABLE IF NOT EXISTS plans (id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', modules TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         const planColumns = await all('PRAGMA table_info(plans)');
         if (!planColumns.some(column => column.name === 'prices')) await run("ALTER TABLE plans ADD COLUMN prices TEXT NOT NULL DEFAULT '{}'");
