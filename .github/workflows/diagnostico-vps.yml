@@ -24,10 +24,8 @@ jobs:
           test "$(ssh-keygen -lf "$tmp/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' <<'REMOTE'
           echo 'SSH autenticado'
-          from='2026-12-02 04:24:00 UTC'
-          until='2026-12-02 04:29:00 UTC'
-          journalctl --utc -u ssh -u sshd --since "$from" --until "$until" --no-pager | awk 'BEGIN{IGNORECASE=1} /accepted publickey/{a++} /disconnect|connection closed|reset/{d++} /maxstartups|throttl|refused|timeout/{e++} END{printf "SSH: autenticacoes=%d encerramentos=%d limites-ou-timeouts=%d\n",a,d,e}'
-          journalctl --utc -k --since "$from" --until "$until" --no-pager | awk 'BEGIN{IGNORECASE=1} /out of memory|oom.kill|killed process/{o++} /I\/O error|blocked for more than|link is down|conntrack.*full/{e++} END{printf "Kernel: eventos-OOM=%d outros-erros=%d\n",o,e}'
-          find /var/backups/oryon/deploy-46809808026-1 -type f -name '*.tar.gz' -printf '%s bytes %P\n'
-          df -h --output=size,used,avail,pcent /var/backups
+          awk -F'"' '/POST \/api\/my-plan\/mercado-pago\/webhook/ {
+              split($3, status, " ");
+              print "HTTP=" status[1], ($2 ~ /[?&]data[.]id=/ ? "data.id=presente" : "data.id=ausente"), ($2 ~ /[?&]type=order/ ? "type=order" : "type=diferente");
+          }' /var/log/nginx/*access.log | tail -30
           REMOTE
