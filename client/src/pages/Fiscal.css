@@ -1,0 +1,21 @@
+.fiscal-page { display: grid; gap: var(--oryon-space-5); color: var(--oryon-ink); min-width: 0; }
+.fiscal-stack { display: grid; gap: var(--oryon-space-4); }
+.fiscal-card { display: grid; gap: var(--oryon-space-5); padding: var(--oryon-space-6); }
+.fiscal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--oryon-space-4); }
+.fiscal-page h3, .fiscal-stack h3 { margin: 0; font-size: 1rem; }
+.fiscal-muted { color: var(--oryon-muted); font-size: var(--oryon-text-sm); line-height: 1.6; margin: 0; }
+.fiscal-banner, .fiscal-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: var(--oryon-space-3); }
+.fiscal-banner { padding: var(--oryon-space-4); font-size: var(--oryon-text-sm); }
+.fiscal-toolbar { justify-content: space-between; }
+.fiscal-item { min-width: 0; border: 1px solid var(--oryon-border); border-radius: var(--oryon-radius); padding: var(--oryon-space-4); }
+.fiscal-item legend { padding-inline: var(--oryon-space-2); font-weight: 600; }
+.fiscal-list-help { padding: var(--oryon-space-4); }
+.fiscal-page td small { display: block; color: var(--oryon-muted); margin-top: var(--oryon-space-2); max-width: 380px; white-space: normal; }
+.fiscal-key { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.fiscal-actions { display: flex; flex-wrap: wrap; gap: var(--oryon-space-2); min-width: 180px; }
+@media (max-width: 767px) {
+    .fiscal-card { padding: var(--oryon-space-4); }
+    .fiscal-toolbar > *, .fiscal-toolbar .ds-tabs { width: 100%; }
+    .fiscal-toolbar .ds-tabs { display: flex; flex-wrap: wrap; }
+    .fiscal-toolbar .ds-tabs > * { flex: 1; }
+}

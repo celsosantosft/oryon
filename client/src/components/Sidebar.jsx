@@ -124,6 +124,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
         { to: "/deliveries", icon: Icons.Truck(), label: "Entregas da Semana", roles: ['admin', 'gerente_producao', 'gerente_operacoes'] },
         { to: "/whatsapp", icon: Icons.Whatsapp(), label: "WhatsApp", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
         { to: "/finance/dashboard", icon: Icons.Finance(), label: "Financeiro", roles: ['admin'] },
+        { to: "/fiscal", icon: Icons.Printer(), label: "Notas fiscais", roles: ['admin'] },
         { to: "/users", icon: Icons.Users(), label: "Gestão de Usuários", roles: ['admin'] },
         { action: handleOpenPortal, icon: Icons.PortalLink(), label: "Acessar Portal do Cliente", roles: ['admin', 'gerente_vendas', 'gerente_operacoes', 'designer'] }
     ];
