@@ -40,7 +40,7 @@ const SidebarLink = ({ to, icon, label, onLinkClick, isBackLink = false, preview
 };
 
 // --- 2. COMPONENTE DE BOTÃO DE AÇÃO (Para o Portal) ---
-const SidebarActionBtn = ({ icon, label, onClick, preview }) => {
+const SidebarActionBtn = ({ icon, label, onClick, preview, to }) => {
     const [isHovered, setIsHovered] = useState(false);
 
     const style = {
@@ -53,11 +53,12 @@ const SidebarActionBtn = ({ icon, label, onClick, preview }) => {
         fontWeight: '600', border: '1px dashed #334155', textAlign: 'left', outline: 'none'
     };
 
+    const Control = to ? Link : 'button';
     return (
-        <button style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
+        <Control to={to} style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
             onMouseEnter={preview ? undefined : () => setIsHovered(true)} onMouseLeave={preview ? undefined : () => setIsHovered(false)} onClick={onClick}>
             <span style={{ marginRight: '12px', display: 'flex', alignItems: 'center', opacity: isHovered ? 1 : 0.8 }}>{icon}</span><span>{label}</span>
-        </button>
+        </Control>
     );
 };
 
@@ -145,7 +146,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
         { to: "/whatsapp", icon: Icons.Whatsapp, label: "WhatsApp", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
         { to: catalog.find(module => module.id.startsWith('finance_') && hasModule(module.id) && module.roles.includes(userRole))?.path || "/finance/dashboard", icon: Icons.Finance, label: "Financeiro", roles: ['admin', 'gerente_operacoes'] },
         { to: "/users", icon: Icons.Users, label: "Gestão de Usuários", roles: ['admin'] },
-        { to: "/meu-plano", icon: Icons.Finance, label: "Meu plano", roles: ['admin'], separated: true },
+        { to: "/meu-plano", icon: Icons.PortalLink, label: "Meu plano", roles: ['admin'], separated: true },
         { action: handleOpenPortal, icon: Icons.PortalLink, label: "Acessar Portal do Cliente", roles: ['gerente_vendas', 'gerente_operacoes', 'designer'] }
     ];
 
@@ -189,13 +190,13 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
                     {activeMenu.map((item, index) => {
                         if (item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal'))) {
                             return (
-                                <li key={index} style={item.separated ? { ...styles.menuItem, marginTop: '24px' } : styles.menuItem}>
-                                    {item.to ? (
+                                <li key={index} style={styles.menuItem}>
+                                    {item.to && !item.separated ? (
                                         <SidebarLink to={item.to} preview={preview} icon={item.icon}
                                             label={item.label} onLinkClick={handleLinkClick} />
                                     ) : (
                                         <div style={{ marginTop: '24px' }}> 
-                                            <SidebarActionBtn preview={preview} icon={item.icon} label={item.label} onClick={item.action} />
+                                            <SidebarActionBtn to={item.to} preview={preview} icon={item.icon} label={item.label} onClick={item.to ? handleLinkClick : item.action} />
                                         </div>
                                     )}
                                 </li>

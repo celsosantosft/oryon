@@ -95,7 +95,7 @@ export async function loadCompanyConfig() {
     for (const key of Object.keys(appConfig)) {
         if (key !== 'apiBaseUrl' && typeof profile[key] === 'string') appConfig[key] = profile[key];
     }
-    document.title = appConfig.systemName || appConfig.brandName;
+    document.title = appConfig.brandName;
     if (appConfig.faviconUrl || appConfig.logoUrl) {
         let icon = document.querySelector('link[rel="icon"]');
         if (!icon) { icon = document.createElement('link'); icon.rel = 'icon'; document.head.appendChild(icon); }

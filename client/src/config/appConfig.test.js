@@ -20,7 +20,7 @@ test('a empresa usa sua API, prefixo e dados comerciais recebidos em runtime', a
         assert.equal(appConfig.apiBaseUrl, config.apiBaseUrl);
         assert.equal(appConfig.companyDocument, '11222333000181');
         assert.equal(appConfig.companyAddress, 'Rua da empresa, 10');
-        assert.equal(document.title, 'Nova empresa System');
+        assert.equal(document.title, 'Nova empresa');
         assert.equal(appConfig.logoUrl, '');
         assert.equal(appConfig.subscription.planName, 'Básico');
         assert.equal(appConfig.subscription.modules.whatsapp, false);
