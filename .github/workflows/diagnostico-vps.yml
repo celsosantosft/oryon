@@ -1,0 +1,33 @@
+name: Diagnóstico somente leitura da VPS
+on:
+  push:
+    branches: [codex/diagnostico-ssh-vps]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Consultar incidente de transferência
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          PORT: ${{ secrets.DEPLOY_PORT }}
+          LOGIN: ${{ secrets.DEPLOY_USER }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -f "$tmp/key" "$tmp/hosts"; rmdir "$tmp"' EXIT
+          printf '%s\n' "$KEY" > "$tmp/key"
+          ssh-keyscan -T 8 -t ed25519 -p "${PORT:-22}" "$HOST" > "$tmp/hosts"
+          test "$(ssh-keygen -lf "$tmp/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' <<'REMOTE'
+          echo 'SSH autenticado'
+          from='2026-12-02 04:24:00 UTC'
+          until='2026-12-02 04:29:00 UTC'
+          journalctl --utc -u ssh -u sshd --since "$from" --until "$until" --no-pager | awk 'BEGIN{IGNORECASE=1} /accepted publickey/{a++} /disconnect|connection closed|reset/{d++} /maxstartups|throttl|refused|timeout/{e++} END{printf "SSH: autenticacoes=%d encerramentos=%d limites-ou-timeouts=%d\n",a,d,e}'
+          journalctl --utc -k --since "$from" --until "$until" --no-pager | awk 'BEGIN{IGNORECASE=1} /out of memory|oom.kill|killed process/{o++} /I\/O error|blocked for more than|link is down|conntrack.*full/{e++} END{printf "Kernel: eventos-OOM=%d outros-erros=%d\n",o,e}'
+          find /var/backups/oryon/deploy-46809808026-1 -type f -name '*.tar.gz' -printf '%s bytes %P\n'
+          df -h --output=size,used,avail,pcent /var/backups
+          REMOTE
