@@ -50,6 +50,7 @@ if (process.env.APP_MANAGED_TENANT === '1') {
     process.on('disconnect', () => process.exit());
 }
 app.use('/api/uploads', express.static(appPaths.uploadsDir));
+require('./platform/subscription').installSubscription(app);
 
 // --- IMPORTA��O DAS GAVETAS (ROTAS) ---
 const usersRoutes = require('./routes/users');

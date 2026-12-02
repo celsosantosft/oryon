@@ -211,6 +211,9 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             </nav>
 
             <div style={styles.footer}>
+                {!isFinanceModule && userRole === 'admin' && (
+                    <SidebarLink to="/meu-plano" icon={Icons.Finance} label="Meu plano" onLinkClick={handleLinkClick} preview={preview} />
+                )}
                 <button onClick={logout} style={styles.logoutButton} className={preview ? 'dashboard-preview-nav-item' : undefined}>
                     <span style={styles.icon}>{Icons.Logout}</span>Sair
                 </button>

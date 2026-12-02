@@ -7,6 +7,7 @@ const Layout = lazy(() => import('./components/Layout'));
 const Login = lazy(() => import('./pages/Login'));
 const Platform = lazy(() => import('./pages/Platform'));
 const Users = lazy(() => import('./pages/Users'));
+const MyPlan = lazy(() => import('./pages/MyPlan'));
 const Orders = lazy(() => import('./pages/Orders'));
 const Quotes = lazy(() => import('./pages/Quotes'));
 const Reports = lazy(() => import('./pages/Reports'));
@@ -100,6 +101,7 @@ function App() {
                                 <Route path="/visao" element={<SmartHomeRoute preview />} />
                                 
                                 <Route path="/users" element={<Users />} />
+                                <Route path="/meu-plano" element={<MyPlan />} />
                                 <Route path="/orders" element={<Orders />} />
                                 <Route path="/orders-preview" element={<Orders key="preview" preview />} />
                                 <Route path="/quotes" element={<Quotes />} /> 

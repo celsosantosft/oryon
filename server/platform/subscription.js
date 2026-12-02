@@ -1,0 +1,41 @@
+const path = require('path');
+const sqlite3 = require('sqlite3');
+const { authenticateToken, authorizeRole } = require('../middlewares/auth');
+
+function installSubscription(app) {
+    app.get('/api/my-plan', authenticateToken, authorizeRole(['admin']), async (_req, res) => {
+        res.set('Cache-Control', 'no-store');
+        const profilePath = process.env.APP_PROFILE_PATH;
+        if (!profilePath) return res.json({ subscription: null });
+
+        // The provisioning process assigns this path to the installation.
+        const companyDir = path.dirname(profilePath);
+        const slug = path.basename(companyDir);
+        const database = path.resolve(companyDir, '..', '..', 'platform.sqlite');
+        const db = new sqlite3.Database(database, sqlite3.OPEN_READONLY, async error => {
+            if (error) return res.status(503).json({ message: 'Assinatura indisponível no momento.' });
+            const read = (sql, params = []) => new Promise((resolve, reject) => {
+                db.get(sql, params, (err, row) => err ? reject(err) : resolve(row));
+            });
+            try {
+                const subscription = await read(
+                    'SELECT monthly_cents, due_day, billing_status FROM companies WHERE slug=? AND billing_configured=1', [slug]
+                );
+                if (!subscription) return res.json({ subscription: null });
+                const invoice = await read(
+                    'SELECT period, due_date, amount_cents FROM invoices WHERE company_slug=? AND paid_at IS NULL ORDER BY due_date, id LIMIT 1', [slug]
+                );
+                const settings = invoice && await read('SELECT value FROM platform_settings WHERE id=1');
+                const pixKey = settings ? JSON.parse(settings.value).pixKey || '' : '';
+                res.json({ subscription, invoice: invoice || null, pixKey });
+            } catch {
+                res.status(503).json({ message: 'Assinatura indisponível no momento.' });
+            } finally {
+                db.close();
+            }
+        });
+        db.configure('busyTimeout', 3000);
+    });
+}
+
+module.exports = { installSubscription };
