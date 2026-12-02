@@ -43,6 +43,7 @@ function loadEnv() {
         path.join(PROJECT_ROOT, '.env'),
         path.join(SERVER_ROOT, '.env'),
         path.join(SERVER_ROOT, '.env.platform'),
+        path.join(SERVER_ROOT, '.env.mercado-pago'),
         path.join(SERVER_ROOT, '.env.branding')
     ].forEach(loadEnvFile);
 }

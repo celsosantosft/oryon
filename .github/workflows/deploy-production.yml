@@ -79,6 +79,8 @@ jobs:
           PLATFORM_OWNER_EMAIL: ${{ secrets.PLATFORM_OWNER_EMAIL }}
           PLATFORM_BOOTSTRAP_PASSWORD: ${{ secrets.PLATFORM_BOOTSTRAP_PASSWORD }}
           PRODUCTION_BACKUP_ENCRYPTION_KEY: ${{ secrets.PRODUCTION_BACKUP_ENCRYPTION_KEY }}
+          MERCADO_PAGO_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_ACCESS_TOKEN }}
+          MERCADO_PAGO_WEBHOOK_SECRET: ${{ secrets.MERCADO_PAGO_WEBHOOK_SECRET }}
         run: |
           set -euo pipefail
 
@@ -151,6 +153,16 @@ jobs:
           rm -f "$RUNNER_TEMP/platform-backup.tar.gz"
 
           PLATFORM_CONFIG_FILE="/tmp/oryon-platform-${GITHUB_RUN_ID}.env"
+          if [ -n "$MERCADO_PAGO_ACCESS_TOKEN" ] && [ -n "$MERCADO_PAGO_WEBHOOK_SECRET" ]; then
+              if ! [[ "$MERCADO_PAGO_ACCESS_TOKEN" =~ ^[a-zA-Z0-9_-]+$ && "$MERCADO_PAGO_WEBHOOK_SECRET" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+                  echo 'Invalid Mercado Pago test credential format.'
+                  exit 1
+              fi
+              printf 'MERCADO_PAGO_ACCESS_TOKEN=%s\nMERCADO_PAGO_WEBHOOK_SECRET=%s\nMERCADO_PAGO_LIVE=0\n' \
+                "$MERCADO_PAGO_ACCESS_TOKEN" "$MERCADO_PAGO_WEBHOOK_SECRET" |
+                ssh -i ~/.ssh/oryon_deploy_key -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
+                  "set -eu; umask 077; cd '$DEPLOY_PATH/server'; config=\$(mktemp .env.mercado-pago.XXXXXXXX); trap 'rm -f \"\$config\"' EXIT; cat > \"\$config\"; mv -f \"\$config\" .env.mercado-pago"
+          fi
           if [ -n "$PLATFORM_OWNER_EMAIL" ] && [ -n "$PLATFORM_BOOTSTRAP_PASSWORD" ]; then
               node scripts/configure-platform.cjs "$PLATFORM_OWNER_EMAIL" atosfardamentos.com.br /var/lib/oryon/platform-data
               scp -q -i ~/.ssh/oryon_deploy_key -P "$DEPLOY_PORT" server/.env.platform \

@@ -61,3 +61,4 @@ server/middlewares/server.js
 server/middlewares/setup_db.js
 server/middlewares/diagnose_admin.js
 server/middlewares/test_*.js
+.env.mercado-pago*
