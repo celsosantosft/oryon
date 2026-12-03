@@ -70,6 +70,9 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 
 ## Movimento e espaçamento da sidebar — 03/12/2026
 
-- Links com padding 10 × 14 px, gap de 12 px, separação de 4 px; grupos separados por 16 px de margem/padding, títulos em caixa alta de 11 px. A navegação rola em alturas menores e mantém scrollbar de 4 px discreta no hover/foco.
+- Links desktop compactos com padding 6 × 14 px, gap de 12 px e sem margem entre linhas; grupos separados por 6 px de margem/padding. Em telas móveis, alvos mínimos de 44 px. Scrollbar de 4 px fica disponível para alturas menores.
 - Shell flex com sidebar de 268/80 px; largura em 300 ms com curva cubic-bezier(.22,1,.36,1). Rótulos, marcas e textos do rodapé permanecem montados com fade/recorte em 200 ms; ícones dos links mantêm a posição horizontal.
 - Drawer e backdrop permanecem montados para animar entrada/saída. Estado, foco, inert, Escape, permissões, rotas e configuração white-label são preservados; prefers-reduced-motion desliga as transições.
+
+- Densidade de desktop validada com todos os módulos do administrador em 1366×768, sem rolagem na navegação. Logo do cliente com 44 px no menu aberto e 32 px no recolhido.
+- Pedidos exibe apenas o título, sem subtítulo. Seu toolbar usa abas na primeira linha e filtros alinhados na segunda, com padding de 16 × 20 px e campos de 40 px; datas sem caixa externa duplicada.

@@ -43,3 +43,9 @@ Referência fornecida: sidebar clara flutuante, superfícies leves e hierarquia 
 - Backdrop mobile permanece montado para concluir o fade de saída, mantendo Escape, retorno de foco e bloqueio da navegação fechada.
 - Validação: build limpo, 135 testes aprovados; nove ciclos em 1920×1080, 1366×768 e 1000×768, medidos quadro a quadro. Deslocamento horizontal dos ícones: 0 px; rótulos preservados no DOM, sem quebra e sem overflow horizontal. Drawer em 390 px: slide/fade, Escape, foco e movimento reduzido conferidos em navegador.
 - Arquivos: `client/src/styles/app-shell.css`, `client/src/components/Sidebar.jsx`, `client/src/components/Layout.jsx`, `docs/design-system.md`, `docs/dashboard-shell-refresh.md`.
+
+## Densidade e filtros de Pedidos — 03/12/2026
+
+- Menu desktop compacto para caber completo em 1366×768; logos do cliente ampliadas para 44/32 px, mantendo as transições existentes.
+- Toolbar de Pedidos com padding, abas separadas dos filtros e campos de data sem caixa duplicada; título sem descrição. Ação principal e aba ativa seguem a cor primária configurada.
+- Build limpo, 135 testes aprovados, seis larguras verificadas sem overflow; handlers e chamadas de API de Pedidos permanecem iguais.

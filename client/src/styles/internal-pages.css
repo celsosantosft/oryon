@@ -29,3 +29,7 @@
 }
 
 .oryon-shell .ds-operation-card { border-radius: 16px !important; }
+
+.orders-page .orders-filters { width: 100%; }
+.orders-page .orders-filters > div:first-child { flex: 1 1 240px; }
+@media (max-width: 767px) { .orders-page .orders-filters > div { width: 100% !important; flex-basis: 100% !important; } }

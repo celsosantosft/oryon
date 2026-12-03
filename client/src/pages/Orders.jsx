@@ -1705,7 +1705,7 @@ const Orders = ({ preview: forcePreview = false }) => {
     if (loading && !preview) return <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)" }}>Carregando painel de pedidos...</div>;
 
     return (
-        <div className={preview ? `orders-preview ${previewTheme}` : undefined} style={{ fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
+        <div className={preview ? `orders-preview ${previewTheme} orders-page` : 'orders-page'} style={{ fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
             <style>{`
                 .no-spin::-webkit-outer-spin-button,
                 .no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1729,10 +1729,10 @@ const Orders = ({ preview: forcePreview = false }) => {
                 }
             `}</style>
             
-            <PageHeader className="orders-header" title="Pedidos" description="Acompanhamento de vendas e faturamento" icon={<Icons.Orders />} actions={<><div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
+            <PageHeader className="orders-header" title="Pedidos" icon={<Icons.Orders />} actions={<><div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
                     {selectedOrderIds.length > 0 && user?.role === 'admin' && (<button onClick={handleDeleteSelected} style={styles.deleteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Trash()}</span> Excluir</button>)}
                     {selectedOrderIds.length > 0 && (user?.role === 'admin' || user?.role === 'gerente') && (<button onClick={handleRevertSelectedToQuote} style={styles.revertQuoteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Return()}</span> Mover p/ Orçamento</button>)}
-                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn${preview ? ' orders-primary-button' : ''}`} style={{...styles.addButton, backgroundColor: '#2563eb'}}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Pedido</button>
+                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn${preview ? ' orders-primary-button' : ''}`} style={styles.addButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Pedido</button>
                 </div></>} />
 
             <div className="orders-controls" style={styles.controlsContainer}>
@@ -1785,15 +1785,15 @@ const styles = {
     deleteButton: { backgroundColor: "var(--oryon-surface)", color: '#dc2626', border: '1px solid #fee2e2', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
     revertQuoteButton: { backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
     clearFilterButton: { backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' },
-    controlsContainer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: "1px solid var(--oryon-border)", paddingBottom: '16px', gap: '14px', flexWrap: 'wrap' , ...pageVisuals.surface },
+    controlsContainer: { ...pageVisuals.surface, display: 'grid', gap: '14px', marginBottom: '24px', padding: '16px 20px' },
     searchBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 260px)' , ...pageVisuals.filter },
     searchInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: "var(--oryon-ink)" , ...pageVisuals.embeddedField },
-    selectBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 220px)' },
+    selectBox: { ...pageVisuals.filter, display: 'flex', alignItems: 'center', width: '200px', minWidth: 0, flex: '0 1 200px' },
     selectInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: "var(--oryon-ink)", backgroundColor: 'transparent' },
-    dateBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', maxWidth: '100%', overflowX: 'auto' },
-    dateInput: { border: 'none', outline: 'none', fontSize: '0.85rem', color: "var(--oryon-ink)", fontFamily: 'inherit', fontWeight: '500' , ...pageVisuals.field },
-    tabsContainer: { display: 'flex', gap: '32px' },
-    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid #2563eb', backgroundColor: 'transparent', color: '#2563eb', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
+    dateBox: { display: 'flex', alignItems: 'center', gap: '8px', padding: 0, minHeight: '40px', maxWidth: '100%' },
+    dateInput: { ...pageVisuals.field, width: '145px', height: '40px', fontFamily: 'inherit', fontWeight: 500, fontSize: '13px' },
+    tabsContainer: { display: 'flex', gap: '24px', borderBottom: '1px solid var(--oryon-border)', paddingBottom: '4px' },
+    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid var(--oryon-primary)', backgroundColor: 'transparent', color: 'var(--oryon-primary)', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
     tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: "var(--oryon-muted)", cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
     tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: "var(--oryon-shadow)", overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '860px' },
