@@ -55,6 +55,34 @@ async function orderRequest(endpoint, options = {}, method = 'checkout') {
     return response.json();
 }
 
+// Replace a reservation only after Mercado Pago confirms the original order cannot be paid.
+async function prepareOrder({ invoice, live, method, get, run, createOrder }) {
+    for (let pass = 0; pass < 2; pass++) {
+        const attempt = await get(`SELECT o.request_key,o.order_id,o.method FROM mercado_pago_orders o
+            JOIN invoices i ON i.id=o.invoice_id WHERE o.invoice_id=? AND o.live=? AND i.paid_at IS NULL`, [invoice.id, live]);
+        if (!attempt) return null;
+
+        const endpoint = attempt.order_id && `/${encodeURIComponent(attempt.order_id)}`;
+        let order = endpoint ? await orderRequest(endpoint, {}, attempt.method) : await createOrder(attempt);
+        if (!endpoint) {
+            await run('UPDATE mercado_pago_orders SET order_id=? WHERE request_key=? AND order_id IS NULL', [order.id, attempt.request_key]);
+        }
+        const payable = ['created', 'action_required'].includes(order.status);
+        if (payable && attempt.method === method) return order;
+        if (payable && pass === 0) {
+            order = await orderRequest(`/${encodeURIComponent(order.id)}/cancel`, {
+                method: 'POST', headers: { 'X-Idempotency-Key': `cancel-${attempt.request_key}` }
+            }, attempt.method);
+        }
+        if (pass > 0 || !['expired', 'canceled', 'failed'].includes(order.status)) return null;
+
+        await run(`UPDATE mercado_pago_orders SET request_key=?,order_id=NULL,method=?
+            WHERE request_key=? AND order_id=? AND EXISTS (SELECT 1 FROM invoices WHERE id=? AND paid_at IS NULL)`,
+        [randomUUID(), method, attempt.request_key, order.id, invoice.id]);
+    }
+    return null;
+}
+
 function installMercadoPago(app) {
     app.post('/api/my-plan/checkout', authenticateToken, authorizeRole(['admin']), async (req, res) => {
         res.set('Cache-Control', 'no-store');
@@ -73,41 +101,29 @@ function installMercadoPago(app) {
                 }
                 const live = Number(process.env.MERCADO_PAGO_LIVE === '1');
                 await run('INSERT OR IGNORE INTO mercado_pago_orders(invoice_id, live, request_key, method) VALUES (?,?,?,?)', [invoice.id, live, randomUUID(), method]);
-                const attempt = await get('SELECT request_key,order_id,method FROM mercado_pago_orders WHERE invoice_id=? AND live=?', [invoice.id, live]);
-                if (attempt.method !== method) {
-                    if (attempt.order_id) {
-                        const existing = await orderRequest(`/${encodeURIComponent(attempt.order_id)}`, {}, attempt.method);
-                        if (['expired', 'canceled'].includes(existing.status)) {
-                            await run('DELETE FROM mercado_pago_orders WHERE request_key=? AND order_id=?', [attempt.request_key, existing.id]);
-                            return res.status(409).json({ message: 'A tentativa anterior expirou. Clique novamente para trocar a forma de pagamento.' });
-                        }
-                    }
-                    return res.status(409).json({ message: 'Já existe uma tentativa para esta cobrança. Use a forma de pagamento selecionada anteriormente.' });
-                }
                 const amount = (invoice.amount_cents / 100).toFixed(2);
                 const returnUrl = new URL('/meu-plano', appConfig.publicAppUrl).href;
                 const pix = method === 'pix';
-                const order = attempt.order_id ? await orderRequest(`/${encodeURIComponent(attempt.order_id)}`, {}, method) : await orderRequest('', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': attempt.request_key },
-                    body: JSON.stringify({
-                        type: 'online', processing_mode: pix ? 'automatic' : 'manual', total_amount: amount,
-                        external_reference: attempt.request_key,
-                        ...(pix ? {
-                            payer: { email: req.user.email },
-                            transactions: { payments: [{ amount, expiration_time: 'PT30M', payment_method: { id: 'pix', type: 'bank_transfer' } }] }
-                        } : {
-                            items: [{ title: 'Assinatura Oryon', quantity: 1, unit_price: amount }],
-                            config: { online: { success_url: returnUrl, pending_url: returnUrl, failure_url: returnUrl, auto_return: 'all' } }
+                const createOrder = attempt => {
+                    const orderPix = attempt.method === 'pix';
+                    return orderRequest('', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Idempotency-Key': attempt.request_key },
+                        body: JSON.stringify({
+                            type: 'online', processing_mode: orderPix ? 'automatic' : 'manual', total_amount: amount,
+                            external_reference: attempt.request_key,
+                            ...(orderPix ? {
+                                payer: { email: req.user.email },
+                                transactions: { payments: [{ amount, expiration_time: 'PT30M', payment_method: { id: 'pix', type: 'bank_transfer' } }] }
+                            } : {
+                                items: [{ title: 'Assinatura Oryon', quantity: 1, unit_price: amount }],
+                                config: { online: { success_url: returnUrl, pending_url: returnUrl, failure_url: returnUrl, auto_return: 'all' } }
+                            })
                         })
-                    })
-                }, method);
-                if (!attempt.order_id) await run('UPDATE mercado_pago_orders SET order_id=? WHERE request_key=?', [order.id, attempt.request_key]);
-                if (['expired', 'canceled'].includes(order.status)) {
-                    await run('DELETE FROM mercado_pago_orders WHERE request_key=? AND order_id=?', [attempt.request_key, order.id]);
-                    return res.status(409).json({ message: 'O checkout anterior expirou ou foi cancelado. Clique em pagar novamente para abrir outro.' });
-                }
-                if (!['created', 'action_required'].includes(order.status)) {
-                    return res.status(409).json({ message: 'O checkout já foi processado ou expirou. Confira a cobrança antes de pagar novamente.' });
+                    }, attempt.method);
+                };
+                const order = await prepareOrder({ invoice, live, method, get, run, createOrder });
+                if (!order) {
+                    return res.status(409).json({ message: 'Confira o status da cobrança em instantes antes de gerar outro pagamento.' });
                 }
                 if (pix) {
                     const payment = order.transactions?.payments?.[0]?.payment_method;

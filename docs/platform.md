@@ -84,7 +84,7 @@ Verificação da reformulação em 28/11/2026: compilação, testes de servidor/
 
 ## Mercado Pago em Meu plano
 
-Para oferecer Pix com QR Code na tela, use uma aplicação Checkout Transparente via Orders com Pix disponível. Configure `MERCADO_PAGO_PIX_ACCESS_TOKEN` e `MERCADO_PAGO_PIX_WEBHOOK_SECRET` como Secrets do deploy e selecione `orders_v2` para `https://<domínio-da-instalação>/api/my-plan/mercado-pago/pix/webhook`. O deploy da Atos mantém a baixa real desativada. Uma cobrança reutiliza uma tentativa por ambiente e o sistema só permite trocar o método após expiração ou cancelamento no provedor.
+Para oferecer Pix com QR Code na tela, use uma aplicação Checkout Transparente via Orders com Pix disponível. Configure `MERCADO_PAGO_PIX_ACCESS_TOKEN` e `MERCADO_PAGO_PIX_WEBHOOK_SECRET` como Secrets do deploy e selecione `orders_v2` para `https://<domínio-da-instalação>/api/my-plan/mercado-pago/pix/webhook`. O deploy da Atos mantém a baixa real desativada. Uma cobrança reutiliza o pagamento vigente por ambiente. Ao trocar o método, o sistema cancela a ordem pendente no provedor antes de gerar outra. Ordens expiradas, canceladas ou com falha são substituídas no mesmo clique.
 
 Configure `MERCADO_PAGO_ACCESS_TOKEN` e `MERCADO_PAGO_WEBHOOK_SECRET` no ambiente privado do servidor da instalação. Use uma aplicação Checkout Pro via Orders e configure o evento `orders_v2` para `https://<domínio-da-instalação>/api/my-plan/mercado-pago/webhook`. Use uma aplicação ou configuração de notificações que entregue o evento no domínio da instalação que criou a order.
 
