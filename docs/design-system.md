@@ -70,7 +70,7 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 
 ## Movimento e espaçamento da sidebar — 03/12/2026
 
-- Links desktop compactos com padding 6 × 14 px, gap de 12 px e sem margem entre linhas; grupos separados por 6 px de margem/padding. Em telas móveis, alvos mínimos de 44 px. Scrollbar de 4 px fica disponível para alturas menores.
+- Links desktop com padding 8 × 14 px, altura de 36 px e separação de 2 px. Grupos separados apenas por 8 px, sem títulos nem linhas. Em telas móveis, alvos mínimos de 44 px. A barra fica oculta, preservando roda/gesto para alturas menores.
 - Shell flex com sidebar de 268/80 px; largura em 300 ms com curva cubic-bezier(.22,1,.36,1). Rótulos, marcas e textos do rodapé permanecem montados com fade/recorte em 200 ms; ícones dos links mantêm a posição horizontal.
 - Drawer e backdrop permanecem montados para animar entrada/saída. Estado, foco, inert, Escape, permissões, rotas e configuração white-label são preservados; prefers-reduced-motion desliga as transições.
 
@@ -81,3 +81,5 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Navegação atual: itens desktop de 36 px, sem títulos nem linhas de grupo; grupos separados apenas por 8 px. Scrollbar fica oculta inclusive no hover, preservando roda/gesto em telas menores.
 
 - Topo recolhido: logo centralizada na largura da sidebar e botão de expandir fora da borda direita (`right: -24px`), sem recorte. Posicionamento recuperado da versão anterior, sem alterar o menu aberto.
+
+- Topo aberto: logo do cliente, marca Tudo no Verde e botão de recolher têm o mesmo centro vertical, formando uma única linha horizontal em desktop e mobile.

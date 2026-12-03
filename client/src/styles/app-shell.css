@@ -28,7 +28,7 @@
 .shell-provider-logo { display: block; flex: 0 0 122px; width: 122px; height: 20px; background: currentColor; mask-repeat: no-repeat; mask-position: center; mask-size: contain; }
 .shell-icon-button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--shell-sidebar-border, var(--oryon-border)); border-radius: 12px; color: var(--shell-sidebar-text, #475569); background: var(--shell-sidebar-bg, var(--oryon-surface)); cursor: pointer; }
 .shell-icon-button svg { width: 18px; height: 18px; }
-.shell-collapse-button { position: absolute; top: 0; right: 0; z-index: 1; width: 32px; height: 36px; border-radius: 10px; transition: width var(--shell-motion) var(--shell-ease), right var(--shell-motion) var(--shell-ease), opacity 200ms var(--shell-ease), transform var(--shell-motion) var(--shell-ease); }
+.shell-collapse-button { position: absolute; top: 4px; right: 0; z-index: 1; width: 32px; height: 36px; border-radius: 10px; transition: width var(--shell-motion) var(--shell-ease), right var(--shell-motion) var(--shell-ease), opacity 200ms var(--shell-ease), transform var(--shell-motion) var(--shell-ease); }
 .shell-collapse-button svg { transition: transform var(--shell-motion) var(--shell-ease); }
 .shell-nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 0 8px; scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: transparent transparent; scroll-behavior: smooth; }
 .shell-nav ul { list-style: none; margin: 0; padding: 0; }
@@ -97,6 +97,7 @@
     .shell-sidebar-slot { position: fixed; z-index: 50; inset: 8px auto 8px 8px; width: min(86vw, 320px); transform: translateX(calc(-100% - 16px)); visibility: hidden; pointer-events: none; will-change: transform; transition: transform var(--shell-motion) var(--shell-ease), visibility 0s var(--shell-motion); }
     .is-drawer-open .shell-sidebar-slot { transform: translateX(0); visibility: visible; pointer-events: auto; transition-delay: 0s; }
     .is-drawer-open .shell-drawer-backdrop { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+    .shell-collapse-button { top: 0; }
     .shell-sidebar { padding-top: max(16px, env(safe-area-inset-top, 0px)); padding-bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
     .shell-mobile-bar { display: flex; align-items: center; gap: 12px; min-height: calc(56px + env(safe-area-inset-top, 0px)); flex: none; padding: env(safe-area-inset-top, 0px) 16px 0; color: var(--shell-sidebar-text, #475569); font-size: 12px; font-weight: 500; }
     .shell-mobile-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
