@@ -70,7 +70,7 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 
 ## Movimento e espaçamento da sidebar — 03/12/2026
 
-- Links desktop com padding 8 × 14 px, altura de 36 px e separação de 2 px. Grupos separados apenas por 8 px, sem títulos nem linhas. Em telas móveis, alvos mínimos de 44 px. A barra fica oculta, preservando roda/gesto para alturas menores.
+- Links desktop com padding 8 × 14 px, altura de 36 px e separação de 2 px. Grupos separados por 8 px, sem títulos e com divisórias finas. Em telas móveis, alvos mínimos de 44 px. A barra fica oculta, preservando roda/gesto para alturas menores.
 - Shell flex com sidebar de 268/80 px; largura em 300 ms com curva cubic-bezier(.22,1,.36,1). Rótulos, marcas e textos do rodapé permanecem montados com fade/recorte em 200 ms; ícones dos links mantêm a posição horizontal.
 - Drawer e backdrop permanecem montados para animar entrada/saída. Estado, foco, inert, Escape, permissões, rotas e configuração white-label são preservados; prefers-reduced-motion desliga as transições.
 
@@ -78,10 +78,12 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Pedidos exibe apenas o título, sem subtítulo. Seu toolbar usa abas na primeira linha e filtros alinhados na segunda, com padding de 16 × 20 px e campos de 40 px; datas sem caixa externa duplicada.
 
 
-- Navegação atual: itens desktop de 36 px, sem títulos nem linhas de grupo; grupos separados apenas por 8 px. Scrollbar fica oculta inclusive no hover, preservando roda/gesto em telas menores.
+- Navegação atual: itens desktop de 36 px, sem títulos e com divisórias finas entre os grupos, mantendo 8 px de separação. Scrollbar fica oculta inclusive no hover, preservando roda/gesto em telas menores.
 
 - Topo recolhido: logo centralizada na largura da sidebar e botão de expandir fora da borda direita (`right: -24px`), sem recorte. Posicionamento recuperado da versão anterior, sem alterar o menu aberto.
 
 - Topo aberto: logo do cliente, marca Tudo no Verde e botão de recolher têm o mesmo centro vertical, formando uma única linha horizontal em desktop e mobile.
 
 - Itens da sidebar com texto de 15 px; em desktops com pelo menos 820 px de altura, linhas de 40 px. Alturas menores mantêm 36 px para caber o menu completo, sempre sem scrollbar visível.
+
+- Divisórias finas entre grupos restauradas, sem títulos; margem 4 px + borda 1 px + padding 3 px preservam os 8 px totais de separação. Peso e família da fonte não foram alterados.

@@ -127,9 +127,9 @@
  .shell-logout { margin-top: 4px; }
 }
 
-/* Separate groups with space alone; scrolling stays available without a visible track. */
+/* Subtle separators preserve the existing group spacing and hidden scrollbar. */
 .shell-nav-section-label { display: none; }
-.oryon-shell .shell-nav-section + .shell-nav-section { margin-top: 8px; padding-top: 0; border-top: 0; }
+.oryon-shell .shell-nav-section + .shell-nav-section { margin-top: 4px; padding-top: 3px; border-top: 1px solid var(--shell-sidebar-border, var(--oryon-border)); }
 .shell-nav-section::before { display: none; }
 .shell-sidebar-footer { border-top: 0; }
 .shell-nav { scrollbar-width: none; scrollbar-gutter: auto; }
