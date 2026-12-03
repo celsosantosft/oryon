@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Button, Card, EmptyState, Modal, PageHeader, SectionHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
 import '../styles/oryon-tokens.css';
 import { dateLabel, elapsedDays, money, today, billingCycle, invoicePeriodLabel } from '../utils/platformDomain';
+import planArtwork from '../assets/my-plan-tudo-no-verde.png';
 import './MyPlan.css';
 
 export default function MyPlan() {
@@ -82,33 +83,36 @@ export default function MyPlan() {
             <Button onClick={() => { setError(false); setRetry(value => value + 1); }}>Tentar novamente</Button>
         } /> : !data ? <Skeleton label="Carregando assinatura" /> : !subscription ?
             <EmptyState title="Assinatura ainda não configurada" description="A mensalidade será exibida aqui quando estiver disponível." /> :
-            <>
-            <Card as="section" className="my-plan-card">
-                <SectionHeader title="Assinatura" actions={
-                    <StatusBadge tone={cancelled || overdue ? 'danger' : status === 'Em dia' ? 'success' : 'neutral'}>{status}</StatusBadge>
-                } />
-                <div className="my-plan-row my-plan-summary">
-                    <div><span>Plano contratado</span><strong>{subscription.plan_name || 'Plano ainda não definido'}</strong></div>
-                    <div><span>Cobrança {billingCycle(subscription.billing_cycle).label.toLowerCase()}</span><strong className="my-plan-price">{money(subscription.monthly_cents)} <small>{billingCycle(subscription.billing_cycle).suffix}</small></strong></div>
+            <div className="my-plan-layout">
+                <div className="my-plan-details">
+                    <Card as="section" className="my-plan-card">
+                        <SectionHeader title="Assinatura" actions={
+                            <StatusBadge tone={cancelled || overdue ? 'danger' : status === 'Em dia' ? 'success' : 'neutral'}>{status}</StatusBadge>
+                        } />
+                        <div className="my-plan-row my-plan-summary">
+                            <div><span>Plano contratado</span><strong>{subscription.plan_name || 'Plano ainda não definido'}</strong></div>
+                            <div><span>Cobrança {billingCycle(subscription.billing_cycle).label.toLowerCase()}</span><strong className="my-plan-price">{money(subscription.monthly_cents)} <small>{billingCycle(subscription.billing_cycle).suffix}</small></strong></div>
+                        </div>
+                    </Card>
+                    <Card as="section" className="my-plan-card">
+                        <SectionHeader title="Cobrança" />
+                        <div className="my-plan-row my-plan-billing">
+                            <div>
+                                <strong>{invoice ? `Vencimento · ${dateLabel(invoice.due_date)}` : 'Nenhuma cobrança em aberto'}</strong>
+                                {invoice && <p>{overdue ? `Vencida há ${elapsedDays(invoice.due_date, currentDay)} dia(s)`
+                                    : daysLeft === 0 ? 'Vence hoje' : daysLeft === 1 ? 'Falta 1 dia para vencer' : `Faltam ${daysLeft} dias para vencer`}</p>}
+                                {invoice && !pixKey && !mercadoPago && !mercadoPagoPix && <p>Pagamento online indisponível.</p>}
+                                {invoice && <p>Período {invoicePeriodLabel(invoice)} · {money(invoice.amount_cents)}</p>}
+                            </div>
+                            {mercadoPagoPix && <Button busy={checkoutBusy} onClick={() => openCheckout('pix')}>Gerar Pix</Button>}
+                            {mercadoPago && <Button variant={mercadoPagoPix ? 'outline' : 'primary'} busy={checkoutBusy} onClick={() => openCheckout('checkout')}>Pagar com Mercado Pago</Button>}
+                            {invoice && pixKey && <Button variant={mercadoPago || mercadoPagoPix ? 'outline' : 'primary'} onClick={() => { setFeedback(''); setPaying(true); }}>{mercadoPago || mercadoPagoPix ? 'Pix manual' : 'Pagar assinatura'}</Button>}
+                        </div>
+                        {checkoutError && <p role="alert">{checkoutError}</p>}
+                    </Card>
                 </div>
-            </Card>
-            <Card as="section" className="my-plan-card">
-                <SectionHeader title="Cobrança" />
-                <div className="my-plan-row my-plan-billing">
-                    <div>
-                        <strong>{invoice ? `Vencimento · ${dateLabel(invoice.due_date)}` : 'Nenhuma cobrança em aberto'}</strong>
-                        {invoice && <p>{overdue ? `Vencida há ${elapsedDays(invoice.due_date, currentDay)} dia(s)`
-                            : daysLeft === 0 ? 'Vence hoje' : daysLeft === 1 ? 'Falta 1 dia para vencer' : `Faltam ${daysLeft} dias para vencer`}</p>}
-                        {invoice && !pixKey && !mercadoPago && !mercadoPagoPix && <p>Pagamento online indisponível.</p>}
-                        {invoice && <p>Período {invoicePeriodLabel(invoice)} · {money(invoice.amount_cents)}</p>}
-                    </div>
-                    {mercadoPagoPix && <Button busy={checkoutBusy} onClick={() => openCheckout('pix')}>Gerar Pix</Button>}
-                    {mercadoPago && <Button variant={mercadoPagoPix ? 'outline' : 'primary'} busy={checkoutBusy} onClick={() => openCheckout('checkout')}>Pagar com Mercado Pago</Button>}
-                    {invoice && pixKey && <Button variant={mercadoPago || mercadoPagoPix ? 'outline' : 'primary'} onClick={() => { setFeedback(''); setPaying(true); }}>{mercadoPago || mercadoPagoPix ? 'Pix manual' : 'Pagar assinatura'}</Button>}
-                </div>
-                {checkoutError && <p role="alert">{checkoutError}</p>}
-            </Card>
-            </>}
+                <img className="my-plan-artwork" src={planArtwork} width={1254} height={1254} loading="lazy" decoding="async" alt="Sua empresa na palma da sua mão" />
+            </div>}
         {pix && <Modal isOpen title="Pagar com Pix" manageFocus onClose={() => setPix(null)}>
             <p><strong>{money(pix.amountCents)}</strong>{pix.sandbox && ' · Modo de teste'}</p>
             <p>Escaneie o QR Code ou copie o código no aplicativo do seu banco.</p>

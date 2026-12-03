@@ -1,4 +1,12 @@
-.my-plan { max-width: 56rem; }
+.my-plan { container-type: inline-size; }
+.my-plan-layout, .my-plan-details { display: grid; gap: 20px; }
+.my-plan-layout { align-items: start; }
+.my-plan > :not(.my-plan-layout), .my-plan-details { max-width: 56rem; min-width: 0; }
+.my-plan-artwork { display: none; }
+@container (min-width: 67rem) {
+    .my-plan-layout { grid-template-columns: minmax(0, 56rem) minmax(0, 28rem); gap: 24px; }
+    .my-plan-artwork { display: block; width: 100%; height: auto; }
+}
 .my-plan-card { padding: 24px; }
 .my-plan-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
 .my-plan-summary, .my-plan-billing { border-top: 1px solid var(--oryon-border); margin-top: 16px; padding-top: 16px; }
