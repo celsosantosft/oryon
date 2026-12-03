@@ -131,7 +131,7 @@ export function StatusBadge({ tone = 'neutral', children }) {
 }
 
 export function EmptyState({ title, description, action }) {
-    return <div className="ds-empty"><strong>{title}</strong>{description && <p>{description}</p>}{action}</div>;
+    return <div className="ds-empty"><span className="ds-empty-icon" aria-hidden="true"><Icons.Box /></span><strong>{title}</strong>{description && <p>{description}</p>}{action}</div>;
 }
 
 export function Skeleton({ label = 'Carregando conteúdo' }) {

@@ -109,7 +109,8 @@ const styles = {
         animation: 'fadeIn var(--oryon-motion-overlay, 200ms) var(--oryon-ease-out, ease-out)'
     },
     modal: {
-        backgroundColor: 'white',
+        backgroundColor: 'var(--oryon-surface)',
+        border: '1px solid var(--oryon-border)',
         borderRadius: '16px',          // mais moderno e “premium”
         width: '100%',
         maxWidth: '820px',             // AQUI: mais largo para formulários profissionais
@@ -121,7 +122,7 @@ const styles = {
     },
     header: {
         padding: '20px 24px',
-        borderBottom: '1px solid #e2e8f0',
+        borderBottom: '1px solid var(--oryon-border)',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -131,13 +132,13 @@ const styles = {
         margin: 0,
         fontSize: '1.25rem',
         fontWeight: '700',
-        color: '#0f172a'
+        color: 'var(--oryon-ink)'
     },
     closeButton: {
         background: 'transparent',
         border: 'none',
         cursor: 'pointer',
-        color: '#64748b',
+        color: 'var(--oryon-muted)',
         width: 'var(--oryon-control, 44px)',
         minHeight: 'var(--oryon-control, 44px)',
         borderRadius: '4px',

@@ -1,5 +1,6 @@
+import { pageVisuals } from '../components/oryon/pageVisuals';
 import { formatMoney } from '../utils/format';
-import { PageHeader } from '../components/oryon/ui';
+import { PageHeader, EmptyState } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
@@ -77,7 +78,7 @@ const FabricsManager = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {fabrics.length === 0 ? ( <tr><td colSpan="3" style={{padding:'30px', textAlign:'center', color:'#64748b'}}>Nenhuma malha cadastrada.</td></tr> ) : (
+                        {fabrics.length === 0 ? ( <tr><td colSpan="3" style={{padding:'30px', textAlign:'center', color:"var(--oryon-muted)"}}><EmptyState title="Nenhuma malha cadastrada" /></td></tr> ) : (
                             fabrics.map(f => (
                                 <tr 
                                     key={f.id} 
@@ -311,7 +312,7 @@ const ProductForm = ({ productToEdit, onClose, onSave }) => {
                         </div>
                     ) : (
                         <div style={styles.disabledInfoCard}>
-                            <strong style={{ color: '#0F172A' }}>Sem gola por padrão</strong>
+                            <strong style={{ color: "var(--oryon-ink)" }}>Sem gola por padrão</strong>
                             <small style={styles.helperText}>Esse tipo de peça normalmente não usa gola, então a ficha fica mais limpa.</small>
                         </div>
                     )}
@@ -428,7 +429,7 @@ const ProductsManager = () => {
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
-                <div style={styles.searchBox}><span style={{marginRight:'10px', color:'#94a3b8'}}>{Icons.Search()}</span><input placeholder="Buscar produto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyUp={e => e.key === 'Enter' && fetchProducts(searchTerm)} style={styles.searchInput} /></div>
+                <div style={styles.searchBox}><span style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span><input placeholder="Buscar produto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyUp={e => e.key === 'Enter' && fetchProducts(searchTerm)} style={styles.searchInput} /></div>
                 <button onClick={() => { setProductToEdit(null); setIsModalOpen(true); }} style={styles.addButton}><span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Novo Produto</button>
             </div>
             <div style={styles.tableContainer}>
@@ -444,7 +445,7 @@ const ProductsManager = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {products.length === 0 ? <tr><td colSpan="6" style={{padding:'30px', textAlign:'center', color:'#64748b'}}>Nenhum produto.</td></tr> :
+                        {products.length === 0 ? <tr><td colSpan="6" style={{padding:'30px', textAlign:'center', color:"var(--oryon-muted)"}}><EmptyState title="Nenhum produto" /></td></tr> :
                         products.map(p => {
                             const printingTypes = normalizePrintingTypes(p.printing_types_json);
                             return (
@@ -457,17 +458,17 @@ const ProductsManager = () => {
                                 >
                                     <td style={{...styles.td, fontWeight:600}}>{p.name}</td>
                                     <td style={styles.td}>
-                                        <div style={{ fontWeight: 600, color: '#0F172A' }}>{buildProductTypeSummary(p)}</div>
-                                        <small style={{ color:'#64748b' }}>{buildProductProductionSummary(p, p.tecido_principal_id ? fabricsMap[p.tecido_principal_id] : '')}</small>
+                                        <div style={{ fontWeight: 600, color: "var(--oryon-ink)" }}>{buildProductTypeSummary(p)}</div>
+                                        <small style={{ color:"var(--oryon-muted)" }}>{buildProductProductionSummary(p, p.tecido_principal_id ? fabricsMap[p.tecido_principal_id] : '')}</small>
                                     </td>
                                     <td style={styles.td}>
                                         {printingTypes.length > 0 ? (
                                             <div style={styles.tableTagsWrap}>
                                                 {printingTypes.map((item) => <span key={item} style={styles.tableTag}>{item}</span>)}
                                             </div>
-                                        ) : <span style={{color:'#cbd5e1'}}>-</span>}
+                                        ) : <span style={{color:"var(--oryon-border)"}}>-</span>}
                                     </td>
-                                    <td style={styles.td}>{p.tecido_principal_id ? fabricsMap[p.tecido_principal_id] : <span style={{color:'#cbd5e1'}}>-</span>}</td>
+                                    <td style={styles.td}>{p.tecido_principal_id ? fabricsMap[p.tecido_principal_id] : <span style={{color:"var(--oryon-border)"}}>-</span>}</td>
                                     <td style={styles.td}>{formatMoney(Number(p.sale_price))}</td>
                                     <td style={{...styles.td, textAlign:'right'}}>
                                         <div style={styles.actionButtons}>
@@ -511,46 +512,46 @@ const styles = {
 
 
 
-    tabsBar: { display: 'flex', gap: '16px', marginBottom: '20px', borderBottom: '1px solid #e2e8f0', overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
+    tabsBar: { display: 'flex', gap: '16px', marginBottom: '20px', borderBottom: "1px solid var(--oryon-border)", overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
     tabButton: { background: 'none', border: 'none', padding: '10px 14px', fontSize: '14px', fontWeight: 500, cursor: 'pointer', transition: 'all 0.2s', display:'flex', alignItems:'center', whiteSpace: 'nowrap' },
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', display:'flex', alignItems:'center', minHeight: '44px' },
-    submitButton: { padding: '12px 24px', backgroundColor: '#2563EB', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700' },
-    cancelButton: { padding: '12px 24px', border: '1px solid #CBD5E1', borderRadius: '6px', backgroundColor: 'white', color: '#475569', cursor: 'pointer', fontWeight: '600' },
-    input: { width: '100%', padding: '12px', border: '1px solid #CBD5E1', borderRadius: '6px', fontSize: '0.95rem', outline: 'none' },
-    select: { width: '100%', padding: '12px', border: '1px solid #CBD5E1', borderRadius: '6px', fontSize: '0.95rem', backgroundColor:'white', outline: 'none' },
+    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', display:'flex', alignItems:'center', minHeight: '44px' , ...pageVisuals.primary },
+    submitButton: { padding: '12px 24px', backgroundColor: '#2563EB', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700' , ...pageVisuals.primary },
+    cancelButton: { padding: '12px 24px', border: "1px solid var(--oryon-border)", borderRadius: '6px', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", cursor: 'pointer', fontWeight: '600' , ...pageVisuals.secondary },
+    input: { width: '100%', padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.95rem', outline: 'none' , ...pageVisuals.field },
+    select: { width: '100%', padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.95rem', backgroundColor:"var(--oryon-surface)", outline: 'none' , ...pageVisuals.field },
     secondaryButton: { padding: '12px 18px', backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', whiteSpace: 'nowrap' },
-    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '6px', padding: '0 10px', width: 'min(100%, 300px)', flex: '1 1 220px' },
-    searchInput: { border: 'none', outline: 'none', width: '100%', padding: '10px 0', fontSize: '0.9rem' },
-    tableContainer: { backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid #e2e8f0' },
+    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '6px', padding: '0 10px', width: 'min(100%, 300px)', flex: '1 1 220px' , ...pageVisuals.filter },
+    searchInput: { border: 'none', outline: 'none', width: '100%', padding: '10px 0', fontSize: '0.9rem' , ...pageVisuals.embeddedField },
+    tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '8px', boxShadow: "var(--oryon-shadow)", overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '600px' },
-    th: { backgroundColor: '#f8fafc', padding: '16px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase' },
-    td: { padding: '16px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.9rem' },
+    th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase' , ...pageVisuals.tableHead },
+    td: { padding: '16px', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-ink)", fontSize: '0.9rem' , ...pageVisuals.tableCell },
     
     tr: { transition: 'all 0.1s ease-in-out', cursor: 'pointer' },
-    trHover: { backgroundColor: '#F8FAFC', transform: 'scale(1)' }, 
+    trHover: { backgroundColor: "var(--oryon-surface-subtle)", transform: 'scale(1)' },
     
     actionButtons: { display: 'flex', gap: '8px', justifyContent: 'flex-end' },
-    iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '6px', fontSize:'1.1rem', color:'#64748b', transition:'color 0.2s', ':hover':{color:'#2563eb'} },
+    iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '6px', fontSize:'1.1rem', color:"var(--oryon-muted)", transition:'color 0.2s', ':hover':{color:'#2563eb'} },
     
     form: { display: 'flex', flexDirection: 'column', gap: '20px' },
     formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' },
     formGroup: { display: 'flex', flexDirection: 'column' },
-    label: { marginBottom: '6px', fontWeight: '700', fontSize: '0.85rem', color: '#334155' },
-    helperText: { margin: '4px 0 0 0', fontSize: '0.8rem', color: '#64748B', lineHeight: 1.5 },
-    inlineToggleCard: { display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', borderRadius: '10px', border: '1px solid #E2E8F0', background: '#F8FAFC' },
-    disabledInfoCard: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '12px', borderRadius: '10px', border: '1px dashed #CBD5E1', background: '#F8FAFC' },
-    checkboxRow: { display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700', color: '#0F172A' },
+    label: { marginBottom: '6px', fontWeight: '700', fontSize: '0.85rem', color: "var(--oryon-ink)" },
+    helperText: { margin: '4px 0 0 0', fontSize: '0.8rem', color: "var(--oryon-muted)", lineHeight: 1.5 },
+    inlineToggleCard: { display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px', borderRadius: '10px', border: "1px solid var(--oryon-border)", background: "var(--oryon-background)" },
+    disabledInfoCard: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '12px', borderRadius: '10px', border: "1px dashed var(--oryon-border)", background: "var(--oryon-background)" },
+    checkboxRow: { display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700', color: "var(--oryon-ink)" },
     presetTagsWrap: { display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '10px' },
-    presetTag: { padding: '10px 14px', borderRadius: '999px', border: '1px solid #CBD5E1', background: '#FFFFFF', color: '#334155', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s ease' },
+    presetTag: { padding: '10px 14px', borderRadius: '999px', border: "1px solid var(--oryon-border)", background: "var(--oryon-surface)", color: "var(--oryon-ink)", fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s ease' },
     presetTagActive: { background: '#DBEAFE', border: '1px solid #60A5FA', color: '#1D4ED8' },
     customTagRow: { display: 'flex', gap: '10px', marginTop: '12px', alignItems: 'center', flexWrap: 'wrap' },
     selectedTagsWrap: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px', minHeight: '28px', alignItems: 'center' },
-    selectedTag: { display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#0F172A', color: '#FFFFFF', borderRadius: '999px', padding: '8px 12px', fontSize: '0.82rem', fontWeight: '700' },
+    selectedTag: { display: 'inline-flex', alignItems: 'center', gap: '8px', background: "var(--oryon-ink)", color: '#FFFFFF', borderRadius: '999px', padding: '8px 12px', fontSize: '0.82rem', fontWeight: '700' },
     selectedTagRemove: { border: 'none', background: 'transparent', color: '#FFFFFF', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: 0 },
     tableTagsWrap: { display: 'flex', flexWrap: 'wrap', gap: '6px' },
     tableTag: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: '#EFF6FF', color: '#1D4ED8', fontSize: '0.75rem', fontWeight: '700', border: '1px solid #BFDBFE' },
-    sectionTitle: { margin: '20px 0 10px 0', fontSize: '16px', color: '#0F172A', fontWeight: 600, borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' },
-    formActions: { display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: '1px solid #E2E8F0', paddingTop: '20px', marginTop: '10px', flexWrap: 'wrap' }
+    sectionTitle: { margin: '20px 0 10px 0', fontSize: '16px', color: "var(--oryon-ink)", fontWeight: 600, borderBottom: "1px solid var(--oryon-border)", paddingBottom: '8px' , ...pageVisuals.sectionTitle },
+    formActions: { display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: "1px solid var(--oryon-border)", paddingTop: '20px', marginTop: '10px', flexWrap: 'wrap' }
 };
 
 export default Products;

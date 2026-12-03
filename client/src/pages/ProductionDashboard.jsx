@@ -10,13 +10,13 @@ import Swal from '../utils/swal.jsx';
 // --- 1. CONFIGURAÇÃO VISUAL ---
 const THEME = {
     colors: {
-        background: 'var(--oryon-background, #F8FAFC)',
+        background: "var(--oryon-background, var(--oryon-surface-subtle))",
         card: 'var(--oryon-surface, #FFFFFF)',
-        border: 'var(--oryon-border, #E2E8F0)',
+        border: "var(--oryon-border, var(--oryon-border))",
         text: {
-            primary: 'var(--oryon-ink, #0F172A)',
-            secondary: 'var(--oryon-muted, #64748B)',
-            disabled: '#94A3B8'
+            primary: "var(--oryon-ink, var(--oryon-ink))",
+            secondary: "var(--oryon-muted, var(--oryon-muted))",
+            disabled: "var(--oryon-muted)"
         },
         brand: {
             primary: 'var(--oryon-primary, #2563EB)',
@@ -156,7 +156,7 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
     };
 
     return (
-        <div 
+        <div className="ds-operation-card"
             draggable
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
@@ -202,13 +202,13 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
             {/* O ENVELOPE SOME DURANTE O ARRASTO */}
             <div style={{ visibility: isDragging ? 'hidden' : 'visible', opacity: isDragging ? 0 : 1, transition: 'opacity 0.15s ease', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#94A3B8' }}>{order.tracking_code}</span>
-                    <h4 style={{ margin: 0, fontSize: '14px', color: '#0F172A', fontWeight: 600, lineHeight: '1.2' }}>{order.client}</h4>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748B', lineHeight: '1.2' }}>{order.items}</p>
+                    <span style={{ fontSize: '0.7rem', fontWeight: '700', color: "var(--oryon-muted)" }}>{order.tracking_code}</span>
+                    <h4 style={{ margin: 0, fontSize: '14px', color: "var(--oryon-ink)", fontWeight: 600, lineHeight: '1.2' }}>{order.client}</h4>
+                    <p style={{ margin: 0, fontSize: '0.75rem', color: "var(--oryon-muted)", lineHeight: '1.2' }}>{order.items}</p>
                 </div>
                 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#64748B', fontSize: '0.7rem', fontWeight: '600', marginTop: '2px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: "var(--oryon-muted)", fontSize: '0.7rem', fontWeight: '600', marginTop: '2px' }}>
                         <Icons.Calendar />
                         <span>{formattedDate}</span>
                     </div>
@@ -251,7 +251,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
                 <h4 style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
-                <span style={{ backgroundColor: isEmpty ? '#e2e8f0' : 'white', color: THEME.colors.text.secondary, borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>{count}</span>
+                <span style={{ backgroundColor: isEmpty ? '#e2e8f0' : 'white', color: THEME.colors.text.secondary, borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: "var(--oryon-shadow)" }}>{count}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '8px', alignContent: 'start', flex: 1 }}>
                 {stageOrders.map(order => (
@@ -267,7 +267,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
                     />
                 ))}
                 {isEmpty && (
-                    <div style={{ gridColumn: '1 / -1', border: '1px dashed #cbd5e1', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '0.75rem', height: '40px', textAlign: 'center', backgroundColor: '#f8fafc' }}>
+                    <div style={{ gridColumn: '1 / -1', border: "1px dashed var(--oryon-border)", borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: "var(--oryon-muted)", fontSize: '0.75rem', height: '40px', textAlign: 'center', backgroundColor: "var(--oryon-surface-subtle)" }}>
                         Solte o card aqui
                     </div>
                 )}
@@ -282,7 +282,7 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
 
     return (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 999 }} onClick={onClose}>
-            <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }} onClick={e => e.stopPropagation()}>
+            <div style={{ backgroundColor: "var(--oryon-surface)", padding: '24px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto', boxShadow: "var(--oryon-shadow)" }} onClick={e => e.stopPropagation()}>
                 <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '20px', borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '12px'}}>
                     <div><span style={{fontSize:'0.8rem', color: THEME.colors.text.disabled, fontWeight:'700'}}>ORDEM #{order.id}</span><h2 style={{margin: '4px 0 0 0', fontSize: '16px', color: THEME.colors.text.primary}}>{order.client}</h2></div>
                     <button onClick={onClose} style={{background:'none', border:'none', fontSize:'24px', color: THEME.colors.text.secondary, cursor:'pointer'}} aria-label="Fechar detalhes"><Icons.Close /></button>
@@ -290,9 +290,9 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
                 <div style={{display:'grid', gap:'16px'}}>
                     <div><strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary}}>ITENS</strong><span style={{fontSize:'1.1rem', color: THEME.colors.text.primary}}>{order.items}</span></div>
                     {order.layout_path && (
-                        <div style={{border:`1px solid ${THEME.colors.border}`, borderRadius:'8px', padding:'10px', backgroundColor:'#F8FAFC'}}>
+                        <div style={{border:`1px solid ${THEME.colors.border}`, borderRadius:'8px', padding:'10px', backgroundColor:"var(--oryon-surface-subtle)"}}>
                             <strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary, marginBottom:'8px'}}>LAYOUT DO PEDIDO</strong>
-                            <img src={`${apiBaseUrl}/uploads/${order.layout_path}`} alt={`Layout do pedido ${order.tracking_code}`} style={{display:'block', width:'100%', maxHeight:'320px', objectFit:'contain', borderRadius:'6px', backgroundColor:'white'}} />
+                            <img src={`${apiBaseUrl}/uploads/${order.layout_path}`} alt={`Layout do pedido ${order.tracking_code}`} style={{display:'block', width:'100%', maxHeight:'320px', objectFit:'contain', borderRadius:'6px', backgroundColor:"var(--oryon-surface)"}} />
                             <a href={`${apiBaseUrl}/uploads/${order.layout_path}`} target="_blank" rel="noreferrer" style={{display:'inline-block', marginTop:'8px', color:THEME.colors.brand.primary, fontSize:'0.8rem', fontWeight:'600'}}>Ver imagem original</a>
                         </div>
                     )}
@@ -301,7 +301,7 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
                         <div>
                             <strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary, marginBottom:'4px'}}>GRADE</strong>
                             <div style={{display:'flex', flexWrap:'wrap', gap:'5px'}}>
-                                {Object.entries(order.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'4px 8px', backgroundColor:'#f1f5f9', borderRadius:'4px', fontSize:'0.8rem', border:'1px solid #e2e8f0'}}><b>{key}:</b> {val}</span>))}
+                                {Object.entries(order.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'4px 8px', backgroundColor:"var(--oryon-surface-subtle)", borderRadius:'4px', fontSize:'0.8rem', border:"1px solid var(--oryon-border)"}}><b>{key}:</b> {val}</span>))}
                             </div>
                         </div>
                     )}
@@ -493,7 +493,7 @@ const ProductionDashboard = () => {
     const totalOrdersCount = orders.length;
     const efficiencyRate = totalOrdersCount > 0 ? Math.round(((totalOrdersCount - totalLate) / totalOrdersCount) * 100) : 100;
 
-    if (loading) return <div style={{padding:'40px', textAlign:'center', color:'#64748B'}}>Carregando Produção...</div>;
+    if (loading) return <div style={{padding:'40px', textAlign:'center', color:"var(--oryon-muted)"}}>Carregando Produção...</div>;
 
     return (
         <div style={{ fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', color: THEME.colors.text.primary, paddingBottom: '40px' }}>

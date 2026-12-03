@@ -1,3 +1,4 @@
+import { pageVisuals } from '../components/oryon/pageVisuals';
 import { PageHeader, KpiCard } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -574,7 +575,7 @@ const FinanceDashboard = () => {
                                     background: ACTIVE_FILTER_GRADIENT,
                                     borderColor: 'rgba(96,165,250,0.42)',
                                     color: '#1D4ED8',
-                                    boxShadow: '0 10px 24px rgba(59,130,246,0.14), inset 0 1px 0 rgba(255,255,255,0.9)'
+                                    boxShadow: "var(--oryon-shadow)"
                                 } : {})
                             }}
                         >
@@ -870,12 +871,12 @@ const styles = {
         maxWidth: '100%',
         margin: '0 auto',
         paddingBottom: '40px',
-        color: '#0F172A'
+        color: "var(--oryon-ink)"
     },
     loadingState: {
         padding: '60px',
         textAlign: 'center',
-        color: '#64748B'
+        color: "var(--oryon-muted)"
     },
     heroCard: {
         position: 'relative',
@@ -929,19 +930,19 @@ const styles = {
         padding: '12px 16px',
         fontWeight: '700',
         cursor: 'pointer'
-    },
+    , ...pageVisuals.secondary },
     heroPrimaryButton: {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '10px',
         borderRadius: '14px',
         border: 'none',
-        backgroundColor: '#FFFFFF',
-        color: '#0F172A',
+        backgroundColor: "var(--oryon-surface)",
+        color: "var(--oryon-ink)",
         padding: '12px 16px',
         fontWeight: '800',
         cursor: 'pointer'
-    },
+    , ...pageVisuals.primary },
     themePanel: {
         position: 'relative',
         zIndex: 1,
@@ -983,8 +984,8 @@ const styles = {
     },
     themePrimaryButton: {
         border: 'none',
-        backgroundColor: '#FFFFFF',
-        color: '#0F172A',
+        backgroundColor: "var(--oryon-surface)",
+        color: "var(--oryon-ink)",
         borderRadius: '12px',
         padding: '10px 14px',
         fontWeight: '800',
@@ -1016,7 +1017,7 @@ const styles = {
         borderRadius: '999px',
         fontSize: '0.84rem',
         fontWeight: '700'
-    },
+    , ...pageVisuals.meta },
     errorBanner: {
         backgroundColor: '#FEF2F2',
         border: '1px solid #FECACA',
@@ -1030,7 +1031,7 @@ const styles = {
         borderRadius: '24px',
         padding: '20px',
         marginBottom: '24px'
-    },
+    , ...pageVisuals.surface },
     filterHeader: {
         display: 'flex',
         justifyContent: 'space-between',
@@ -1043,7 +1044,7 @@ const styles = {
         margin: 0,
         fontSize: '1rem',
         fontWeight: '800',
-        color: '#0F172A'
+        color: "var(--oryon-ink)"
     },
     inlineButton: {
         display: 'inline-flex',
@@ -1052,7 +1053,7 @@ const styles = {
         borderRadius: '12px',
         border: '1px solid rgba(148,163,184,0.22)',
         backgroundColor: 'rgba(255,255,255,0.58)',
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         padding: '10px 12px',
         fontWeight: '700',
         cursor: 'pointer'
@@ -1066,13 +1067,13 @@ const styles = {
     presetButton: {
         borderRadius: '16px',
         border: '1px solid rgba(226,232,240,0.86)',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: "var(--oryon-surface)",
         padding: '14px 12px',
         fontWeight: '800',
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         cursor: 'pointer',
-        boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.04)'
-    },
+        boxShadow: "var(--oryon-shadow)"
+    , ...pageVisuals.field },
     customRangeGrid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
@@ -1083,7 +1084,7 @@ const styles = {
         borderRadius: '14px',
         border: '1px solid rgba(203,213,225,0.9)',
         backgroundColor: 'rgba(255,255,255,0.68)',
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         padding: '12px 14px',
         fontWeight: '700',
         minHeight: '74px',
@@ -1092,7 +1093,7 @@ const styles = {
     },
     dateButtonLabel: {
         display: 'block',
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         textTransform: 'uppercase',
         letterSpacing: '0.08em',
         fontSize: '0.72rem',
@@ -1101,7 +1102,7 @@ const styles = {
     },
     dateButtonValue: {
         display: 'block',
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         fontSize: '1rem',
         fontWeight: '800'
     },
@@ -1113,7 +1114,7 @@ const styles = {
     kpiCard: {
         borderRadius: '16px',
         padding: '24px',
-        boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px rgba(15, 23, 42, 0.04)'
+        boxShadow: "var(--oryon-shadow)"
     },
     kpiTop: {
         display: 'flex',
@@ -1133,7 +1134,7 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#0F172A'
+        color: "var(--oryon-ink)"
     },
     kpiAccent: {
         display: 'inline-flex',
@@ -1144,7 +1145,7 @@ const styles = {
         fontWeight: '800',
         padding: '8px 12px',
         borderRadius: '10px',
-        color: '#0F172A'
+        color: "var(--oryon-ink)"
     },
     kpiLabel: {
         margin: '0 0 6px 0',
@@ -1152,25 +1153,25 @@ const styles = {
         letterSpacing: '0.06em',
         fontSize: '0.8rem',
         fontWeight: '800',
-        color: '#64748B'
+        color: "var(--oryon-muted)"
     },
     kpiValue: {
         margin: 0,
         fontSize: '1.95rem',
         lineHeight: 1.14,
         letterSpacing: '-0.02em',
-        color: '#0F172A'
+        color: "var(--oryon-ink)"
     },
     kpiHelper: {
         margin: 0,
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         lineHeight: 1.58,
         fontSize: '0.92rem'
     },
     sectionCard: {
         borderRadius: '24px',
         padding: '22px'
-    },
+    , ...pageVisuals.surface },
     sectionHeader: {
         display: 'flex',
         justifyContent: 'space-between',
@@ -1183,12 +1184,12 @@ const styles = {
         margin: 0,
         fontSize: '1.05rem',
         fontWeight: '800',
-        color: '#0F172A'
-    },
+        color: "var(--oryon-ink)"
+    , ...pageVisuals.sectionTitle },
     tooltipCard: {
         borderRadius: '14px',
-        border: '1px solid #E2E8F0',
-        boxShadow: '0 16px 30px rgba(15, 23, 42, 0.08)'
+        border: "1px solid var(--oryon-border)",
+        boxShadow: "var(--oryon-shadow)"
     },
     emptyState: {
         minHeight: '180px',
@@ -1196,7 +1197,7 @@ const styles = {
         alignItems: 'center',
         justifyContent: 'center',
         textAlign: 'center',
-        color: '#94A3B8',
+        color: "var(--oryon-muted)",
         fontStyle: 'italic',
         padding: '12px'
     },
@@ -1219,14 +1220,14 @@ const styles = {
         fontSize: '0.78rem',
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         marginBottom: '4px'
     },
     donutValue: {
         display: 'block',
         fontWeight: '800',
         fontSize: '1.3rem',
-        color: '#0F172A'
+        color: "var(--oryon-ink)"
     },
     metricsStack: {
         flex: 1,
@@ -1241,15 +1242,15 @@ const styles = {
         borderBottom: '1px solid rgba(241,245,249,0.8)'
     },
     metricLabel: {
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontSize: '0.88rem',
         fontWeight: '600'
-    },
+    , ...pageVisuals.metricLabel },
     metricValue: {
         fontWeight: '800',
         fontSize: '0.92rem',
         textAlign: 'right'
-    },
+    , ...pageVisuals.metricValue },
     movementList: {
         display: 'grid',
         gap: '12px'
@@ -1274,7 +1275,7 @@ const styles = {
         marginBottom: '6px'
     },
     movementTitle: {
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         fontWeight: '700',
         lineHeight: 1.5
     },
@@ -1287,7 +1288,7 @@ const styles = {
         justifyContent: 'space-between',
         gap: '12px',
         flexWrap: 'wrap',
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontSize: '0.84rem'
     },
     yearSelectWrap: {
@@ -1301,13 +1302,13 @@ const styles = {
     },
     yearLabel: {
         fontSize: '0.84rem',
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontWeight: '700'
     },
     yearSelect: {
         border: 'none',
         backgroundColor: 'transparent',
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         fontWeight: '800',
         outline: 'none',
         cursor: 'pointer'
@@ -1316,7 +1317,7 @@ const styles = {
         borderRadius: '20px',
         padding: '18px',
         border: '1px solid rgba(255,255,255,0.52)',
-        boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px rgba(15, 23, 42, 0.04)'
+        boxShadow: "var(--oryon-shadow)"
     },
     goalCardPeriod: {
         background: 'linear-gradient(180deg, rgba(239,246,255,0.98), rgba(219,234,254,0.82))'
@@ -1336,18 +1337,18 @@ const styles = {
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
         fontSize: '0.78rem',
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         marginBottom: '6px',
         fontWeight: '800'
     },
     goalValue: {
         display: 'block',
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         fontSize: '1.1rem',
         fontWeight: '800'
     },
     goalMuted: {
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontWeight: '600',
         fontSize: '0.88rem'
     },
@@ -1370,7 +1371,7 @@ const styles = {
     },
     goalHelper: {
         margin: 0,
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         lineHeight: 1.55,
         fontSize: '0.9rem'
     }

@@ -20,8 +20,8 @@
   min-height: 100vh;
   min-height: 100dvh;
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: #f4f6f8 !important;
-  color: #111827;
+  background: var(--oryon-background) !important;
+  color: var(--oryon-ink);
   overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
 }
@@ -125,7 +125,7 @@
   padding: 16px;
   border: 1px solid #dbe1e8;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--oryon-surface-subtle);
 }
 
 .cutter-preview .cutter-modeling {
@@ -208,9 +208,9 @@
 }
 
 .cutter-preview .cutter-settings-trigger {
-  border-color: #cbd5e1 !important;
+  border-color: var(--oryon-border) !important;
   background: #ffffff !important;
-  color: #334155 !important;
+  color: var(--oryon-ink) !important;
   transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
     border-color 160ms cubic-bezier(0.22, 1, 0.36, 1),

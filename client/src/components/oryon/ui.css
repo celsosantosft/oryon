@@ -157,3 +157,14 @@ button.ds-metric:focus-visible { outline: 2px solid var(--oryon-focus); outline-
     .ds-whatsapp-content { padding: 0 16px 24px; }
 }
 @media (max-width: 1023px) { .ds-whatsapp-userbar { display: none; } }
+
+/* Shared visual language for operational pages and drawers. */
+.ds-card { border-radius: 16px; }
+.ds-metric { border-color: var(--oryon-border); border-radius: 16px; box-shadow: var(--oryon-shadow); }
+.ds-button, .ds-field { border-radius: 12px; }
+.ds-field { border-color: var(--oryon-border); }
+.ds-badge { border-radius: 999px; font-size: 12px; font-weight: 500; }
+.ds-empty-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--oryon-accent-bg); color: var(--oryon-accent); }
+.ds-empty-icon svg { width: 20px; height: 20px; }
+.ds-table-scroll th { font-size: 12px; font-weight: 500; color: var(--oryon-muted); }
+@media (min-width: 768px) { .ds-field { min-height: 40px; } }

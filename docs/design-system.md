@@ -59,3 +59,9 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Correção de 03/12: sidebar resolve `themeMode` (escuro/colorido/claro) antes de aplicar `themeColors`. Editor e runtime usam a mesma resolução; a ausência de cores individuais não pode desativar o estilo escolhido.
 
 - O grupo Menu lateral fica aberto no editor e aceita cores livres (seletor nativo ou HEX) para fundo, textos, item ativo, linhas/bordas, barra de rolagem e trilho. A prévia e a sidebar real usam os mesmos campos.
+
+## Padronização das páginas internas — 03/12/2026
+
+- Os estilos inline legados reutilizam `components/oryon/pageVisuals.js`, enquanto `styles/internal-pages.css` complementa os componentes compartilhados sem mudar estrutura ou handlers. Novas telas devem usar os componentes de `oryon/ui` diretamente.
+- A cor de fundo da sidebar gera uma paleta harmônica; edições individuais prevalecem até uma nova escolha de fundo. A marca do cliente, seu nome e a marca Tudo no Verde compartilham o cabeçalho expandido.
+- Mapeamento, validação e lista completa de arquivos: [Padronização visual](ui-unification-2026-12-03.md).

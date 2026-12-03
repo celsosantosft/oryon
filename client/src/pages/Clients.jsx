@@ -1,4 +1,5 @@
-import { PageHeader } from '../components/oryon/ui';
+import { pageVisuals } from '../components/oryon/pageVisuals';
+import { PageHeader, EmptyState } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
@@ -265,7 +266,7 @@ const Clients = () => {
             {/* BARRA DE PESQUISA E FILTROS */}
             <div style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
                 <div style={styles.searchBox}>
-                    <span style={{marginRight:'10px', color:'#94a3b8'}}>{Icons.Search()}</span>
+                    <span style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span>
                     <input className="premium-input" placeholder="Buscar por nome ou WhatsApp..." value={searchTerm} onChange={handleSearchChange} style={styles.searchInput} />
                 </div>
                 <div style={styles.filterBox}>
@@ -292,7 +293,7 @@ const Clients = () => {
                         {loading ? (
                             <tr><td colSpan="5" style={styles.emptyMessage}>Carregando clientes...</td></tr>
                         ) : filteredClients.length === 0 ? (
-                            <tr><td colSpan="5" style={styles.emptyMessage}>Nenhum cliente encontrado.</td></tr>
+                            <tr><td colSpan="5" style={styles.emptyMessage}><EmptyState title="Nenhum cliente encontrado" /></td></tr>
                         ) : (
                             filteredClients.map(c => {
                                 const isHovered = hoveredRowId === c.id;
@@ -301,16 +302,16 @@ const Clients = () => {
                                     <tr key={c.id} style={{ ...styles.tr, ...(isHovered ? styles.trHover : {}) }} onMouseEnter={() => setHoveredRowId(c.id)} onMouseLeave={() => setHoveredRowId(null)}>
                                         <td style={{...styles.td, fontWeight:600}}>
                                             {c.name}
-                                            {c.document && <span style={{display: 'block', fontSize: '0.75rem', color: '#94a3b8', fontWeight: '500'}}>{c.document}</span>}
+                                            {c.document && <span style={{display: 'block', fontSize: '0.75rem', color: "var(--oryon-muted)", fontWeight: '500'}}>{c.document}</span>}
                                         </td>
                                         <td style={styles.td}>
-                                            <span style={{ padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: segStyle.bg, color: segStyle.color, border: segStyle.border }}>
+                                            <span style={{ padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: segStyle.bg, color: segStyle.color, border: segStyle.border, ...pageVisuals.pill }}>
                                                 {c.segment || 'Geral'}
                                             </span>
                                         </td>
                                         <td style={styles.td}>
                                             {c.phone || '-'}
-                                            {c.email && <span style={{display: 'block', fontSize: '0.75rem', color: '#64748b'}}>{c.email}</span>}
+                                            {c.email && <span style={{display: 'block', fontSize: '0.75rem', color: "var(--oryon-muted)"}}>{c.email}</span>}
                                         </td>
                                         <td style={styles.td}>
                                             <div style={{ maxWidth: '250px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={c.address}>
@@ -370,8 +371,8 @@ const Clients = () => {
                     
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>CEP <span style={{fontSize: '0.65rem', color: '#94A3B8', fontWeight: '400'}}>(Automático)</span></label>
-                            <div style={{ display: 'flex', width: '100%', border: '1px solid #cbd5e1', borderRadius: '8px', overflow: 'hidden', backgroundColor: '#f8fafc' }}>
+                            <label style={styles.label}>CEP <span style={{fontSize: '0.65rem', color: "var(--oryon-muted)", fontWeight: '400'}}>(Automático)</span></label>
+                            <div style={{ display: 'flex', width: '100%', border: "1px solid var(--oryon-border)", borderRadius: '8px', overflow: 'hidden', backgroundColor: "var(--oryon-surface-subtle)" }}>
                                 <input className="premium-input" name="cep" value={formData.cep || ''} onChange={handleFormChange} style={{...styles.input, border: 'none', borderRadius: '0', flex: 1, backgroundColor: 'transparent'}} placeholder="00000-000" />
                                 <div style={{ display: 'flex', alignItems: 'center', padding: '0 12px', color: isCepLoading ? '#2563EB' : '#94A3B8' }}>
                                     {isCepLoading ? '...' : Icons.MapPin()}
@@ -385,7 +386,7 @@ const Clients = () => {
                     </div>
 
                     {/* ⭐ BOTÕES LADO A LADO PADRÃO 'APROVAR ORÇAMENTO' COM ÍCONES SVG ⭐ */}
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: '1px solid #E2E8F0', marginTop: '16px', paddingTop: '20px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: "1px solid var(--oryon-border)", marginTop: '16px', paddingTop: '20px', flexWrap: 'wrap' }}>
                         <button type="button" onClick={() => setIsModalOpen(false)} className="premium-btn-outline-gray" style={{ flex: 'none' }}>
                             Cancelar
                         </button>
@@ -407,26 +408,26 @@ const styles = {
 
 
 
-    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 350px)' },
-    searchInput: { border: 'none', outline: 'none', width: '100%', fontSize: '0.95rem', color: '#334155', backgroundColor: 'transparent' },
-    filterBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', minWidth: '220px', maxWidth: '100%' },
-    filterSelect: { border: 'none', outline: 'none', width: '100%', fontSize: '0.95rem', color: '#334155', backgroundColor: 'transparent', cursor: 'pointer' },
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.95rem' },
-    tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid #e2e8f0' },
+    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 350px)' , ...pageVisuals.filter },
+    searchInput: { border: 'none', outline: 'none', width: '100%', fontSize: '0.95rem', color: "var(--oryon-ink)", backgroundColor: 'transparent' , ...pageVisuals.embeddedField },
+    filterBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', minWidth: '220px', maxWidth: '100%' , ...pageVisuals.filter },
+    filterSelect: { border: 'none', outline: 'none', width: '100%', fontSize: '0.95rem', color: "var(--oryon-ink)", backgroundColor: 'transparent', cursor: 'pointer' , ...pageVisuals.embeddedField },
+    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.95rem' , ...pageVisuals.primary },
+    tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: "var(--oryon-shadow)", overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '760px' },
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
+    th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
+    td: { padding: '16px 24px', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-ink)", fontSize: '0.95rem' , ...pageVisuals.tableCell },
     tr: { transition: 'background-color 0.15s ease' },
-    trHover: { backgroundColor: '#F8FAFC' }, 
-    emptyMessage: { padding: '40px', textAlign: 'center', color: '#64748b', fontSize: '0.95rem' },
-    iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '6px', color: '#64748b', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+    trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
+    emptyMessage: { padding: '40px', textAlign: 'center', color: "var(--oryon-muted)", fontSize: '0.95rem' },
+    iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '6px', color: "var(--oryon-muted)", transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center' },
     
     // Form adjustments
-    sectionTitle: { margin: '10px 0 0 0', fontSize: '16px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '6px' },
+    sectionTitle: { margin: '10px 0 0 0', fontSize: '16px', fontWeight: 600, color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: "1px solid var(--oryon-border)", paddingBottom: '6px' , ...pageVisuals.sectionTitle },
     formGroup: { display: 'flex', flexDirection: 'column' },
-    label: { marginBottom: '4px', fontWeight: '700', fontSize: '0.8rem', color: '#334155' },
-    input: { width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: '#f8fafc', color: '#0f172a', boxSizing: 'border-box' },
-    select: { width: '100%', padding: '10px 12px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: '#f8fafc', color: '#0f172a', boxSizing: 'border-box' }
+    label: { marginBottom: '4px', fontWeight: '700', fontSize: '0.8rem', color: "var(--oryon-ink)" },
+    input: { width: '100%', padding: '10px 12px', border: "1px solid var(--oryon-border)", borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: "var(--oryon-surface-subtle)", color: "var(--oryon-ink)", boxSizing: 'border-box' , ...pageVisuals.field },
+    select: { width: '100%', padding: '10px 12px', border: "1px solid var(--oryon-border)", borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: "var(--oryon-surface-subtle)", color: "var(--oryon-ink)", boxSizing: 'border-box' , ...pageVisuals.field }
 };
 
 export default Clients;

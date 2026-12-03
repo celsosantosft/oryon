@@ -1,3 +1,4 @@
+import { pageVisuals } from '../components/oryon/pageVisuals';
 import { PageHeader, KpiCard } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useMemo } from 'react';
@@ -487,7 +488,7 @@ const FinanceTransactions = () => {
                 
                 <div style={styles.filtersContainer}>
                     <div style={styles.searchBox}>
-                        <span style={{ color: '#94A3B8' }}>{Icons.Search()}</span>
+                        <span style={{ color: "var(--oryon-muted)" }}>{Icons.Search()}</span>
                         <input type="text" placeholder={activeTab === 'A Receber' ? "Buscar Cliente ou Pedido..." : "Buscar descrição..."} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInput} />
                     </div>
                     
@@ -501,8 +502,8 @@ const FinanceTransactions = () => {
 
                     {activeTab === 'Histórico' && (
                         <div style={styles.monthFilterBox}>
-                            <span style={{ fontSize: '0.85rem', fontWeight: '600', color: '#64748B' }}>Mês:</span>
-                            <input type="month" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} style={{ border: 'none', outline: 'none', backgroundColor: 'transparent', fontWeight: '700', color: '#0F172A', cursor: 'pointer' }} />
+                            <span style={{ fontSize: '0.85rem', fontWeight: '600', color: "var(--oryon-muted)" }}>Mês:</span>
+                            <input type="month" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} style={{ border: 'none', outline: 'none', backgroundColor: 'transparent', fontWeight: '700', color: "var(--oryon-ink)", cursor: 'pointer' }} />
                         </div>
                     )}
                 </div>
@@ -586,7 +587,7 @@ const FinanceTransactions = () => {
                             return (
                                 <React.Fragment key={group.orderId}>
                                     <tr className="row-hover" onClick={() => toggleAccordion(group.orderId)} style={{...styles.tr, backgroundColor: isExpanded ? '#F8FAFC' : 'white'}}>
-                                        <td style={{...styles.td, color: '#94A3B8'}}>
+                                        <td style={{...styles.td, color: "var(--oryon-muted)"}}>
                                             <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
                                                 <input
                                                     type="checkbox"
@@ -599,22 +600,22 @@ const FinanceTransactions = () => {
                                                 {isExpanded ? Icons.ChevronUp() : Icons.ChevronDown()}
                                             </div>
                                         </td>
-                                        <td style={{...styles.td, fontWeight: '600', color: '#334155', display:'flex', alignItems:'center', gap:'10px'}}>
-                                            <span style={{color: '#94A3B8', display: 'flex'}}>{Icons.User()}</span> {group.clientName.toUpperCase()}
+                                        <td style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)", display:'flex', alignItems:'center', gap:'10px'}}>
+                                            <span style={{color: "var(--oryon-muted)", display: 'flex'}}>{Icons.User()}</span> {group.clientName.toUpperCase()}
                                         </td>
                                         <td style={{...styles.td, fontWeight: '700', color: '#3B82F6'}}>{group.orderId}</td>
                                         <td style={styles.td}><StatusBadge status={group.overallStatus} /></td>
                                         <td style={styles.td}>
-                                            <div style={{width:'130px', backgroundColor:'#E2E8F0', height:'8px', borderRadius:'4px', overflow:'hidden', marginBottom: '4px'}}>
+                                            <div style={{width:'130px', backgroundColor:"var(--oryon-border)", height:'8px', borderRadius:'4px', overflow:'hidden', marginBottom: '4px'}}>
                                                 <div style={{width:`${percent}%`, backgroundColor: percent === 100 ? '#10B981' : '#3B82F6', height:'100%'}}></div>
                                             </div>
-                                            <span style={{fontSize:'0.75rem', color:'#64748B', fontWeight:'500'}}>{formatMoney(group.paid)} de {formatMoney(group.total)}</span>
+                                            <span style={{fontSize:'0.75rem', color:"var(--oryon-muted)", fontWeight:'500'}}>{formatMoney(group.paid)} de {formatMoney(group.total)}</span>
                                         </td>
-                                        <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#0F172A'}}>{formatMoney(group.total)}</td>
+                                        <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: "var(--oryon-ink)"}}>{formatMoney(group.total)}</td>
                                     </tr>
 
                                     {isExpanded && group.transactions.map(t => (
-                                        <tr key={t.id} className="sub-row" style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+                                        <tr key={t.id} className="sub-row" style={{ backgroundColor: "var(--oryon-surface-subtle)", borderBottom: "1px solid var(--oryon-border)" }}>
                                             <td style={{...styles.td, textAlign: 'center'}}>
                                                 {t.status !== 'Pago' && (
                                                     <input
@@ -626,16 +627,16 @@ const FinanceTransactions = () => {
                                                     />
                                                 )}
                                             </td>
-                                            <td colSpan="2" style={{padding: '12px 24px', fontSize: '0.85rem', color: '#475569', display:'flex', alignItems:'center'}}>
-                                                <div style={{width:'2px', height:'20px', backgroundColor:'#CBD5E1', marginRight:'12px'}}></div>
+                                            <td colSpan="2" style={{padding: '12px 24px', fontSize: '0.85rem', color: "var(--oryon-muted)", display:'flex', alignItems:'center'}}>
+                                                <div style={{width:'2px', height:'20px', backgroundColor:"var(--oryon-border)", marginRight:'12px'}}></div>
                                                 {t.description.split('- Pedido')[0].trim()}
-                                                <span style={{marginLeft:'10px', color:'#94A3B8', fontWeight: '500'}}>Venc: {formatDate(t.due_date)}</span>
+                                                <span style={{marginLeft:'10px', color:"var(--oryon-muted)", fontWeight: '500'}}>Venc: {formatDate(t.due_date)}</span>
                                             </td>
                                             <td style={{padding: '12px 24px'}}><span style={{fontSize: '0.75rem', fontWeight:'700', color: t.status === 'Pago' ? '#10B981' : '#F59E0B'}}>{t.status.toUpperCase()}</span></td>
                                             <td style={{padding: '12px 24px'}}></td>
                                             <td style={{padding: '12px 24px', textAlign: 'right'}}>
                                                 <div style={{display:'flex', alignItems:'center', justifyContent:'flex-end', gap:'16px'}}>
-                                                    <span style={{fontWeight: '600', color: '#334155'}}>{formatMoney(t.amount)}</span>
+                                                    <span style={{fontWeight: '600', color: "var(--oryon-ink)"}}>{formatMoney(t.amount)}</span>
                                                     {t.status === 'Pendente' && <button onClick={(e) => { e.stopPropagation(); handlePay(t); }} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5', padding: '4px 10px'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
                                                 </div>
                                             </td>
@@ -657,12 +658,12 @@ const FinanceTransactions = () => {
                                         style={styles.checkbox}
                                     />
                                 </td>
-                                <td colSpan="2" style={{...styles.td, fontWeight: '600', color: '#334155'}}>{t.description} <span style={{fontSize:'0.75rem', color:'#64748B', fontWeight:'500', marginLeft:'8px'}}>{formatDate(t.due_date)}</span></td>
+                                <td colSpan="2" style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)"}}>{t.description} <span style={{fontSize:'0.75rem', color:"var(--oryon-muted)", fontWeight:'500', marginLeft:'8px'}}>{formatDate(t.due_date)}</span></td>
                                 <td style={styles.td}><StatusBadge status={t.status} /></td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'flex-end'}}>
                                         {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}}><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
-                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
+                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)"}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
                                     </div>
                                 </td>
                                 <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#10B981'}}>{formatMoney(t.amount)}</td>
@@ -681,14 +682,14 @@ const FinanceTransactions = () => {
                                         style={styles.checkbox}
                                     />
                                 </td>
-                                <td style={{...styles.td, fontWeight: '600', color: '#334155'}}>{t.description} <br/><span style={{fontSize:'0.75rem', color:'#DC2626', fontWeight:'600'}}>Vence: {formatDate(t.due_date)}</span></td>
+                                <td style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)"}}>{t.description} <br/><span style={{fontSize:'0.75rem', color:'#DC2626', fontWeight:'600'}}>Vence: {formatDate(t.due_date)}</span></td>
                                 <td style={styles.td}><StatusBadge status={t.status} /></td>
-                                <td style={styles.td}><span style={{fontSize:'0.85rem', color:'#64748B'}}>{t.account_name || 'Geral'}</span></td>
+                                <td style={styles.td}><span style={{fontSize:'0.85rem', color:"var(--oryon-muted)"}}>{t.account_name || 'Geral'}</span></td>
                                 <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#EF4444'}}>- {formatMoney(t.amount)}</td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'center'}}>
                                         {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Pagar</button>}
-                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
+                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)"}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
                                     </div>
                                 </td>
                             </tr>
@@ -697,17 +698,17 @@ const FinanceTransactions = () => {
                         {/* ================= ABA 3: HISTÓRICO ================= */}
                         {activeTab === 'Histórico' && processedData.items.map(t => (
                             <tr key={t.id} style={styles.tr}>
-                                <td style={{...styles.td, fontWeight: '600', color: '#0F172A'}}>{formatDate(t.payment_date || t.due_date)}</td>
-                                <td style={{...styles.td, fontWeight: '500', color: '#334155'}}>{t.description}</td>
+                                <td style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)"}}>{formatDate(t.payment_date || t.due_date)}</td>
+                                <td style={{...styles.td, fontWeight: '500', color: "var(--oryon-ink)"}}>{t.description}</td>
                                 <td style={styles.td}>
                                     <span style={{ color: t.type === 'Receita' ? '#10B981' : '#EF4444', fontWeight: '700', fontSize: '0.85rem' }}>
                                         {t.type === 'Receita' ? '↑ Receita' : '↓ Despesa'}
                                     </span>
                                 </td>
-                                <td style={styles.td}><span style={{fontSize:'0.85rem', color:'#64748B'}}>{t.account_name || 'Geral'}</span></td>
+                                <td style={styles.td}><span style={{fontSize:'0.85rem', color:"var(--oryon-muted)"}}>{t.account_name || 'Geral'}</span></td>
                                 <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: t.type === 'Receita' ? '#10B981' : '#0F172A'}}>{t.type === 'Despesa' ? '- ' : ''}{formatMoney(t.amount)}</td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
-                                    <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: '#94A3B8', margin: '0 auto'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
+                                    <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)", margin: '0 auto'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
                                 </td>
                             </tr>
                         ))}
@@ -829,50 +830,50 @@ const StatusBadge = ({ status }) => {
 const styles = {
     mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '40px' },
     headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', gap: '16px', flexWrap: 'wrap' },
-    pageTitle: { fontSize: 'clamp(1.35rem, 5vw, 1.8rem)', fontWeight: '800', color: '#0F172A', margin: 0, letterSpacing: '0' },
-    subtitle: { margin: 0, color: '#64748b', fontSize: '0.9rem', fontWeight: '500' },
+    pageTitle: { fontSize: 'clamp(1.35rem, 5vw, 1.8rem)', fontWeight: '800', color: "var(--oryon-ink)", margin: 0, letterSpacing: '0' },
+    subtitle: { margin: 0, color: "var(--oryon-muted)", fontSize: '0.9rem', fontWeight: '500' },
     iconBox: { padding: '14px', background: '#EFF6FF', borderRadius: '12px', color: '#2563EB', display: 'flex' },
-    btnNovo: { backgroundColor: '#6366F1', color: 'white', padding: '12px 20px', borderRadius: '30px', border: 'none', fontWeight: '700', fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: '0 4px 6px -1px rgba(99, 102, 241, 0.4)', minHeight: '44px' },
+    btnNovo: { backgroundColor: '#6366F1', color: 'white', padding: '12px 20px', borderRadius: '30px', border: 'none', fontWeight: '700', fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: "var(--oryon-shadow)", minHeight: '44px' },
     
     cardsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '20px' },
-    mobillsCard: { backgroundColor: 'white', borderRadius: '16px', padding: 'clamp(16px, 4vw, 24px)', display: 'flex', alignItems: 'center', gap: '16px', boxShadow: '0 1px 2px rgba(0,0,0,0.05)', border: '1px solid #E2E8F0', minWidth: 0 },
+    mobillsCard: { backgroundColor: "var(--oryon-surface)", borderRadius: '16px', padding: 'clamp(16px, 4vw, 24px)', display: 'flex', alignItems: 'center', gap: '16px', boxShadow: "var(--oryon-shadow)", border: "1px solid var(--oryon-border)", minWidth: 0 },
     cardIconBox: { width: '48px', height: '48px', borderRadius: '50%', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' },
     cardContent: { flex: 1 },
-    cardLabel: { fontSize: '0.85rem', color: '#64748B', margin: '0 0 4px 0', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    cardValue: { fontSize: '1.6rem', fontWeight: '800', color: '#0F172A', margin: 0, letterSpacing: '-0.5px' },
+    cardLabel: { fontSize: '0.85rem', color: "var(--oryon-muted)", margin: '0 0 4px 0', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    cardValue: { fontSize: '1.6rem', fontWeight: '800', color: "var(--oryon-ink)", margin: 0, letterSpacing: '-0.5px' },
 
-    controlsCard: { backgroundColor: 'white', borderRadius: '16px', padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', border: '1px solid #E2E8F0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)', flexWrap: 'wrap', gap: '16px' },
+    controlsCard: { backgroundColor: "var(--oryon-surface)", borderRadius: '16px', padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', border: "1px solid var(--oryon-border)", boxShadow: "var(--oryon-shadow)", flexWrap: 'wrap', gap: '16px' },
     tabsContainer: { display: 'flex', gap: '8px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', maxWidth: '100%' },
     tabButton: { padding: '12px 14px', border: 'none', backgroundColor: 'transparent', cursor: 'pointer', fontSize: '0.95rem', outline: 'none', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap', minHeight: '44px' },
     filtersContainer: { display: 'flex', gap: '16px', alignItems: 'center', flexWrap: 'wrap' },
-    searchBox: { display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid #CBD5E1', borderRadius: '8px', padding: '8px 12px', width: 'min(100%, 280px)', flex: '1 1 220px', backgroundColor: '#F8FAFC' },
-    searchInput: { border: 'none', outline: 'none', backgroundColor: 'transparent', width: '100%', fontSize: '0.9rem', color: '#0F172A' },
+    searchBox: { display: 'flex', alignItems: 'center', gap: '8px', border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '8px 12px', width: 'min(100%, 280px)', flex: '1 1 220px', backgroundColor: "var(--oryon-surface-subtle)" , ...pageVisuals.filter },
+    searchInput: { border: 'none', outline: 'none', backgroundColor: 'transparent', width: '100%', fontSize: '0.9rem', color: "var(--oryon-ink)" , ...pageVisuals.embeddedField },
     
-    subTabsContainer: { display: 'flex', gap: '4px', backgroundColor: '#F8FAFC', padding: '4px', borderRadius: '8px', border: '1px solid #E2E8F0', overflowX: 'auto', maxWidth: '100%' },
+    subTabsContainer: { display: 'flex', gap: '4px', backgroundColor: "var(--oryon-surface-subtle)", padding: '4px', borderRadius: '8px', border: "1px solid var(--oryon-border)", overflowX: 'auto', maxWidth: '100%' },
     subTabBtn: { padding: '8px 12px', border: 'none', borderRadius: '6px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s', whiteSpace: 'nowrap' },
-    monthFilterBox: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#F8FAFC', padding: '8px 12px', borderRadius: '8px', border: '1px solid #E2E8F0', maxWidth: '100%' },
+    monthFilterBox: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: "var(--oryon-surface-subtle)", padding: '8px 12px', borderRadius: '8px', border: "1px solid var(--oryon-border)", maxWidth: '100%' },
 
-    tableCard: { backgroundColor: 'white', borderRadius: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #E2E8F0', overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
+    tableCard: { backgroundColor: "var(--oryon-surface)", borderRadius: '16px', boxShadow: "var(--oryon-shadow)", border: "1px solid var(--oryon-border)", overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
     batchBar: { minWidth: '760px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 18px', backgroundColor: '#EFF6FF', borderBottom: '1px solid #BFDBFE', color: '#1E3A8A', fontSize: '0.9rem' },
-    batchTotal: { marginLeft: '12px', color: '#475569', fontWeight: '600' },
-    batchClearButton: { border: 'none', backgroundColor: 'transparent', color: '#64748B', fontWeight: '700', cursor: 'pointer', padding: '8px 10px' },
+    batchTotal: { marginLeft: '12px', color: "var(--oryon-muted)", fontWeight: '600' },
+    batchClearButton: { border: 'none', backgroundColor: 'transparent', color: "var(--oryon-muted)", fontWeight: '700', cursor: 'pointer', padding: '8px 10px' },
     batchPayButton: { display: 'flex', alignItems: 'center', gap: '6px', border: 'none', borderRadius: '8px', backgroundColor: '#10B981', color: 'white', fontWeight: '800', cursor: 'pointer', padding: '9px 14px' },
     checkbox: { width: '18px', height: '18px', accentColor: '#2563EB', cursor: 'pointer' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '800px' },
-    th: { backgroundColor: '#F8FAFC', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #E2E8F0', color: '#64748B', fontWeight: '700', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    td: { padding: '16px 24px', borderBottom: '1px solid #F1F5F9', color: '#334155', fontSize: '0.95rem' },
+    th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: '700', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
+    td: { padding: '16px 24px', borderBottom: "1px solid var(--oryon-surface-subtle)", color: "var(--oryon-ink)", fontSize: '0.95rem' , ...pageVisuals.tableCell },
     tr: { transition: 'all 0.15s ease' },
-    emptyMessage: { padding: '40px', textAlign: 'center', color: '#94A3B8', fontSize: '0.95rem', fontStyle: 'italic' },
+    emptyMessage: { padding: '40px', textAlign: 'center', color: "var(--oryon-muted)", fontSize: '0.95rem', fontStyle: 'italic' },
     recurrenceGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '16px' },
-    formHint: { display: 'block', marginTop: '10px', color: '#64748B', fontSize: '0.8rem', lineHeight: 1.5 },
+    formHint: { display: 'block', marginTop: '10px', color: "var(--oryon-muted)", fontSize: '0.8rem', lineHeight: 1.5 },
     iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '6px 12px', borderRadius: '6px', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '600', fontSize: '0.85rem' },
 
     form: { display: 'flex', flexDirection: 'column', gap: '16px' },
     formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' },
     formGroup: { display: 'flex', flexDirection: 'column' },
-    label: { marginBottom: '6px', fontWeight: '700', fontSize: '0.85rem', color: '#334155' },
-    input: { width: '100%', padding: '12px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: '#f8fafc', boxSizing: 'border-box' },
-    select: { width: '100%', padding: '12px 14px', border: '1px solid #cbd5e1', borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: '#f8fafc', boxSizing: 'border-box', cursor: 'pointer' }
+    label: { marginBottom: '6px', fontWeight: '700', fontSize: '0.85rem', color: "var(--oryon-ink)" },
+    input: { width: '100%', padding: '12px 14px', border: "1px solid var(--oryon-border)", borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: "var(--oryon-surface-subtle)", boxSizing: 'border-box' , ...pageVisuals.field },
+    select: { width: '100%', padding: '12px 14px', border: "1px solid var(--oryon-border)", borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: "var(--oryon-surface-subtle)", boxSizing: 'border-box', cursor: 'pointer' , ...pageVisuals.field }
 };
 
 export default FinanceTransactions;

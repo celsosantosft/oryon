@@ -1,5 +1,6 @@
+import { pageVisuals } from '../components/oryon/pageVisuals';
 import { formatMoney } from '../utils/format.js';
-import { PageHeader } from '../components/oryon/ui';
+import { PageHeader, EmptyState } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
@@ -168,7 +169,7 @@ const UsersTable = React.memo(({ users, onEditClick, onDeleteClick }) => {
     const [hoveredRowId, setHoveredRowId] = useState(null);
 
     if (users.length === 0) {
-        return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b', border: '1px solid #e2e8f0', borderRadius: '8px', backgroundColor: 'white' }}>Nenhum usuário cadastrado.</div>;
+        return <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", borderRadius: '8px', backgroundColor: "var(--oryon-surface)" }}><EmptyState title="Nenhum usuário cadastrado" /></div>;
     }
 
     return (
@@ -194,15 +195,15 @@ const UsersTable = React.memo(({ users, onEditClick, onDeleteClick }) => {
                             onMouseLeave={() => setHoveredRowId(null)}
                         >
                             <td style={styles.td}>
-                                <span style={{ color: '#94a3b8', fontWeight: '600', fontSize: '0.85rem' }}>#{user.id}</span>
+                                <span style={{ color: "var(--oryon-muted)", fontWeight: '600', fontSize: '0.85rem' }}>#{user.id}</span>
                             </td>
-                            <td style={{ ...styles.td, fontWeight: '700', color: '#1e293b' }}>{user.name}</td>
+                            <td style={{ ...styles.td, fontWeight: '700', color: "var(--oryon-ink)" }}>{user.name}</td>
                             <td style={styles.td}>{user.email}</td>
                             <td style={styles.td}>
                                 <span style={styles.roleTag}>{user.role}</span>
                             </td>
                             <td style={{ ...styles.td, fontWeight: '500' }}>
-                                {user.salary ? formatMoney(parseFloat(user.salary)) : <span style={{ color: '#cbd5e1' }}>-</span>}
+                                {user.salary ? formatMoney(parseFloat(user.salary)) : <span style={{ color: "var(--oryon-border)" }}>-</span>}
                             </td>
                             <td style={{ ...styles.td, textAlign: 'right' }}>
                                 <button
@@ -284,7 +285,7 @@ const Users = () => {
         }
     }, [API_BASE_URL, token, refreshUsers]);
 
-    if (loading) return <p style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Carregando equipe...</p>;
+    if (loading) return <p style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)" }}>Carregando equipe...</p>;
 
     return (
         <div style={styles.mainContainer}>
@@ -341,24 +342,24 @@ const styles = {
     mainContainer: { fontFamily: "'Inter', sans-serif", padding: 0, maxWidth: '100%', margin: '0 auto' },
 
 
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '11px 18px', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', boxShadow: '0 4px 12px rgba(37, 99, 235, 0.18)' },
-    tableContainer: { backgroundColor: 'white', borderRadius: '8px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflow: 'hidden', border: '1px solid #e2e8f0' },
+    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '11px 18px', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', boxShadow: "var(--oryon-shadow)" , ...pageVisuals.primary },
+    tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '8px', boxShadow: "var(--oryon-shadow)", overflow: 'hidden', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse' },
-    th: { backgroundColor: '#f8fafc', padding: '16px 20px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    td: { padding: '16px 20px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.9rem', verticalAlign: 'middle' },
+    th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 20px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
+    td: { padding: '16px 20px', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-ink)", fontSize: '0.9rem', verticalAlign: 'middle' , ...pageVisuals.tableCell },
     tr: { transition: 'background 0.15s ease', cursor: 'pointer' },
-    trHover: { backgroundColor: '#f8fafc' },
-    roleTag: { backgroundColor: '#e0f2fe', color: '#0369a1', padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', border: '1px solid #bae6fd' },
-    actionButton: { width: '36px', height: '36px', backgroundColor: 'white', color: '#475569', border: '1px solid #cbd5e1', padding: 0, borderRadius: '8px', cursor: 'pointer', transition: 'all 0.2s ease', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
+    trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
+    roleTag: { backgroundColor: '#e0f2fe', color: '#0369a1', padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', border: '1px solid #bae6fd' , ...pageVisuals.pill },
+    actionButton: { width: '36px', height: '36px', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", padding: 0, borderRadius: '8px', cursor: 'pointer', transition: 'all 0.2s ease', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
     deleteActionButton: { color: '#dc2626', borderColor: '#fecaca', marginLeft: '8px' },
     error: { color: '#ef4444', marginBottom: '15px', padding: '12px', backgroundColor: '#fee2e2', borderRadius: '6px', fontWeight: '500', border: '1px solid #fca5a5' },
     form: { display: 'flex', flexDirection: 'column', gap: '20px' },
     formGroup: { display: 'flex', flexDirection: 'column', flex: 1, gap: '6px' },
     row: { display: 'flex', gap: '20px' },
-    label: { fontSize: '0.85rem', fontWeight: '600', color: '#334155' },
-    input: { padding: '12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.95rem', outline: 'none', transition: 'border 0.2s', backgroundColor: '#fff', color: '#0f172a' },
-    select: { padding: '12px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.95rem', backgroundColor: 'white', outline: 'none', color: '#0f172a' },
-    submitButton: { padding: '14px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '1rem', fontWeight: '600', marginTop: '10px', transition: 'background 0.2s', boxShadow: '0 4px 6px -1px rgba(37, 99, 235, 0.2)' }
+    label: { fontSize: '0.85rem', fontWeight: '600', color: "var(--oryon-ink)" },
+    input: { padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.95rem', outline: 'none', transition: 'border 0.2s', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-ink)" , ...pageVisuals.field },
+    select: { padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.95rem', backgroundColor: "var(--oryon-surface)", outline: 'none', color: "var(--oryon-ink)" , ...pageVisuals.field },
+    submitButton: { padding: '14px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '1rem', fontWeight: '600', marginTop: '10px', transition: 'background 0.2s', boxShadow: "var(--oryon-shadow)" , ...pageVisuals.primary }
 };
 
 export default Users;

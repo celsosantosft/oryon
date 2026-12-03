@@ -1,6 +1,7 @@
+import { pageVisuals } from '../components/oryon/pageVisuals';
 import { pluralize } from '../utils/format.js';
 import { formatMoney as formatBRL } from '../utils/format';
-import { PageHeader } from '../components/oryon/ui';
+import { PageHeader, EmptyState } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
@@ -405,8 +406,8 @@ const ClientAutocomplete = ({ value, onChange, onSelectClient, onAddNew, clients
                 <ul style={styles.autocompleteList} role="listbox">
                     {suggestions.map((s) => (
                         <li key={s.id} onClick={() => handleSelect(s)} style={styles.autocompleteItem} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F8FAFC'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'} role="option" aria-selected="false">
-                            <span style={{ color: '#94a3b8', marginRight: '8px' }}>{Icons.User()}</span>{s.name}
-                            {s.phone && <span style={{ marginLeft: '8px', color: '#64748B', fontSize: '0.78rem' }}>{s.phone}</span>}
+                            <span style={{ color: "var(--oryon-muted)", marginRight: '8px' }}>{Icons.User()}</span>{s.name}
+                            {s.phone && <span style={{ marginLeft: '8px', color: "var(--oryon-muted)", fontSize: '0.78rem' }}>{s.phone}</span>}
                         </li>
                     ))}
                     {!exactMatch && value?.trim() && (
@@ -425,29 +426,29 @@ const OrderSizeInputs = React.memo(({ sizes, onChange }) => {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
-                <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '12px' }}>Infantil (Anos)</span>
+                <span style={{ fontSize: '0.8rem', fontWeight: '700', color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '12px' }}>Infantil (Anos)</span>
                 <div style={styles.sizeGrid}>
                     {['2', '4', '6', '8', '10', '12', '14'].map(s => (
                         <div key={s} style={styles.sizeCell}>
-                            <label htmlFor={`size-${s}`} style={{ fontSize: '0.75rem', fontWeight: '600', color: '#475569', marginBottom: '4px' }}>{s}</label>
+                            <label htmlFor={`size-${s}`} style={{ fontSize: '0.75rem', fontWeight: '600', color: "var(--oryon-muted)", marginBottom: '4px' }}>{s}</label>
                             <input id={`size-${s}`} type="number" className="premium-input no-spin" name={s} value={sizes[s] > 0 ? sizes[s] : ''} onChange={onChange} style={{ ...styles.input, width: '100%', textAlign: 'center', padding: '10px', fontSize: '1rem', fontWeight: '600' }} min="0" />
                         </div>
                     ))}
                 </div>
             </div>
             <div>
-                <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '12px' }}>Adulto</span>
+                <span style={{ fontSize: '0.8rem', fontWeight: '700', color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '12px' }}>Adulto</span>
                 <div style={styles.sizeGrid}>
                     {['PP', 'P', 'M', 'G', 'GG', 'XG', 'XXG', 'XXXG', 'ESP'].map(s => (
                         <div key={s} style={styles.sizeCell}>
-                            <label htmlFor={`size-${s}`} style={{ fontSize: '0.75rem', fontWeight: '600', color: '#475569', marginBottom: '4px' }}>{s}</label>
+                            <label htmlFor={`size-${s}`} style={{ fontSize: '0.75rem', fontWeight: '600', color: "var(--oryon-muted)", marginBottom: '4px' }}>{s}</label>
                             <input id={`size-${s}`} type="number" className="premium-input no-spin" name={s} value={sizes[s] > 0 ? sizes[s] : ''} onChange={onChange} style={{ ...styles.input, width: '100%', textAlign: 'center', padding: '10px', fontSize: '1rem', fontWeight: '600' }} min="0" />
                         </div>
                     ))}
                 </div>
             </div>
-            <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '16px', marginTop: '8px', textAlign: 'right' }}>
-                <span style={{ fontSize: '0.95rem', fontWeight: '600', color: '#475569' }}>Total de Peças: <span style={{ color: '#2563EB', fontSize: '1.2rem', fontWeight: '800', marginLeft: '6px' }}>{totalQty}</span></span>
+            <div style={{ borderTop: "1px solid var(--oryon-border)", paddingTop: '16px', marginTop: '8px', textAlign: 'right' }}>
+                <span style={{ fontSize: '0.95rem', fontWeight: '600', color: "var(--oryon-muted)" }}>Total de Peças: <span style={{ color: '#2563EB', fontSize: '1.2rem', fontWeight: '800', marginLeft: '6px' }}>{totalQty}</span></span>
             </div>
         </div>
     );
@@ -466,41 +467,41 @@ const FinancialSummary = ({ subtotal, totalCost, discount, onDiscountChange, amo
     }
 
     return (
-        <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '380px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px', alignSelf: 'flex-start' }}>
+        <div style={{ backgroundColor: "var(--oryon-surface-subtle)", border: "1px solid var(--oryon-border)", borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '380px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px', alignSelf: 'flex-start' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Subtotal</span>
-                    <span style={{ fontSize: '0.85rem', color: '#94A3B8', fontWeight: '500' }}>Soma de todos os produtos</span>
+                    <span style={{ fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '600' }}>Subtotal</span>
+                    <span style={{ fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '500' }}>Soma de todos os produtos</span>
                 </div>
-                <span style={{ fontSize: '1.1rem', color: '#0F172A', fontWeight: '800' }}>{formatMoney(subtotal)}</span>
+                <span style={{ fontSize: '1.1rem', color: "var(--oryon-ink)", fontWeight: '800' }}>{formatMoney(subtotal)}</span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Custo estimado</span>
+                    <span style={{ fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '600' }}>Custo estimado</span>
                 </div>
-                <span style={{ fontSize: '1rem', color: '#475569', fontWeight: '700' }}>{formatMoney(totalCost)}</span>
+                <span style={{ fontSize: '1rem', color: "var(--oryon-muted)", fontWeight: '700' }}>{formatMoney(totalCost)}</span>
             </div>
             
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Desconto</span>
+                    <span style={{ fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '600' }}>Desconto</span>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '6px', padding: '8px 12px', width: '110px', boxSizing: 'border-box' }}>
                         <span style={{ color: '#EF4444', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
                         <input type="number" className="no-spin premium-input" value={discount === 0 ? '' : discount} onChange={(e) => onDiscountChange(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#EF4444', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.01" placeholder="0.00" />
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: '6px', padding: '8px', width: '60px', boxSizing: 'border-box' }}>
-                        <input type="number" aria-label="Porcentagem" className="no-spin premium-input" value={percentDisplay} onChange={(e) => onDiscountChange(((subtotal * (parseFloat(e.target.value)||0)) / 100).toFixed(2))} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#475569', fontWeight: '700', width: '100%', textAlign: 'center', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.1" placeholder="0" />
-                        <span style={{ color: '#94A3B8', fontWeight: '700', fontSize: '0.8rem', marginLeft: '2px' }}>%</span>
+                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface-subtle)", border: "1px solid var(--oryon-border)", borderRadius: '6px', padding: '8px', width: '60px', boxSizing: 'border-box' }}>
+                        <input type="number" aria-label="Porcentagem" className="no-spin premium-input" value={percentDisplay} onChange={(e) => onDiscountChange(((subtotal * (parseFloat(e.target.value)||0)) / 100).toFixed(2))} style={{ border: 'none', background: 'transparent', outline: 'none', color: "var(--oryon-muted)", fontWeight: '700', width: '100%', textAlign: 'center', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.1" placeholder="0" />
+                        <span style={{ color: "var(--oryon-muted)", fontWeight: '700', fontSize: '0.8rem', marginLeft: '2px' }}>%</span>
                     </div>
                 </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', borderTop: '1px dashed #E2E8F0', paddingTop: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px', borderTop: "1px dashed var(--oryon-border)", paddingTop: '16px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Sinal / Pago</span>
+                    <span style={{ fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '600' }}>Sinal / Pago</span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '6px', padding: '8px 12px', width: '120px', boxSizing: 'border-box' }}>
                     <span style={{ color: '#059669', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
@@ -738,7 +739,7 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
         <Modal manageFocus={preview} isOpen={isOpen} onClose={onClose} title={isEditMode ? "Revisar e Aprovar Pedido" : "Novo Pedido"}>
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>Informações Básicas</h4>
+                    <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: "1px solid var(--oryon-border)", paddingBottom: '8px' }}>Informações Básicas</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
                         <div className="flex flex-col gap-1 w-full">
                             <ClientAutocomplete value={orderData.client_name} onChange={handleClientNameChange} onSelectClient={handleClientSelect} onAddNew={handleQuickClientAdd} clients={auxData.dbClients} />
@@ -757,7 +758,7 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
                                 <option value="returning_customer">Cliente antigo</option>
                                 <option value="store_other">Loja/outros</option>
                             </select>
-                            <p id="acquisition_source_help" style={{ margin: '4px 0 0', fontSize: '0.8rem', color: '#64748B' }}>Só pedidos de anúncio com sinal pago enviam a compra à Meta. Se não souber a origem, deixe “Não identificado”; um clique recente identificado pode preencher a origem ao salvar.</p>
+                            <p id="acquisition_source_help" style={{ margin: '4px 0 0', fontSize: '0.8rem', color: "var(--oryon-muted)" }}>Só pedidos de anúncio com sinal pago enviam a compra à Meta. Se não souber a origem, deixe “Não identificado”; um clique recente identificado pode preencher a origem ao salvar.</p>
                         </div>
                         <div className="flex flex-col gap-1 w-full">
                             <label htmlFor="status" style={styles.label}>Status Inicial</label>
@@ -767,15 +768,15 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
                         </div>
                         <div className="flex flex-col gap-1 w-full">
                             <label htmlFor="delivery_date" style={styles.label}>Data de Entrega</label>
-                            <input id="delivery_date" type="date" name="delivery_date" className="premium-input" value={orderData.delivery_date} onChange={handleInputChange} onClick={preview ? undefined : (e) => e.target.showPicker()} style={{ ...styles.input, cursor: 'pointer', backgroundColor: '#fff' }} required />
+                            <input id="delivery_date" type="date" name="delivery_date" className="premium-input" value={orderData.delivery_date} onChange={handleInputChange} onClick={preview ? undefined : (e) => e.target.showPicker()} style={{ ...styles.input, cursor: 'pointer', backgroundColor: "var(--oryon-surface)" }} required />
                         </div>
                     </div>
                 </div>
 
                 <div style={styles.multiProductSectionHeader}>
                     <div>
-                        <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Produtos do pedido</h4>
-                        <p style={{ margin: '6px 0 0 0', color: '#64748B', fontSize: '0.92rem' }}>Agora você pode montar o mesmo pedido com vários produtos, grades e layouts separados.</p>
+                        <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em' }}>Produtos do pedido</h4>
+                        <p style={{ margin: '6px 0 0 0', color: "var(--oryon-muted)", fontSize: '0.92rem' }}>Agora você pode montar o mesmo pedido com vários produtos, grades e layouts separados.</p>
                     </div>
                     <button type="button" className={`premium-btn${preview ? ' orders-primary-button' : ''}`} onClick={handleAddProductLine} style={styles.addLineButton}>
                         {Icons.Plus()} Adicionar produto
@@ -800,7 +801,7 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
                     ))}
                 </div>
 
-                <div style={{ borderTop: '2px dashed #E2E8F0', margin: '4px 0' }}></div>
+                <div style={{ borderTop: "2px dashed var(--oryon-border)", margin: '4px 0' }}></div>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: '32px' }}>
                     <div style={{ flex: 1, minWidth: '320px', maxWidth: '400px' }}>
@@ -815,7 +816,7 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', minHeight: '175px', flex: 1, minWidth: '250px', maxWidth: '350px' }}>
-                        <button type="submit" className={`premium-btn${preview ? ' orders-primary-button' : ''}`} disabled={isSubmitting} style={{ ...styles.submitButton, width: '100%', padding: '16px', fontSize: '1.05rem', boxShadow: '0 4px 6px -1px rgba(37, 99, 235, 0.2)', opacity: isSubmitting ? 0.75 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>
+                        <button type="submit" className={`premium-btn${preview ? ' orders-primary-button' : ''}`} disabled={isSubmitting} style={{ ...styles.submitButton, width: '100%', padding: '16px', fontSize: '1.05rem', boxShadow: "var(--oryon-shadow)", opacity: isSubmitting ? 0.75 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>
                             {isSubmitting ? 'Salvando...' : (isEditMode ? 'Salvar Alterações e Lançar' : 'Salvar Pedido')}
                         </button>
                     </div>
@@ -847,13 +848,13 @@ const OrderItemsSummary = ({ items = [] }) => {
 
     return (
         <div style={{ marginBottom: '20px' }}>
-            <p style={{fontWeight:'600', marginBottom:'10px', color: '#475569', fontSize: '0.85rem', textTransform: 'uppercase'}}>Lista preenchida pela cliente:</p>
+            <p style={{fontWeight:'600', marginBottom:'10px', color: "var(--oryon-muted)", fontSize: '0.85rem', textTransform: 'uppercase'}}>Lista preenchida pela cliente:</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
                 {validItems.map((item, index) => (
-                    <div key={`${item.id || index}-${item.size || ''}`} style={{ border: '1px solid #E2E8F0', borderRadius: '8px', padding: '10px', backgroundColor: '#F8FAFC' }}>
-                        <div style={{ fontSize: '0.78rem', color: '#64748B', fontWeight: '700', marginBottom: '4px' }}>Camisa {index + 1}</div>
-                        <div style={{ fontWeight: '800', color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.player_name || 'S/ Nome'}</div>
-                        <div style={{ display: 'flex', gap: '10px', marginTop: '6px', fontSize: '0.82rem', color: '#475569', fontWeight: '700' }}>
+                    <div key={`${item.id || index}-${item.size || ''}`} style={{ border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px', backgroundColor: "var(--oryon-surface-subtle)" }}>
+                        <div style={{ fontSize: '0.78rem', color: "var(--oryon-muted)", fontWeight: '700', marginBottom: '4px' }}>Camisa {index + 1}</div>
+                        <div style={{ fontWeight: '800', color: "var(--oryon-ink)", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.player_name || 'S/ Nome'}</div>
+                        <div style={{ display: 'flex', gap: '10px', marginTop: '6px', fontSize: '0.82rem', color: "var(--oryon-muted)", fontWeight: '700' }}>
                             <span>N: {item.player_number || '-'}</span>
                             <span>Tam: {item.size || '-'}</span>
                         </div>
@@ -1063,7 +1064,7 @@ const ProductLineEditor = ({
                 <div style={styles.productLineLayoutWrap}>
                     <h5 style={styles.productLineSectionTitle}>Layouts e anexos</h5>
                     <div style={styles.productLineLayoutCard}>
-                        <div style={{ border: '1px dashed #CBD5E1', padding: '10px', borderRadius: '10px', backgroundColor: '#FFFFFF' }}>
+                        <div style={{ border: "1px dashed var(--oryon-border)", padding: '10px', borderRadius: '10px', backgroundColor: "var(--oryon-surface)" }}>
                             <input type="file" accept="image/*" onChange={(event) => onFileChange(line.line_key, event)} style={{ fontSize: '0.9rem', width: '100%' }} />
                         </div>
 
@@ -1119,10 +1120,10 @@ const OrderSizeGroups = ({ sizes, itemIndex }) => {
         <div style={{ display: 'grid', gap: '10px', marginBottom: '12px' }}>
             {groups.map(({ label, items }) => (
                 <div key={label}>
-                    <span style={{ display: 'block', marginBottom: '6px', color: '#64748B', fontSize: '0.72rem', fontWeight: '800', textTransform: 'uppercase' }}>{label}</span>
+                    <span style={{ display: 'block', marginBottom: '6px', color: "var(--oryon-muted)", fontSize: '0.72rem', fontWeight: '800', textTransform: 'uppercase' }}>{label}</span>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                         {items.map(({ tamanho, quantidade }) => (
-                            <span key={`${itemIndex}-${tamanho}`} style={{ padding: '6px 12px', backgroundColor: '#f1f5f9', borderRadius: '6px', fontSize: '0.85rem', border: '1px solid #e2e8f0', color: '#0F172A' }}>
+                            <span key={`${itemIndex}-${tamanho}`} style={{ padding: '6px 12px', backgroundColor: "var(--oryon-surface-subtle)", borderRadius: '6px', fontSize: '0.85rem', border: "1px solid var(--oryon-border)", color: "var(--oryon-ink)" }}>
                                 <b>{tamanho}:</b> {quantidade}
                             </span>
                         ))}
@@ -1143,7 +1144,7 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                         <button type="button" onClick={() => onOpenPortal(order)} aria-label="Acessar portal do cliente" title="Acessar portal do cliente" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '32px', padding: '5px 10px', backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', borderRadius: '7px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}>
                             <span style={{ display: 'flex' }}>{Icons.Eye()}</span> Portal
                         </button>
-                        <button type="button" onClick={() => onCopyPortal(order)} aria-label="Copiar link do portal para o WhatsApp" title="Copiar link para o WhatsApp" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '32px', padding: '5px 10px', backgroundColor: '#F8FAFC', color: '#334155', border: '1px solid #CBD5E1', borderRadius: '7px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}>
+                        <button type="button" onClick={() => onCopyPortal(order)} aria-label="Copiar link do portal para o WhatsApp" title="Copiar link para o WhatsApp" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '32px', padding: '5px 10px', backgroundColor: "var(--oryon-surface-subtle)", color: "var(--oryon-ink)", border: "1px solid var(--oryon-border)", borderRadius: '7px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}>
                             <span style={{ display: 'flex' }}>{Icons.Link()}</span> Link
                         </button>
                     </div>
@@ -1151,13 +1152,13 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                 
                 {Array.isArray(order.product_lines) && order.product_lines.length > 0 ? (
                     <div style={{ marginBottom: '20px', display: 'grid', gap: '14px' }}>
-                        <p style={{fontWeight:'600', marginBottom:'0', color: '#475569', fontSize: '0.85rem', textTransform: 'uppercase'}}>Produtos do pedido:</p>
+                        <p style={{fontWeight:'600', marginBottom:'0', color: "var(--oryon-muted)", fontSize: '0.85rem', textTransform: 'uppercase'}}>Produtos do pedido:</p>
                         {order.product_lines.map((line, index) => (
                             <div key={line.id || line.line_key || index} style={styles.detailProductCard}>
                                 <div style={styles.detailProductHeader}>
                                     <div>
-                                        <strong style={{ display: 'block', color: '#0F172A', fontSize: '1rem' }}>{line.product_type}</strong>
-                                        <span style={{ color: '#64748B', fontSize: '0.85rem' }}>{line.fabric_type || 'Sem tecido informado'}</span>
+                                        <strong style={{ display: 'block', color: "var(--oryon-ink)", fontSize: '1rem' }}>{line.product_type}</strong>
+                                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.85rem' }}>{line.fabric_type || 'Sem tecido informado'}</span>
                                         {line.production_label ? (
                                             <div style={{ color: '#1D4ED8', fontSize: '0.82rem', fontWeight: '700', marginTop: '6px', lineHeight: 1.5 }}>
                                                 ITEM {index + 1} - {line.production_label}
@@ -1165,8 +1166,8 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                                         ) : null}
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                        <strong style={{ display: 'block', color: '#0F172A' }}>{formatMoney(Number(line.total_price || 0))}</strong>
-                                        <span style={{ color: '#64748B', fontSize: '0.8rem' }}>Unit.: {formatMoney(Number(line.unit_price || 0))}</span>
+                                        <strong style={{ display: 'block', color: "var(--oryon-ink)" }}>{formatMoney(Number(line.total_price || 0))}</strong>
+                                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.8rem' }}>Unit.: {formatMoney(Number(line.unit_price || 0))}</span>
                                     </div>
                                 </div>
 
@@ -1197,8 +1198,8 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                         ))}
                     </div>
                 ) : order.layout_path ? (
-                    <div style={{marginBottom:'20px', border:'1px solid #e2e8f0', borderRadius:'8px', padding:'10px'}}>
-                        <p style={{fontWeight:'600', color:'#475569', marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT DO CLIENTE:</p>
+                    <div style={{marginBottom:'20px', border:"1px solid var(--oryon-border)", borderRadius:'8px', padding:'10px'}}>
+                        <p style={{fontWeight:'600', color:"var(--oryon-muted)", marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT DO CLIENTE:</p>
                         <img src={`${API_BASE_URL}/uploads/${order.layout_path}`} alt="Layout" style={{maxWidth:'100%', borderRadius:'4px', maxHeight:'300px', objectFit:'contain'}} />
                         <a href={`${API_BASE_URL}/uploads/${order.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'#2563EB', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
                     </div>
@@ -1206,10 +1207,10 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
 
                 <OrderItemsSummary items={order.items || []} />
 
-                <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:'#64748B', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:'1px solid #E2E8F0', paddingBottom:'10px'}}>Ações de Produção (Lista do Cliente)</h5>
+                <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:"var(--oryon-muted)", textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:"1px solid var(--oryon-border)", paddingBottom:'10px'}}>Ações de Produção (Lista do Cliente)</h5>
                 
                 <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' }}>
-                    <button onClick={() => onExportTxt(order.id)} className="premium-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: '#10B981', color: 'white', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', boxShadow: '0 4px 6px -1px rgba(16, 185, 129, 0.2)' }}>
+                    <button onClick={() => onExportTxt(order.id)} className="premium-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: '#10B981', color: 'white', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', boxShadow: "var(--oryon-shadow)" }}>
                         <span style={{ display: 'flex' }}>{Icons.Download()}</span> Baixar TXT para Produção (ZIP)
                     </button>
                     
@@ -1220,11 +1221,11 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                     )}
                 </div>
 
-                <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:'#64748B', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:'1px solid #E2E8F0', paddingBottom:'10px'}}>Histórico de Status</h5>
+                <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:"var(--oryon-muted)", textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:"1px solid var(--oryon-border)", paddingBottom:'10px'}}>Histórico de Status</h5>
                 <div style={styles.actionsContainer}><div style={styles.historyTimeline}>{order.history?.map((item, index) => (<div key={index} style={styles.historyItem}><div style={styles.historyDot}></div><div style={styles.historyContent}><p style={styles.historyStatus}>{item.status_text}</p><p style={styles.historyInfo}>{item.changed_by_name}</p><p style={styles.historyDate}>{formatDateTime(item.change_timestamp)}</p></div></div>))}</div></div>
                 
                 {(userRole === 'admin' || (userRole === 'gerente' && canRevertOrderToQuote(order))) && (
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap', marginTop: '24px', borderTop: '1px solid #E2E8F0', paddingTop: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap', marginTop: '24px', borderTop: "1px solid var(--oryon-border)", paddingTop: '16px' }}>
                         {canRevertOrderToQuote(order) && (
                             <button onClick={() => onRevertToQuote(order)} className="premium-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer' }}>
                                 <Icons.Link />
@@ -1321,10 +1322,10 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
             <td style={styles.td} onClick={(e) => e.stopPropagation()}>{selection}</td>
             <td style={{ ...styles.td, fontWeight: '600' }}>{order.client_name}</td>
             <td style={styles.td}>{order.tracking_code}</td>
-            <td style={styles.td}>{order.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:'#94A3B8'}}>-</span>}</td>
+            <td style={styles.td}>{order.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:"var(--oryon-muted)"}}>-</span>}</td>
             <td style={styles.td}><span onClick={(e) => { e.stopPropagation(); onStatusClick(order); }} style={{ ...styles.statusBadge, ...getStatusStyle(order.status), cursor: 'pointer' }}>{order.status}</span></td>
             <td style={{...styles.td, fontWeight:'600', color:'#4B5563'}}>{formatDateSafe(order.delivery_date)}</td>
-            <td style={{...styles.td, fontWeight:'800', color:'#0F172A'}}>
+            <td style={{...styles.td, fontWeight:'800', color:"var(--oryon-ink)"}}>
                 {formatMoney(total)}
                 {paid > 0 && (
                     <div style={{ fontSize: '0.7rem', color: isFullyPaid ? '#10B981' : '#F59E0B', fontWeight: '700', marginTop: '2px' }}>
@@ -1345,7 +1346,7 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
 });
 
 const OrdersTable = React.memo(({ orders, selectedIds, onCheckboxChange, onView, onEdit, onPrint, onExportJpg, onStatusClick, userRole, preview, editDisabled }) => {
-    if (orders.length === 0) return <div style={{ padding: '40px', textAlign: 'center', color: '#94a3b8', border: '1px solid #e2e8f0', borderRadius: '12px', backgroundColor: 'white' }}>Nenhum pedido encontrado.</div>;
+    if (orders.length === 0) return <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", borderRadius: '12px', backgroundColor: "var(--oryon-surface)" }}><EmptyState title="Nenhum pedido encontrado" /></div>;
 
     return (
         <div className={preview ? "orders-results" : undefined} style={styles.tableContainer}>
@@ -1701,10 +1702,10 @@ const Orders = ({ preview: forcePreview = false }) => {
         }
     }, [API_BASE_URL, token, refreshOrders, loadOrderDetails]);
 
-    if (loading && !preview) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Carregando painel de pedidos...</div>;
+    if (loading && !preview) return <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)" }}>Carregando painel de pedidos...</div>;
 
     return (
-        <div className={preview ? `orders-preview ${previewTheme}` : undefined} style={{ fontFamily: "'Inter', sans-serif", color: '#0f172a', maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
+        <div className={preview ? `orders-preview ${previewTheme}` : undefined} style={{ fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
             <style>{`
                 .no-spin::-webkit-outer-spin-button,
                 .no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1741,17 +1742,17 @@ const Orders = ({ preview: forcePreview = false }) => {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }} className="orders-filters">
                     <div style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
-                        <span style={{ color: '#94a3b8' }}>{Icons.Search()}</span>
+                        <span style={{ color: "var(--oryon-muted)" }}>{Icons.Search()}</span>
                         <input aria-label="Buscar pedidos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
                     </div>
                     <div style={styles.selectBox}>
-                        <span style={{ color: '#94a3b8' }}>{Icons.Filter()}</span>
+                        <span style={{ color: "var(--oryon-muted)" }}>{Icons.Filter()}</span>
                         <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
                     </div>
                     {!isMobile && <div style={styles.dateBox}>
-                        <span style={{ color: '#64748b', fontSize: '0.8rem', marginRight: '5px', fontWeight: '500' }}>Entrega:</span>
+                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.8rem', marginRight: '5px', fontWeight: '500' }}>Entrega:</span>
                         <input aria-label="Data inicial" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} onClick={preview ? undefined : (e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
-                        <span style={{ color: '#94a3b8' }}>-</span>
+                        <span style={{ color: "var(--oryon-muted)" }}>-</span>
                         <input aria-label="Data final" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={preview ? undefined : (e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
                     </div>}
                     {(filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
@@ -1780,93 +1781,93 @@ const Orders = ({ preview: forcePreview = false }) => {
 
 const styles = {
 
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' },
-    deleteButton: { backgroundColor: '#fff', color: '#dc2626', border: '1px solid #fee2e2', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
+    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' , ...pageVisuals.primary },
+    deleteButton: { backgroundColor: "var(--oryon-surface)", color: '#dc2626', border: '1px solid #fee2e2', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
     revertQuoteButton: { backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
-    clearFilterButton: { backgroundColor: '#fff', color: '#475569', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' },
-    controlsContainer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid #e2e8f0', paddingBottom: '16px', gap: '14px', flexWrap: 'wrap' },
-    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 260px)' },
-    searchInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: '#334155' },
-    selectBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 220px)' },
-    selectInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: '#334155', backgroundColor: 'transparent' },
-    dateBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', maxWidth: '100%', overflowX: 'auto' },
-    dateInput: { border: 'none', outline: 'none', fontSize: '0.85rem', color: '#334155', fontFamily: 'inherit', fontWeight: '500' },
+    clearFilterButton: { backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' },
+    controlsContainer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: "1px solid var(--oryon-border)", paddingBottom: '16px', gap: '14px', flexWrap: 'wrap' , ...pageVisuals.surface },
+    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 260px)' , ...pageVisuals.filter },
+    searchInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: "var(--oryon-ink)" , ...pageVisuals.embeddedField },
+    selectBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 220px)' },
+    selectInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: "var(--oryon-ink)", backgroundColor: 'transparent' },
+    dateBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', maxWidth: '100%', overflowX: 'auto' },
+    dateInput: { border: 'none', outline: 'none', fontSize: '0.85rem', color: "var(--oryon-ink)", fontFamily: 'inherit', fontWeight: '500' , ...pageVisuals.field },
     tabsContainer: { display: 'flex', gap: '32px' },
     tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid #2563eb', backgroundColor: 'transparent', color: '#2563eb', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
-    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: '#64748b', cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
-    tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid #e2e8f0' },
+    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: "var(--oryon-muted)", cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
+    tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: "var(--oryon-shadow)", overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '860px' },
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
+    th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
+    td: { padding: '16px 24px', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-ink)", fontSize: '0.95rem' , ...pageVisuals.tableCell },
     tr: { transition: 'all 0.15s ease-out' },
-    trHover: { backgroundColor: '#F8FAFC' },
-    statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' },
-    iconButton: { backgroundColor: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
+    trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
+    statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' , ...pageVisuals.pill },
+    iconButton: { backgroundColor: 'transparent', border: 'none', color: "var(--oryon-muted)", cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
     checkbox: { width:'16px', height:'16px', cursor: 'pointer', accentColor: '#2563eb' },
     error: { color: '#dc2626', marginBottom: '15px', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' },
     formGroup: { display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 },
     row: { display: 'flex', gap: '20px', flexWrap: 'wrap' },
     sizeGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(64px, 1fr))', gap: '10px' },
     sizeCell: { display: 'flex', flexDirection: 'column', alignItems: 'center' },
-    label: { fontSize: '0.85rem', fontWeight: '700', color: '#334155', marginBottom: '2px' },
-    input: { padding: '12px 14px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: '#fff', color: '#0f172a' },
-    select: { padding: '12px 14px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '0.95rem', backgroundColor: '#fff', color: '#0f172a', outline: 'none' },
-    submitButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' },
+    label: { fontSize: '0.85rem', fontWeight: '700', color: "var(--oryon-ink)", marginBottom: '2px' },
+    input: { padding: '12px 14px', border: "1px solid var(--oryon-border)", borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-ink)" , ...pageVisuals.field },
+    select: { padding: '12px 14px', border: "1px solid var(--oryon-border)", borderRadius: '8px', fontSize: '0.95rem', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-ink)", outline: 'none' , ...pageVisuals.field },
+    submitButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' , ...pageVisuals.primary },
     multiProductSectionHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' },
     addLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '10px', padding: '10px 16px', fontWeight: '700', cursor: 'pointer' },
     productLinesStack: { display: 'grid', gap: '18px' },
-    productLineCard: { border: '1px solid #DBEAFE', backgroundColor: '#F8FBFF', borderRadius: '18px', padding: '20px', display: 'grid', gap: '18px' },
+    productLineCard: { border: '1px solid #DBEAFE', backgroundColor: "var(--oryon-surface-subtle)", borderRadius: '18px', padding: '20px', display: 'grid', gap: '18px' },
     productLineHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' },
-    productLineTitle: { margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0F172A' },
-    productLineSubtitle: { margin: '4px 0 0 0', fontSize: '0.88rem', color: '#64748B' },
+    productLineTitle: { margin: 0, fontSize: '1rem', fontWeight: '800', color: "var(--oryon-ink)" },
+    productLineSubtitle: { margin: '4px 0 0 0', fontSize: '0.88rem', color: "var(--oryon-muted)" },
     productLinePreviewText: { margin: '8px 0 0 0', fontSize: '0.82rem', color: '#1D4ED8', fontWeight: '700', lineHeight: 1.5 },
     removeLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', borderRadius: '10px', padding: '9px 14px', fontWeight: '700', cursor: 'pointer' },
     productLineFields: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '18px' },
     productLineContent: { display: 'grid', gridTemplateColumns: '1.3fr 0.9fr', gap: '20px', alignItems: 'start' },
-    productLineEnhancementsCard: { border: '1px solid #E2E8F0', borderRadius: '16px', backgroundColor: '#FFFFFF', padding: '16px', display: 'grid', gap: '12px' },
+    productLineEnhancementsCard: { border: "1px solid var(--oryon-border)", borderRadius: '16px', backgroundColor: "var(--oryon-surface)", padding: '16px', display: 'grid', gap: '12px' },
     productLineEnhancementsHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' },
-    productLineEnhancementsHint: { fontSize: '0.8rem', color: '#64748B', lineHeight: 1.5 },
+    productLineEnhancementsHint: { fontSize: '0.8rem', color: "var(--oryon-muted)", lineHeight: 1.5 },
     productLinePrintingWrap: { display: 'flex', flexWrap: 'wrap', gap: '10px' },
-    orderPrintingTag: { padding: '9px 13px', borderRadius: '999px', border: '1px solid #CBD5E1', background: '#FFFFFF', color: '#334155', fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s ease' },
+    orderPrintingTag: { padding: '9px 13px', borderRadius: '999px', border: "1px solid var(--oryon-border)", background: "var(--oryon-surface)", color: "var(--oryon-ink)", fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s ease' },
     orderPrintingTagActive: { background: '#DBEAFE', borderColor: '#60A5FA', color: '#1D4ED8' },
     customPrintingRow: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '10px', alignItems: 'center' },
     addPrintingTypeButton: { padding: '12px 18px', backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', whiteSpace: 'nowrap' },
     selectedPrintingWrap: { display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '28px', alignItems: 'center' },
-    selectedPrintingTag: { display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#0F172A', color: '#FFFFFF', borderRadius: '999px', padding: '8px 12px', fontSize: '0.82rem', fontWeight: '700' },
+    selectedPrintingTag: { display: 'inline-flex', alignItems: 'center', gap: '8px', background: "var(--oryon-ink)", color: '#FFFFFF', borderRadius: '999px', padding: '8px 12px', fontSize: '0.82rem', fontWeight: '700' },
     selectedPrintingRemove: { border: 'none', background: 'transparent', color: '#FFFFFF', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: 0 },
-    productLineSizesWrap: { border: '1px solid #E2E8F0', borderRadius: '16px', backgroundColor: '#FFFFFF', padding: '16px' },
-    productLineLayoutWrap: { border: '1px solid #E2E8F0', borderRadius: '16px', backgroundColor: '#FFFFFF', padding: '16px' },
-    productLineSectionTitle: { margin: '0 0 14px 0', fontSize: '0.84rem', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    productLineSizesWrap: { border: "1px solid var(--oryon-border)", borderRadius: '16px', backgroundColor: "var(--oryon-surface)", padding: '16px' },
+    productLineLayoutWrap: { border: "1px solid var(--oryon-border)", borderRadius: '16px', backgroundColor: "var(--oryon-surface)", padding: '16px' },
+    productLineSectionTitle: { margin: '0 0 14px 0', fontSize: '0.84rem', color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em' },
     productLineLayoutCard: { display: 'grid', gap: '14px' },
-    layoutStatusCard: { border: '1px dashed #CBD5E1', borderRadius: '12px', padding: '14px', backgroundColor: '#F8FAFC' },
-    layoutStatusTitle: { display: 'block', color: '#0F172A', fontSize: '0.9rem', marginBottom: '4px' },
-    layoutStatusText: { color: '#64748B', fontSize: '0.84rem', lineHeight: 1.5 },
-    layoutPreviewCard: { border: '1px solid #E2E8F0', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#FFFFFF', padding: '10px' },
-    layoutPreviewImage: { width: '100%', maxHeight: '220px', objectFit: 'contain', borderRadius: '8px', backgroundColor: '#F8FAFC' },
-    productLineTotals: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', borderTop: '1px dashed #E2E8F0', paddingTop: '14px' },
-    productLineMetricLabel: { display: 'block', fontSize: '0.74rem', color: '#64748B', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' },
-    productLineMetricValue: { color: '#0F172A', fontSize: '1rem', fontWeight: '800' },
+    layoutStatusCard: { border: "1px dashed var(--oryon-border)", borderRadius: '12px', padding: '14px', backgroundColor: "var(--oryon-surface-subtle)" },
+    layoutStatusTitle: { display: 'block', color: "var(--oryon-ink)", fontSize: '0.9rem', marginBottom: '4px' },
+    layoutStatusText: { color: "var(--oryon-muted)", fontSize: '0.84rem', lineHeight: 1.5 },
+    layoutPreviewCard: { border: "1px solid var(--oryon-border)", borderRadius: '12px', overflow: 'hidden', backgroundColor: "var(--oryon-surface)", padding: '10px' },
+    layoutPreviewImage: { width: '100%', maxHeight: '220px', objectFit: 'contain', borderRadius: '8px', backgroundColor: "var(--oryon-surface-subtle)" },
+    productLineTotals: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', borderTop: "1px dashed var(--oryon-border)", paddingTop: '14px' },
+    productLineMetricLabel: { display: 'block', fontSize: '0.74rem', color: "var(--oryon-muted)", fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' },
+    productLineMetricValue: { color: "var(--oryon-ink)", fontSize: '1rem', fontWeight: '800' },
     detailsContainer: { padding: '10px 0' },
-    detailProductCard: { border: '1px solid #E2E8F0', borderRadius: '12px', padding: '14px', backgroundColor: '#F8FAFC' },
+    detailProductCard: { border: "1px solid var(--oryon-border)", borderRadius: '12px', padding: '14px', backgroundColor: "var(--oryon-surface-subtle)" },
     detailProductHeader: { display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'flex-start', marginBottom: '12px', flexWrap: 'wrap' },
-    tableTagLikeChip: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: '#EFF6FF', color: '#1D4ED8', fontSize: '0.75rem', fontWeight: '700', border: '1px solid #BFDBFE' },
+    tableTagLikeChip: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: '#EFF6FF', color: '#1D4ED8', fontSize: '0.75rem', fontWeight: '700', border: '1px solid #BFDBFE' , ...pageVisuals.pill },
     detailNoteBox: { border: '1px solid #DBEAFE', backgroundColor: '#EFF6FF', borderRadius: '10px', padding: '10px 12px', marginBottom: '12px' },
     detailNoteTitle: { display: 'block', color: '#1D4ED8', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' },
-    detailNoteText: { color: '#334155', fontSize: '0.86rem', lineHeight: 1.6, whiteSpace: 'pre-wrap' },
-    detailLayoutBox: { border: '1px solid #E2E8F0', borderRadius: '10px', backgroundColor: '#FFFFFF', padding: '10px' },
+    detailNoteText: { color: "var(--oryon-ink)", fontSize: '0.86rem', lineHeight: 1.6, whiteSpace: 'pre-wrap' },
+    detailLayoutBox: { border: "1px solid var(--oryon-border)", borderRadius: '10px', backgroundColor: "var(--oryon-surface)", padding: '10px' },
     detailLayoutImage: { maxWidth: '100%', borderRadius: '8px', maxHeight: '260px', objectFit: 'contain' },
-    actionsContainer: { backgroundColor: '#f8fafc', padding: '24px', borderRadius: '12px', marginBottom: '24px', border: '1px solid #e2e8f0' },
+    actionsContainer: { backgroundColor: "var(--oryon-surface-subtle)", padding: '24px', borderRadius: '12px', marginBottom: '24px', border: "1px solid var(--oryon-border)" },
     buttonsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' },
-    statusButton: { padding: '12px', border: '1px solid #cbd5e1', borderRadius: '8px', backgroundColor: 'white', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', color: '#475569', transition: 'all 0.2s', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-    statusButtonCompleted: { padding: '10px', border: '1px solid #16a34a', borderRadius: '8px', backgroundColor: '#dcfce7', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '700', color: '#166534', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' },
+    statusButton: { padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '8px', backgroundColor: "var(--oryon-surface)", cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', color: "var(--oryon-muted)", transition: 'all 0.2s', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
+    statusButtonCompleted: { padding: '10px', border: '1px solid #16a34a', borderRadius: '8px', backgroundColor: '#dcfce7', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '700', color: '#166534', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: "var(--oryon-shadow)" },
     historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid #cbd5e1', marginLeft: '10px' },
     historyItem: { marginBottom: '28px', position: 'relative' },
-    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: '#3b82f6', borderRadius: '50%', border: '2px solid white', boxShadow:'0 0 0 3px #bfdbfe' },
-    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: '#0f172a', fontSize: '0.95rem' },
-    historyInfo: { margin: 0, fontSize: '0.85rem', color: '#475569', fontWeight: '500' },
-    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: '#94a3b8', fontWeight: '600' },
-    autocompleteList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', marginTop: '4px', maxHeight: '220px', overflowY: 'auto', zIndex: 1000, boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)', listStyle: 'none', padding: 0 },
-    autocompleteItem: { padding: '12px 16px', cursor: 'pointer', fontSize: '0.95rem', color: '#334155', display: 'flex', alignItems: 'center', borderBottom: '1px solid #f1f5f9', transition: 'background 0.1s', fontWeight: '500' }
+    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: '#3b82f6', borderRadius: '50%', border: '2px solid white', boxShadow:"var(--oryon-shadow)" },
+    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: "var(--oryon-ink)", fontSize: '0.95rem' },
+    historyInfo: { margin: 0, fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '500' },
+    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: "var(--oryon-muted)", fontWeight: '600' },
+    autocompleteList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', marginTop: '4px', maxHeight: '220px', overflowY: 'auto', zIndex: 1000, boxShadow: "var(--oryon-shadow)", listStyle: 'none', padding: 0 },
+    autocompleteItem: { padding: '12px 16px', cursor: 'pointer', fontSize: '0.95rem', color: "var(--oryon-ink)", display: 'flex', alignItems: 'center', borderBottom: "1px solid var(--oryon-surface-subtle)", transition: 'background 0.1s', fontWeight: '500' }
 };
 
 export default Orders;

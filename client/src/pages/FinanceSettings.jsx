@@ -139,7 +139,7 @@ const FinanceSettings = () => {
                     {/* LISTA DE CATEGORIAS CADASTRADAS */}
                     <div style={styles.listContainer}>
                         {accounts.length === 0 ? (
-                            <div style={{ padding: '40px', textAlign: 'center', color: '#94A3B8', fontStyle: 'italic' }}>
+                            <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)", fontStyle: 'italic' }}>
                                 Nenhuma categoria cadastrada ainda.
                             </div>
                         ) : (
@@ -183,7 +183,7 @@ const FinanceSettings = () => {
                 <form onSubmit={handleUpdateAccount} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#334155' }}>Tipo da Conta</label>
+                        <label style={{ fontSize: '0.85rem', fontWeight: '700', color: "var(--oryon-ink)" }}>Tipo da Conta</label>
                         <select
                             className="premium-input" aria-label="Tipo da categoria"
                             value={accountToEdit.type}
@@ -196,7 +196,7 @@ const FinanceSettings = () => {
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#334155' }}>Nome da Categoria</label>
+                        <label style={{ fontSize: '0.85rem', fontWeight: '700', color: "var(--oryon-ink)" }}>Nome da Categoria</label>
                         <input
                             type="text"
                             className="premium-input"
@@ -232,11 +232,11 @@ const styles = {
 
     // Deixei o Card com max-width para ficar elegante e centralizado no meio da tela
 
-    addFormContainer: { padding: '20px 24px', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' },
+    addFormContainer: { padding: '20px 24px', backgroundColor: "var(--oryon-surface-subtle)", borderBottom: "1px solid var(--oryon-border)" },
 
     listContainer: { display: 'flex', flexDirection: 'column' },
-    listItem: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderBottom: '1px solid #F1F5F9' },
-    itemName: { fontSize: '0.95rem', fontWeight: '600', color: '#334155' },
+    listItem: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderBottom: "1px solid var(--oryon-surface-subtle)" },
+    itemName: { fontSize: '0.95rem', fontWeight: '600', color: "var(--oryon-ink)" },
 
     actionBtn: { background: 'none', border: 'none', cursor: 'pointer', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }
 };

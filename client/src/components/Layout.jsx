@@ -6,6 +6,7 @@ import { Icons } from './Icons';
 import Sidebar from './Sidebar';
 import { PageContainer, Toast } from './oryon/ui';
 import '../styles/app-shell.css';
+import '../styles/internal-pages.css';
 
 const Layout = ({ children }) => {
     const { notification } = useAuth();

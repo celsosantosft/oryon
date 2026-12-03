@@ -1,3 +1,4 @@
+import { pageVisuals } from '../components/oryon/pageVisuals';
 import { PageHeader } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -122,7 +123,7 @@ const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails }) => {
             
             <td style={{...styles.td, fontWeight:'700', color: relativeDate.color, fontSize:'0.95rem', padding: styles.reducedPadding}}>
                 {relativeDate.text}
-                <span style={{display:'block', fontSize:'0.8rem', textTransform:'uppercase', color: '#64748B', fontWeight:'600', marginTop: '2px'}}>
+                <span style={{display:'block', fontSize:'0.8rem', textTransform:'uppercase', color: "var(--oryon-muted)", fontWeight:'600', marginTop: '2px'}}>
                     {formatDateSafe(order.delivery_date)}
                 </span>
             </td>
@@ -242,10 +243,10 @@ const WeeklyDeliveries = () => {
         } 
     };
 
-    if (loading && !detailsModalOpen) return <div style={{padding:'40px', textAlign:'center', color:'#64748b', fontFamily:"'Inter', sans-serif"}}>Buscando entregas urgentes...</div>;
+    if (loading && !detailsModalOpen) return <div style={{padding:'40px', textAlign:'center', color:"var(--oryon-muted)", fontFamily:"'Inter', sans-serif"}}>Buscando entregas urgentes...</div>;
 
     return (
-        <div style={{ ...styles.mainContainer, fontFamily: "'Inter', sans-serif", color: '#0f172a', maxWidth: '1600px', margin: '0 auto' }}>
+        <div style={{ ...styles.mainContainer, fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto' }}>
             
             {/* INJEÇÃO DE MICROINTERAÇÕES E ESTILOS PREMIUM */}
             <style>{`
@@ -346,17 +347,17 @@ const WeeklyDeliveries = () => {
                         </div>
 
                         {selectedOrder.layout_path && (
-                            <div style={{marginBottom:'20px', border:'1px solid #e2e8f0', borderRadius:'8px', padding:'10px'}}>
-                                <p style={{fontWeight:'600', color:'#475569', marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT EM ANEXO:</p>
+                            <div style={{marginBottom:'20px', border:"1px solid var(--oryon-border)", borderRadius:'8px', padding:'10px'}}>
+                                <p style={{fontWeight:'600', color:"var(--oryon-muted)", marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT EM ANEXO:</p>
                                 <img src={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} alt="Layout" style={{maxWidth:'100%', borderRadius:'4px', maxHeight:'300px', objectFit:'contain'}} />
                                 <a href={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'#2563EB', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
                             </div>
                         )}
                         
                         <div style={{marginBottom:'20px'}}>
-                            <p style={{fontWeight:'600', marginBottom:'5px', color: '#475569', fontSize: '0.85rem', textTransform: 'uppercase'}}>Grade Solicitada:</p>
+                            <p style={{fontWeight:'600', marginBottom:'5px', color: "var(--oryon-muted)", fontSize: '0.85rem', textTransform: 'uppercase'}}>Grade Solicitada:</p>
                             <div style={{display:'flex', flexWrap:'wrap', gap:'6px'}}>
-                                {Object.entries(selectedOrder.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'6px 12px', backgroundColor:'#f1f5f9', borderRadius:'6px', fontSize:'0.85rem', border:'1px solid #e2e8f0', color: '#0F172A'}}><b>{key}:</b> {val}</span>))}
+                                {Object.entries(selectedOrder.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'6px 12px', backgroundColor:"var(--oryon-surface-subtle)", borderRadius:'6px', fontSize:'0.85rem', border:"1px solid var(--oryon-border)", color: "var(--oryon-ink)"}}><b>{key}:</b> {val}</span>))}
                             </div>
                         </div>
 
@@ -375,7 +376,7 @@ const WeeklyDeliveries = () => {
                             </div>
                         </div>
                         
-                        <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:'#64748B', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:'1px solid #E2E8F0', paddingBottom:'10px'}}>Histórico de Status</h5>
+                        <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:"var(--oryon-muted)", textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:"1px solid var(--oryon-border)", paddingBottom:'10px'}}>Histórico de Status</h5>
                         
                         <div style={styles.actionsContainer}>
                             <div style={styles.historyTimeline}>
@@ -404,30 +405,30 @@ const styles = {
     mainContainer: { fontFamily: "'Inter', sans-serif", paddingBottom: '40px' },
 
 
-    tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflow: 'hidden', border: '1px solid #e2e8f0', maxWidth: '100%' },
+    tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: "var(--oryon-shadow)", overflow: 'hidden', border: "1px solid var(--oryon-border)", maxWidth: '100%' , ...pageVisuals.surface },
     responsiveTableWrapper: { overflowX: 'auto', WebkitOverflowScrolling: 'touch' }, 
-    showMoreFooter: { padding: '16px', display: 'flex', justifyContent: 'center', borderTop: '1px solid #e2e8f0', backgroundColor: '#F8FAFC' },
-    showMoreButton: { width: '100%', maxWidth: '360px', minHeight: '44px', border: '1px solid #CBD5E1', borderRadius: '8px', backgroundColor: '#FFFFFF', color: '#1D4ED8', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' },
+    showMoreFooter: { padding: '16px', display: 'flex', justifyContent: 'center', borderTop: "1px solid var(--oryon-border)", backgroundColor: "var(--oryon-surface-subtle)" },
+    showMoreButton: { width: '100%', maxWidth: '360px', minHeight: '44px', border: "1px solid var(--oryon-border)", borderRadius: '8px', backgroundColor: "var(--oryon-surface)", color: '#1D4ED8', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '700px' }, 
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
+    th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
+    td: { padding: '16px 24px', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-ink)", fontSize: '0.95rem' , ...pageVisuals.tableCell },
     tr: { transition: 'all 0.15s ease-out' },
-    trHover: { backgroundColor: '#F8FAFC' },
-    statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' },
-    iconButton: { backgroundColor: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
-    markDeliveredButton: { background: '#F3F4F6', color: '#64748B', border: '1px solid #E5E7EB', borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' },
+    trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
+    statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' , ...pageVisuals.pill },
+    iconButton: { backgroundColor: 'transparent', border: 'none', color: "var(--oryon-muted)", cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
+    markDeliveredButton: { background: "var(--oryon-surface-subtle)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: "var(--oryon-shadow)" },
     detailsContainer: { padding: '10px 0' },
     financialGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', marginBottom: '24px' },
-    financialItem: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '14px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' },
-    financialLabel: { color: '#64748B', fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase' },
-    financialValue: { color: '#0F172A', fontSize: '1rem', fontWeight: '800' },
-    actionsContainer: { backgroundColor: '#f8fafc', padding: 'clamp(14px, 4vw, 24px)', borderRadius: '12px', marginBottom: '24px', border: '1px solid #e2e8f0' },
+    financialItem: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '14px', borderRadius: '8px', border: "1px solid var(--oryon-border)", backgroundColor: "var(--oryon-surface-subtle)" },
+    financialLabel: { color: "var(--oryon-muted)", fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase' },
+    financialValue: { color: "var(--oryon-ink)", fontSize: '1rem', fontWeight: '800' },
+    actionsContainer: { backgroundColor: "var(--oryon-surface-subtle)", padding: 'clamp(14px, 4vw, 24px)', borderRadius: '12px', marginBottom: '24px', border: "1px solid var(--oryon-border)" },
     historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid #cbd5e1', marginLeft: '10px' },
     historyItem: { marginBottom: '28px', position: 'relative' },
-    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: '#3b82f6', borderRadius: '50%', border: '2px solid white', boxShadow:'0 0 0 3px #bfdbfe' },
-    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: '#0f172a', fontSize: '0.95rem' },
-    historyInfo: { margin: 0, fontSize: '0.85rem', color: '#475569', fontWeight: '500' },
-    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: '#94a3b8', fontWeight: '600' }
+    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: '#3b82f6', borderRadius: '50%', border: '2px solid white', boxShadow:"var(--oryon-shadow)" },
+    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: "var(--oryon-ink)", fontSize: '0.95rem' },
+    historyInfo: { margin: 0, fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '500' },
+    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: "var(--oryon-muted)", fontWeight: '600' }
 };
 
 export default WeeklyDeliveries;

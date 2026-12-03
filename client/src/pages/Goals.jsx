@@ -1,3 +1,4 @@
+import { pageVisuals } from '../components/oryon/pageVisuals';
 import { formatMoney as formatBRL } from '../utils/format';
 import { Icons } from '../components/Icons';
 import { useFinancePreview, useFinanceApi, notifyFinancePreview } from '../utils/financePreview';
@@ -12,13 +13,13 @@ const GOALS_STORAGE_KEY = 'production_goals';
 const OBJECTIVES_STORAGE_KEY = 'oryon_objectives_v2';
 
 const THEME = {
-    background: '#EEF4FF',
-    card: '#FFFFFF',
-    border: '#D9E2F2',
+    background: "var(--oryon-background)",
+    card: "var(--oryon-surface)",
+    border: "var(--oryon-border)",
     text: {
-        primary: '#0F172A',
-        secondary: '#475569',
-        muted: '#94A3B8'
+        primary: "var(--oryon-ink)",
+        secondary: "var(--oryon-muted)",
+        muted: "var(--oryon-muted)"
     }
 };
 
@@ -1453,7 +1454,7 @@ const Goals = () => {
 
                         {loadingObjectives ? (
                             <div style={styles.emptyObjectives}>
-                                <strong style={{ fontSize: '1rem', color: '#0F172A' }}>Carregando objetivos...</strong>
+                                <strong style={{ fontSize: '1rem', color: "var(--oryon-ink)" }}>Carregando objetivos...</strong>
                             </div>
                         ) : visibleObjectives.length > 0 ? (
                             <div className="objective-toolbar-grid" style={styles.objectivesGrid}>
@@ -1464,10 +1465,10 @@ const Goals = () => {
                         ) : (
                             <div style={styles.emptyObjectives}>
                                 <div style={styles.emptyBubble}><Icons.Target size={26} /></div>
-                                <strong style={{ fontSize: '1rem', color: '#0F172A' }}>
+                                <strong style={{ fontSize: '1rem', color: "var(--oryon-ink)" }}>
                                     {objectiveTab === 'completed' ? 'Nenhum objetivo concluído ainda.' : 'Nenhum objetivo em andamento.'}
                                 </strong>
-                                <p style={{ margin: 0, color: '#64748B', maxWidth: '420px', textAlign: 'center', lineHeight: 1.6 }}>
+                                <p style={{ margin: 0, color: "var(--oryon-muted)", maxWidth: '420px', textAlign: 'center', lineHeight: 1.6 }}>
                                     {objectiveTab === 'completed'
                                         ? 'Quando um objetivo atingir a meta ou for marcado como concluído, ele aparece aqui.'
                                         : 'Crie o primeiro objetivo e comece a acompanhar depósitos, prazo e progresso em um só lugar.'}
@@ -1516,15 +1517,15 @@ const Goals = () => {
                                             <SelectedIcon size={18} />
                                         </span>
                                         <div>
-                                            <strong style={{ display: 'block', fontSize: '1rem', color: '#0F172A' }}>{selectedObjective.name}</strong>
-                                            <span style={{ color: '#64748B', fontSize: '0.86rem' }}>{selectedObjective.description || 'Objetivo sem descrição adicional.'}</span>
-                                            <span style={{ display: 'block', marginTop: '8px', color: '#475569', fontSize: '0.86rem', fontWeight: '700' }}>
+                                            <strong style={{ display: 'block', fontSize: '1rem', color: "var(--oryon-ink)" }}>{selectedObjective.name}</strong>
+                                            <span style={{ color: "var(--oryon-muted)", fontSize: '0.86rem' }}>{selectedObjective.description || 'Objetivo sem descrição adicional.'}</span>
+                                            <span style={{ display: 'block', marginTop: '8px', color: "var(--oryon-muted)", fontSize: '0.86rem', fontWeight: '700' }}>
                                                 <Icons.Bank size={14} /> {selectedObjective.accountName || 'Sem conta definida'}
                                             </span>
                                         </div>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                        <strong style={{ display: 'block', color: '#0F172A', fontSize: '1.15rem' }}>{formatMoney(selectedObjective.targetAmount)}</strong>
+                                        <strong style={{ display: 'block', color: "var(--oryon-ink)", fontSize: '1.15rem' }}>{formatMoney(selectedObjective.targetAmount)}</strong>
                                         <span style={{ ...styles.objectiveMetaItem, justifyContent: 'flex-end' }}><Icons.Calendar size={14} /> {formatDate(selectedObjective.dueDate)}</span>
                                     </div>
                                 </div>
@@ -1534,8 +1535,8 @@ const Goals = () => {
                                     background: `conic-gradient(${selectedObjective.color} ${Math.min(objectiveProgress, 100)}%, #E5E7EB 0%)`
                                 }}>
                                     <div style={styles.progressRingInner}>
-                                        <strong style={{ fontSize: '1.4rem', color: '#0F172A' }}>{Math.round(objectiveProgress)}%</strong>
-                                        <span style={{ color: '#64748B', fontSize: '0.86rem' }}>concluído</span>
+                                        <strong style={{ fontSize: '1.4rem', color: "var(--oryon-ink)" }}>{Math.round(objectiveProgress)}%</strong>
+                                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.86rem' }}>concluído</span>
                                     </div>
                                 </div>
 
@@ -1574,11 +1575,11 @@ const Goals = () => {
                                             .map((deposit) => (
                                                 <div key={deposit.id} style={styles.depositRow}>
                                                     <div>
-                                                        <strong style={{ display: 'block', color: '#0F172A' }}>{formatMoney(deposit.amount)}</strong>
-                                                        <span style={{ color: '#64748B', fontSize: '0.85rem' }}>{deposit.note || 'Depósito manual'}</span>
+                                                        <strong style={{ display: 'block', color: "var(--oryon-ink)" }}>{formatMoney(deposit.amount)}</strong>
+                                                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.85rem' }}>{deposit.note || 'Depósito manual'}</span>
                                                     </div>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                                        <span style={{ color: '#64748B', fontSize: '0.85rem' }}>{formatDate(deposit.date)}</span>
+                                                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.85rem' }}>{formatDate(deposit.date)}</span>
                                                         <button type="button" onClick={() => handleDeleteDeposit(selectedObjective.id, deposit.id)} style={styles.iconOnlyButton}>
                                                             <Icons.Trash size={15} />
                                                         </button>
@@ -1649,7 +1650,7 @@ const styles = {
 
     pageSubtitle: {
         margin: 0,
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontSize: '0.95rem',
         fontWeight: '500'
     },
@@ -1664,28 +1665,28 @@ const styles = {
         color: '#FFFFFF',
         fontWeight: '800',
         cursor: 'pointer',
-        boxShadow: '0 10px 18px rgba(109, 40, 217, 0.18)'
-    },
+        boxShadow: "var(--oryon-shadow)"
+    , ...pageVisuals.primary },
     secondaryAction: {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '8px',
-        border: '1px solid #D9E2F2',
+        border: "1px solid var(--oryon-border)",
         borderRadius: '14px',
         padding: '11px 16px',
-        backgroundColor: '#FFFFFF',
-        color: '#475569',
+        backgroundColor: "var(--oryon-surface)",
+        color: "var(--oryon-muted)",
         fontWeight: '700',
         cursor: 'pointer'
-    },
+    , ...pageVisuals.secondary },
     sectionShell: {
         backgroundColor: THEME.card,
         border: `1px solid ${THEME.border}`,
         borderRadius: '24px',
         padding: '24px',
-        boxShadow: '0 16px 30px rgba(15, 23, 42, 0.04)',
+        boxShadow: "var(--oryon-shadow)",
         marginBottom: '24px'
-    },
+    , ...pageVisuals.surface },
     sectionHeader: {
         display: 'flex',
         justifyContent: 'space-between',
@@ -1696,18 +1697,18 @@ const styles = {
     },
     sectionTitle: {
         margin: '0 0 6px 0',
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         fontSize: '16px',
         fontWeight: 600
-    },
+    , ...pageVisuals.sectionTitle },
     sectionSubtitle: {
         margin: 0,
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontSize: '0.9rem',
         lineHeight: 1.5
     },
     editCard: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: "var(--oryon-surface-subtle)",
         padding: '22px',
         borderRadius: '18px',
         border: '1px solid rgba(109, 40, 217, 0.12)'
@@ -1731,10 +1732,10 @@ const styles = {
     metricLabel: {
         display: 'block',
         marginBottom: '8px',
-        color: '#475569',
+        color: "var(--oryon-muted)",
         fontSize: '0.85rem',
         fontWeight: '700'
-    },
+    , ...pageVisuals.metricLabel },
     saveTargetsButton: {
         display: 'inline-flex',
         alignItems: 'center',
@@ -1746,7 +1747,7 @@ const styles = {
         borderRadius: '14px',
         cursor: 'pointer',
         fontWeight: '800'
-    },
+    , ...pageVisuals.primary },
     metricsGrid: {
         display: 'grid',
         gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
@@ -1760,29 +1761,29 @@ const styles = {
     },
     sortSelect: {
         borderRadius: '14px',
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
+        border: "1px solid var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface)",
         color: '#6D28D9',
         fontWeight: '700',
         padding: '11px 14px',
         outline: 'none',
         cursor: 'pointer'
-    },
+    , ...pageVisuals.field },
     segmentWrap: {
         display: 'grid',
         gridTemplateColumns: '1fr 1fr',
         gap: '8px',
         padding: '6px',
         borderRadius: '999px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #D9E2F2',
+        backgroundColor: "var(--oryon-surface)",
+        border: "1px solid var(--oryon-border)",
         marginBottom: '24px'
     },
     segmentButton: {
         border: 'none',
         borderRadius: '999px',
         backgroundColor: 'transparent',
-        color: '#475569',
+        color: "var(--oryon-muted)",
         fontWeight: '800',
         padding: '12px 18px',
         cursor: 'pointer',
@@ -1791,7 +1792,7 @@ const styles = {
     segmentButtonActive: {
         background: 'linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%)',
         color: '#FFFFFF',
-        boxShadow: '0 10px 20px rgba(109, 40, 217, 0.18)'
+        boxShadow: "var(--oryon-shadow)"
     },
     objectivesGrid: {
         display: 'grid',
@@ -1801,8 +1802,8 @@ const styles = {
     emptyObjectives: {
         minHeight: '220px',
         borderRadius: '18px',
-        border: '1px dashed #D9E2F2',
-        backgroundColor: '#F8FAFC',
+        border: "1px dashed var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface-subtle)",
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -1821,13 +1822,13 @@ const styles = {
         color: '#6D28D9'
     },
     objectiveCard: {
-        border: '1px solid #D9E2F2',
+        border: "1px solid var(--oryon-border)",
         borderRadius: '20px',
         padding: '18px',
-        backgroundColor: '#FFFFFF',
-        boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.05)',
+        backgroundColor: "var(--oryon-surface)",
+        boxShadow: "var(--oryon-shadow)",
         cursor: 'pointer'
-    },
+    , ...pageVisuals.surface },
     objectiveCardHeader: {
         display: 'flex',
         justifyContent: 'space-between',
@@ -1851,13 +1852,13 @@ const styles = {
         flexShrink: 0
     },
     objectiveTitle: {
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         fontWeight: '800',
         marginBottom: '8px',
         lineHeight: 1.35
     },
     objectiveArrow: {
-        color: '#94A3B8',
+        color: "var(--oryon-muted)",
         display: 'flex',
         alignItems: 'center'
     },
@@ -1865,7 +1866,7 @@ const styles = {
         width: '100%',
         height: '10px',
         borderRadius: '999px',
-        backgroundColor: '#E5E7EB',
+        backgroundColor: "var(--oryon-border)",
         overflow: 'hidden',
         marginBottom: '10px'
     },
@@ -1881,11 +1882,11 @@ const styles = {
         marginBottom: '14px'
     },
     objectiveSaved: {
-        color: '#111827',
+        color: "var(--oryon-ink)",
         fontSize: '0.88rem'
     },
     objectivePercent: {
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontSize: '0.86rem',
         fontWeight: '700'
     },
@@ -1899,7 +1900,7 @@ const styles = {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '6px',
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontSize: '0.85rem'
     },
     detailHeader: {
@@ -1915,7 +1916,7 @@ const styles = {
         gap: '8px',
         border: 'none',
         backgroundColor: 'transparent',
-        color: '#334155',
+        color: "var(--oryon-ink)",
         fontWeight: '800',
         cursor: 'pointer',
         padding: 0
@@ -1926,10 +1927,10 @@ const styles = {
         top: 'calc(100% + 8px)',
         zIndex: 10,
         minWidth: '220px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #E2E8F0',
+        backgroundColor: "var(--oryon-surface)",
+        border: "1px solid var(--oryon-border)",
         borderRadius: '16px',
-        boxShadow: '0 18px 34px rgba(15, 23, 42, 0.12)',
+        boxShadow: "var(--oryon-shadow)",
         padding: '8px'
     },
     detailMenuItem: {
@@ -1941,7 +1942,7 @@ const styles = {
         border: 'none',
         backgroundColor: 'transparent',
         borderRadius: '12px',
-        color: '#334155',
+        color: "var(--oryon-ink)",
         fontWeight: '700',
         cursor: 'pointer',
         textAlign: 'left'
@@ -1953,8 +1954,8 @@ const styles = {
     },
     detailCard: {
         borderRadius: '22px',
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
+        border: "1px solid var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface)",
         padding: '22px',
         minHeight: '420px'
     },
@@ -1971,7 +1972,7 @@ const styles = {
         width: '142px',
         height: '142px',
         borderRadius: '999px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: "var(--oryon-surface)",
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -1987,12 +1988,12 @@ const styles = {
     detailMetricBox: {
         padding: '14px',
         borderRadius: '16px',
-        backgroundColor: '#F8FAFC',
-        border: '1px solid #E2E8F0'
+        backgroundColor: "var(--oryon-surface-subtle)",
+        border: "1px solid var(--oryon-border)"
     },
     detailMetricLabel: {
         display: 'block',
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontSize: '0.78rem',
         fontWeight: '700',
         marginBottom: '8px',
@@ -2000,7 +2001,7 @@ const styles = {
         letterSpacing: '0.04em'
     },
     detailMetricValue: {
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         fontSize: '1.02rem',
         fontWeight: '800'
     },
@@ -2033,7 +2034,7 @@ const styles = {
         alignItems: 'center',
         justifyContent: 'center',
         cursor: 'pointer',
-        boxShadow: '0 8px 16px rgba(76, 175, 80, 0.22)'
+        boxShadow: "var(--oryon-shadow)"
     },
     depositList: {
         display: 'grid',
@@ -2046,8 +2047,8 @@ const styles = {
         gap: '16px',
         padding: '14px 16px',
         borderRadius: '16px',
-        border: '1px solid #E2E8F0',
-        backgroundColor: '#F8FAFC'
+        border: "1px solid var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface-subtle)"
     },
     iconOnlyButton: {
         width: '34px',
@@ -2064,12 +2065,12 @@ const styles = {
     emptyDeposits: {
         minHeight: '280px',
         borderRadius: '18px',
-        border: '1px dashed #D9E2F2',
-        backgroundColor: '#F8FAFC',
+        border: "1px dashed var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface-subtle)",
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         textAlign: 'center',
         padding: '24px'
     },
@@ -2088,11 +2089,11 @@ const styles = {
         maxWidth: '560px',
         maxHeight: '88vh',
         overflowY: 'auto',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: "var(--oryon-surface)",
         borderRadius: '24px',
         padding: '22px',
         boxShadow: '0 30px 80px rgba(15, 23, 42, 0.22)'
-    },
+    , ...pageVisuals.surface },
     modalHeader: {
         display: 'flex',
         justifyContent: 'space-between',
@@ -2108,12 +2109,12 @@ const styles = {
     },
     modalSubtitle: {
         margin: 0,
-        color: '#64748B',
+        color: "var(--oryon-muted)",
         fontSize: '0.9rem'
     },
     modalGhostButton: {
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
+        border: "1px solid var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface)",
         color: '#6D28D9',
         borderRadius: '12px',
         padding: '9px 12px',
@@ -2125,8 +2126,8 @@ const styles = {
         height: '38px',
         borderRadius: '12px',
         border: 'none',
-        backgroundColor: '#F8FAFC',
-        color: '#64748B',
+        backgroundColor: "var(--oryon-surface-subtle)",
+        color: "var(--oryon-muted)",
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2179,8 +2180,8 @@ const styles = {
     },
     accountListCard: {
         borderRadius: '22px',
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
+        border: "1px solid var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface)",
         padding: '22px'
     },
     accountList: {
@@ -2195,8 +2196,8 @@ const styles = {
         gap: '12px',
         padding: '14px 16px',
         borderRadius: '18px',
-        border: '1px solid #E2E8F0',
-        backgroundColor: '#F8FAFC'
+        border: "1px solid var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface-subtle)"
     },
     accountInfo: {
         display: 'flex',
@@ -2211,7 +2212,7 @@ const styles = {
     },
     accountName: {
         display: 'block',
-        color: '#0F172A',
+        color: "var(--oryon-ink)",
         fontSize: '0.96rem'
     },
     accountMetaRow: {
@@ -2238,9 +2239,9 @@ const styles = {
         width: '34px',
         height: '34px',
         borderRadius: '12px',
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
-        color: '#475569',
+        border: "1px solid var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface)",
+        color: "var(--oryon-muted)",
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2248,7 +2249,7 @@ const styles = {
     },
     defaultToggle: {
         width: '100%',
-        border: '1px solid #D9E2F2',
+        border: "1px solid var(--oryon-border)",
         borderRadius: '16px',
         padding: '13px 14px',
         display: 'flex',
@@ -2297,10 +2298,10 @@ const styles = {
         alignItems: 'center',
         gap: '10px',
         paddingBottom: '10px',
-        borderBottom: '1px solid #CBD5E1'
+        borderBottom: "1px solid var(--oryon-border)"
     },
     moneyFieldShell: {
-        borderBottom: '1px solid #CBD5E1',
+        borderBottom: "1px solid var(--oryon-border)",
         paddingBottom: '10px'
     },
     moneyFieldRow: {
@@ -2339,7 +2340,7 @@ const styles = {
         border: 'none',
         outline: 'none',
         backgroundColor: 'transparent',
-        color: '#111827',
+        color: "var(--oryon-ink)",
         fontSize: '1rem',
         fontWeight: '500',
         padding: '6px 0'
@@ -2349,7 +2350,7 @@ const styles = {
         border: 'none',
         outline: 'none',
         backgroundColor: 'transparent',
-        color: '#111827',
+        color: "var(--oryon-ink)",
         fontSize: '1rem',
         fontWeight: '500',
         padding: '6px 0',
@@ -2363,13 +2364,13 @@ const styles = {
         gap: '10px',
         padding: '0 0 10px 0',
         border: 'none',
-        borderBottom: '1px solid #CBD5E1',
+        borderBottom: "1px solid var(--oryon-border)",
         backgroundColor: 'transparent',
         cursor: 'pointer',
         textAlign: 'left'
     },
     dateFieldValue: {
-        color: '#111827',
+        color: "var(--oryon-ink)",
         fontSize: '1rem',
         fontWeight: '500'
     },
@@ -2381,8 +2382,8 @@ const styles = {
         width: '320px',
         borderRadius: '24px',
         overflow: 'hidden',
-        backgroundColor: '#FFFFFF',
-        boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)',
+        backgroundColor: "var(--oryon-surface)",
+        boxShadow: "var(--oryon-shadow)",
         border: '1px solid #E9D5FF'
     },
     calendarHero: {
@@ -2414,9 +2415,9 @@ const styles = {
         width: '36px',
         height: '36px',
         borderRadius: '12px',
-        border: '1px solid #E2E8F0',
-        backgroundColor: '#FFFFFF',
-        color: '#475569',
+        border: "1px solid var(--oryon-border)",
+        backgroundColor: "var(--oryon-surface)",
+        color: "var(--oryon-muted)",
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2424,7 +2425,7 @@ const styles = {
     },
     calendarMonthLabel: {
         textAlign: 'center',
-        color: '#475569',
+        color: "var(--oryon-muted)",
         fontWeight: '700',
         textTransform: 'capitalize'
     },
@@ -2435,7 +2436,7 @@ const styles = {
     },
     calendarWeekday: {
         textAlign: 'center',
-        color: '#94A3B8',
+        color: "var(--oryon-muted)",
         fontSize: '0.75rem',
         fontWeight: '700'
     },
@@ -2450,8 +2451,8 @@ const styles = {
         aspectRatio: '1 / 1',
         borderRadius: '14px',
         border: 'none',
-        backgroundColor: '#F8FAFC',
-        color: '#0F172A',
+        backgroundColor: "var(--oryon-surface-subtle)",
+        color: "var(--oryon-ink)",
         fontWeight: '700',
         cursor: 'pointer'
     },
@@ -2459,7 +2460,7 @@ const styles = {
         opacity: 0.36
     },
     calendarDayToday: {
-        boxShadow: 'inset 0 0 0 1px #C4B5FD'
+        boxShadow: "var(--oryon-shadow)"
     },
     calendarDaySelected: {
         background: 'linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%)',
