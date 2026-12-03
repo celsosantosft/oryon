@@ -39,3 +39,5 @@
 @media (max-width: 600px) { .pa-module-override { grid-template-columns: 1fr; } }
 
 .pa-theme-palette{display:grid;gap:12px}.pa-theme-group{border:1px solid #e2e8f0;border-radius:10px;padding:12px}.pa-theme-group summary{font-size:12px;font-weight:600;cursor:pointer;min-height:28px}.pa-theme-group-fields{display:grid;gap:20px;padding-top:16px}
+
+.pa-theme-group[open]>summary{margin-bottom:4px}.pa-mini-nav{height:105px;overflow-y:scroll;display:grid;gap:14px;border-top:1px solid;padding-top:12px;scrollbar-width:thin;scrollbar-color:var(--preview-thumb) var(--preview-track)}.pa-mini-nav::-webkit-scrollbar{width:6px}.pa-mini-nav::-webkit-scrollbar-thumb{background:var(--preview-thumb);border-radius:6px}.pa-mini-nav::-webkit-scrollbar-track{background:var(--preview-track)}

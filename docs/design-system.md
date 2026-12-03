@@ -57,3 +57,5 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - O contrato de campos fica em `shared/theme-colors.json`; somente HEX de seis dígitos e chaves conhecidas são aceitos. O shell, componentes compartilhados, painel e produção consomem os tokens. Estilos legados com cores literais precisam usar esses mesmos tokens quando migrados.
 
 - Correção de 03/12: sidebar resolve `themeMode` (escuro/colorido/claro) antes de aplicar `themeColors`. Editor e runtime usam a mesma resolução; a ausência de cores individuais não pode desativar o estilo escolhido.
+
+- O grupo Menu lateral fica aberto no editor e aceita cores livres (seletor nativo ou HEX) para fundo, textos, item ativo, linhas/bordas, barra de rolagem e trilho. A prévia e a sidebar real usam os mesmos campos.

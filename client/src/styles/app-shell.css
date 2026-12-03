@@ -19,11 +19,12 @@
 .shell-sidebar {
     display: flex;
     flex-direction: column;
+    color: var(--shell-sidebar-text, var(--oryon-ink));
     width: 100%;
     height: 100%;
     min-height: 0;
     padding: 16px 12px 12px;
-    border: 1px solid var(--oryon-border);
+    border: 1px solid var(--shell-sidebar-border, var(--oryon-border));
     border-radius: 20px;
     background: var(--shell-sidebar-bg, var(--oryon-surface));
     box-shadow: 0 1px 2px rgb(16 24 40 / .04);
@@ -32,24 +33,24 @@
 .shell-brand { display: flex; align-items: center; min-width: 0; }
 .shell-brand img { width: auto; max-width: 156px; height: 42px; object-fit: contain; }
 .shell-brand-fallback { font-size: 18px; font-weight: 700; letter-spacing: -.025em; overflow-wrap: anywhere; }
-.shell-icon-button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--oryon-border); border-radius: 12px; color: var(--shell-sidebar-text, #475569); background: var(--shell-sidebar-bg, var(--oryon-surface)); cursor: pointer; }
+.shell-icon-button { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--shell-sidebar-border, var(--oryon-border)); border-radius: 12px; color: var(--shell-sidebar-text, #475569); background: var(--shell-sidebar-bg, var(--oryon-surface)); cursor: pointer; }
 .shell-icon-button svg { width: 18px; height: 18px; }
 .shell-nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 2px 12px; scrollbar-gutter: stable; }
 .shell-nav ul { list-style: none; margin: 0; padding: 0; }
-.shell-nav-section + .shell-nav-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--oryon-border); }
+.shell-nav-section + .shell-nav-section { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--shell-sidebar-border, var(--oryon-border)); }
 .shell-nav-section-label { display: block; padding: 8px 12px 6px; font-size: 11px; font-weight: 500; color: var(--shell-sidebar-text, var(--oryon-muted)); }
 .shell-nav-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; margin: 2px 0; padding: 10px 12px; border: 0; border-radius: 12px; background: transparent; color: var(--shell-sidebar-text, #475569); text-decoration: none; text-align: left; font-size: 14px; font-weight: 400; line-height: 1.4; cursor: pointer; }
 .shell-nav-icon { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 20px; }
 .shell-nav-label { min-width: 0; overflow-wrap: anywhere; }
 .shell-nav-item.is-active { color: var(--shell-sidebar-active-text, var(--oryon-accent)); background: var(--shell-sidebar-active-bg, var(--oryon-accent-bg)); font-weight: 600; }
 .shell-nav-item.is-back-link { font-size: 12px; }
-.shell-sidebar-footer { flex: none; border-top: 1px solid var(--oryon-border); padding-top: 12px; }
+.shell-sidebar-footer { flex: none; border-top: 1px solid var(--shell-sidebar-border, var(--oryon-border)); padding-top: 12px; }
 .shell-user { display: flex; align-items: center; gap: 10px; padding: 8px 8px 14px; min-width: 0; }
 .shell-user-avatar { display: grid; flex: 0 0 36px; width: 36px; height: 36px; place-items: center; border-radius: 50%; color: var(--oryon-accent); background: var(--oryon-accent-bg); font-size: 12px; font-weight: 600; }
 .shell-user-copy { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .shell-user-copy strong { color: var(--shell-sidebar-text, var(--oryon-ink)); font-size: 12px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shell-user-copy > span { color: var(--shell-sidebar-text, var(--oryon-muted)); font-size: 11px; }
-.shell-plan-card { display: flex; align-items: center; gap: 8px; padding: 10px 12px; min-height: 58px; border: 1px solid var(--oryon-border); border-radius: 12px; color: var(--shell-sidebar-text, var(--oryon-ink)); background: color-mix(in srgb, var(--shell-sidebar-bg, white) 95%, var(--oryon-accent)); text-decoration: none; }
+.shell-plan-card { display: flex; align-items: center; gap: 8px; padding: 10px 12px; min-height: 58px; border: 1px solid var(--shell-sidebar-border, var(--oryon-border)); border-radius: 12px; color: var(--shell-sidebar-text, var(--oryon-ink)); background: color-mix(in srgb, var(--shell-sidebar-bg, white) 95%, var(--oryon-accent)); text-decoration: none; }
 .shell-plan-card.is-active { background: var(--oryon-accent-bg); border-color: var(--oryon-accent-border); color: var(--oryon-accent); }
 .shell-plan-copy { display: grid; gap: 3px; min-width: 0; flex: 1; }
 .shell-plan-copy > span { font-size: 11px; color: var(--shell-sidebar-text, var(--oryon-muted)); }
@@ -94,3 +95,8 @@
 .oryon-shell .ds-page-header { background: var(--theme-header, transparent); }
 .oryon-shell .ds-page-header h1 { color: var(--theme-header-text, var(--oryon-ink)); }
 .oryon-shell .ds-page-header p { color: var(--theme-header-text, var(--oryon-muted)); }
+
+.shell-nav { scrollbar-width: thin; scrollbar-color: var(--shell-sidebar-scrollbar, #94a3b8) var(--shell-sidebar-scrollbar-track, transparent); }
+.shell-nav::-webkit-scrollbar { width: 7px; }
+.shell-nav::-webkit-scrollbar-thumb { background: var(--shell-sidebar-scrollbar, #94a3b8); border-radius: 8px; }
+.shell-nav::-webkit-scrollbar-track { background: var(--shell-sidebar-scrollbar-track, transparent); }

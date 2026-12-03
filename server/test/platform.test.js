@@ -161,9 +161,9 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal(imageResponse.headers['access-control-allow-origin'], '*');
     const malicious = new FormData(); malicious.append('kind', 'logo'); malicious.append('file', new Blob(['<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><script>alert(1)</script></svg>']), 'bad.svg');
     assert.equal((await call(`${prefix}/companies/pd/assets`, { token, method: 'POST', raw: malicious })).status, 400);
-    assert.equal((await call(`${prefix}/companies/pd/branding`, { token, method: 'PATCH', body: { primaryColor: '#047857', secondaryColor: '#f59e0b', themeMode: 'light', systemName: 'PD Personalizado', themeColors: { sidebar: '#112233', sidebarText: '#ffffff', surface: '#fefefe' } } })).status, 200);
+    assert.equal((await call(`${prefix}/companies/pd/branding`, { token, method: 'PATCH', body: { primaryColor: '#047857', secondaryColor: '#f59e0b', themeMode: 'light', systemName: 'PD Personalizado', themeColors: { sidebar: '#112233', sidebarText: '#ffffff', sidebarBorder: '#223344', sidebarScrollbar: '#abcdef', sidebarScrollbarTrack: '#112233', surface: '#fefefe' } } })).status, 200);
     const persisted = JSON.parse(fs.readFileSync(path.join(root, 'companies/pd/profile.json'), 'utf8'));
-    assert.deepEqual(persisted.themeColors, { sidebar: '#112233', sidebarText: '#ffffff', surface: '#fefefe' });
+    assert.deepEqual(persisted.themeColors, { sidebar: '#112233', sidebarText: '#ffffff', sidebarBorder: '#223344', sidebarScrollbar: '#abcdef', sidebarScrollbarTrack: '#112233', surface: '#fefefe' });
     assert.deepEqual((await call(`${prefix}/companies`, { token })).data.companies.find(row => row.slug === 'pd').profile.themeColors, persisted.themeColors);
     assert.equal(persisted.systemName, 'PD Personalizado'); assert.equal(persisted.logoUrl, asset.data.profile.logoUrl);
     assert.equal((await call(`${prefix}/billing/generate-month`, { token, method: 'POST', body: { period: '2026-11' } })).data.generated, 2);

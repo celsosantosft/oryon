@@ -7,7 +7,7 @@ export function resolveThemeColors(profile) {
     const sidebar = mode === 'brand' ? primary : '#0f172a';
     const rgb = sidebar.slice(1).match(/../g).map(hex => parseInt(hex, 16));
     const text = rgb[0] * .299 + rgb[1] * .587 + rgb[2] * .114 > 155 ? '#0f172a' : '#f8fafc';
-    const preset = ['dark', 'brand'].includes(mode) ? { sidebar, sidebarText: text, sidebarActive: primary, sidebarActiveText: '#ffffff' } : {};
+    const preset = ['dark', 'brand'].includes(mode) ? { sidebar, sidebarText: text, sidebarActive: primary, sidebarActiveText: '#ffffff', sidebarBorder: '#334155', sidebarScrollbar: '#64748b', sidebarScrollbarTrack: sidebar } : {};
     return { ...preset, ...profile.themeColors };
 }
 export function applyThemeColors(colors, style) {
