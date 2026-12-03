@@ -87,3 +87,5 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Itens da sidebar com texto de 15 px; em desktops com pelo menos 820 px de altura, linhas de 40 px. Alturas menores mantêm 36 px para caber o menu completo, sempre sem scrollbar visível.
 
 - Divisórias finas entre grupos restauradas, sem títulos; margem 4 px + borda 1 px + padding 3 px preservam os 8 px totais de separação. Peso e família da fonte não foram alterados.
+
+- Respiro do topo: 25 px entre a base da logo e o primeiro item, aberto ou recolhido (padding inferior de 12 px, borda de 1 px e padding superior do nav de 12 px). Header e imagem animam a altura juntos; botões acompanham o mesmo centro. Logo do cliente tem recorte com raio de 8 px. O rodapé fica ligeiramente mais compacto em desktops abaixo de 820 px para preservar o menu completo em 1366×768.
