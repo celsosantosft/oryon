@@ -13,68 +13,24 @@ const fireSidebarAlert = async (...args) => {
     return Swal.fire(...args);
 };
 
-// --- 1. COMPONENTE DE LINK NORMAL ---
-const SidebarLink = ({ to, icon, label, onLinkClick, isBackLink = false, preview = false }) => {
-    const location = useLocation();
-    const isActive = location.pathname === to;
-    const [isHovered, setIsHovered] = useState(false);
-
-    const handleClick = () => { if (onLinkClick) onLinkClick(); };
-
-    const style = {
-        display: 'flex', alignItems: 'center', padding: '12px 16px', textDecoration: 'none', 
-        width: '100%', borderRadius: '6px', marginBottom: '2px', whiteSpace: 'nowrap', 
-        cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '0.9rem', transition: 'all 0.2s ease-in-out',
-        backgroundColor: isActive ? 'var(--brand-nav-active, var(--brand-primary, #2563eb))' : (isHovered ? 'rgba(148, 163, 184, 0.12)' : 'transparent'),
-        color: isActive ? 'var(--oryon-primary-text, #fff)' : 'var(--brand-sidebar-muted, #94a3b8)',
-        transform: isHovered && !isActive ? 'translateX(4px)' : 'translateX(0)',
-        fontWeight: isActive ? '600' : '400',
-        border: isBackLink ? '1px dashed #334155' : 'none',
-        marginTop: isBackLink ? '16px' : '0'
-    };
-
-    return (
-        <Link to={to} style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
-            aria-current={preview && isActive ? 'page' : undefined} onMouseEnter={preview ? undefined : () => setIsHovered(true)}
-            onMouseLeave={preview ? undefined : () => setIsHovered(false)} onClick={handleClick}>
-            <span style={{ marginRight: '12px', display: 'flex', alignItems: 'center', opacity: isActive ? 1 : 0.8 }}>{icon}</span><span>{label}</span>
-        </Link>
-    );
-};
-
-// --- 2. COMPONENTE DE BOTÃO DE AÇÃO (Para o Portal) ---
-const SidebarActionBtn = ({ icon, label, onClick, preview, to }) => {
-    const [isHovered, setIsHovered] = useState(false);
+const SidebarLink = ({ to, icon, label, onLinkClick, collapsed, isBackLink = false }) => {
     const { pathname } = useLocation();
-    const isActive = Boolean(to && pathname === to);
-
-    const style = {
-        display: 'flex', alignItems: 'center', padding: '12px 16px', textDecoration: 'none', 
-        width: '100%', borderRadius: '6px', marginBottom: '2px', whiteSpace: 'nowrap', 
-        cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '0.9rem', transition: 'all 0.2s ease-in-out',
-        backgroundColor: isActive ? 'var(--brand-nav-active, var(--brand-primary, #2563eb))' : isHovered ? 'rgba(56, 189, 248, 0.1)' : 'transparent',
-        color: isActive ? 'var(--oryon-primary-text, #fff)' : isHovered ? '#38bdf8' : 'var(--brand-sidebar-muted, #94a3b8)',
-        transform: isHovered && !isActive ? 'translateX(4px)' : 'translateX(0)',
-        fontWeight: '600', border: isActive ? '1px solid transparent' : '1px dashed #334155', textAlign: 'left'
-    };
-
-    const Control = to ? Link : 'button';
-    return (
-        <Control to={to} aria-current={isActive ? 'page' : undefined} style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
-            onMouseEnter={preview ? undefined : () => setIsHovered(true)} onMouseLeave={preview ? undefined : () => setIsHovered(false)} onClick={onClick}>
-            <span style={{ marginRight: '12px', display: 'flex', alignItems: 'center', opacity: isHovered ? 1 : 0.8 }}>{icon}</span><span>{label}</span>
-        </Control>
-    );
+    const path = pathname.replace('/finance/preview/', '/finance/');
+    const isActive = path === to || (to === '/' && pathname === '/visao');
+    return <Link to={to} onClick={onLinkClick} className={`shell-nav-item${isActive ? ' is-active' : ''}${isBackLink ? ' is-back-link' : ''}`}
+        aria-current={isActive ? 'page' : undefined} aria-label={label} title={collapsed ? label : undefined}>
+        <span className="shell-nav-icon" aria-hidden="true">{icon}</span><span className="shell-nav-label">{label}</span>
+    </Link>;
 };
 
-// --- COMPONENTE PRINCIPAL SIDEBAR ---
-const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
+const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse, onClose }) => {
     const { logout, user, token, API_BASE_URL } = useAuth();
     const location = useLocation();
     const userRole = user?.role || ''; 
 
     const isFinanceModule = location.pathname.startsWith('/finance');
-    const handleLinkClick = () => { if (isMobile && setIsMenuOpen) setIsMenuOpen(false); };
+    const handleLinkClick = () => { if (isMobile) onClose?.(); };
+    const [logoFailed, setLogoFailed] = useState(false);
 
     // ⭐ FUNÇÃO MÁGICA PARA ABRIR O PORTAL ⭐
     const handleOpenPortal = async () => {
@@ -93,6 +49,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             cancelButtonText: 'Cancelar'
         });
 
+        if (isMobile) onClose?.();
         if (code) {
             const safeCode = normalizeTrackingCode(code);
             
@@ -191,104 +148,66 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             : { label: 'Pagamento em dia', color: '#4ade80' };
     }
 
-    return (
-        <aside style={{ ...styles.sidebar, ...(isMobile ? styles.sidebarMobile : {}) }} className={`ds-sidebar ${preview ? 'dashboard-preview-sidebar' : ''}`}>
-            <style>
-                {`
-                    .hide-scrollbar::-webkit-scrollbar { display: none; }
-                    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-                `}
-            </style>
+    const visibleMenu = activeMenu.filter(item => item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal')));
+    const operationPaths = ['/', '/design', '/production', '/corte', '/orders', '/deliveries'];
+    const commercialPaths = ['/clients', '/quotes', '/products', '/whatsapp'];
+    const sections = isFinanceModule ? [{ label: 'Financeiro', items: visibleMenu }] : [
+        { label: 'Operação', items: visibleMenu.filter(item => operationPaths.includes(item.to)) },
+        { label: 'Comercial', items: visibleMenu.filter(item => commercialPaths.includes(item.to)) },
+        { label: 'Gestão', items: visibleMenu.filter(item => item.to && !operationPaths.includes(item.to) && !commercialPaths.includes(item.to)) },
+        { label: 'Portal', items: visibleMenu.filter(item => !item.to) },
+    ];
+    const initials = (user?.name || '').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
+    const roleLabel = userRole === 'admin' ? 'Administrador' : userRole === 'corte' ? 'Corte' : 'Colaborador';
+    const currentPlanName = planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || 'Meu plano';
+    const logoSource = appConfig.logoUrl || appConfig.logoMediumUrl || appConfig.logoWhiteUrl;
 
-            {isMobile && setIsMenuOpen && (
-                <button onClick={preview ? onClose : () => setIsMenuOpen(false)} style={styles.closeBtnMobile}
-                    className={preview ? 'dashboard-preview-toggle' : undefined} aria-label="Fechar menu lateral" onMouseEnter={(e) => e.currentTarget.style.color = '#ffffff'} onMouseLeave={(e) => e.currentTarget.style.color = '#94a3b8'}>
-                    {Icons.Close()}
-                </button>
-            )}
-
-            <div style={styles.logoContainer}>
-                <img src={appConfig.themeMode === 'light' ? appConfig.logoUrl : appConfig.logoWhiteUrl} alt={appConfig.brandName} width="581" height="581" decoding="async" style={{ ...styles.logoImage, ...(isMobile ? styles.logoImageMobile : {}) }} onError={(e) => { e.target.style.display = 'none'; document.getElementById('sidebar-logo-text').style.display = 'block'; }} />
-                <h2 id="sidebar-logo-text" style={styles.logoText}>{appConfig.systemName}</h2>
-                <span style={styles.systemSubtitle}>
-                    {isFinanceModule ? 'MÓDULO FINANCEIRO' : (userRole === 'admin' ? 'ADMINISTRADOR' : (userRole === 'corte' ? 'CORTE' : 'GESTÃO'))}
-                </span>
+    return <aside className="ds-sidebar shell-sidebar">
+        <div className="shell-brand-row">
+            <div className="shell-brand" title={appConfig.brandName}>
+                {logoSource && !logoFailed ? <img src={logoSource}
+                    alt={appConfig.brandName} width="160" height="44" onError={() => setLogoFailed(true)} />
+                    : <span className="shell-brand-fallback">{collapsed ? appConfig.orderPrefix : appConfig.systemName}</span>}
             </div>
-            
-            <nav style={styles.nav} className={preview ? 'dashboard-preview-nav' : undefined} aria-label={preview ? 'Módulos do Oryon' : undefined}>
-                <ul style={styles.menu}>
-                    {activeMenu.map((item, index) => {
-                        if (item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal'))) {
-                            return (
-                                <li key={index} style={styles.menuItem}>
-                                    {item.to ? (
-                                        <SidebarLink to={item.to} preview={preview} icon={item.icon}
-                                            label={item.label} onLinkClick={handleLinkClick} />
-                                    ) : (
-                                        <div style={{ marginTop: '24px' }}> 
-                                            <SidebarActionBtn preview={preview} icon={item.icon} label={item.label} onClick={item.action} />
-                                        </div>
-                                    )}
-                                </li>
-                            );
-                        }
-                        return null;
-                    })}
-
-                    {isFinanceModule && (
-                        <li style={styles.menuItem}>
-                            <SidebarLink to="/" icon={Icons.Back()} label="Voltar ao ERP Principal" onLinkClick={handleLinkClick} isBackLink={true} />
-                        </li>
-                    )}
-                </ul>
-            </nav>
-
-            <div style={styles.footer}>
-                {canOpenPlan ? (
-                    <Link to={planPath} onClick={handleLinkClick} aria-current={isPlanActive ? 'page' : undefined}
-                        className="group flex items-center justify-between gap-2 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 no-underline transition-colors hover:bg-white/[0.08] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-                        style={isPlanActive ? styles.planActive : { color: 'var(--brand-sidebar-text, #f8fafc)' }}
-                        data-sidebar-plan>
-                        <span className="flex min-w-0 flex-col gap-0.5">
-                            <span className="text-[10px] font-medium uppercase tracking-wider opacity-80">Plano atual</span>
-                            <span className="flex items-center gap-1.5 text-sm font-semibold leading-tight">
-                                <span className="min-w-0 break-words">{planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || 'Meu plano'}</span>
-                                <span className="h-1.5 w-1.5 shrink-0 rounded-full" title={indicator.label} role="img"
-                                    aria-label={indicator.label} style={{ backgroundColor: indicator.color, boxShadow: 'inset 0 1px 1px rgba(255,255,255,.55)' }} />
-                            </span>
-                        </span>
-                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 opacity-70 group-hover:opacity-100">
-                            <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                    </Link>
-                ) : planName && <p className="m-0 text-sm" style={{ color: 'var(--brand-sidebar-muted, #94a3b8)' }}>Plano: <strong>{planName}</strong></p>}
-                <button onClick={logout} style={styles.logoutButton} className={preview ? 'dashboard-preview-nav-item' : undefined}>
-                    <span style={styles.icon}>{Icons.Logout()}</span>Sair
-                </button>
+            <button type="button" className="shell-icon-button shell-collapse-button" onClick={isMobile ? onClose : onToggleCollapse}
+                aria-label={isMobile ? 'Fechar menu lateral' : collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+                aria-expanded={isMobile ? undefined : !collapsed} aria-controls="oryon-sidebar"
+                title={isMobile ? 'Fechar menu' : collapsed ? 'Expandir menu' : 'Recolher menu'}>
+                {isMobile ? <Icons.Close /> : collapsed ? <Icons.PanelExpand /> : <Icons.PanelCollapse />}
+            </button>
+        </div>
+        <nav className="shell-nav" aria-label="Módulos do Oryon">
+            {sections.filter(section => section.items.length).map(section => <div className="shell-nav-section" key={section.label}>
+                <span className="shell-nav-section-label">{section.label}</span>
+                <ul>{section.items.map(item => <li key={item.to || item.label}>
+                    {item.to ? <SidebarLink {...item} onLinkClick={handleLinkClick} collapsed={collapsed} />
+                        : <button type="button" className="shell-nav-item" onClick={item.action} aria-label={item.label} title={collapsed ? item.label : undefined}>
+                            <span className="shell-nav-icon" aria-hidden="true">{item.icon}</span><span className="shell-nav-label">{item.label}</span>
+                        </button>}
+                </li>)}</ul>
+            </div>)}
+            {isFinanceModule && <div className="shell-nav-section"><SidebarLink to="/" icon={<Icons.Back />}
+                label="Voltar ao ERP Principal" collapsed={collapsed} onLinkClick={handleLinkClick} isBackLink /></div>}
+        </nav>
+        <div className="shell-sidebar-footer">
+            <div className="shell-user" title={collapsed ? user?.name : undefined}>
+                <span className="shell-user-avatar" aria-hidden="true">{initials}</span>
+                <div className="shell-user-copy"><strong>{user?.name}</strong><span>{roleLabel}</span></div>
             </div>
-        </aside>
-    );
-};
-
-const styles = {
-    sidebar: { position: 'relative', width: '280px', backgroundColor: 'var(--brand-sidebar, #0f172a)', color: 'var(--brand-sidebar-text, #f8fafc)', padding: '24px 20px', display: 'flex', flexDirection: 'column', height: '100vh', flexShrink: 0, boxShadow: '1px 0 0 rgba(255,255,255,0.05)', fontFamily: "'Inter', sans-serif", userSelect: 'none', caretColor: 'transparent', outline: 'none' },
-    sidebarMobile: {
-        width: '100%', height: '100%',
-        padding: 'calc(24px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px))'
-    },
-    closeBtnMobile: { position: 'absolute', top: 'calc(18px + env(safe-area-inset-top, 0px))', right: 'max(12px, env(safe-area-inset-right, 0px))', minWidth: '44px', minHeight: '44px', touchAction: 'manipulation', background: 'transparent', border: 'none', color: '#94a3b8', cursor: 'pointer', padding: '4px', transition: 'color 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-    logoContainer: { marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid #1e293b', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', minHeight: '80px' },
-    logoImage: { maxWidth: '180px', maxHeight: '60px', objectFit: 'contain', marginBottom: '4px' },
-    logoImageMobile: { maxWidth: 'min(180px, calc(100% - 88px))' },
-    logoText: { display: 'none', color: 'var(--brand-sidebar-text, #ffffff)', fontSize: '1.25rem', letterSpacing: '1px', margin: '0 0 5px 0', fontWeight: '800' },
-    systemSubtitle: { color: '#64748b', fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '1.5px', fontWeight: '600' },
-    nav: { flex: '1 1 0%', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', scrollbarWidth: 'thin', scrollbarColor: 'rgba(148,163,184,.36) transparent' },
-    menu: { listStyle: 'none', padding: 0, margin: 0 },
-    menuItem: { marginBottom: '0px' },
-    footer: { borderTop: '1px solid rgba(148,163,184,.18)', paddingTop: '8px', flexShrink: 0, display: 'grid', gap: '8px' },
-    planActive: { backgroundColor: 'var(--brand-nav-active, var(--brand-primary, #2563eb))', color: 'var(--oryon-primary-text, #fff)' },
-    icon: { marginRight: '12px', display: 'flex', alignItems: 'center' },
-    logoutButton: { width: '100%', minHeight: '44px', padding: '8px 16px', backgroundColor: 'transparent', border: '1px solid #334155', color: '#94a3b8', borderRadius: '6px', cursor: 'pointer', transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '500', fontSize: '0.9rem', fontFamily: "'Inter', sans-serif" }
+            {canOpenPlan ? <Link to={planPath} onClick={handleLinkClick} data-sidebar-plan
+                className={`shell-plan-card${isPlanActive ? ' is-active' : ''}`}
+                aria-current={isPlanActive ? 'page' : undefined} aria-label={`Plano atual: ${currentPlanName}. ${indicator.label}`}
+                title={collapsed ? `${currentPlanName} · ${indicator.label}` : undefined}>
+                <span className="shell-plan-collapsed-icon" aria-hidden="true"><Icons.Wallet /></span>
+                <span className="shell-plan-copy"><span>Plano atual</span><strong>{currentPlanName}</strong></span>
+                <span className="shell-plan-status" role="img" aria-label={indicator.label} title={indicator.label} style={{ backgroundColor: indicator.color }} />
+                <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>
+            </Link> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
+            <button type="button" className="shell-nav-item shell-logout" onClick={logout} aria-label="Sair" title={collapsed ? 'Sair' : undefined}>
+                <span className="shell-nav-icon" aria-hidden="true"><Icons.Logout /></span><span className="shell-nav-label">Sair</span>
+            </button>
+        </div>
+    </aside>;
 };
 
 export default Sidebar;

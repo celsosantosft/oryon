@@ -7,6 +7,9 @@ function Svg({ size = 16, children, ...props }) {
 }
 
 export const Icons = {
+    PanelCollapse: props => <Svg {...props}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18m7-12-3 3 3 3" /></Svg>,
+    PanelExpand: props => <Svg {...props}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18m4-12 3 3-3 3" /></Svg>,
+    EyeOff: props => <Svg {...props}><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A11 11 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-3.2 4.3M6.2 6.2A17 17 0 0 0 2 12s3 7 10 7a11 11 0 0 0 5.2-1.2" /></Svg>,
     Trend: (props) => <Svg {...props}><path d="M3 17l6-6 4 4 8-8" /></Svg>,
     Spark: (props) => <Svg {...props}>
             <path d="m12 3 1.8 4.7L18 9.5l-4.2 1.8L12 16l-1.8-4.7L6 9.5l4.2-1.8L12 3Z" />

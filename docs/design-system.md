@@ -42,4 +42,11 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Confira estados de foco, envio, erro e sucesso, além do reflow nos dois temas. Para alterações com foco mobile, use 360, 390, 430, 768, 1280 e 1920 px. Use aparelho físico para avaliar teclado, gestos e safe areas.
 - Em uma migração, substitua os estilos e controles locais da superfície que estiver editando. Evite criar outra variante de componente antes de avaliar o padrão existente.
 
+## Shell e painel — 03/12/2026
+
+- O shell principal usa sidebar branca flutuante, grupos Operação/Comercial/Gestão, estado recolhido persistido e drawer abaixo de 1000 px. Usuário, assinatura real e saída ficam no rodapé. A marca usa o logo regular e a cor primária configurada, com fundos suaves derivados dela.
+- O painel preserva a tipografia aprovada. A privacidade monetária persiste no navegador; atalhos abrem os formulários existentes após os dados carregarem e respeitam módulos e perfis permitidos. “Todo o período” identifica o resumo consolidado atual da API.
+- Barras de produtos usam proporção ao maior valor, com mínimo visual de 4% para valores positivos. Etapas de produção mantêm suas cores e cliques; a rolagem horizontal fica restrita ao fluxo no celular.
+- Implementação e arquivos: [Layout principal e painel](dashboard-shell-refresh.md).
+
 - A tipografia foi aprovada. Ajustes tipográficos devem preservar as cores semânticas já existentes nos indicadores e a geometria das formas; não substituir todos os ícones de KPI pela cor de marca.

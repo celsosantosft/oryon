@@ -1325,6 +1325,14 @@ const Quotes = ({ preview: forcePreview = false }) => {
         toggleModal('form', true);
     }, [toggleModal]);
 
+    const creationIntent = useRef(null);
+    useEffect(() => {
+        if (location.state?.createQuote && !loading && !auxiliaryError && creationIntent.current !== location.key) {
+            creationIntent.current = location.key;
+            openCreateModal();
+        }
+    }, [location.key, location.state?.createQuote, loading, auxiliaryError, openCreateModal]);
+
     const openEditModal = useCallback(async (quote) => {
         try {
             const detailedQuote = await fetchQuoteSnapshot(quote.tracking_code);

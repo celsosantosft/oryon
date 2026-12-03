@@ -1413,6 +1413,14 @@ const Orders = ({ preview: forcePreview = false }) => {
     const handleCheckboxChange = useCallback((id) => setSelectedOrderIds(p => p.includes(id) ? p.filter(x => x!==id) : [...p, id]), []);
 
     const openCreateModal = useCallback(() => { setOrderToEdit(null); toggleModal('form', true); }, [toggleModal]);
+    const creationIntent = useRef(null);
+    useEffect(() => {
+        if (location.state?.createOrder && !loading && !auxiliaryError && creationIntent.current !== location.key) {
+            creationIntent.current = location.key;
+            openCreateModal();
+        }
+    }, [location.key, location.state?.createOrder, loading, auxiliaryError, openCreateModal]);
+
     const openEditModal = useCallback(async (order) => {
         try {
             const res = await OrderService.getOrderHistory(API_BASE_URL, token, order.tracking_code);
