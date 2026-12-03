@@ -63,5 +63,7 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 ## Padronização das páginas internas — 03/12/2026
 
 - Os estilos inline legados reutilizam `components/oryon/pageVisuals.js`, enquanto `styles/internal-pages.css` complementa os componentes compartilhados sem mudar estrutura ou handlers. Novas telas devem usar os componentes de `oryon/ui` diretamente.
-- A cor de fundo da sidebar gera uma paleta harmônica; edições individuais prevalecem até uma nova escolha de fundo. A marca do cliente, seu nome e a marca Tudo no Verde compartilham o cabeçalho expandido.
+- A cor de fundo da sidebar gera uma paleta harmônica; edições individuais prevalecem até uma nova escolha de fundo. As logos do cliente e Tudo no Verde compartilham o cabeçalho expandido, sem repetir o nome da empresa.
 - Mapeamento, validação e lista completa de arquivos: [Padronização visual](ui-unification-2026-12-03.md).
+
+- Ajuste de branding: por solicitação do proprietário, o topo expandido mostra somente a logo do cliente e a logo Tudo no Verde, centralizadas verticalmente; não repetir o nome da empresa acima da marca.

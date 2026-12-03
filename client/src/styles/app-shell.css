@@ -129,9 +129,8 @@
  .shell-plan-card { min-height: 48px; padding: 8px 10px; }
  .is-collapsed .shell-nav-item { min-height: 40px; margin-block: 2px; }
 }
-.shell-brand-copy { flex: 1; display: grid; gap: 6px; min-width: 0; }
-.shell-tenant-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shell-brand-copy .shell-provider-logo { flex: none; width: 100%; height: 15px; mask-position: left center; }
+.shell-brand-copy { flex: 1; display: flex; align-items: center; justify-content: center; min-width: 0; }
+.shell-brand-copy .shell-provider-logo { flex: none; width: 100%; height: 20px; mask-position: center; }
 .shell-brand { max-width: 44px; }
 .shell-brand img { max-width: 44px; height: 36px; }
 .is-collapsed .shell-brand-copy { display: none; }

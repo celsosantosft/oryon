@@ -3,7 +3,7 @@
 ## Ordem executada
 
 1. Sidebar recolhida de 104 px; logo Tudo no Verde junto à marca do cliente; cor de fundo gera combinação para texto, seleção, bordas e rolagem, mantendo ajustes individuais.
-2. Menu completo em 1366×768, scrollbar de 4 px no hover/foco, nome do tenant truncado, ações de 40 px e produtos do painel em linhas empilhadas com barras proporcionais.
+2. Menu completo em 1366×768, scrollbar de 4 px no hover/foco, logos centralizadas sem nome duplicado, ações de 40 px e produtos do painel em linhas empilhadas com barras proporcionais.
 3. Superfícies, filtros, tabelas, cabeçalhos, estados vazios e modais alinhados nas páginas internas.
 
 ## Mapeamento antes da migração
