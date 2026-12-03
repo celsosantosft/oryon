@@ -83,3 +83,5 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Topo recolhido: logo centralizada na largura da sidebar e botão de expandir fora da borda direita (`right: -24px`), sem recorte. Posicionamento recuperado da versão anterior, sem alterar o menu aberto.
 
 - Topo aberto: logo do cliente, marca Tudo no Verde e botão de recolher têm o mesmo centro vertical, formando uma única linha horizontal em desktop e mobile.
+
+- Itens da sidebar com texto de 15 px; em desktops com pelo menos 820 px de altura, linhas de 40 px. Alturas menores mantêm 36 px para caber o menu completo, sempre sem scrollbar visível.
