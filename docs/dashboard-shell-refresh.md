@@ -35,3 +35,11 @@ Referência fornecida: sidebar clara flutuante, superfícies leves e hierarquia 
 - `client/src/utils/dashboard.js`
 - `client/src/utils/dashboard.test.js`
 - `docs/dashboard-shell-refresh.md`
+
+## Refinamento de espaçamento e movimento — 03/12/2026
+
+- Consolidados estilos de sidebar para eliminar regras sobrepostas. Sidebar flex de 268/80 px, animação de largura sincronizada ao conteúdo; rótulos montados, sem quebra de linha, com fade e recorte. Ícone do botão gira sem trocar o SVG no desktop.
+- Mais padding e separação de links/grupos; rolagem somente na navegação, com thumb de 4 px no hover/foco. Logos sem nome duplicado, avatar e plano recolhem junto com o menu.
+- Backdrop mobile permanece montado para concluir o fade de saída, mantendo Escape, retorno de foco e bloqueio da navegação fechada.
+- Validação: build limpo, 135 testes aprovados; nove ciclos em 1920×1080, 1366×768 e 1000×768, medidos quadro a quadro. Deslocamento horizontal dos ícones: 0 px; rótulos preservados no DOM, sem quebra e sem overflow horizontal. Drawer em 390 px: slide/fade, Escape, foco e movimento reduzido conferidos em navegador.
+- Arquivos: `client/src/styles/app-shell.css`, `client/src/components/Sidebar.jsx`, `client/src/components/Layout.jsx`, `docs/design-system.md`, `docs/dashboard-shell-refresh.md`.

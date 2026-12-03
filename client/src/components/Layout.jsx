@@ -64,7 +64,7 @@ const Layout = ({ children }) => {
                 <Sidebar isMobile={isMobile} collapsed={collapsed && !isMobile} onToggleCollapse={toggleCollapsed}
                     setIsMenuOpen={setIsMenuOpen} onClose={closeMenu} />
             </div>
-            {drawerOpen && <div className="shell-drawer-backdrop" onClick={closeMenu} aria-hidden="true" />}
+            <div className="shell-drawer-backdrop" onClick={closeMenu} aria-hidden="true" />
             <main className="shell-main" inert={drawerOpen || undefined}>
                 <div className="shell-mobile-bar">
                     <button type="button" className="shell-icon-button" ref={menuTrigger} onClick={() => setIsMenuOpen(true)}

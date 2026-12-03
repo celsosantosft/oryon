@@ -178,7 +178,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 aria-label={isMobile ? 'Fechar menu lateral' : collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
                 aria-expanded={isMobile ? undefined : !collapsed} aria-controls="oryon-sidebar"
                 title={isMobile ? 'Fechar menu' : collapsed ? 'Expandir menu' : 'Recolher menu'}>
-                {isMobile ? <Icons.Close /> : collapsed ? <Icons.PanelExpand /> : <Icons.PanelCollapse />}
+                {isMobile ? <Icons.Close /> : <Icons.PanelCollapse />}
             </button>
         </div>
         <nav className="shell-nav" aria-label="Módulos do Oryon">

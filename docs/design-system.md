@@ -67,3 +67,9 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Mapeamento, validação e lista completa de arquivos: [Padronização visual](ui-unification-2026-12-03.md).
 
 - Ajuste de branding: por solicitação do proprietário, o topo expandido mostra somente a logo do cliente e a logo Tudo no Verde, centralizadas verticalmente; não repetir o nome da empresa acima da marca.
+
+## Movimento e espaçamento da sidebar — 03/12/2026
+
+- Links com padding 10 × 14 px, gap de 12 px, separação de 4 px; grupos separados por 16 px de margem/padding, títulos em caixa alta de 11 px. A navegação rola em alturas menores e mantém scrollbar de 4 px discreta no hover/foco.
+- Shell flex com sidebar de 268/80 px; largura em 300 ms com curva cubic-bezier(.22,1,.36,1). Rótulos, marcas e textos do rodapé permanecem montados com fade/recorte em 200 ms; ícones dos links mantêm a posição horizontal.
+- Drawer e backdrop permanecem montados para animar entrada/saída. Estado, foco, inert, Escape, permissões, rotas e configuração white-label são preservados; prefers-reduced-motion desliga as transições.
