@@ -1,4 +1,4 @@
-import { themeColorFields } from '../utils/themeColors.js';
+import { themeColorFields, resolveThemeColors } from '../utils/themeColors.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Upload, X, Copy, WandSparkles, Check, Building2 } from 'lucide-react';
 import { Button, Drawer, FormField, Input, Select } from './oryon/ui';
@@ -21,7 +21,7 @@ function AssetField({ label, kind, value, onFile, onRemove }) {
 export default function PlatformCompanyDrawer({ company, initialTab = 0, defaults, plans = [], busy, onClose, onSave }) {
     const [tab, setTab] = useState(initialTab);
     const needsAdmin = !company || !company.provisioned;
-    const [form, setForm] = useState(() => ({ slug: '', hostname: '', brandName: '', legalName: '', companyDocument: '', companyAddress: '', companyPhone: '', supportEmail: '', systemName: '', primaryColor: '#0056B3', secondaryColor: '#38BDF8', billing_status: 'active', billing_cycle: 'monthly', billing_start_period: today().slice(0, 7), grace_days: 0, notes: '', due_day: defaults.defaultDueDay || 10, ...company?.profile, ...company, themeColors: company?.profile?.themeColors || {}, themeMode: company?.profile?.themeColors?.sidebar ? company.profile.themeMode : 'light', monthlyAmount: company ? (company.billing_configured ? (company.monthly_cents / 100).toFixed(2) : '') : ((defaults.defaultMonthlyCents || 0) / 100).toFixed(2) }));
+    const [form, setForm] = useState(() => ({ slug: '', hostname: '', brandName: '', legalName: '', companyDocument: '', companyAddress: '', companyPhone: '', supportEmail: '', systemName: '', primaryColor: '#0056B3', secondaryColor: '#38BDF8', billing_status: 'active', billing_cycle: 'monthly', billing_start_period: today().slice(0, 7), grace_days: 0, notes: '', due_day: defaults.defaultDueDay || 10, ...company?.profile, ...company, themeColors: company?.profile?.themeColors || {}, themeMode: company?.profile?.themeMode || 'light', monthlyAmount: company ? (company.billing_configured ? (company.monthly_cents / 100).toFixed(2) : '') : ((defaults.defaultMonthlyCents || 0) / 100).toFixed(2) }));
     const [admin, setAdmin] = useState({ name: '', email: '', password: '' });
     const [planId, setPlanId] = useState(company?.plan_id ?? null);
     const [overrides, setOverrides] = useState(company?.module_overrides || {});
@@ -67,7 +67,7 @@ export default function PlatformCompanyDrawer({ company, initialTab = 0, default
         if (needsAdmin && (!admin.name || !admin.email || admin.password.length < 12)) { setTab(3); setError('Preencha o administrador e uma senha de pelo menos 12 caracteres.'); return; }
         try { await onSave({ ...form, plan_id: planId, module_overrides: overrides, systemName: form.systemName || form.brandName, billing_configured: !(company && form.monthlyAmount === ''), monthly_cents: Math.round(Number(form.monthlyAmount) * 100), due_day: Number(form.due_day), grace_days: Number(form.grace_days), admin }, assets); } catch (err) { setError(err.message); }
     };
-    const theme = Object.fromEntries(themeColorFields.map(field => [field.key, form.themeColors[field.key] || field.default]));
+    const theme = Object.fromEntries(themeColorFields.map(field => [field.key, resolveThemeColors(form)[field.key] || field.default]));
     const previewBackground = theme.sidebar;
     const updateColor = (key, value) => setForm(previous => ({ ...previous, themeColors: { ...previous.themeColors, [key]: value } }));
     const chooseSidebar = mode => setForm(previous => ({ ...previous, themeMode: mode, themeColors: { ...previous.themeColors,

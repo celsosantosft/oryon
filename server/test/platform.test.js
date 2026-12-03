@@ -70,6 +70,11 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal(changed.status, 200);
     assert.equal(changed.data.mustChangePassword, false);
     const token = changed.data.token;
+    const renewed = await call(`${prefix}/session/refresh`, { token, method: 'POST' });
+    assert.equal(renewed.status, 200);
+    const claims = require('jsonwebtoken').decode(renewed.data.token);
+    assert.equal(claims.exp - claims.iat, 4 * 60 * 60);
+    assert.equal((await call(`${prefix}/session/refresh`, { token: session.data.token, method: 'POST' })).status, 401);
     assert.equal((await call(`${prefix}/companies`, { token: session.data.token })).status, 401);
     assert.equal((await call(`${prefix}/session`, { method: 'POST', body: { email: 'owner@example.com', password: 'senha-do-proprietario' } })).status, 401);
     assert.equal((await call(`${prefix}/session`, { method: 'POST', body: { email: 'owner@example.com', password: 'nova-senha-do-proprietario' } })).status, 200);

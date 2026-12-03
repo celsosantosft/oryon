@@ -1,6 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyThemeColors, themeColorFields } from './themeColors.js';
+import { applyThemeColors, resolveThemeColors, themeColorFields } from './themeColors.js';
+
+test('estilo escuro/colorido funciona sem paleta individual e respeita overrides', () => {
+    assert.equal(resolveThemeColors({ themeMode: 'dark' }).sidebar, '#0f172a');
+    assert.equal(resolveThemeColors({ themeMode: 'brand', primaryColor: '#123456' }).sidebar, '#123456');
+    assert.equal(resolveThemeColors({ themeMode: 'light' }).sidebar, undefined);
+    assert.equal(resolveThemeColors({ themeMode: 'dark', themeColors: { sidebar: '#112233' } }).sidebar, '#112233');
+});
 
 test('aplica paleta, ignora CSS inválido e remove overrides ao restaurar', () => {
     const values = new Map();

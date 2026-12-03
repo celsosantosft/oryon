@@ -55,3 +55,5 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 
 - `/platform` → Empresas → Personalizar → Identidade visual oferece cores de superfícies, textos, bordas, cabeçalho, sidebar, situações e sete etapas de produção, além das cores de marca existentes. A prévia é local; salvar persiste `profile.themeColors`, aplicado por `/api/public-config` ao recarregar. Restaurar remove os overrides sem alterar as cores de marca.
 - O contrato de campos fica em `shared/theme-colors.json`; somente HEX de seis dígitos e chaves conhecidas são aceitos. O shell, componentes compartilhados, painel e produção consomem os tokens. Estilos legados com cores literais precisam usar esses mesmos tokens quando migrados.
+
+- Correção de 03/12: sidebar resolve `themeMode` (escuro/colorido/claro) antes de aplicar `themeColors`. Editor e runtime usam a mesma resolução; a ausência de cores individuais não pode desativar o estilo escolhido.

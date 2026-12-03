@@ -26,7 +26,7 @@ function createPlatformRouter(store, runtime, config) {
     }
     const session = credential => ({
         token: jwt.sign({ scope: 'platform', email: config.email, version: credential.version }, config.secret,
-            { expiresIn: '2h', audience: 'oryon-platform', issuer: 'oryon-platform' }),
+            { expiresIn: '4h', audience: 'oryon-platform', issuer: 'oryon-platform' }),
         mustChangePassword: Boolean(credential.must_change)
     });
     const audit = (actor, action, slug) => store.run('INSERT INTO audit(actor,action,company_slug) VALUES (?,?,?)', [actor, action, slug]);
@@ -51,6 +51,7 @@ function createPlatformRouter(store, runtime, config) {
             next();
         } catch { res.status(401).json({ message: 'Entre novamente no painel do desenvolvedor.' }); }
     });
+    router.post('/session/refresh', (req, res) => res.json(session(req.credential)));
     router.post('/account/password', rateLimit({ windowMs: 900000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false }), async (req, res) => {
         const { currentPassword, newPassword } = req.body || {};
         if (typeof currentPassword !== 'string' || Buffer.byteLength(currentPassword) > 72 || !(await bcrypt.compare(currentPassword, req.credential.password_hash))) {

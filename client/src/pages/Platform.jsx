@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { PLATFORM_SESSION_KEY, readPlatformSession, savePlatformSession } from '../utils/platformSession';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { LayoutDashboard, Building2, CreditCard, Settings, Search, Plus, Menu, X, LogOut, ArrowUpRight, MoreHorizontal, Palette, Check, CircleAlert, TrendingUp, Wallet, ShieldCheck, ChevronRight, MessageCircle, Copy, Ban, Clock3 } from 'lucide-react';
 import { appConfig } from '../config/appConfig';
 import { Button, Input, Select, FormField, Modal, ConfirmDialog, StatusBadge, EmptyState, Tabs } from '../components/oryon/ui';
@@ -23,10 +24,12 @@ function InvoiceBadge({ invoice }) {
 }
 
 export default function Platform() {
-    const [token, setToken] = useState('');
+    const [restored] = useState(() => readPlatformSession());
+    const [token, setToken] = useState(restored?.token || '');
+    const restorePending = useRef(Boolean(restored));
     const [credentials, setCredentials] = useState({ email: '', password: '' });
-    const [ownerEmail, setOwnerEmail] = useState('');
-    const [mustChange, setMustChange] = useState(false);
+    const [ownerEmail, setOwnerEmail] = useState(restored?.email || '');
+    const [mustChange, setMustChange] = useState(restored?.mustChangePassword || false);
     const [password, setPassword] = useState({ currentPassword: '', newPassword: '', confirmation: '' });
     const [companies, setCompanies] = useState([]);
     const [plans, setPlans] = useState([]);
@@ -63,13 +66,13 @@ export default function Platform() {
         return () => { document.removeEventListener('keydown', key); document.removeEventListener('pointerdown', click); };
     }, []);
     useEffect(() => { if (mobileOpen) mobileRef.current?.querySelector('button')?.focus(); }, [mobileOpen]);
-    async function request(path, options = {}, auth = token) {
+    const request = useCallback(async (path, options = {}, auth = token) => {
         const response = await fetch(`${appConfig.apiBaseUrl}/platform${path}`, { ...options, headers: { ...(options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), Authorization: `Bearer ${auth}` } });
         let data; try { data = await response.json(); } catch { throw new Error('O servidor não respondeu. Tente novamente em instantes.'); }
-        if (response.status === 401 && path !== '/session') setToken('');
+        if (response.status === 401 && path !== '/session') { localStorage.removeItem(PLATFORM_SESSION_KEY); setToken(''); }
         if (!response.ok) throw new Error(data.message || 'Não foi possível concluir a operação.');
         return data;
-    }
+    }, [token]);
     function snapshot(data) {
         setCompanies(data.companies); setPlans(data.plans || []); setInvoices(data.invoices); setSettings(data.settings || {});
         setSettingsForm({ pixKey: data.settings?.pixKey || '', billingTemplate: data.settings?.billingTemplate || defaultBillingTemplate, defaultDueDay: data.settings?.defaultDueDay || 10, defaultMonthlyAmount: ((data.settings?.defaultMonthlyCents || 0) / 100).toFixed(2) });
@@ -81,11 +84,11 @@ export default function Platform() {
         try { await work(); } catch (err) { setError(err.message); } finally { setBusy(false); }
     }
     async function login(event) {
-        event.preventDefault(); action(async () => { const data = await request('/session', { method: 'POST', body: JSON.stringify(credentials) }); if (!data.mustChangePassword) await refresh(data.token); setOwnerEmail(credentials.email); setCredentials({ email: '', password: '' }); setMustChange(data.mustChangePassword); setToken(data.token); });
+        event.preventDefault(); action(async () => { const data = await request('/session', { method: 'POST', body: JSON.stringify(credentials) }); if (!data.mustChangePassword) await refresh(data.token); savePlatformSession({ ...data, email: credentials.email, lastActivity: Date.now() }); setOwnerEmail(credentials.email); setCredentials({ email: '', password: '' }); setMustChange(data.mustChangePassword); setToken(data.token); });
     }
-    const logout = () => { setToken(''); setCompanies([]); setPlans([]); setEditingPlan(undefined); setInvoices([]); setEditing(null); setPassword({ currentPassword: '', newPassword: '', confirmation: '' }); setMustChange(false); };
+    const logout = () => { localStorage.removeItem(PLATFORM_SESSION_KEY); setToken(''); setCompanies([]); setPlans([]); setEditingPlan(undefined); setInvoices([]); setEditing(null); setPassword({ currentPassword: '', newPassword: '', confirmation: '' }); setMustChange(false); };
     async function changePassword(event) {
-        event.preventDefault(); action(async () => { if (password.newPassword !== password.confirmation) throw new Error('A confirmação da nova senha não confere.'); const data = await request('/account/password', { method: 'POST', body: JSON.stringify(password) }); setToken(data.token); setMustChange(false); setPassword({ currentPassword: '', newPassword: '', confirmation: '' }); await refresh(data.token); setNotice(data.message); });
+        event.preventDefault(); action(async () => { if (password.newPassword !== password.confirmation) throw new Error('A confirmação da nova senha não confere.'); const data = await request('/account/password', { method: 'POST', body: JSON.stringify(password) }); savePlatformSession({ ...data, email: ownerEmail, lastActivity: Date.now() }); setToken(data.token); setMustChange(false); setPassword({ currentPassword: '', newPassword: '', confirmation: '' }); await refresh(data.token); setNotice(data.message); });
     }
     async function saveCompany(form, assets) {
         setBusy(true); setError('');
@@ -108,6 +111,52 @@ export default function Platform() {
             await refresh(); setEditing(null); setNotice('Empresa salva. Recursos e identidade serão aplicados ao recarregar o sistema do cliente.');
         } finally { setBusy(false); }
     }
+    useEffect(() => {
+        if (!token) return;
+        let cancelled = false;
+        let renewing = false;
+        let lastRenewal = Date.now();
+        const expire = () => { if (!cancelled) { localStorage.removeItem(PLATFORM_SESSION_KEY); setToken(''); setCompanies([]); setEditing(null); setError('Sessão encerrada após 4 horas de inatividade. Entre novamente.'); } };
+        const check = () => { const session = readPlatformSession(); if (!session) expire(); return session; };
+        const activity = () => {
+            const session = check();
+            if (!session) return;
+            const now = Date.now();
+            savePlatformSession({ ...session, lastActivity: now });
+            if (!mustChange && !renewing && now - lastRenewal >= 5 * 60 * 1000) {
+                renewing = true;
+                request('/session/refresh', { method: 'POST' }, session.token).then(data => {
+                    const current = readPlatformSession();
+                    if (!cancelled && current) { savePlatformSession({ ...current, ...data }); setToken(data.token); }
+                    lastRenewal = Date.now();
+                }).catch(err => { if (!cancelled) setError(err.message); }).finally(() => { renewing = false; });
+            }
+        };
+        if (!mustChange) Promise.resolve().then(async () => {
+            if (cancelled) return;
+            const session = check();
+            if (!session) return;
+            let auth = session.token;
+            if (restorePending.current) {
+                restorePending.current = false;
+                const data = await request('/session/refresh', { method: 'POST' }, auth);
+                if (cancelled || !readPlatformSession()) return;
+                savePlatformSession({ ...session, ...data, lastActivity: Date.now() });
+                auth = data.token;
+                setToken(auth);
+            }
+            return request('/companies', {}, auth);
+        }).then(data => { if (!cancelled && data) snapshot(data); }).catch(err => { if (!cancelled) setError(err.message); });
+        const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
+        events.forEach(event => document.addEventListener(event, activity, { capture: true, passive: true }));
+        const visible = () => { if (document.visibilityState === 'visible') check(); };
+        const sync = event => { if (event.key === PLATFORM_SESSION_KEY) { const session = check(); if (session) setToken(session.token); } };
+        document.addEventListener('visibilitychange', visible);
+        window.addEventListener('focus', check);
+        window.addEventListener('storage', sync);
+        const timer = window.setInterval(check, 15000);
+        return () => { cancelled = true; events.forEach(event => document.removeEventListener(event, activity, true)); document.removeEventListener('visibilitychange', visible); window.removeEventListener('focus', check); window.removeEventListener('storage', sync); window.clearInterval(timer); };
+    }, [token, mustChange, request]);
     function setAccess(company) {
         setConfirm({ title: company.status === 'active' ? `Suspender ${company.profile.brandName}?` : `Reativar ${company.profile.brandName}?`, description: company.status === 'active' ? 'O acesso ao sistema desta empresa ficará suspenso. Seus dados serão preservados e o painel do desenvolvedor continuará acessível.' : 'A equipe poderá voltar a acessar o sistema com os usuários atuais.', label: company.status === 'active' ? 'Suspender acesso' : 'Reativar acesso', destructive: company.status === 'active', execute: async () => { const data = await request(`/companies/${company.slug}/status`, { method: 'POST', body: JSON.stringify({ status: company.status === 'active' ? 'suspended' : 'active' }) }); await refresh(); setNotice(data.message); setConfirm(null); } });
     }

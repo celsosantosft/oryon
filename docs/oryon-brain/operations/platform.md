@@ -17,3 +17,6 @@
 - Cada plano pode ter preços de catálogo por ciclo, opcionais e distintos de valores negociados por empresa. Selecionar plano/ciclo no editor preenche o preço; editar o catálogo preserva contratos e cobranças emitidas. Recursos completos aparecem apenas no editor do plano; os cartões mostram preço da categoria e contagens.
 
 - A personalização por empresa inclui `profile.themeColors`: contrato validado em `shared/theme-colors.json`, salvo pela rota de branding e aplicado em runtime pelo public-config. `{}` restaura tokens padrão; omitir o campo preserva a paleta existente.
+
+- A sessão do proprietário persiste separada da sessão ERP no navegador e encerra após 4h sem interação; refresh da página restaura a sessão válida. Tokens da plataforma duram 4h e renovam durante uso ativo, preservando invalidação por troca de senha.
+- O seletor `themeMode` define o preset real da sidebar, inclusive perfis antigos sem `themeColors`; cores individuais prevalecem sobre o preset.
