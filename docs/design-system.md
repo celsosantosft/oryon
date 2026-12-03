@@ -79,3 +79,5 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 
 
 - Navegação atual: itens desktop de 36 px, sem títulos nem linhas de grupo; grupos separados apenas por 8 px. Scrollbar fica oculta inclusive no hover, preservando roda/gesto em telas menores.
+
+- Topo recolhido: logo centralizada na largura da sidebar e botão de expandir fora da borda direita (`right: -24px`), sem recorte. Posicionamento recuperado da versão anterior, sem alterar o menu aberto.
