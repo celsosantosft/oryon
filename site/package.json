@@ -1,0 +1,11 @@
+{
+  "name": "tudo-no-verde-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node serve.mjs",
+    "test": "node --test site.test.mjs"
+  }
+}
