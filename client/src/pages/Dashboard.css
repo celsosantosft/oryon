@@ -73,3 +73,10 @@
     .overview-stage:not(:disabled):hover .overview-stage-ring { background: color-mix(in srgb, var(--stage-color) 12%, var(--oryon-surface)); }
     .overview-order:hover, .overview-card-link:hover { background: var(--oryon-surface-subtle, #f8fafb); color: var(--oryon-accent); }
 }
+
+.overview-period { height: 40px; padding: 0 14px; border: 1px solid var(--oryon-border); border-radius: 12px; background: var(--oryon-surface); color: var(--oryon-muted); font-size: 14px; font-weight: 500; box-shadow: var(--oryon-shadow); }
+.overview-actions .ds-button { height: 40px; min-height: 40px; padding-block: 0; }
+.overview-product { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; }
+.overview-product-name { grid-column: 1; grid-row: 1; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--oryon-muted); }
+.overview-product-count { grid-column: 2; grid-row: 1; font-size: 14px; }
+.overview-product-track { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 8px; }

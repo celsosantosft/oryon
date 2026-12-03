@@ -173,7 +173,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                     alt={appConfig.brandName} width="160" height="44" onError={() => setLogoFailed(true)} />
                     : <span className="shell-brand-fallback">{collapsed ? appConfig.orderPrefix : appConfig.systemName}</span>}
             </div>
-            <span className="shell-provider-logo" role="img" aria-label="Tudo no Verde" style={{ maskImage: `url(${providerLogo})` }} />
+            <div className="shell-brand-copy"><strong className="shell-tenant-name" title={appConfig.brandName}>{appConfig.brandName}</strong><span className="shell-provider-logo" role="img" aria-label="Tudo no Verde" style={{ maskImage: `url(${providerLogo})` }} /></div>
             <button type="button" className="shell-icon-button shell-collapse-button" onClick={isMobile ? onClose : onToggleCollapse}
                 aria-label={isMobile ? 'Fechar menu lateral' : collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
                 aria-expanded={isMobile ? undefined : !collapsed} aria-controls="oryon-sidebar"

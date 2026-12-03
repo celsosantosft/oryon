@@ -115,3 +115,33 @@
 .is-collapsed .shell-user-avatar { width: 40px; height: 40px; flex-basis: 40px; }
 .is-collapsed .shell-plan-card { width: 56px; min-height: 48px; }
 .shell-user-avatar { color: var(--shell-sidebar-active-text, var(--oryon-accent)); background: var(--shell-sidebar-active-bg, var(--oryon-accent-bg)); }
+
+/* Desktop density keeps the complete permitted menu within a standard viewport. */
+@media (min-width: 1000px) {
+ .shell-sidebar { padding-top: 12px; }
+ .shell-brand-row { min-height: 54px; padding-bottom: 12px; }
+ .shell-nav { padding-bottom: 6px; }
+ .shell-nav-item { min-height: 32px; padding: 6px 10px; margin-block: 0; line-height: 1.3; }
+ .shell-nav-section-label { padding: 4px 10px; line-height: 1.2; }
+ .shell-nav-section + .shell-nav-section { margin-top: 6px; padding-top: 6px; }
+ .shell-sidebar-footer { padding-top: 8px; }
+ .shell-user { padding: 6px 8px 10px; }
+ .shell-plan-card { min-height: 48px; padding: 8px 10px; }
+ .is-collapsed .shell-nav-item { min-height: 40px; margin-block: 2px; }
+}
+.shell-brand-copy { flex: 1; display: grid; gap: 6px; min-width: 0; }
+.shell-tenant-name { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-brand-copy .shell-provider-logo { flex: none; width: 100%; height: 15px; mask-position: left center; }
+.shell-brand { max-width: 44px; }
+.shell-brand img { max-width: 44px; height: 36px; }
+.is-collapsed .shell-brand-copy { display: none; }
+.is-collapsed .shell-brand-row { position: relative; justify-content: center; }
+.is-collapsed .shell-collapse-button { position: absolute; right: -24px; top: 4px; width: 24px; height: 28px; }
+.shell-nav { scrollbar-color: transparent transparent; }
+.shell-nav::-webkit-scrollbar { width: 4px; }
+.shell-nav::-webkit-scrollbar-thumb { background: transparent; }
+.shell-nav::-webkit-scrollbar-track { background: transparent; }
+.shell-nav:hover, .shell-nav:focus-within { scrollbar-color: var(--shell-sidebar-scrollbar, #cbd5e1) var(--shell-sidebar-scrollbar-track, transparent); }
+.shell-nav:hover::-webkit-scrollbar-thumb, .shell-nav:focus-within::-webkit-scrollbar-thumb { background: var(--shell-sidebar-scrollbar, #cbd5e1); }
+.shell-nav:hover::-webkit-scrollbar-track, .shell-nav:focus-within::-webkit-scrollbar-track { background: var(--shell-sidebar-scrollbar-track, transparent); }
+@media (hover: none) { .shell-nav { scrollbar-color: var(--shell-sidebar-scrollbar, #cbd5e1) transparent; } }

@@ -123,7 +123,7 @@ const Dashboard = ({ preview = false }) => {
                 {data.productCounts.length === 0 ? <div className="overview-empty"><span className="overview-empty-icon"><Icons.Box size={20} /></span>
                     <strong>Nenhum produto em produção</strong><p>Os itens aparecerão aqui conforme os pedidos avançarem.</p></div>
                     : <div className="overview-products-list">{data.productCounts.map((item, index) => <div className="overview-product" key={`${item.product_type}-${index}`}>
-                        <span className="overview-product-name">{item.product_type}</span>
+                        <span className="overview-product-name" title={item.product_type}>{item.product_type}</span>
                         <div className="overview-product-track" role="meter" aria-label={item.product_type} aria-valuemin={0} aria-valuemax={maxProductCount} aria-valuenow={item.count}>
                             <span style={{ width: `${productBarPercent(item.count, maxProductCount)}%` }} />
                         </div>
