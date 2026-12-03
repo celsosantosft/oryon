@@ -123,3 +123,15 @@
  .shell-plan-card { min-height: 48px; padding-block: 8px; }
  .shell-logout { margin-top: 4px; }
 }
+
+/* Separate groups with space alone; scrolling stays available without a visible track. */
+.shell-nav-section-label { display: none; }
+.oryon-shell .shell-nav-section + .shell-nav-section { margin-top: 8px; padding-top: 0; border-top: 0; }
+.shell-nav-section::before { display: none; }
+.shell-sidebar-footer { border-top: 0; }
+.shell-nav { scrollbar-width: none; scrollbar-gutter: auto; }
+.shell-nav::-webkit-scrollbar { display: none; width: 0; }
+@media (min-width: 1000px) {
+ .shell-nav-item { min-height: 36px; padding-block: 8px; }
+ .shell-nav li + li { margin-top: 2px; }
+}

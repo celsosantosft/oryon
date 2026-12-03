@@ -76,3 +76,6 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 
 - Densidade de desktop validada com todos os módulos do administrador em 1366×768, sem rolagem na navegação. Logo do cliente com 44 px no menu aberto e 32 px no recolhido.
 - Pedidos exibe apenas o título, sem subtítulo. Seu toolbar usa abas na primeira linha e filtros alinhados na segunda, com padding de 16 × 20 px e campos de 40 px; datas sem caixa externa duplicada.
+
+
+- Navegação atual: itens desktop de 36 px, sem títulos nem linhas de grupo; grupos separados apenas por 8 px. Scrollbar fica oculta inclusive no hover, preservando roda/gesto em telas menores.
