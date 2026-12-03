@@ -1,4 +1,3 @@
-import { PageHeader } from '../components/oryon/ui';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
@@ -245,7 +244,7 @@ const ClientPortal = ({ preview = false, modern = false }) => {
             <div className={useModernPortal ? 'portal-preview portal-state-screen' : undefined} style={{ height: useModernPortal ? '100dvh' : '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8FAFC', padding: '20px', boxSizing: 'border-box' }}>
                 <div className={useModernPortal ? 'portal-state-card' : undefined} style={{ backgroundColor: '#fff', padding: '40px', borderRadius: useModernPortal ? '8px' : '24px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', maxWidth: '400px', width: '100%', textAlign: 'center' }}>
                     <div style={{ color: '#EF4444', marginBottom: '16px' }}>
-                        <Icons.Check />
+                        <svg width="64" height="64" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" style={{ margin: '0 auto' }}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
                     </div>
                     <h2 style={{ color: '#0F172A', fontSize: '1.5rem', fontWeight: '800', marginBottom: '8px' }}>{errorContent.title}</h2>
                     <p style={{ color: '#64748B', marginBottom: '24px' }}>{errorContent.message}</p>
@@ -343,12 +342,24 @@ const ClientPortal = ({ preview = false, modern = false }) => {
                     />
                 </div>
 
-                <PageHeader className="ds-portal-order-heading" title={`Olá, ${order.client_name}!`} description={`Pedido ${order.tracking_code}`} icon={<Icons.Orders />}>
-                        {preview && (
-                            <span className="portal-preview-badge portal-preview-badge-header">Ambiente de teste</span>
-                        )}
-                        <p className="ds-portal-delivery"><Icons.Clock /> Entrega: {formatDeliveryDate(order.delivery_date)}</p>
-                    </PageHeader>
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    {preview && (
+                        <span className="portal-preview-badge portal-preview-badge-header">Ambiente de teste</span>
+                    )}
+                    <h1 style={{ ...styles.title, fontSize: '1.15rem', lineHeight: '1.3', whiteSpace: 'normal', wordBreak: 'break-word', margin: 0 }}>
+                        Olá, {order.client_name}!
+                    </h1>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                        <p style={{ ...styles.subtitle, margin: 0, fontSize: '0.85rem', opacity: 0.9 }}>
+                            Pedido <strong>{order.tracking_code}</strong>
+                        </p>
+                        <div style={{ width: '4px', height: '4px', backgroundColor: '#94A3B8', borderRadius: '50%', opacity: 0.6 }}></div>
+                        <p style={{ margin: 0, fontSize: '0.8rem', color: '#6EE7B7', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                            <span style={{ display: 'flex' }}><Icons.Clock /></span>
+                            Entrega: {formatDeliveryDate(order.delivery_date)}
+                        </p>
+                    </div>
+                </div>
             </div>
 
             <div className={useModernPortal ? 'portal-tab-body' : undefined} style={styles.tabBody}>

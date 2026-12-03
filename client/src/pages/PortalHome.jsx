@@ -1,4 +1,3 @@
-import { PageHeader } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -175,7 +174,8 @@ const PortalHome = ({ preview = false, modern = false }) => {
                     />
                 </div>
                 
-                <PageHeader title="Portal do Cliente" description="Digite o número do pedido ou cole o link recebido para acompanhar e enviar a lista de tamanhos." icon={<Icons.ExternalLink />} />
+                <h1 style={styles.title}>Portal do Cliente</h1>
+                <p style={styles.subtitle}>Digite o número do pedido ou cole o link recebido para acompanhar e enviar a lista de tamanhos.</p>
 
                 <form onSubmit={handleSearch} style={styles.form}>
                     <div className="premium-input-wrapper">
