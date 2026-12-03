@@ -2,10 +2,9 @@
 .my-plan-layout, .my-plan-details { display: grid; gap: 20px; }
 .my-plan-layout { align-items: start; }
 .my-plan > :not(.my-plan-layout), .my-plan-details { max-width: 56rem; min-width: 0; }
-.my-plan-artwork { display: none; }
+.my-plan-artwork { display: block; width: min(100%, 28rem); height: auto; justify-self: center; }
 @container (min-width: 67rem) {
     .my-plan-layout { grid-template-columns: minmax(0, 56rem) minmax(0, 28rem); gap: 24px; }
-    .my-plan-artwork { display: block; width: 100%; height: auto; }
 }
 .my-plan-card { padding: 24px; }
 .my-plan-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
@@ -21,3 +20,22 @@
     .my-plan-card { padding: 16px; }
     .my-plan-billing > button { width: 100%; }
 }
+
+.my-plan-pix .oryon-modal-card { max-width: 28rem !important; }
+.my-plan-pix .oryon-modal-card:focus { outline: none; }
+.my-plan-pix-content { display: grid; gap: var(--oryon-space-3); min-width: 0; }
+.my-plan-pix-summary { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: var(--oryon-space-2); }
+.my-plan-pix-summary strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.my-plan-pix-qr {
+    justify-self: center;
+    max-width: 100%;
+    height: auto;
+    padding: var(--oryon-space-2);
+    background: white;
+    border: 1px solid var(--oryon-border);
+    border-radius: var(--oryon-radius);
+}
+.my-plan-pix-hint, .my-plan-pix-feedback { margin: 0; text-align: center; color: var(--oryon-muted); font-size: .875rem; }
+.my-plan-pix-feedback:empty { margin-top: calc(-1 * var(--oryon-space-3)); }
+.my-plan-pix-code { display: grid; min-width: 0; gap: var(--oryon-space-1); font-size: .875rem; font-weight: 600; }
+.my-plan-pix-code input { min-width: 0; width: 100%; }

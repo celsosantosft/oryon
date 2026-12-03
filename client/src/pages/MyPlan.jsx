@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, EmptyState, Modal, PageHeader, SectionHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
+import { Button, Card, EmptyState, Input, Modal, PageHeader, SectionHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
 import '../styles/oryon-tokens.css';
 import { dateLabel, elapsedDays, money, today, billingCycle, invoicePeriodLabel } from '../utils/platformDomain';
 import planArtwork from '../assets/my-plan-tudo-no-verde.png';
@@ -73,7 +74,7 @@ export default function MyPlan() {
             await navigator.clipboard.writeText(pix?.code || pixKey);
             setFeedback(pix ? 'Código Pix copiado.' : 'Chave Pix copiada.');
         } catch {
-            setFeedback('Selecione a chave Pix para copiar manualmente.');
+            setFeedback(pix ? 'Selecione o código Pix para copiar manualmente.' : 'Selecione a chave Pix para copiar manualmente.');
         }
     }
 
@@ -113,14 +114,28 @@ export default function MyPlan() {
                 </div>
                 <img className="my-plan-artwork" src={planArtwork} width={1254} height={1254} loading="lazy" decoding="async" alt="Sua empresa na palma da sua mão" />
             </div>}
-        {pix && <Modal isOpen title="Pagar com Pix" manageFocus onClose={() => setPix(null)}>
-            <p><strong>{money(pix.amountCents)}</strong>{pix.sandbox && ' · Modo de teste'}</p>
-            <p>Escaneie o QR Code ou copie o código no aplicativo do seu banco.</p>
-            <img width="192" height="192" src={`data:image/png;base64,${pix.image}`} alt="QR Code do Pix" />
-            <label>Pix copia e cola <input className="ds-field" value={pix.code} readOnly /></label>
-            <p role="status">{feedback}</p>
-            <Button onClick={copyPix}>Copiar código Pix</Button>
-        </Modal>}
+        {pix && createPortal(
+            <div className="my-plan-pix">
+                <Modal isOpen title="Pagar com Pix" manageFocus onClose={() => setPix(null)}>
+                    <div className="my-plan-pix-content">
+                        <div className="my-plan-pix-summary">
+                            <strong>{money(pix.amountCents)}</strong>
+                            {pix.sandbox && <StatusBadge tone="neutral">Modo de teste</StatusBadge>}
+                        </div>
+                        <img className="my-plan-pix-qr" width="192" height="192"
+                            src={`data:image/png;base64,${pix.image}`} alt="QR Code do Pix" />
+                        <p className="my-plan-pix-hint">Escaneie o QR Code ou cole o código no app do seu banco.</p>
+                        <label className="my-plan-pix-code">
+                            Pix Copia e Cola
+                            <Input value={pix.code} readOnly onFocus={event => event.target.select()} />
+                        </label>
+                        <Button onClick={copyPix}>Copiar código Pix</Button>
+                        <p className="my-plan-pix-feedback" role="status">{feedback}</p>
+                    </div>
+                </Modal>
+            </div>,
+            document.body
+        )}
         {invoice && pixKey && <Modal isOpen={paying} title="Pagar assinatura via Pix" manageFocus onClose={() => setPaying(false)}>
             <p>Valor da cobrança <strong>{money(invoice.amount_cents)}</strong></p>
             <p>Vencimento {dateLabel(invoice.due_date)}</p>
