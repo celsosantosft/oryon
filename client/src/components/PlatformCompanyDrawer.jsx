@@ -1,4 +1,4 @@
-import { themeColorFields, resolveThemeColors } from '../utils/themeColors.js';
+import { themeColorFields, resolveThemeColors, sidebarPalette } from '../utils/themeColors.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Upload, X, Copy, WandSparkles, Check, Building2 } from 'lucide-react';
 import { Button, Drawer, FormField, Input, Select } from './oryon/ui';
@@ -69,7 +69,7 @@ export default function PlatformCompanyDrawer({ company, initialTab = 0, default
     };
     const theme = Object.fromEntries(themeColorFields.map(field => [field.key, resolveThemeColors(form)[field.key] || field.default]));
     const previewBackground = theme.sidebar;
-    const updateColor = (key, value) => setForm(previous => ({ ...previous, themeColors: { ...previous.themeColors, [key]: value } }));
+    const updateColor = (key, value) => setForm(previous => ({ ...previous, themeColors: { ...previous.themeColors, ...(key === 'sidebar' ? sidebarPalette(value) : {}), [key]: value } }));
     const chooseSidebar = mode => setForm(previous => ({ ...previous, themeMode: mode, themeColors: { ...previous.themeColors,
         sidebar: mode === 'light' ? '#ffffff' : mode === 'brand' ? previous.primaryColor : '#0f172a',
         sidebarText: mode === 'light' ? '#475569' : contrastText(mode === 'brand' ? previous.primaryColor : '#0f172a'),
@@ -95,7 +95,7 @@ export default function PlatformCompanyDrawer({ company, initialTab = 0, default
                     <FormField label="Nome do sistema"><Input value={form.systemName} maxLength={100} placeholder={form.brandName} onChange={event => update('systemName', event.target.value)} /></FormField>
                     <ColorPicker label="Cor principal" value={form.primaryColor} onChange={value => update('primaryColor', value)} /><ColorPicker label="Cor de destaque" value={form.secondaryColor} onChange={value => update('secondaryColor', value)} />
                     <FormField label="Estilo da sidebar"><Select value={form.themeMode} onChange={event => chooseSidebar(event.target.value)}><option value="dark">Sidebar escura</option><option value="brand">Sidebar colorida</option><option value="light">Claro clean</option></Select></FormField>
-                    <div className="pa-theme-palette"><div className="pa-section-intro"><h3>Cores do sistema</h3><p>Escolha qualquer cor pelo seletor ou digite o código HEX. O estilo acima é apenas um ponto de partida.</p></div>
+                    <div className="pa-theme-palette"><div className="pa-section-intro"><h3>Cores do sistema</h3><p>A cor de fundo da sidebar combina automaticamente texto, item ativo, linhas e rolagem. Depois, ajuste cada cor como preferir.</p></div>
                         {['Menu lateral', ...new Set(themeColorFields.filter(field => field.group !== 'Menu lateral').map(field => field.group))].map(group => <details key={group} className="pa-theme-group" open={group === 'Menu lateral'}><summary>{group}</summary>
                             <div className="pa-theme-group-fields">{themeColorFields.filter(field => field.group === group).map(field => <ColorPicker key={field.key} label={field.label} value={theme[field.key]} onChange={value => updateColor(field.key, value)} />)}</div>
                         </details>)}

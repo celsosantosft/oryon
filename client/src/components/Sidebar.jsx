@@ -1,4 +1,5 @@
 import { Icons } from './Icons';
+import providerLogo from '../assets/provider-logo.svg';
 import React, { useEffect, useState } from 'react';
 import { Icons as FiscalIcons } from './Icons';
 import { Link, useLocation } from 'react-router-dom';
@@ -172,6 +173,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                     alt={appConfig.brandName} width="160" height="44" onError={() => setLogoFailed(true)} />
                     : <span className="shell-brand-fallback">{collapsed ? appConfig.orderPrefix : appConfig.systemName}</span>}
             </div>
+            <span className="shell-provider-logo" role="img" aria-label="Tudo no Verde" style={{ maskImage: `url(${providerLogo})` }} />
             <button type="button" className="shell-icon-button shell-collapse-button" onClick={isMobile ? onClose : onToggleCollapse}
                 aria-label={isMobile ? 'Fechar menu lateral' : collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
                 aria-expanded={isMobile ? undefined : !collapsed} aria-controls="oryon-sidebar"

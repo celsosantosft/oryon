@@ -1,6 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyThemeColors, resolveThemeColors, themeColorFields } from './themeColors.js';
+import { applyThemeColors, resolveThemeColors, sidebarPalette, themeColorFields } from './themeColors.js';
+
+test('paleta automática combina a sidebar e preserva ajustes individuais', () => {
+    for (const color of ['#ffffff', '#000000', '#0f172a', '#047857', '#777777', '#ffcc00']) {
+        const palette = sidebarPalette(color);
+        assert.equal(palette.sidebar, color);
+        assert.equal(palette.sidebarScrollbarTrack, color);
+        assert.notEqual(palette.sidebarActive, color);
+        assert.ok(['#0f172a', '#ffffff', '#000000'].includes(palette.sidebarText));
+        assert.equal(resolveThemeColors({ themeMode: 'dark', themeColors: { ...palette, sidebarText: '#abcdef' } }).sidebarText, '#abcdef');
+    }
+    assert.deepEqual(sidebarPalette('#12'), {});
+});
 
 test('estilo escuro/colorido funciona sem paleta individual e respeita overrides', () => {
     assert.equal(resolveThemeColors({ themeMode: 'dark' }).sidebar, '#0f172a');

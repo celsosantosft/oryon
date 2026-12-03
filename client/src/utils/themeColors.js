@@ -1,6 +1,22 @@
 import fields from '../../../shared/theme-colors.json' with { type: 'json' };
 
 export { fields as themeColorFields };
+export function sidebarPalette(color) {
+    if (!/^#[a-f0-9]{6}$/i.test(color || '')) return {};
+    const channels = value => value.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+    const luminance = value => channels(value).map(channel => {
+        const x = channel / 255;
+        return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4;
+    }).reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0);
+    const ink = background => {
+        const light = luminance(background);
+        return (light + .05) / (luminance('#0f172a') + .05) >= 4.5 ? '#0f172a' : 1.05 / (light + .05) >= 4.5 ? '#ffffff' : '#000000';
+    };
+    const text = ink(color);
+    const blend = ratio => '#' + channels(color).map((channel, index) => Math.round(channel * (1 - ratio) + channels(text)[index] * ratio).toString(16).padStart(2, '0')).join('');
+    const active = blend(.13);
+    return { sidebar: color, sidebarText: text, sidebarActive: active, sidebarActiveText: ink(active), sidebarBorder: blend(.2), sidebarScrollbar: blend(.42), sidebarScrollbarTrack: color };
+}
 export function resolveThemeColors(profile) {
     const mode = profile.themeMode;
     const primary = /^#[a-f0-9]{6}$/i.test(profile.primaryColor || '') ? profile.primaryColor : '#1d4ed8';

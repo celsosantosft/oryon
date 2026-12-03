@@ -14,7 +14,7 @@
     color: var(--oryon-ink);
     overflow: hidden;
 }
-.oryon-shell.is-collapsed { --shell-sidebar-width: 80px; }
+.oryon-shell.is-collapsed { --shell-sidebar-width: 104px; }
 .shell-sidebar-slot { min-width: 0; min-height: 0; z-index: 30; }
 .shell-sidebar {
     display: flex;
@@ -65,11 +65,11 @@
 .shell-mobile-bar { display: none; }
 .shell-drawer-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(15 23 42 / .3); }
 .oryon-shell :is(.shell-nav-item, .shell-icon-button, .shell-plan-card):focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: 2px; }
-.is-collapsed .shell-brand-row { flex-direction: column; padding-inline: 0; gap: 8px; }
-.is-collapsed .shell-brand img { max-width: 44px; height: 32px; }
+.is-collapsed .shell-brand-row { flex-direction: row; padding: 0 0 16px; gap: 8px; min-height: 56px; }
+.is-collapsed .shell-brand img { width: 32px; max-width: 32px; height: 32px; }
 .is-collapsed .shell-brand-fallback { font-size: 13px; text-align: center; }
 .is-collapsed .shell-nav { padding-inline: 0; scrollbar-gutter: auto; }
-.is-collapsed .shell-nav-item { justify-content: center; padding-inline: 8px; }
+.is-collapsed .shell-nav-item { justify-content: center; padding: 10px 8px; width: 56px; min-height: 44px; margin: 4px auto; border-radius: 14px; }
 .is-collapsed :is(.shell-nav-label, .shell-nav-section-label, .shell-user-copy, .shell-plan-copy, .shell-plan-arrow, .shell-plan-name) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .is-collapsed .shell-user { justify-content: center; padding-inline: 0; }
 .is-collapsed .shell-plan-card { justify-content: center; min-height: 44px; padding: 8px 4px; gap: 4px; }
@@ -100,3 +100,18 @@
 .shell-nav::-webkit-scrollbar { width: 7px; }
 .shell-nav::-webkit-scrollbar-thumb { background: var(--shell-sidebar-scrollbar, #94a3b8); border-radius: 8px; }
 .shell-nav::-webkit-scrollbar-track { background: var(--shell-sidebar-scrollbar-track, transparent); }
+
+.shell-brand { flex: none; max-width: 56px; }
+.shell-brand img { max-width: 56px; height: 42px; }
+.shell-provider-logo { display: block; flex: 1; min-width: 0; max-width: 122px; height: 22px; background: currentColor; mask-repeat: no-repeat; mask-position: center; mask-size: contain; }
+.shell-collapse-button { width: 32px; height: 36px; border-radius: 10px; }
+.is-collapsed .shell-provider-logo { display: none; }
+.is-collapsed .shell-collapse-button { width: 32px; height: 32px; }
+.is-collapsed .shell-nav-section + .shell-nav-section { margin-top: 8px; padding-top: 8px; border-top: 0; }
+.is-collapsed .shell-nav { scrollbar-width: thin; }
+.is-collapsed .shell-nav::-webkit-scrollbar { width: 4px; }
+.is-collapsed .shell-sidebar-footer { display: grid; justify-items: center; }
+.is-collapsed .shell-user { padding-block: 12px; }
+.is-collapsed .shell-user-avatar { width: 40px; height: 40px; flex-basis: 40px; }
+.is-collapsed .shell-plan-card { width: 56px; min-height: 48px; }
+.shell-user-avatar { color: var(--shell-sidebar-active-text, var(--oryon-accent)); background: var(--shell-sidebar-active-bg, var(--oryon-accent-bg)); }
