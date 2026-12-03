@@ -14,3 +14,11 @@ test('logos SVG são rasterizadas e favicons recebem canvas de 32 pixels', async
     for (const content of ['<svg><script>alert(1)</script></svg>', '<svg><image href="file:///etc/passwd"/></svg>', '<svg><foreignObject/></svg>']) await assert.rejects(encodeAsset(Buffer.from(content), 'logo'));
     assert.throws(() => validateBranding({ primaryColor: 'red', secondaryColor: '#000000', themeMode: 'dark', systemName: 'ERP' }));
 });
+
+test('paleta opcional valida apenas cores e campos conhecidos', () => {
+ const base = {primaryColor:'#123456',secondaryColor:'#654321',themeMode:'light',systemName:'ERP'};
+ assert.equal(validateBranding(base).themeColors, undefined);
+ assert.deepEqual(validateBranding({...base,themeColors:{sidebar:'#112233',text:'#abcdef'}}).themeColors,{sidebar:'#112233',text:'#abcdef'});
+ assert.deepEqual(validateBranding({...base,themeColors:{}}).themeColors,{});
+ for(const themeColors of [null,[],{sidebar:'red'},{sidebar:'url(https://example.com)'},{unknown:'#ffffff'}]) assert.throws(()=>validateBranding({...base,themeColors}));
+});

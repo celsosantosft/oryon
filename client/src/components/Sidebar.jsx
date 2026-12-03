@@ -160,7 +160,10 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
     const initials = (user?.name || '').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
     const roleLabel = userRole === 'admin' ? 'Administrador' : userRole === 'corte' ? 'Corte' : 'Colaborador';
     const currentPlanName = planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || 'Meu plano';
-    const logoSource = appConfig.logoUrl || appConfig.logoMediumUrl || appConfig.logoWhiteUrl;
+    const sidebarColor = appConfig.themeColors?.sidebar || '#ffffff';
+    const rgb = /^#[a-f0-9]{6}$/i.test(sidebarColor) ? sidebarColor.slice(1).match(/../g).map(part => parseInt(part, 16)) : [255, 255, 255];
+    const darkSidebar = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 < 128;
+    const logoSource = darkSidebar ? appConfig.logoDarkUrl || appConfig.logoWhiteUrl || appConfig.logoUrl : appConfig.logoUrl || appConfig.logoMediumUrl || appConfig.logoWhiteUrl;
 
     return <aside className="ds-sidebar shell-sidebar">
         <div className="shell-brand-row">

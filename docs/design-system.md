@@ -50,3 +50,8 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Implementação e arquivos: [Layout principal e painel](dashboard-shell-refresh.md).
 
 - A tipografia foi aprovada. Ajustes tipográficos devem preservar as cores semânticas já existentes nos indicadores e a geometria das formas; não substituir todos os ícones de KPI pela cor de marca.
+
+## Paleta por empresa — 03/12/2026
+
+- `/platform` → Empresas → Personalizar → Identidade visual oferece cores de superfícies, textos, bordas, cabeçalho, sidebar, situações e sete etapas de produção, além das cores de marca existentes. A prévia é local; salvar persiste `profile.themeColors`, aplicado por `/api/public-config` ao recarregar. Restaurar remove os overrides sem alterar as cores de marca.
+- O contrato de campos fica em `shared/theme-colors.json`; somente HEX de seis dígitos e chaves conhecidas são aceitos. O shell, componentes compartilhados, painel e produção consomem os tokens. Estilos legados com cores literais precisam usar esses mesmos tokens quando migrados.

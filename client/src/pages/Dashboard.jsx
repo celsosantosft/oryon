@@ -10,13 +10,13 @@ import { availableModules } from '../utils/moduleAccess';
 import './Dashboard.css';
 
 const STAGES = [
-    { title: 'Criação de Arte', status: 'Criação de Arte', color: '#0284C7' },
-    { title: 'Arte Aprovada', status: 'Arte Aprovada/Liberada', color: '#2563EB' },
-    { title: 'Corte', status: 'Corte Iniciado', color: '#D97706' },
-    { title: 'Estampa / Sublim.', status: 'Impressão/Estampa Iniciada', color: '#DC2626' },
-    { title: 'Costura', status: 'Costura Iniciada', color: '#7C3AED' },
-    { title: 'Controle Qualidade', status: 'Controle de Qualidade', color: '#16A34A' },
-    { title: 'Pronto p/ Envio', status: 'Pronto para Envio', color: '#059669' },
+    { title: 'Criação de Arte', status: 'Criação de Arte', color: 'var(--theme-artCreation, #0284C7)' },
+    { title: 'Arte Aprovada', status: 'Arte Aprovada/Liberada', color: 'var(--theme-artApproved, #2563EB)' },
+    { title: 'Corte', status: 'Corte Iniciado', color: 'var(--theme-cutting, #D97706)' },
+    { title: 'Estampa / Sublim.', status: 'Impressão/Estampa Iniciada', color: 'var(--theme-printing, #DC2626)' },
+    { title: 'Costura', status: 'Costura Iniciada', color: 'var(--theme-sewing, #7C3AED)' },
+    { title: 'Controle Qualidade', status: 'Controle de Qualidade', color: 'var(--theme-quality, #16A34A)' },
+    { title: 'Pronto p/ Envio', status: 'Pronto para Envio', color: 'var(--theme-ready, #059669)' },
 ];
 
 const getRelativeLabel = dateString => {
@@ -97,9 +97,9 @@ const Dashboard = ({ preview = false }) => {
         {header}
         <div className="overview-kpis">
             <KpiCard label="Total dos Pedidos" value={money(data.totals.active_value || 0)} icon={<Icons.Money />} iconColor="#3B82F6" />
-            <KpiCard label="Falta Receber" value={money(Math.max(0, (data.totals.active_value || 0) - (data.totals.active_paid || 0)))} icon={<Icons.Alert />} iconColor="#EF4444" />
-            <KpiCard label="Em Produção" value={data.totals.active_count || 0} icon={<Icons.Box />} iconColor="#F59E0B" />
-            <KpiCard label="Pedidos Concluídos" value={data.totals.completed_count || 0} icon={<Icons.Check />} iconColor="#10B981" />
+            <KpiCard label="Falta Receber" value={money(Math.max(0, (data.totals.active_value || 0) - (data.totals.active_paid || 0)))} icon={<Icons.Alert />} iconColor="var(--theme-danger, #EF4444)" />
+            <KpiCard label="Em Produção" value={data.totals.active_count || 0} icon={<Icons.Box />} iconColor="var(--theme-warning, #F59E0B)" />
+            <KpiCard label="Pedidos Concluídos" value={data.totals.completed_count || 0} icon={<Icons.Check />} iconColor="var(--theme-success, #10B981)" />
         </div>
         <Card as="section" className="overview-card overview-flow" aria-label="Fluxo de Produção">
             <SectionHeader title="Fluxo de Produção" description="Pedidos em cada etapa da operação" />

@@ -4,7 +4,7 @@
 .ds-whatsapp-heading { padding-bottom: 0; flex-shrink: 0; }
 .ds-whatsapp-content { padding: 0 24px 24px; }
 .ds-whatsapp-userbar { height: 64px; flex-shrink: 0; padding: 0 20px; display: flex; flex-direction: column; justify-content: center; align-items: end; background: var(--oryon-surface); border-bottom: 1px solid var(--oryon-border); font-size: 14px; }
-.ds-whatsapp-userbar span { font-size: 11px; color: #64748b; }
+.ds-whatsapp-userbar span { font-size: 11px; color: var(--oryon-muted, #64748b); }
 .ds-whatsapp-userbar strong { font-weight: 600; }
 .ds-portal-order-heading { margin-bottom: 0; min-width: 0; }
 .ds-portal-order-heading h1 { color: white; }
@@ -12,7 +12,7 @@
 .ds-portal-order-heading .ds-portal-delivery { display: flex; align-items: center; gap: 4px; color: #6ee7b7; font-size: 12px; }
 .ds-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; margin-bottom: 24px; }
 .ds-page-container h2, .ds-page-container h3 { font-size: var(--oryon-text-section); font-weight: 600; }
-.ds-page-container th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.ds-page-container th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--oryon-muted, #64748b); }
 .ds-page-container :is(button, a, input, select, [role="button"]) svg { width: 16px; height: 16px; flex-shrink: 0; }
 .ds-sidebar svg { width: 20px; height: 20px; flex-shrink: 0; }
 .swal2-icon:has(svg) { width: 40px; height: 40px; border-width: 1px; border-radius: 12px; }
@@ -33,9 +33,9 @@
 .ds-page-header .ds-page-icon svg { width: 20px; height: 20px; }
 .ds-page-copy { min-width: 0; display: flex; flex-direction: column; }
 .ds-page-header h1 { margin: 0; color: var(--oryon-ink); font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.25; overflow-wrap: anywhere; }
-.ds-page-header p { margin: 2px 0 0; color: #64748b; font-size: 14px; font-weight: 400; line-height: 1.375; }
+.ds-page-header p { margin: 2px 0 0; color: var(--oryon-muted, #64748b); font-size: 14px; font-weight: 400; line-height: 1.375; }
 .ds-section-header > div:first-child { min-width: 0; }
-.ds-section-header h2 { margin: 0; color: #1e293b; font-size: 16px; font-weight: 600; }
+.ds-section-header h2 { margin: 0; color: var(--oryon-ink, #1e293b); font-size: 16px; font-weight: 600; }
 .ds-section-header p { margin: 4px 0 0; color: var(--oryon-muted); font-size: 14px; }
 .ds-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .ds-page-header .ds-actions > :is(button, a), .ds-page-header .ds-actions > div > :is(button, a) { min-height: 40px; height: 40px; padding-block: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
@@ -89,11 +89,11 @@
 button.ds-metric { width: 100%; cursor: pointer; }
 button.ds-metric:focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: 3px; }
 .ds-metric-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
-.ds-metric-label { color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.ds-metric-label { color: var(--oryon-muted, #64748b); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
 .ds-metric-icon { color: var(--oryon-accent); display: inline-flex; flex-shrink: 0; }
 .ds-metric .ds-metric-icon svg { width: 20px; height: 20px; }
 .ds-metric-value { color: var(--oryon-ink); font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.25; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.ds-metric-detail { color: #94a3b8; font-size: 12px; line-height: 1.5; margin-top: 4px; }
+.ds-metric-detail { color: var(--oryon-muted, #94a3b8); font-size: 12px; line-height: 1.5; margin-top: 4px; }
 .ds-tabs .ds-button { border-radius: 0; border-bottom: 2px solid transparent; font-size: 14px; font-weight: 500; }
 .ds-filter-bar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--oryon-space-3); }
 .ds-filter-bar > * { min-width: 0; }

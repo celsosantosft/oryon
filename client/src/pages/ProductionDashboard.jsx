@@ -10,30 +10,30 @@ import Swal from '../utils/swal.jsx';
 // --- 1. CONFIGURAÇÃO VISUAL ---
 const THEME = {
     colors: {
-        background: '#F8FAFC',
-        card: '#FFFFFF',
-        border: '#E2E8F0',
+        background: 'var(--oryon-background, #F8FAFC)',
+        card: 'var(--oryon-surface, #FFFFFF)',
+        border: 'var(--oryon-border, #E2E8F0)',
         text: {
-            primary: '#0F172A',
-            secondary: '#64748B',
+            primary: 'var(--oryon-ink, #0F172A)',
+            secondary: 'var(--oryon-muted, #64748B)',
             disabled: '#94A3B8'
         },
         brand: {
-            primary: '#2563EB',
-            primaryHover: '#1D4ED8'
+            primary: 'var(--oryon-primary, #2563EB)',
+            primaryHover: 'var(--oryon-primary-hover, #1D4ED8)'
         },
     }
 };
 
 // Mapeamento Status BD <-> Status Visual
 const STATUS_CONFIG = [
-    { id: 'artCreation', label: 'Criação de Arte', dbValue: 'Criação de Arte', color: '#0284C7' },
-    { id: 'artApproved', label: 'Arte Aprovada', dbValue: 'Arte Aprovada/Liberada', color: '#2563EB' },
-    { id: 'cutting', label: 'Corte', dbValue: 'Corte Iniciado', color: '#D97706' },
-    { id: 'printing', label: 'Estampa / Sublim.', dbValue: 'Impressão/Estampa Iniciada', color: '#DC2626' },
-    { id: 'sewing', label: 'Costura', dbValue: 'Costura Iniciada', color: '#7C3AED' },
-    { id: 'quality', label: 'Controle Qualidade', dbValue: 'Controle de Qualidade', color: '#16A34A' },
-    { id: 'ready', label: 'Pronto p/ Envio', dbValue: 'Pronto para Envio', color: '#059669' }
+    { id: 'artCreation', label: 'Criação de Arte', dbValue: 'Criação de Arte', color: 'var(--theme-artCreation, #0284C7)' },
+    { id: 'artApproved', label: 'Arte Aprovada', dbValue: 'Arte Aprovada/Liberada', color: 'var(--theme-artApproved, #2563EB)' },
+    { id: 'cutting', label: 'Corte', dbValue: 'Corte Iniciado', color: 'var(--theme-cutting, #D97706)' },
+    { id: 'printing', label: 'Estampa / Sublim.', dbValue: 'Impressão/Estampa Iniciada', color: 'var(--theme-printing, #DC2626)' },
+    { id: 'sewing', label: 'Costura', dbValue: 'Costura Iniciada', color: 'var(--theme-sewing, #7C3AED)' },
+    { id: 'quality', label: 'Controle Qualidade', dbValue: 'Controle de Qualidade', color: 'var(--theme-quality, #16A34A)' },
+    { id: 'ready', label: 'Pronto p/ Envio', dbValue: 'Pronto para Envio', color: 'var(--theme-ready, #059669)' }
 ];
 
 // --- 2. ÍCONES ---
@@ -88,7 +88,7 @@ const ProductionCircle = ({ title, count, color }) => {
             onMouseLeave={() => setHover(false)}
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', transition: 'all 0.2s ease-out', transform: hover && !isZero ? 'translateY(-2px)' : 'translateY(0)', opacity: isZero ? 0.7 : 1, minWidth: '90px' }}
         >
-            <div style={{ width: '70px', height: '70px', borderRadius: '50%', border: `2px solid ${finalColor}`, backgroundColor: hover && !isZero ? `${finalColor}1A` : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '8px', transition: 'all 0.2s ease-out', boxShadow: hover && !isZero ? `0 4px 12px ${finalColor}33` : 'none' }}>
+            <div style={{ width: '70px', height: '70px', borderRadius: '50%', border: `2px solid ${finalColor}`, backgroundColor: hover && !isZero ? `color-mix(in srgb, ${finalColor} 10%, transparent)` : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '8px', transition: 'all 0.2s ease-out', boxShadow: hover && !isZero ? `0 4px 12px color-mix(in srgb, ${finalColor} 20%, transparent)` : 'none' }}>
                 <span style={{ fontSize: '1.6rem', fontWeight: '700', color: textColor, letterSpacing: '-0.02em' }}>{count}</span>
             </div>
             <span style={{ fontSize: '0.7rem', fontWeight: '600', color: isZero ? THEME.colors.text.disabled : THEME.colors.text.secondary, textAlign: 'center', maxWidth: '90px', lineHeight: '1.1' }}>{title}</span>
@@ -501,9 +501,9 @@ const ProductionDashboard = () => {
             <PageHeader title="Produção" description="Controle de fluxo operacional" icon={<Icons.Kanban />}  />
 
             <div className="ds-kpi-grid" >
-                <KpiCard label="Em Produção" value={pluralize(totalPieces, 'Peça')} icon={<Icons.Box />} iconColor="#F59E0B"  detail="No chão de fábrica" />
-                <KpiCard label="Atrasados" value={pluralize(totalLate, 'Pedido')} icon={<Icons.Alert />} iconColor="#DC2626"  detail="Requer prioridade" />
-                <KpiCard label="Prontos" value={pluralize(totalReady, 'Pedido')} icon={<Icons.Check />} iconColor="#10B981"  detail="Aguardando entrega" />
+                <KpiCard label="Em Produção" value={pluralize(totalPieces, 'Peça')} icon={<Icons.Box />} iconColor="var(--theme-warning, #F59E0B)"  detail="No chão de fábrica" />
+                <KpiCard label="Atrasados" value={pluralize(totalLate, 'Pedido')} icon={<Icons.Alert />} iconColor="var(--theme-danger, #DC2626)"  detail="Requer prioridade" />
+                <KpiCard label="Prontos" value={pluralize(totalReady, 'Pedido')} icon={<Icons.Check />} iconColor="var(--theme-success, #10B981)"  detail="Aguardando entrega" />
                 
                 <KpiCard
                     label="Eficiência"

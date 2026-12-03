@@ -14,6 +14,7 @@ function validateBranding(body) {
     output.themeMode = body.themeMode;
     if (typeof body.systemName !== 'string' || !body.systemName.trim() || body.systemName.length > 100) throw new Error('Informe o nome do sistema (até 100 caracteres).');
     output.systemName = body.systemName.trim();
+    if (body.themeColors !== undefined) output.themeColors = require('./themeColors')(body.themeColors);
     return output;
 }
 

@@ -100,7 +100,7 @@ export default function Platform() {
             }
             if (editing.company && !editing.company.provisioned) await request(`/companies/${slug}/resume`, { method: 'POST', body: JSON.stringify({ admin: form.admin }) });
             await request(`/companies/${slug}/access`, { method: 'PUT', body: JSON.stringify({ plan_id: form.plan_id, module_overrides: form.module_overrides }) });
-            await request(`/companies/${slug}/branding`, { method: 'PATCH', body: JSON.stringify({ primaryColor: form.primaryColor, secondaryColor: form.secondaryColor, themeMode: form.themeMode, systemName: form.systemName }) });
+            await request(`/companies/${slug}/branding`, { method: 'PATCH', body: JSON.stringify({ primaryColor: form.primaryColor, secondaryColor: form.secondaryColor, themeMode: form.themeMode, themeColors: form.themeColors, systemName: form.systemName }) });
             for (const [kind, asset] of Object.entries(assets)) {
                 if (asset.remove) await request(`/companies/${slug}/assets/${kind}`, { method: 'DELETE' });
                 else { const body = new FormData(); body.append('kind', kind); body.append('file', asset.file); await request(`/companies/${slug}/assets`, { method: 'POST', body }); }

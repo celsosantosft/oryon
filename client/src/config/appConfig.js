@@ -1,3 +1,4 @@
+import { applyThemeColors } from '../utils/themeColors.js';
 const DEFAULT_BRAND_NAME = 'Atos Fardamentos';
 const DEFAULT_SYSTEM_NAME = 'Atos System';
 const DEFAULT_ORDER_PREFIX = 'ATOS';
@@ -75,6 +76,7 @@ export const appConfig = Object.seal({
     primaryColor: '',
     secondaryColor: '',
     themeMode: 'dark',
+    themeColors: {},
     faviconUrl: '',
     logoDarkUrl: '',
     accessStatus: 'active',
@@ -95,6 +97,8 @@ export async function loadCompanyConfig() {
     for (const key of Object.keys(appConfig)) {
         if (key !== 'apiBaseUrl' && typeof profile[key] === 'string') appConfig[key] = profile[key];
     }
+    appConfig.themeColors = profile.themeColors && typeof profile.themeColors === 'object' && !Array.isArray(profile.themeColors) ? profile.themeColors : {};
+    applyThemeColors(appConfig.themeColors, document.documentElement.style);
     document.title = appConfig.brandName;
     if (appConfig.faviconUrl || appConfig.logoUrl) {
         let icon = document.querySelector('link[rel="icon"]');

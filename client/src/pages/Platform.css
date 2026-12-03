@@ -37,3 +37,5 @@
 .pa-module-override { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 1fr); align-items: center; gap: 12px; border-bottom: 1px solid var(--oryon-border, #e2e8f0); padding: 12px 0; }
 .pa-module-override small { display: block; color: var(--oryon-text-muted, #64748b); margin-top: 4px; }
 @media (max-width: 600px) { .pa-module-override { grid-template-columns: 1fr; } }
+
+.pa-theme-palette{display:grid;gap:12px}.pa-theme-group{border:1px solid #e2e8f0;border-radius:10px;padding:12px}.pa-theme-group summary{font-size:12px;font-weight:600;cursor:pointer;min-height:28px}.pa-theme-group-fields{display:grid;gap:20px;padding-top:16px}

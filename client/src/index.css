@@ -5,11 +5,11 @@
 :root {
   --color-primary: #1e3a8a; /* Azul Escuro (Para Botões/Destaques) */
   --color-secondary: #3b82f6; /* Azul Claro */
-  --color-background: #f3f4f6; /* Cinza Claro (Fundo Principal) */
-  --color-text: #1f2937; /* Preto Quase Total */
+  --color-background: var(--oryon-background, #f3f4f6); /* Cinza Claro (Fundo Principal) */
+  --color-text: var(--oryon-ink, #1f2937); /* Preto Quase Total */
   --color-sidebar: #1f2937; /* Fundo da Sidebar */
-  --color-success: #10b981; /* Verde (Para Sucesso) */
-  --color-danger: #ef4444; /* Vermelho (Para Erro/Deletar) */
+  --color-success: var(--oryon-success, #10b981); /* Verde (Para Sucesso) */
+  --color-danger: var(--oryon-danger, #ef4444); /* Vermelho (Para Erro/Deletar) */
 }
 
 html {
