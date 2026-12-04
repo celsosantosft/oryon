@@ -42,7 +42,7 @@ rollback() {
     fi
     nginx -t && systemctl reload nginx
 }
-trap rollback ERR
+trap 'echo "Deployment failed at line $LINENO: $BASH_COMMAND" >&2; rollback' ERR
 
 python3 - "$config" <<'PY'
 import pathlib
@@ -82,7 +82,16 @@ mv -Tf "$base/current.next" "$base/current"
 nginx -t
 systemctl reload nginx
 
-fetch_local "$domain" / | grep 'Sua confecção organizada' >/dev/null
+# A graceful reload can briefly answer with a previous worker's redirect.
+homepage_ready=false
+for attempt in $(seq 1 10); do
+    if fetch_local "$domain" / | grep 'Sua confecção organizada' >/dev/null; then
+        homepage_ready=true
+        break
+    fi
+    sleep 1
+done
+test "$homepage_ready" = true
 fetch_local "$domain" /styles.css >/dev/null
 fetch_local "$domain" /app.js >/dev/null
 fetch_local "$domain" /config.js >/dev/null
