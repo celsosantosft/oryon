@@ -1,0 +1,53 @@
+name: Publicar site Tudo no Verde
+
+on:
+  push:
+    branches: [codex/site-tudo-no-verde]
+    paths:
+      - 'site/**'
+      - 'scripts/deploy-tudonoverde-site.sh'
+      - '.github/workflows/deploy-tudonoverde-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tudonoverde-institutional-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validar e empacotar somente o site
+        working-directory: site
+        run: |
+          set -euo pipefail
+          node build.mjs
+          node --test site.test.mjs
+          bash -n ../scripts/deploy-tudonoverde-site.sh
+          tar -C dist -czf "$RUNNER_TEMP/tudonoverde-site.tar.gz" index.html styles.css app.js config.js favicon.svg site-assets
+      - name: Publicar apenas o site e a rota inicial do domínio
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${DEPLOY_HOST:?DEPLOY_HOST is required}"
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$RUNNER_TEMP/site-key"
+          printf '%s\n' 'atosfardamentos.com.br ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMB6eudah+3DIZAZ6GcAQAlHrMmqWr17pIwS6n52xQnO' > "$RUNNER_TEMP/site-hosts"
+          options=(-i "$RUNNER_TEMP/site-key" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$RUNNER_TEMP/site-hosts" -o HostKeyAlias=atosfardamentos.com.br -o ConnectTimeout=20)
+          target="${DEPLOY_USER:-root}@$DEPLOY_HOST"
+          remote_base="/tmp/tudonoverde-site-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          scp -O "${options[@]}" -P "${DEPLOY_PORT:-22}" "$RUNNER_TEMP/tudonoverde-site.tar.gz" "$target:$remote_base.tar.gz"
+          scp -O "${options[@]}" -P "${DEPLOY_PORT:-22}" scripts/deploy-tudonoverde-site.sh "$target:$remote_base.sh"
+          ssh "${options[@]}" -p "${DEPLOY_PORT:-22}" "$target" "bash '$remote_base.sh' '$remote_base.tar.gz' '$GITHUB_SHA'"

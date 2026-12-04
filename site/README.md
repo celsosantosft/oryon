@@ -28,9 +28,13 @@ As prévias do produto são conceituais, identificadas como ilustrativas. Não s
 
 ## Acessos e domínio
 
-O menu `Entrar` aponta à seção de acessos com links para a autenticação existente: sistema em `https://atosfardamentos.com.br/login` e proprietário em `https://atosfardamentos.com.br/platform`. O site comercial não coleta senhas nem altera permissões do ERP.
+O menu `Entrar` aponta à seção de acessos. O proprietário usa `https://tudonoverde.com.br/platform`; clientes acessam pelos domínios exclusivos das empresas. O site comercial não coleta senhas nem altera permissões do ERP.
 
-O domínio confirmado pelo proprietário é `tudonoverde.com.br`. Em 04/12/2026, o cadastro do domínio no Sites está pendente de validação DNS na Locaweb. O domínio ainda redireciona à rota `/platform` da configuração anterior. A ativação requer substituir o A da raiz por `162.159.143.30` e `172.66.3.26` e cadastrar os TXT retornados pela ferramenta de domínios. Preservar MX e demais registros de e-mail. As instruções exatas de validação podem ser recuperadas por `list_custom_domains` para o projeto de `.openai/hosting.json`.
+O domínio `tudonoverde.com.br` permanece na VPS atual (`201.76.56.99`), com DNS na Locaweb. Não apontar o domínio ao Sites: o painel e a API precisam continuar na VPS. A prévia do Sites é independente.
+
+A publicação é feita por `.github/workflows/deploy-tudonoverde-site.yml` a partir desta branch. O workflow compila e testa somente o site e executa `scripts/deploy-tudonoverde-site.sh`. Os arquivos são publicados em `/var/www/tudonoverde-site/releases/<commit>` com link `current`. Apenas o virtual host de Tudo no Verde é ajustado: a raiz exibe a página institucional; `/platform`, `/assets` do ERP e a API administrativa conservam as regras existentes. Os assets comerciais usam `/site-assets` para evitar conflito com o painel.
+
+Antes de recarregar o Nginx, o script guarda sua configuração em `/var/backups/tudonoverde-site/`. Falhas restauram a configuração anterior. A verificação compara a página `/platform` e os logins da Atos e PD antes e depois, sem modificar instalações, bancos ou processos do ERP.
 
 ## Verificação
 

@@ -22,7 +22,7 @@ test('navegação interna aponta para seções existentes e assets estão empaco
   const html = await readFile('dist/index.html', 'utf8');
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]));
   for (const match of html.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(match[1]), `Âncora ausente: ${match[1]}`);
-  for (const file of ['styles.css', 'app.js', 'config.js', 'favicon.svg', 'assets/manrope-latin.woff2']) {
+  for (const file of ['styles.css', 'app.js', 'config.js', 'favicon.svg', 'site-assets/manrope-latin.woff2']) {
     assert.ok((await readFile(`dist/${file}`)).length > 0, `Asset ausente: ${file}`);
   }
   assert.match(html, /dados fictícios/);
@@ -31,7 +31,7 @@ test('navegação interna aponta para seções existentes e assets estão empaco
 test('site oferece login real do sistema e do desenvolvedor sem replicar autenticação', async () => {
   const html = await readFile('dist/index.html', 'utf8');
   assert.match(html, /href="#acessos">Entrar<\/a>/);
-  assert.match(html, /href="https:\/\/atosfardamentos\.com\.br\/login">Entrar no sistema<\/a>/);
-  assert.match(html, /href="https:\/\/atosfardamentos\.com\.br\/platform">Login do desenvolvedor<\/a>/);
+  assert.match(html, /href="https:\/\/tudonoverde\.com\.br\/platform">Login do desenvolvedor<\/a>/);
+  assert.doesNotMatch(html, /atosfardamentos\.com\.br|pdfardamentos\.com\.br/);
   assert.doesNotMatch(html, /type="password"/);
 });
