@@ -27,3 +27,11 @@ test('navegação interna aponta para seções existentes e assets estão empaco
   }
   assert.match(html, /dados fictícios/);
 });
+
+test('site oferece login real do sistema e do desenvolvedor sem replicar autenticação', async () => {
+  const html = await readFile('dist/index.html', 'utf8');
+  assert.match(html, /href="#acessos">Entrar<\/a>/);
+  assert.match(html, /href="https:\/\/atosfardamentos\.com\.br\/login">Entrar no sistema<\/a>/);
+  assert.match(html, /href="https:\/\/atosfardamentos\.com\.br\/platform">Login do desenvolvedor<\/a>/);
+  assert.doesNotMatch(html, /type="password"/);
+});
