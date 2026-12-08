@@ -1647,17 +1647,36 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
         if (err) return res.status(500).json({ error: err.message });
         db.all(`SELECT status, COUNT(*) AS count FROM orders WHERE status NOT IN ('Entregue/Concluído', 'Cancelado', 'Arte Arquivada') GROUP BY status`, [], (err2, statusCounts) => {
             if (err2) return res.status(500).json({ error: err2.message });
-            db.all(`SELECT id, product_type, sizes_json FROM orders WHERE status NOT IN ('Entregue/Concluído', 'Cancelado', 'Arte Arquivada')`, [], (err3, rows) => {
+            db.all(`
+                SELECT o.id, o.sizes_json AS order_sizes_json,
+                       COALESCE(opl.product_type, o.product_type) AS product_type,
+                       opl.sizes_json AS line_sizes_json,
+                       COUNT(opl.id) OVER (PARTITION BY o.id) AS line_count
+                FROM orders o
+                LEFT JOIN order_product_lines opl ON opl.order_id = o.id
+                WHERE o.status NOT IN ('Entregue/Concluído', 'Cancelado', 'Arte Arquivada')
+                ORDER BY o.id, opl.sort_order, opl.id
+            `, [], (err3, rows) => {
                 if (err3) return res.status(500).json({ error: err3.message });
-                attachEffectiveSubmittedSizes(rows || [], (sizesErr, productRows) => {
+                const productionRows = rows.map(row => {
+                    const lineSizes = parseSizesValue(row.line_sizes_json);
+                    // A grade geral pertence ao pedido inteiro e só pode preencher uma única linha.
+                    const canUseOrderSizes = row.line_count <= 1;
+                    const orderSizes = canUseOrderSizes ? parseSizesValue(row.order_sizes_json) : {};
+                    return {
+                        id: canUseOrderSizes ? row.id : null,
+                        product_type: row.product_type,
+                        sizes_json: sumSizes(orderSizes) > 0 ? orderSizes : lineSizes
+                    };
+                });
+                attachEffectiveSubmittedSizes(productionRows, (sizesErr, productRows) => {
                     if (sizesErr) return res.status(500).json({ error: sizesErr.message });
-                    const productMap = {};
-                    productRows.forEach(row => {
-                        const sizes = row.effective_sizes_json || safeParseJSON(row.sizes_json);
-                        const totalPieces = Object.values(sizes).reduce((acc, val) => acc + (Number(val) || 0), 0);
-                        productMap[row.product_type] = (productMap[row.product_type] || 0) + totalPieces;
-                    });
-                    const productCounts = Object.keys(productMap).map(key => ({ product_type: key, count: productMap[key] }));
+                    const productMap = new Map();
+                    for (const row of productRows) {
+                        const count = sumSizes(row.effective_sizes_json);
+                        productMap.set(row.product_type, (productMap.get(row.product_type) || 0) + count);
+                    }
+                    const productCounts = Array.from(productMap, ([product_type, count]) => ({ product_type, count }));
                     const today = new Date().toISOString().split('T')[0];
                     db.all(`
                     SELECT
