@@ -1,5 +1,11 @@
 # Auditoria e progresso do Design System
 
+## Painel — Fase 1 (08/12/2026)
+
+- Refinamento pontual em `Dashboard.jsx`, `Dashboard.css` e `app-shell.css`: contexto dos KPIs, etapas em azul, estado sem atrasos em verde, skeletons, reflow e navegação. Dados, privacidade financeira, permissões e integrações preservados.
+- Verificação: cinco testes de dashboard/acesso, ESLint do componente, compilação Vite, parsing CSS e contraste dos tokens padrão. Sem migrações ou dependências novas.
+- Pendente: capturas antes/depois, console e conferência visual autenticada nas seis larguras solicitadas; a sessão de produção estava em uso e não havia sessão local. Não representa certificação WCAG. Fases 2–5 aguardam autorização.
+
 Revisão de 25/11/2026 a partir de `9006969`. Capturas do app rodando em navegador, com banco local isolado. O conjunto inicial contém 42 capturas de 21 rotas em 1280 e 390 px. As telas vazias retratam a disponibilidade de dados no ambiente de teste.
 
 ## Rotas e achados
