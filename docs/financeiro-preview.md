@@ -40,3 +40,13 @@ Base visual: estado local anterior às modificações desta rodada, sobre `90069
 ## Atualização visual — 02/12/2026
 
 A padronização global autorizada incorporou cabeçalhos, ícones, escalas tipográficas e cards compartilhados também nas rotas operacionais. As prévias permanecem somente leitura; fontes e cálculos continuam os mesmos. O registro anterior descreve a comparação inicial. Consulte [Padronização visual global](ui-standardization.md) para o estado atual e a validação.
+
+## Revisão com Unslop — 08/12/2026
+
+- A prévia de Visão geral agora usa `FinanceDashboardPreview.jsx` e `finance-dashboard-preview.css`, recebendo os indicadores já calculados por `FinanceDashboard.jsx`. A apresentação operacional permanece separada. Consultas, fórmulas, permissões e bloqueio de gravações não foram alterados.
+- Movimento líquido tem prioridade visual. O período usa uma barra compacta, o resumo substitui a rosca, categorias usam barras proporcionais e os movimentos ganham tabela ampla com adaptação móvel. A análise anual é recolhível, mantendo ano, séries e metas. Os gráficos oferecem tabelas de valores para leitura alternativa. Percentuais usam pt-BR.
+- `FinancePeriodFilter` recebeu uma opção compacta, restrita ao novo painel. O CSS da prévia corrige a célula de cliente que usava flex no desktop de Contas a pagar e receber, preservando o alinhamento das linhas da tabela. O botão de criação já usa o componente compartilhado no código local.
+- Referência de acabamento: Unslop de Damir Sokolovsky (@heydamir), CC BY 4.0; crédito preservado no componente. A identidade Atos/PD e os tokens do projeto prevalecem.
+- Verificação: lint dos três arquivos JSX, compilação e 126 testes do frontend aprovados. Revisão visual do componente montado isoladamente com consultas SQLite em modo somente leitura à cópia local: composição desktop e móvel, alternância Atos/PD, ausência de transbordamento nas seis larguras de quadro (360, 390, 430, 768, 1280 e 1920 px), campos de data com 44 px e estados vazio/erro. Nos quadros menores, a barra de rolagem interna reduz a largura útil em 15 px.
+- A análise anual foi aberta por teclado e a seleção do ano atualizou o contexto exibido. O foco do intervalo personalizado é aplicado após a montagem dos campos, evitando depender de um quadro de animação.
+- Limites: a revisão isolada não valida autenticação, navegação ou ações de consulta na rota completa; a aplicação do intervalo personalizado precisa ser conferida nessa rota. O ajuste da tabela de Contas a pagar e receber não recebeu nova captura preenchida. Uso em aparelho físico e publicação em produção permanecem pendentes.

@@ -2,6 +2,7 @@ import { pluralize } from '../utils/format.js';
 import { Icons } from '../components/Icons';
 import { useFinancePreview, useFinanceApi, useFinanceNavigate } from '../utils/financePreview';
 import FinanceOverviewHeader, { FinancePeriodFilter } from '../components/FinanceOverviewHeader';
+import FinanceDashboardPreview from '../components/FinanceDashboardPreview';
 import { Button, MetricCard, PageHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
@@ -344,6 +345,17 @@ const FinanceDashboard = () => {
         </div>;
         return <div style={styles.loadingState}>Carregando dashboard financeiro...</div>;
     }
+
+    if (preview) return <FinanceDashboardPreview
+        insights={rangeInsights} range={activeRange} periodLabel={periodLabel}
+        preset={selectedPreset} onPresetChange={setSelectedPreset}
+        customRange={customRange} onRangeChange={setCustomRange}
+        lastUpdated={lastUpdated} onRefresh={handleRefresh} busy={loadingAnnual || loadingTransactions}
+        annualData={annualChartData} annualYears={annualYears} year={metaYear} onYearChange={setMetaYear}
+        annualRevenue={annualRevenue} annualResult={annualResult} annualTarget={metaAnual}
+        periodTarget={targetForPeriod} periodProgress={progressPeriod} annualProgress={annualProgress}
+        undated={annualCash.undated} errorMessage={errorMessage} onNavigate={navigate}
+    />;
 
     return (
         <div className="finance-page" style={styles.mainContainer}>
