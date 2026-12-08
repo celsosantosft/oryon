@@ -208,9 +208,12 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 <span className="shell-plan-status" role="img" aria-label={indicator.label} title={indicator.label} style={{ backgroundColor: indicator.color }} />
                 <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>
             </Link> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
+            <div className="shell-exit-row">
             <button type="button" className="shell-nav-item shell-logout" onClick={logout} aria-label="Sair" title={collapsed ? 'Sair' : undefined}>
                 <span className="shell-nav-icon" aria-hidden="true"><Icons.Logout /></span><span className="shell-nav-label">Sair</span>
             </button>
+            <a className="shell-icon-credit" aria-hidden={collapsed || undefined} tabIndex={collapsed ? -1 : undefined} href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer" title="Uicons por Flaticon">Uicons por Flaticon</a>
+            </div>
         </div>
     </aside>;
 };

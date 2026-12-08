@@ -4,7 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
-test('renders the shared header, actionable KPI and outline icon catalog', async () => {
+test('renders the shared header, actionable KPI and both SVG icon families', async () => {
     const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
     try {
         const { PageHeader, KpiCard } = await vite.ssrLoadModule('/src/components/oryon/ui.jsx');
@@ -19,9 +19,18 @@ test('renders the shared header, actionable KPI and outline icon catalog', async
         assert.match(kpi, /1 Pedido/);
         for (const [name, Icon] of Object.entries(Icons)) {
             const html = renderToStaticMarkup(React.createElement(Icon));
-            for (const attribute of ['viewBox="0 0 24 24"', 'fill="none"', 'stroke="currentColor"', 'stroke-width="1.75"', 'stroke-linecap="round"', 'stroke-linejoin="round"']) {
+            const attributes = html.includes('data-icon-family="flaticon-')
+                ? ['viewBox="0 0 24 24"', 'fill="currentColor"', 'stroke="none"', 'aria-hidden="true"', '<path d="M']
+                : ['viewBox="0 0 24 24"', 'fill="none"', 'stroke="currentColor"', 'stroke-width="1.75"', 'stroke-linecap="round"', 'stroke-linejoin="round"'];
+            for (const attribute of attributes) {
                 assert.ok(html.includes(attribute), `${name}: ${attribute}`);
             }
+        }
+        for (const name of ['Dashboard', 'Design', 'Kanban', 'Cutter', 'Client', 'Quote', 'Box', 'Orders', 'Truck', 'Finance', 'Printer', 'Users', 'Chart', 'Statement', 'Settings', 'Marketing', 'Target', 'PortalLink']) {
+            const html = renderToStaticMarkup(React.createElement(Icons[name], { size: 20, style: { color: '#7c3aed' } }));
+            assert.match(html, /data-icon-family="flaticon-rr"/);
+            assert.match(html, /width="20" height="20"/);
+            assert.match(html, /color:#7c3aed/);
         }
     } finally {
         await vite.close();

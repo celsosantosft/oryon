@@ -164,3 +164,9 @@
  .shell-logout { margin-top: 2px; }
  .shell-nav { padding-bottom: 3px; }
 }
+
+.shell-exit-row { display: flex; align-items: center; min-width: 0; }
+.shell-exit-row .shell-logout { flex: 1; min-width: 0; }
+.shell-icon-credit { flex: none; max-width: 100px; margin-left: 4px; overflow: hidden; white-space: nowrap; font-size: 10px; color: var(--shell-sidebar-text, var(--oryon-muted)); opacity: .65; text-decoration: none; transition: max-width 200ms var(--shell-ease), opacity 200ms var(--shell-ease), margin 200ms var(--shell-ease); }
+.shell-icon-credit:hover { opacity: 1; text-decoration: underline; }
+.is-collapsed .shell-icon-credit { max-width: 0; margin-left: 0; opacity: 0; pointer-events: none; }

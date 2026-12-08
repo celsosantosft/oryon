@@ -16,7 +16,7 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 | Semântica | Sucesso, atenção, erro e informação têm pares de texto e superfície próprios. Inclua um rótulo de situação. |
 | Tipografia | Inter com substitutos do sistema. H1 de 24 px/700; subtítulo de 14 px/400; seção de 16 px/600; título de cartão de 14 px/600; rótulo de KPI, coluna Kanban e cabeçalho de tabela de 11 px/600 em maiúsculas; valor de KPI de 24 px/700; metadados de 12 px. Use dígitos tabulares para números. |
 | Espaçamento | Escala de 4, 8, 12, 16, 20, 24 e 32 px. |
-| Controles | Altura mínima de 44 px nos fluxos móveis; ações do PageHeader de 40 px. SVGs de contorno centralizados em `Icons.jsx`, viewBox 24 × 24 e traço 1,75: cabeçalho, sidebar e KPI em 20 px; ações e campos em 16 px. Botões só de ícone exigem rótulo acessível. |
+| Controles | Altura mínima de 44 px nos fluxos móveis; ações do PageHeader de 40 px. SVGs centralizados em `Icons.jsx`, viewBox 24 × 24. Navegação e seus cabeçalhos usam Flaticon Uicons Regular Rounded; ações legadas mantêm contorno de 1,75. Cabeçalho, sidebar e KPI em 20 px; ações e campos em 16 px. Botões só de ícone exigem rótulo acessível. |
 | Superfícies | Borda de 1 px; raios de 8, 12 e 16 px. Sombra discreta em superfícies e sombra dedicada para sobreposições. |
 | Responsividade | Até 767 px, reduza densidade e deixe os controles quebrarem linha. Em 768–1199 px, expanda conforme a largura do conteúdo. A partir de 1200 px, priorize composição ampla. O menu legado muda em 1000 px, e a tabela financeira vira cartões até 860 px. |
 | Movimento | 140 ms em feedback delicado e 200 ms em sobreposições. Aplique hover apenas com ponteiro fino e respeite `prefers-reduced-motion`. |
@@ -89,3 +89,9 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Divisórias finas entre grupos restauradas, sem títulos; margem 4 px + borda 1 px + padding 3 px preservam os 8 px totais de separação. Peso e família da fonte não foram alterados.
 
 - Respiro do topo: 25 px entre a base da logo e o primeiro item, aberto ou recolhido (padding inferior de 12 px, borda de 1 px e padding superior do nav de 12 px). Header e imagem animam a altura juntos; botões acompanham o mesmo centro. Logo do cliente tem recorte com raio de 8 px. O rodapé fica ligeiramente mais compacto em desktops abaixo de 820 px para preservar o menu completo em 1366×768.
+
+## Ícones de navegação — 08/12/2026
+
+- Flaticon Uicons Regular Rounded 3.3.1 em SVGs locais normalizados para 24 × 24; marca WhatsApp da família Uicons Brands. Os nomes e aliases de `Icons.jsx` permanecem iguais, incluindo os cabeçalhos que os reutilizam. Cor via `currentColor`, sem fonte de ícones nem chamadas externas em runtime.
+- Somente os 25 desenhos necessários estão em `assets/uicons-rounded.json`, renderizados por `components/oryon/RoundedIcons.jsx`. Origem e mapeamento em `assets/uicons-rounded.SOURCE.md`; licença distribuída em `public/licenses/flaticon-uicons.txt`. O crédito exigido pela licença gratuita aparece junto à saída do menu, sem aumentar a altura do rodapé.
+- Build limpo, 135 testes aprovados; navegação normal/financeira em seis larguras (12 verificações), recolhimento, drawer/Escape/foco, cor personalizada e rodapé conferidos. Nenhuma rota, permissão, consulta ou estado de negócio foi alterado.

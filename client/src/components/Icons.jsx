@@ -1,14 +1,15 @@
 /* eslint-disable react-refresh/only-export-components -- Shared catalog of SVG components. */
 import React from 'react';
+import { RoundedIcons } from './oryon/RoundedIcons';
 
-// One outline family. Containers choose the 16px action or 20px navigation scale.
+// Shared catalog: Uicons Rounded Regular for navigation and matching headers; legacy actions keep their outline SVGs.
 function Svg({ size = 16, children, ...props }) {
     return <svg {...props} width={size === 20 ? 20 : 16} height={size === 20 ? 20 : 16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">{children}</svg>;
 }
 
 export const Icons = {
-    PanelCollapse: props => <Svg {...props}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18m7-12-3 3 3 3" /></Svg>,
-    PanelExpand: props => <Svg {...props}><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M9 3v18m4-12 3 3-3 3" /></Svg>,
+    PanelCollapse: RoundedIcons.PanelCollapse,
+    PanelExpand: RoundedIcons.PanelExpand,
     EyeOff: props => <Svg {...props}><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A11 11 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-3.2 4.3M6.2 6.2A17 17 0 0 0 2 12s3 7 10 7a11 11 0 0 0 5.2-1.2" /></Svg>,
     Trend: (props) => <Svg {...props}><path d="M3 17l6-6 4 4 8-8" /></Svg>,
     Spark: (props) => <Svg {...props}>
@@ -35,34 +36,34 @@ export const Icons = {
     Edit: (props) => <Svg {...props}><path d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></Svg>,
     MapPin: (props) => <Svg {...props}><path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></Svg>,
     List: (props) => <Svg {...props}><path d="M4 6h16M4 10h16M4 14h16M4 18h16" /></Svg>,
-    Box: (props) => <Svg {...props}><path d="M20 7L12 3 4 7l8 4 8-4zM4 17l8 4 8-4M4 12l8 4 8-4" /></Svg>,
-    Close: (props) => <Svg {...props}><path d="M6 18L18 6M6 6l12 12" /></Svg>,
+    Box: RoundedIcons.Box,
+    Close: RoundedIcons.Close,
     Palette: (props) => <Svg {...props}><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" /></Svg>,
     Clock: (props) => <Svg {...props}><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></Svg>,
     ThumbsUp: (props) => <Svg {...props}><path d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" /></Svg>,
-    Scissors: (props) => <Svg {...props}><path d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2-2m-2 2l-2-2m2 2l-2 2m2-2a2 2 0 100-4 2 2 0 000 4zm0 8a2 2 0 100-4 2 2 0 000 4z" /></Svg>,
-    Printer: (props) => <Svg {...props}><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></Svg>,
+    Scissors: RoundedIcons.Scissors,
+    Printer: RoundedIcons.Printer,
     Layers: (props) => <Svg {...props}><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></Svg>,
     ShieldCheck: (props) => <Svg {...props}><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></Svg>,
     Package: (props) => <Svg {...props}><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></Svg>,
-    Truck: (props) => <Svg {...props}><path d="M8 14H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 100-4 2 2 0 000 4zm-8 0a2 2 0 100-4 2 2 0 000 4zm8-4h-8m8 0v-4m0 4h2a2 2 0 002-2v-4a2 2 0 00-2-2h-4" /></Svg>,
-    Wallet: (props) => <Svg {...props}><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" /></Svg>,
+    Truck: RoundedIcons.Truck,
+    Wallet: RoundedIcons.Wallet,
     SendPaperPlane: (props) => <Svg {...props}><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></Svg>,
-    Dashboard: (props) => <Svg {...props}><path d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></Svg>,
-    Users: (props) => <Svg {...props}><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></Svg>,
-    Orders: (props) => <Svg {...props}><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" /></Svg>,
-    Quote: (props) => <Svg {...props}><path d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></Svg>,
-    Statement: (props) => <Svg {...props}><path d="M9 14h6M9 10h6M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" /></Svg>,
-    Kanban: (props) => <Svg {...props}><path d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" /></Svg>,
-    Target: (props) => <Svg {...props}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></Svg>,
-    Design: (props) => <Svg {...props}><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></Svg>,
-    Logout: (props) => <Svg {...props}><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></Svg>,
-    Back: (props) => <Svg {...props}><path d="M10 19l-7-7m0 0l7-7m-7 7h18" /></Svg>,
-    Settings: (props) => <Svg {...props}><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></Svg>,
-    Chart: (props) => <Svg {...props}><path d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z" /><path d="M20.488 9H15V3.512A9.025 9.025 0 0120.488 9z" /></Svg>,
-    Marketing: (props) => <Svg {...props}><path d="M3 11.5v1A2.5 2.5 0 005.5 15H8l4.8 3.2a1 1 0 001.55-.83V6.63a1 1 0 00-1.55-.83L8 9H5.5A2.5 2.5 0 003 11.5z" /><path d="M15 9a5 5 0 010 6M17.5 7a8 8 0 010 10" /></Svg>,
-    Whatsapp: (props) => <Svg {...props}><path d="M5 19l1.2-3.4A8 8 0 1 1 9 18.2L5 19Z" /><path d="M9.5 8.8c.3 3 2.1 4.8 5.2 5.7l1.1-1.4-2-1-1 1c-1.1-.5-1.9-1.3-2.4-2.4l1-1-1-2-1.4 1.1Z" /></Svg>,
-    ExternalLink: (props) => <Svg {...props}><path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></Svg>,
+    Dashboard: RoundedIcons.Dashboard,
+    Users: RoundedIcons.Users,
+    Orders: RoundedIcons.Orders,
+    Quote: RoundedIcons.Quote,
+    Statement: RoundedIcons.Statement,
+    Kanban: RoundedIcons.Kanban,
+    Target: RoundedIcons.Target,
+    Design: RoundedIcons.Design,
+    Logout: RoundedIcons.Logout,
+    Back: RoundedIcons.Back,
+    Settings: RoundedIcons.Settings,
+    Chart: RoundedIcons.Chart,
+    Marketing: RoundedIcons.Marketing,
+    Whatsapp: RoundedIcons.Whatsapp,
+    ExternalLink: RoundedIcons.ExternalLink,
     Search: (props) => <Svg {...props}><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></Svg>,
     User: (props) => <Svg {...props}><path d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" /></Svg>,
     Alert: (props) => <Svg {...props}><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></Svg>,
@@ -92,7 +93,7 @@ export const Icons = {
     History: (props) => <Svg {...props}><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></Svg>,
     Activity: (props) => <Svg {...props}><path d="M3 12h4l3-8 4 16 3-8h4" /></Svg>,
     Save: (props) => <Svg {...props}><path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></Svg>,
-    ChevronRight: (props) => <Svg {...props}><path d="M9 18l6-6-6-6" /></Svg>,
+    ChevronRight: RoundedIcons.ChevronRight,
     More: (props) => <Svg {...props}><circle cx="5" cy="12" r="1.5" />
             <circle cx="12" cy="12" r="1.5" />
             <circle cx="19" cy="12" r="1.5" /></Svg>,
@@ -115,7 +116,7 @@ export const Icons = {
             <path d="M7 6.75a8 8 0 1 0 10 0" /></Svg>,
     Phone: (props) => <Svg {...props}><path d="M6.5 4.75 8.4 3.6a1.8 1.8 0 0 1 2.45.6l1.05 1.78a1.8 1.8 0 0 1-.35 2.25l-1.15 1.06a11.7 11.7 0 0 0 4.31 4.31l1.06-1.15a1.8 1.8 0 0 1 2.25-.35l1.78 1.05a1.8 1.8 0 0 1 .6 2.45l-1.15 1.9a2.5 2.5 0 0 1-2.64 1.16C10.96 17.7 6.3 13.04 5.34 7.39A2.5 2.5 0 0 1 6.5 4.75Z" /></Svg>,
     Audio: (props) => <Svg {...props}><path d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" /></Svg>,
-    Menu: (props) => <Svg {...props}><path d="M4 6h16M4 12h16M4 18h16" /></Svg>,
+    Menu: RoundedIcons.Menu,
 };
 Icons.Plus = Icons.Add;
 Icons.Pen = Icons.Design;
