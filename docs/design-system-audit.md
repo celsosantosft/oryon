@@ -1,5 +1,11 @@
 # Auditoria e progresso do Design System
 
+## Painel — Fase 2 (08/12/2026)
+
+- `Dashboard`, `Orders`, utilitário/testes de dashboard e resumo em `routes/orders.js`: total de peças, categorias por quantidade, participação e barras exatas sobre o total; acesso aos pedidos ativos por IDs deduplicados, respeitando acesso ao módulo. O resumo mantém as grades e regras existentes, sem novas consultas.
+- O cabeçalho distingue operação atual de um filtro de período inexistente. Cálculos financeiros e ocultação de valores permanecem preservados.
+- Verificação: sete testes de distribuição/acesso, lint do dashboard/utilitário, sintaxe do servidor, CSS e build. `Orders.jsx` conserva 33 erros e um aviso de lint anteriores, sem aumento. Validação autenticada e capturas permanecem pendentes; fases 3–5 aguardam autorização.
+
 ## Painel — Fase 1 (08/12/2026)
 
 - Refinamento pontual em `Dashboard.jsx`, `Dashboard.css` e `app-shell.css`: contexto dos KPIs, etapas em azul, estado sem atrasos em verde, skeletons, reflow e navegação. Dados, privacidade financeira, permissões e integrações preservados.

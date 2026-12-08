@@ -1665,6 +1665,7 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                     const orderSizes = canUseOrderSizes ? parseSizesValue(row.order_sizes_json) : {};
                     return {
                         id: canUseOrderSizes ? row.id : null,
+                        order_id: row.id,
                         product_type: row.product_type,
                         sizes_json: sumSizes(orderSizes) > 0 ? orderSizes : lineSizes
                     };
@@ -1674,9 +1675,12 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                     const productMap = new Map();
                     for (const row of productRows) {
                         const count = sumSizes(row.effective_sizes_json);
-                        productMap.set(row.product_type, (productMap.get(row.product_type) || 0) + count);
+                        if (!productMap.has(row.product_type)) productMap.set(row.product_type, { count: 0, orderIds: new Set() });
+                        const product = productMap.get(row.product_type);
+                        product.count += count;
+                        product.orderIds.add(row.order_id);
                     }
-                    const productCounts = Array.from(productMap, ([product_type, count]) => ({ product_type, count }));
+                    const productCounts = Array.from(productMap, ([product_type, { count, orderIds }]) => ({ product_type, count, order_ids: [...orderIds] }));
                     const today = new Date().toISOString().split('T')[0];
                     db.all(`
                     SELECT

@@ -93,6 +93,10 @@
 .overview-product-name { grid-column: 1; grid-row: 1; font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--oryon-muted); }
 .overview-product-count { grid-column: 2; grid-row: 1; font-size: 14px; }
 .overview-product-track { grid-column: 1 / -1; grid-row: 2; width: 100%; height: 8px; }
+.overview-product-link { display: inline-flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; min-height: 44px; color: var(--oryon-accent); text-decoration: underline; text-underline-offset: 3px; white-space: normal; }
+.overview-product-link svg { flex: none; }
+.overview-product-count > span { color: var(--oryon-muted); font-size: 12px; font-weight: 400; }
+.overview-product-link:focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: 3px; border-radius: 4px; }
 
 .overview-loading .ds-skeleton { height: 150px; border-radius: var(--oryon-radius); }
 .overview-loading-flow .ds-skeleton { height: 204px; border-radius: var(--oryon-radius); }

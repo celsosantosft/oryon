@@ -1,5 +1,5 @@
 import { formatMoney } from '../utils/format';
-import { productBarPercent } from '../utils/dashboard';
+import { productDistribution } from '../utils/dashboard';
 import { PageHeader, KpiCard, Card, SectionHeader, IconButton, Button, EmptyState, Skeleton } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
@@ -18,6 +18,7 @@ const STAGES = [
     { title: 'Controle Qualidade', status: 'Controle de Qualidade' },
     { title: 'Pronto p/ Envio', status: 'Pronto para Envio' },
 ];
+const percentageFormat = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumSignificantDigits: 3 });
 
 const getRelativeLabel = dateString => {
     if (!dateString) return '';
@@ -77,7 +78,7 @@ const Dashboard = ({ preview = false }) => {
     };
     const header = <PageHeader title="Painel de Controle" description="Visão geral das operações" icon={<Icons.Dashboard />}
         actions={<div className="overview-actions" role="group" aria-label="Ações do painel">
-            <span className="overview-period" title="Indicadores consolidados de todos os pedidos"><Icons.Calendar />Todo o período</span>
+            <span className="overview-period" title="Pedidos ativos sem filtro de data; concluídos no mês atual"><Icons.Calendar />Operação atual</span>
             <IconButton label={amountsHidden ? 'Mostrar valores monetários' : 'Ocultar valores monetários'}
                 icon={amountsHidden ? <Icons.EyeOff /> : <Icons.Eye />} variant="outline" aria-pressed={amountsHidden} onClick={togglePrivacy} />
             {paths.includes('/quotes') && <Link className="ds-button ds-button--outline" to="/quotes" state={{ createQuote: true }}><Icons.Quote />Orçamento</Link>}
@@ -94,7 +95,7 @@ const Dashboard = ({ preview = false }) => {
         <div className="overview-loading-flow"><Skeleton label="Carregando fluxo de produção" /></div>
     </div>;
 
-    const maxProductCount = Math.max(1, ...data.productCounts.map(({ count }) => count));
+    const { totalPieces, products } = productDistribution(data.productCounts);
     const money = value => amountsHidden ? 'R$ •••••' : formatMoney(value);
 
     return <div className={`overview-dashboard${preview ? ' dashboard-preview-content' : ''}`}>
@@ -123,15 +124,20 @@ const Dashboard = ({ preview = false }) => {
         </Card>
         <div className="overview-content-grid">
             <Card as="section" className="overview-card overview-products">
-                <SectionHeader title="Produtos em Produção" description="Distribuição dos itens em andamento" />
+                <SectionHeader title="Produtos em Produção" description={`${totalPieces.toLocaleString('pt-BR')} peças nos pedidos ativos`} />
                 {data.productCounts.length === 0 ? <div className="overview-empty"><span className="overview-empty-icon"><Icons.Box size={20} /></span>
                     <strong>Nenhum produto em produção</strong><p>Os itens aparecerão aqui conforme os pedidos avançarem.</p></div>
-                    : <div className="overview-products-list">{data.productCounts.map((item, index) => <div className="overview-product" key={`${item.product_type}-${index}`}>
-                        <span className="overview-product-name" title={item.product_type}>{item.product_type}</span>
-                        <div className="overview-product-track" role="meter" aria-label={item.product_type} aria-valuemin={0} aria-valuemax={maxProductCount} aria-valuenow={item.count}>
-                            <span style={{ width: `${productBarPercent(item.count, maxProductCount)}%` }} />
+                    : <div className="overview-products-list">{products.map((item, index) => <div className="overview-product" key={`${item.product_type}-${index}`}>
+                        {paths.includes('/orders') && item.order_ids?.length > 0 ? <Link className="overview-product-name overview-product-link" to="/orders"
+                            state={{ dashboardProduct: { name: item.product_type, orderIds: item.order_ids } }}
+                            aria-label={`Ver pedidos de ${item.product_type || 'Produto sem categoria'}`}>{item.product_type || 'Produto sem categoria'}<Icons.ArrowRight /></Link>
+                            : <span className="overview-product-name" title={item.product_type}>{item.product_type || 'Produto sem categoria'}</span>}
+                        <div className="overview-product-track" role="meter" aria-label={`Participação de ${item.product_type || 'Produto sem categoria'}`}
+                            aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.percentage}
+                            aria-valuetext={`${item.count.toLocaleString('pt-BR')} peças, ${percentageFormat.format(item.percentage / 100)} do total`}>
+                            <span style={{ width: `${item.percentage}%` }} />
                         </div>
-                        <strong className="overview-product-count">{item.count}</strong>
+                        <strong className="overview-product-count">{item.count.toLocaleString('pt-BR')} <span>· {percentageFormat.format(item.percentage / 100)}</span></strong>
                     </div>)}</div>}
             </Card>
             <div className="overview-alerts">

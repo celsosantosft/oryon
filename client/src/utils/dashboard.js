@@ -1,1 +1,9 @@
-export const productBarPercent = (count, maximum) => count > 0 ? Math.max(4, count / Math.max(1, maximum) * 100) : 0;
+export const productBarPercent = (count, total) => count > 0 && total > 0 ? Math.min(100, count / total * 100) : 0;
+
+export function productDistribution(productCounts) {
+    const totalPieces = productCounts.reduce((total, item) => total + item.count, 0);
+    const products = [...productCounts]
+        .sort((a, b) => b.count - a.count || String(a.product_type).localeCompare(String(b.product_type), 'pt-BR'))
+        .map(item => ({ ...item, percentage: productBarPercent(item.count, totalPieces) }));
+    return { totalPieces, products };
+}

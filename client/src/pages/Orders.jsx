@@ -1394,6 +1394,7 @@ const Orders = ({ preview: forcePreview = false }) => {
     
     const [currentTab, setCurrentTab] = useState('active'); 
     const [filterStatus, setFilterStatus] = useState(null);
+    const [productFilter, setProductFilter] = useState(() => location.state?.dashboardProduct || null);
     const [searchTerm, setSearchTerm] = useState('');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
@@ -1407,10 +1408,24 @@ const Orders = ({ preview: forcePreview = false }) => {
         ? 'orders-preview--monochrome'
         : 'orders-preview--default';
 
-    useEffect(() => { if (location.state?.filterBy) setFilterStatus(location.state.filterBy); }, [location]);
+    useEffect(() => {
+        if (location.state?.filterBy) {
+            setFilterStatus(location.state.filterBy);
+            setProductFilter(null);
+            setCurrentTab('active');
+        }
+        if (location.state?.dashboardProduct) {
+            setProductFilter(location.state.dashboardProduct);
+            setCurrentTab('active');
+            setFilterStatus(null);
+            setSearchTerm('');
+            setStartDate('');
+            setEndDate('');
+        }
+    }, [location]);
 
     const toggleModal = useCallback((name, value) => setModals(prev => ({ ...prev, [name]: value })), []);
-    const clearFilters = useCallback(() => { setFilterStatus(''); setSearchTerm(''); setStartDate(''); setEndDate(''); setSelectedOrderIds([]); }, []);
+    const clearFilters = useCallback(() => { setFilterStatus(''); setProductFilter(null); setSearchTerm(''); setStartDate(''); setEndDate(''); setSelectedOrderIds([]); }, []);
     const handleCheckboxChange = useCallback((id) => setSelectedOrderIds(p => p.includes(id) ? p.filter(x => x!==id) : [...p, id]), []);
 
     const openCreateModal = useCallback(() => { setOrderToEdit(null); toggleModal('form', true); }, [toggleModal]);
@@ -1515,6 +1530,7 @@ const Orders = ({ preview: forcePreview = false }) => {
             if (currentTab === 'active' && isDone) return false;
             if (currentTab === 'history' && !isDone) return false;
             if (filterStatus && o.status !== filterStatus) return false;
+            if (productFilter && !productFilter.orderIds.includes(o.id)) return false;
             const searchLower = searchTerm.toLowerCase();
             if (searchTerm && (!o.client_name || !o.client_name.toLowerCase().includes(searchLower)) && (!o.tracking_code || !o.tracking_code.toLowerCase().includes(searchLower))) return false;
             if (!isMobile && startDate && endDate) {
@@ -1523,7 +1539,7 @@ const Orders = ({ preview: forcePreview = false }) => {
             }
             return true;
         });
-    }, [orders, currentTab, filterStatus, searchTerm, startDate, endDate, isMobile]);
+    }, [orders, currentTab, filterStatus, productFilter, searchTerm, startDate, endDate, isMobile]);
 
     const handleDeleteSelected = useCallback(async () => {
         if (!selectedOrderIds.length) return;
@@ -1755,7 +1771,8 @@ const Orders = ({ preview: forcePreview = false }) => {
                         <span style={{ color: "var(--oryon-muted)" }}>-</span>
                         <input aria-label="Data final" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={preview ? undefined : (e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
                     </div>}
-                    {(filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
+                    {productFilter && <span role="status">Produto: {productFilter.name || 'Sem categoria'}</span>}
+                    {(productFilter || filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
                 </div>
             </div>
 
