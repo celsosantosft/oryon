@@ -95,3 +95,5 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - Flaticon Uicons Regular Rounded 3.3.1 em SVGs locais normalizados para 24 × 24; marca WhatsApp da família Uicons Brands. Os nomes e aliases de `Icons.jsx` permanecem iguais, incluindo os cabeçalhos que os reutilizam. Cor via `currentColor`, sem fonte de ícones nem chamadas externas em runtime.
 - Somente os 25 desenhos necessários estão em `assets/uicons-rounded.json`, renderizados por `components/oryon/RoundedIcons.jsx`. Origem e mapeamento em `assets/uicons-rounded.SOURCE.md`; licença distribuída em `public/licenses/flaticon-uicons.txt`. O crédito exigido pela licença gratuita aparece junto à saída do menu, sem aumentar a altura do rodapé.
 - Build limpo, 135 testes aprovados; navegação normal/financeira em seis larguras (12 verificações), recolhimento, drawer/Escape/foco, cor personalizada e rodapé conferidos. Nenhuma rota, permissão, consulta ou estado de negócio foi alterado.
+
+- Botão desktop de recolher/expandir usa duas setas (Uicons Regular Rounded angle-double-left/right), mantendo rotação suave e posicionamento externo quando recolhido.

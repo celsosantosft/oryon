@@ -27,8 +27,8 @@ License: Flaticon License, copied to client/public/licenses/flaticon-uicons.txt.
 | ExternalLink | fi-rr-link-alt |
 | Back | fi-rr-arrow-left |
 | Logout | fi-rr-sign-out-alt |
-| PanelCollapse | fi-rr-sidebar |
-| PanelExpand | fi-rr-sidebar-flip |
+| PanelCollapse | fi-rr-angle-double-left |
+| PanelExpand | fi-rr-angle-double-right |
 | Close | fi-rr-cross-small |
 | ChevronRight | fi-rr-angle-right |
 | Menu | fi-rr-menu-burger |
