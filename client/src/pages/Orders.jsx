@@ -1603,6 +1603,13 @@ const Orders = ({ preview: forcePreview = false }) => {
         } catch (e) { Swal.fire('Falha ao carregar', 'Não foi possível buscar os detalhes. Tente novamente.', 'error'); }
     }, [API_BASE_URL, token, toggleModal]);
 
+    const detailIntent = useRef(null);
+    useEffect(() => {
+        if (!location.state?.openOrder || detailIntent.current === location.key) return;
+        detailIntent.current = location.key;
+        loadOrderDetails(location.state.openOrder);
+    }, [location.key, location.state, loadOrderDetails]);
+
     const handleUpdateStatus = useCallback(async (newStatus, code) => {
         if(!code) return;
         try {

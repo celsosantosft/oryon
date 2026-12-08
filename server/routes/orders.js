@@ -16,6 +16,7 @@ const { appConfig, buildTrackingCode, normalizeTrackingCode } = require('../conf
 const { appPaths } = require('../config/paths');
 const { normalizePlayerNumber } = require('../utils/playerNumber');
 const { chooseEffectiveOrderItems } = require('../utils/effectiveOrderItems');
+const { summarizeProduction } = require('../utils/dashboardProduction');
 const { syncConvertedOrdersFromQuote } = require('../utils/convertedOrderSync');
 const { linkOrderConversation } = require('../services/metaMessaging');
 const { normalizeSource, resolveOrderSource } = require('../services/orderAcquisition');
@@ -1648,7 +1649,7 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
         db.all(`SELECT status, COUNT(*) AS count FROM orders WHERE status NOT IN ('Entregue/Concluído', 'Cancelado', 'Arte Arquivada') GROUP BY status`, [], (err2, statusCounts) => {
             if (err2) return res.status(500).json({ error: err2.message });
             db.all(`
-                SELECT o.id, o.sizes_json AS order_sizes_json,
+                SELECT o.id, o.status, o.delivery_date, o.tracking_code, o.client_name, o.sizes_json AS order_sizes_json,
                        COALESCE(opl.product_type, o.product_type) AS product_type,
                        opl.sizes_json AS line_sizes_json,
                        COUNT(opl.id) OVER (PARTITION BY o.id) AS line_count
@@ -1666,6 +1667,10 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                     return {
                         id: canUseOrderSizes ? row.id : null,
                         order_id: row.id,
+                        status: row.status,
+                        delivery_date: row.delivery_date,
+                        tracking_code: row.tracking_code,
+                        client_name: row.client_name,
                         product_type: row.product_type,
                         sizes_json: sumSizes(orderSizes) > 0 ? orderSizes : lineSizes
                     };
@@ -1681,7 +1686,8 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                         product.orderIds.add(row.order_id);
                     }
                     const productCounts = Array.from(productMap, ([product_type, { count, orderIds }]) => ({ product_type, count, order_ids: [...orderIds] }));
-                    const today = new Date().toISOString().split('T')[0];
+                    const production = summarizeProduction(productRows.map(row => ({ ...row, pieces: sumSizes(row.effective_sizes_json) })));
+                    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(now);
                     db.all(`
                     SELECT
                         orders.*,
@@ -1694,7 +1700,7 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                         ORDER BY delivery_date ASC
                     `, [today], (err4, overdueList) => {
                         if (err4) return res.status(500).json({ error: err4.message });
-                        const nextWeek = new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0];
+                        const nextWeek = new Date(new Date(`${today}T12:00:00Z`).getTime() + 7 * 86400000).toISOString().slice(0, 10);
                         db.all(`
                             SELECT
                                 orders.*,
@@ -1717,6 +1723,8 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                                         totals: totals || {active_count:0, completed_count:0, active_value:0, active_cost:0, active_paid:0},
                                         statusCounts,
                                         productCounts,
+                                        production,
+                                        today,
                                         overdueList: hydratedOverdueList.map(serializeOrderRowForResponse),
                                         upcomingList: hydratedUpcomingList.map(serializeOrderRowForResponse)
                                     });

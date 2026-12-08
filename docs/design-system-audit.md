@@ -1,5 +1,12 @@
 # Auditoria e progresso do Design System
 
+## Painel — Fase 3 (08/12/2026)
+
+- Resumo produtivo reutiliza as grades efetivas, agrega pedidos/peças por etapa sem duplicar linhas e preserva grades ausentes. Fila por prazo, maior fila como possível gargalo, peças prontas/carga ativa, atrasos reais e risco estimado permanecem diferenciados.
+- Capacidade de referência é pessoal, salva por origem/usuário neste navegador, sem valor padrão. Estimativa em dias corridos, iniciando hoje, exclui peças prontas e exige grades pendentes completas. Configuração compartilhada e produção diária por peça dependem de persistência/apontamentos ainda não autorizados.
+- Atualização a cada minuto apenas com página visível, ao voltar e manualmente, sem requisições sobrepostas; preserva a última consulta com erro explícito. Entregas mostram quantidade/etapa/hoje/amanhã e abrem detalhes somente com acesso a Pedidos.
+- Verificação: 12 testes de distribuição, planejamento, agregação e acesso; lint, comparação dos apontamentos legados de Pedidos, sintaxe do servidor, CSS e build. Sem migrações/dependências. Conferência visual autenticada permanece pendente; fases 4–5 aguardam autorização.
+
 ## Painel — Fase 2 (08/12/2026)
 
 - `Dashboard`, `Orders`, utilitário/testes de dashboard e resumo em `routes/orders.js`: total de peças, categorias por quantidade, participação e barras exatas sobre o total; acesso aos pedidos ativos por IDs deduplicados, respeitando acesso ao módulo. O resumo mantém as grades e regras existentes, sem novas consultas.
