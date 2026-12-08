@@ -2,12 +2,13 @@ import { formatMoney } from '../utils/format';
 import { productDistribution, productionPlan, validDailyCapacity } from '../utils/dashboard';
 import { PageHeader, KpiCard, Card, SectionHeader, IconButton, Button, EmptyState, Skeleton, Input, ProgressBar } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
-import React, { useState, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { Link, useNavigate } from 'react-router-dom';
 import { availableModules } from '../utils/moduleAccess';
 import './Dashboard.css';
+const DashboardFinance = lazy(() => import('./DashboardFinance'));
 
 const STAGES = [
     { title: 'Criação de Arte', status: 'Criação de Arte' },
@@ -212,6 +213,9 @@ const Dashboard = ({ preview = false }) => {
                     emptyDescription={plan.completionDate ? 'Estimativa pela ordem dos prazos e capacidade informada.' : 'Informe a capacidade e complete as grades para estimar.'} />}
             </div>
         </div>
+        {paths.includes('/finance/dashboard') && <Suspense fallback={<Skeleton label="Carregando resumo financeiro" />}>
+            <DashboardFinance amountsHidden={amountsHidden} refreshKey={attempt} />
+        </Suspense>}
     </div>;
 };
 

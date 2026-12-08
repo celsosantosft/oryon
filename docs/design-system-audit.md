@@ -1,5 +1,12 @@
 # Auditoria e progresso do Design System
 
+## Painel — Fase 4 (08/12/2026)
+
+- `DashboardFinance` carrega sob demanda apenas com acesso a `/finance/dashboard`; endpoint autenticado exige administrador e módulo `finance_dashboard`, com resposta sem cache. Duas consultas somente leitura reutilizam total efetivo de pedidos e exclusão de recebíveis cancelados/arquivados.
+- Intervalo explícito de até 366 dias; comparação anterior de igual duração. Vendas por cadastro em Fortaleza, caixa por pagamento e pendências por vencimento são identificados separadamente. Ticket sem pedidos e comparativo sem base positiva ficam indisponíveis; custo/margem bruta exigem custo positivo em todos os pedidos.
+- Privacidade também oculta comparativos, custos e margem, e remove gráfico/tabela monetários do DOM. Gráfico sem animação, expandido sob demanda, com alternativa tabular e filtros nativos. Sem migrações/dependências novas.
+- Verificação: quatro testes adicionais com SQLite em memória cobrem períodos, isolamento por módulo, consultas, cancelamentos, data de pagamento, centavos e custos incompletos; lint dos componentes, sintaxe, CSS e build. Validação visual autenticada permanece para a fase 5.
+
 ## Painel — Fase 3 (08/12/2026)
 
 - Resumo produtivo reutiliza as grades efetivas, agrega pedidos/peças por etapa sem duplicar linhas e preserva grades ausentes. Fila por prazo, maior fila como possível gargalo, peças prontas/carga ativa, atrasos reais e risco estimado permanecem diferenciados.

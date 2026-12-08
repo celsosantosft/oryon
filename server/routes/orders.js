@@ -17,6 +17,7 @@ const { appPaths } = require('../config/paths');
 const { normalizePlayerNumber } = require('../utils/playerNumber');
 const { chooseEffectiveOrderItems } = require('../utils/effectiveOrderItems');
 const { summarizeProduction } = require('../utils/dashboardProduction');
+const { financialRange, salesQuery, movementsQuery, financialOverview } = require('../utils/dashboardFinance');
 const { syncConvertedOrdersFromQuote } = require('../utils/convertedOrderSync');
 const { linkOrderConversation } = require('../services/metaMessaging');
 const { normalizeSource, resolveOrderSource } = require('../services/orderAcquisition');
@@ -1567,6 +1568,19 @@ router.post('/api/orders/:code/reset', authenticateToken, authorizeRole(['admin'
             });
         });
     });
+});
+
+router.get('/api/dashboard/financial', authenticateToken, authorizeRole(['admin']), async (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    try {
+        const range = financialRange(req.query.start_date, req.query.end_date);
+        const all = sql => new Promise((resolve, reject) => db.all(sql, [range.previousStart, range.end],
+            (error, rows) => error ? reject(error) : resolve(rows)));
+        const [sales, movements] = await Promise.all([all(salesQuery(buildEffectiveOrderTotalExpression('orders'))), all(movementsQuery)]);
+        res.json(financialOverview(range, sales, movements));
+    } catch (error) {
+        res.status(error.status || 500).json({ message: error.status === 400 ? error.message : 'Não foi possível consultar o resumo financeiro.' });
+    }
 });
 
 router.get('/api/dashboard/summary', authenticateToken, (req, res) => {

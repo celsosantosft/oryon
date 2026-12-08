@@ -113,6 +113,15 @@
 .overview-order.is-imminent { background: color-mix(in srgb, var(--oryon-warning-bg) 35%, var(--oryon-surface)); }
 .overview-order.is-imminent .overview-order-date > span { font-size: 12px; font-weight: 700; }
 .overview-refresh-error { padding: 16px; color: var(--oryon-danger); background: var(--oryon-danger-bg); border-radius: var(--oryon-radius); font-size: 14px; }
+.overview-financial { margin-top: 24px; }
+.overview-financial .ds-filter-bar { margin-bottom: 20px; align-items: end; }
+.overview-finance-details { display: flex; flex-wrap: wrap; gap: 12px 24px; color: var(--oryon-muted); font-size: 12px; line-height: 1.6; }
+.overview-sales-chart { width: 100%; height: 240px; min-width: 0; }
+.overview-sales-table summary { min-height: 44px; padding-block: 12px; cursor: pointer; color: var(--oryon-accent); font-size: 14px; }
+.overview-sales-table summary:focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: 2px; }
+.overview-sales-table table { width: 100%; font-size: 12px; border-collapse: collapse; }
+.overview-sales-table :is(th, td, caption) { padding: 12px; text-align: left; }
+.overview-sales-table td { border-top: 1px solid var(--oryon-border); }
 @container (max-width: 560px) {
     .overview-plan-grid { grid-template-columns: minmax(0, 1fr); }
     .overview-capacity label { width: 100%; }
