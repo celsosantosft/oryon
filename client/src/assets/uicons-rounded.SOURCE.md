@@ -4,7 +4,7 @@ Source: official @flaticon/flaticon-uicons 3.3.1 package, https://registry.npmjs
 
 Regular Rounded outlines from uicons-regular-rounded-KDJ23353.woff; WhatsApp from uicons-brands-PQBQF6T3.woff. Selected glyphs converted to SVG paths, normalized from the original font coordinates to a 24 × 24 viewBox, with the vertical axis inverted. These remain outline-style icons represented by filled contours; no additional stroke is applied. No font or CDN is loaded at runtime.
 
-License: Flaticon License, copied to client/public/licenses/flaticon-uicons.txt. Required visible attribution: Uicons by Flaticon, https://www.flaticon.com/uicons (rendered in the sidebar footer). Official instructions: https://github.com/flaticon/flaticon-uicons#5-how-to-attribute.
+License: Flaticon License, copied to client/public/licenses/flaticon-uicons.txt. Required visible attribution: Uicons by Flaticon, https://www.flaticon.com/uicons (rendered in the main content footer, outside the sidebar). Official instructions: https://github.com/flaticon/flaticon-uicons#5-how-to-attribute.
 
 | Catalog key | Original glyph |
 | --- | --- |
