@@ -7,6 +7,7 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 - O financeiro usa a biblioteca como referência. Caixa e Marketing compartilham ainda cabeçalho e filtros de período em `FinanceOverviewHeader.jsx`. A personalização já existente de cores aparece como amostra no cabeçalho e segue salva no navegador.
 - Consulte o [inventário e registro de progresso](design-system-audit.md) antes de migrar uma área legada.
 - A segunda rodada financeira fica em `/finance/preview`. É uma prévia autenticada e somente leitura, com os mesmos seis módulos e fontes de dados. Veja o [comparativo e a auditoria dos indicadores](financeiro-preview.md) antes de incorporar as mudanças.
+- O painel de caixa revisado é compartilhado por `/finance/dashboard` e sua prévia, via `FinanceDashboardPreview.jsx`. Ele usa os indicadores existentes, filtros compactos, movimentos em tabela e análise anual recolhível. O nome do componente mantém a origem da revisão; somente a rota de prévia bloqueia gravações.
 
 ## Tokens e padrões
 

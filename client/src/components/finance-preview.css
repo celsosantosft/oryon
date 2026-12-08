@@ -42,6 +42,13 @@
 }
 .finance-preview .finance-metrics > * { min-width: 0; }
 
+.finance-preview .finance-entry-table td { font-variant-numeric: tabular-nums; }
+@media (min-width: 861px) {
+    .finance-preview .finance-entry-table .finance-entry-order td:nth-child(2),
+    .finance-preview .finance-entry-table .finance-entry-installment td:nth-child(2) { display: table-cell !important; }
+    .finance-preview .finance-entry-client-icon { display: none !important; }
+}
+
 
 .finance-preview :is(.finance-section-title, .ds-section-header h2) {
     color: var(--oryon-ink) !important;

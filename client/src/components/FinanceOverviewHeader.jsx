@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Icons } from './Icons';
 import { Button, Card, DatePicker, FilterBar, FormField, PageHeader, SectionHeader, Tabs } from './oryon/ui';
 import { appConfig } from '../config/appConfig';
@@ -46,14 +46,15 @@ export default function FinanceOverviewHeader({ title, icon, period, range, last
 
 const periodOptions = PRESET_OPTIONS.map(({ id, label }) => ({ value: id, label }));
 
-export function FinancePeriodFilter({ preset, onPresetChange, customRange, onRangeChange, linkLabel, onNavigate }) {
+export function FinancePeriodFilter({ preset, onPresetChange, customRange, onRangeChange, linkLabel, onNavigate, compact = false }) {
     const start = useRef(null);
-    return <Card className="ds-finance-period-filter">
-        <SectionHeader title="Período" actions={<Button variant="outline" onClick={onNavigate}>{linkLabel}</Button>} />
-        <Tabs label="Período do relatório" items={periodOptions} value={preset} onChange={value => {
-            if (value === 'custom' && preset !== 'custom') requestAnimationFrame(() => start.current?.focus());
-            onPresetChange(value);
-        }} />
+    useEffect(() => {
+        if (preset === 'custom') start.current?.focus();
+    }, [preset]);
+    return <Card className={`ds-finance-period-filter${compact ? ' ds-finance-period-filter--compact' : ''}`}>
+        {!compact && <SectionHeader title="Período" actions={<Button variant="outline" onClick={onNavigate}>{linkLabel}</Button>} />}
+        <Tabs label="Período do relatório" items={periodOptions} value={preset} onChange={onPresetChange} />
+        {compact && <Button variant="ghost" onClick={onNavigate}>{linkLabel} {Icons.ArrowRight()}</Button>}
         {preset === 'custom' && <FilterBar label="Intervalo personalizado">
             <FormField label="Data inicial"><DatePicker ref={start} value={customRange.startDate}
                 onChange={event => onRangeChange({ ...customRange, startDate: event.target.value })} /></FormField>

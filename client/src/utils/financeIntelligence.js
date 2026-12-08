@@ -42,6 +42,8 @@ export const formatCompactMoney = (value) => {
 };
 
 export const formatPercent = (value) => `${(Number.isFinite(value) ? value : 0).toFixed(1)}%`;
+const percentPtBr = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const formatPercentPtBr = (value) => percentPtBr.format((Number.isFinite(value) ? value : 0) / 100);
 export const normalizeNumber = (value) => Number(value) || 0;
 export const clampPercentage = (value) => Math.max(0, Math.min(Number(value) || 0, 100));
 
