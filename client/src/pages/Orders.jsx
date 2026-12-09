@@ -11,6 +11,7 @@ import Swal from '../utils/swal.jsx';
 import { useAuth } from '../context/AuthContext';
 import { appConfig } from '../config/appConfig';
 import Modal from '../components/Modal';
+import OrderDetailsModal from '../components/OrderDetailsModal';
 import { exportClientJpg, printOrder, shareClientJpg } from '../utils/printUtils';
 import { normalizeGradeSize, sortGradeItems } from '../utils/cuttingGrouping';
 
@@ -842,29 +843,6 @@ const StatusModal = ({ isOpen, onClose, orderToUpdate, onUpdateStatus, preview }
     </Modal>
 );
 
-const OrderItemsSummary = ({ items = [] }) => {
-    const validItems = items.filter(item => item.size || item.player_name || item.player_number);
-    if (validItems.length === 0) return null;
-
-    return (
-        <div style={{ marginBottom: '20px' }}>
-            <p style={{fontWeight:'600', marginBottom:'10px', color: "var(--oryon-muted)", fontSize: '0.85rem', textTransform: 'uppercase'}}>Lista preenchida pela cliente:</p>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
-                {validItems.map((item, index) => (
-                    <div key={`${item.id || index}-${item.size || ''}`} style={{ border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px', backgroundColor: "var(--oryon-surface-subtle)" }}>
-                        <div style={{ fontSize: '0.78rem', color: "var(--oryon-muted)", fontWeight: '700', marginBottom: '4px' }}>Camisa {index + 1}</div>
-                        <div style={{ fontWeight: '800', color: "var(--oryon-ink)", overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.player_name || 'S/ Nome'}</div>
-                        <div style={{ display: 'flex', gap: '10px', marginTop: '6px', fontSize: '0.82rem', color: "var(--oryon-muted)", fontWeight: '700' }}>
-                            <span>N: {item.player_number || '-'}</span>
-                            <span>Tam: {item.size || '-'}</span>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
-};
-
 const ProductLineEditor = ({
     line,
     index,
@@ -1133,117 +1111,6 @@ const OrderSizeGroups = ({ sizes, itemIndex }) => {
         </div>
     );
 };
-
-const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpenPortal, onCopyPortal, onUnlockClient, onRevertToQuote, API_BASE_URL, userRole, preview }) => (
-    <Modal manageFocus={preview} isOpen={isOpen} onClose={onClose} title="Detalhes do Pedido">
-        {order ? (
-            <div style={styles.detailsContainer}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', marginBottom: '15px' }}>
-                    <h4 style={{ fontSize: '14px', fontWeight: 600, margin: 0, flex: '1 1 220px' }}>{order.client_name} - {order.tracking_code}</h4>
-                    <div style={{ display: 'flex', gap: '6px' }}>
-                        <button type="button" onClick={() => onOpenPortal(order)} aria-label="Acessar portal do cliente" title="Acessar portal do cliente" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '32px', padding: '5px 10px', backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', borderRadius: '7px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}>
-                            <span style={{ display: 'flex' }}>{Icons.Eye()}</span> Portal
-                        </button>
-                        <button type="button" onClick={() => onCopyPortal(order)} aria-label="Copiar link do portal para o WhatsApp" title="Copiar link para o WhatsApp" style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', minHeight: '32px', padding: '5px 10px', backgroundColor: "var(--oryon-surface-subtle)", color: "var(--oryon-ink)", border: "1px solid var(--oryon-border)", borderRadius: '7px', fontSize: '0.75rem', fontWeight: '800', cursor: 'pointer' }}>
-                            <span style={{ display: 'flex' }}>{Icons.Link()}</span> Link
-                        </button>
-                    </div>
-                </div>
-                
-                {Array.isArray(order.product_lines) && order.product_lines.length > 0 ? (
-                    <div style={{ marginBottom: '20px', display: 'grid', gap: '14px' }}>
-                        <p style={{fontWeight:'600', marginBottom:'0', color: "var(--oryon-muted)", fontSize: '0.85rem', textTransform: 'uppercase'}}>Produtos do pedido:</p>
-                        {order.product_lines.map((line, index) => (
-                            <div key={line.id || line.line_key || index} style={styles.detailProductCard}>
-                                <div style={styles.detailProductHeader}>
-                                    <div>
-                                        <strong style={{ display: 'block', color: "var(--oryon-ink)", fontSize: '1rem' }}>{line.product_type}</strong>
-                                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.85rem' }}>{line.fabric_type || 'Sem tecido informado'}</span>
-                                        {line.production_label ? (
-                                            <div style={{ color: '#1D4ED8', fontSize: '0.82rem', fontWeight: '700', marginTop: '6px', lineHeight: 1.5 }}>
-                                                ITEM {index + 1} - {line.production_label}
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                    <div style={{ textAlign: 'right' }}>
-                                        <strong style={{ display: 'block', color: "var(--oryon-ink)" }}>{formatMoney(Number(line.total_price || 0))}</strong>
-                                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.8rem' }}>Unit.: {formatMoney(Number(line.unit_price || 0))}</span>
-                                    </div>
-                                </div>
-
-                                {normalizePrintingTypes(line.printing_types_json).length > 0 ? (
-                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
-                                        {normalizePrintingTypes(line.printing_types_json).map((item) => (
-                                            <span key={`${index}-${item}`} style={styles.tableTagLikeChip}>{item}</span>
-                                        ))}
-                                    </div>
-                                ) : null}
-
-                                <OrderSizeGroups sizes={line.sizes_json} itemIndex={index} />
-
-                                {line.production_notes ? (
-                                    <div style={styles.detailNoteBox}>
-                                        <strong style={styles.detailNoteTitle}>Observações do item</strong>
-                                        <div style={styles.detailNoteText}>{line.production_notes}</div>
-                                    </div>
-                                ) : null}
-
-                                {line.layout_path ? (
-                                    <div style={styles.detailLayoutBox}>
-                                        <img src={`${API_BASE_URL}/uploads/${line.layout_path}`} alt={`Layout ${index + 1}`} style={styles.detailLayoutImage} />
-                                        <a href={`${API_BASE_URL}/uploads/${line.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'8px', color:'#2563EB', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
-                                    </div>
-                                ) : null}
-                            </div>
-                        ))}
-                    </div>
-                ) : order.layout_path ? (
-                    <div style={{marginBottom:'20px', border:"1px solid var(--oryon-border)", borderRadius:'8px', padding:'10px'}}>
-                        <p style={{fontWeight:'600', color:"var(--oryon-muted)", marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT DO CLIENTE:</p>
-                        <img src={`${API_BASE_URL}/uploads/${order.layout_path}`} alt="Layout" style={{maxWidth:'100%', borderRadius:'4px', maxHeight:'300px', objectFit:'contain'}} />
-                        <a href={`${API_BASE_URL}/uploads/${order.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'#2563EB', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
-                    </div>
-                ) : null}
-
-                <OrderItemsSummary items={order.items || []} />
-
-                <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:"var(--oryon-muted)", textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:"1px solid var(--oryon-border)", paddingBottom:'10px'}}>Ações de Produção (Lista do Cliente)</h5>
-                
-                <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '24px' }}>
-                    <button onClick={() => onExportTxt(order.id)} className="premium-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: '#10B981', color: 'white', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', boxShadow: "var(--oryon-shadow)" }}>
-                        <span style={{ display: 'flex' }}>{Icons.Download()}</span> Baixar TXT para Produção (ZIP)
-                    </button>
-                    
-                    {order.is_locked_by_client === 1 && (userRole === 'admin' || userRole === 'gerente') && (
-                        <button onClick={() => onUnlockClient(order.id)} style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '10px 16px', backgroundColor: '#FEF3C7', color: '#D97706', borderRadius: '8px', border: '1px solid #FCD34D', fontWeight: '600', cursor: 'pointer', transition: 'all 0.2s' }}>
-                            <span style={{ display: 'flex' }}>{Icons.Unlock()}</span> Permitir Nova Edição
-                        </button>
-                    )}
-                </div>
-
-                <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:"var(--oryon-muted)", textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:"1px solid var(--oryon-border)", paddingBottom:'10px'}}>Histórico de Status</h5>
-                <div style={styles.actionsContainer}><div style={styles.historyTimeline}>{order.history?.map((item, index) => (<div key={index} style={styles.historyItem}><div style={styles.historyDot}></div><div style={styles.historyContent}><p style={styles.historyStatus}>{item.status_text}</p><p style={styles.historyInfo}>{item.changed_by_name}</p><p style={styles.historyDate}>{formatDateTime(item.change_timestamp)}</p></div></div>))}</div></div>
-                
-                {(userRole === 'admin' || (userRole === 'gerente' && canRevertOrderToQuote(order))) && (
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap', marginTop: '24px', borderTop: "1px solid var(--oryon-border)", paddingTop: '16px' }}>
-                        {canRevertOrderToQuote(order) && (
-                            <button onClick={() => onRevertToQuote(order)} className="premium-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer' }}>
-                                <Icons.Link />
-                                Retornar para Orçamento
-                            </button>
-                        )}
-                        {userRole === 'admin' && (
-                            <button onClick={onReset} className="premium-btn-danger" style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FCA5A5', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer' }}>
-                                <Icons.Link />
-                                Resetar Histórico
-                            </button>
-                        )}
-                    </div>
-                )}
-            </div>
-        ) : <p>Carregando...</p>}
-    </Modal>
-);
 
 const getPreviewDeadline = (order) => {
     const date = parseDateSafe(order.delivery_date);
@@ -1774,7 +1641,7 @@ const Orders = ({ preview: forcePreview = false }) => {
 
             <OrderFormModal preview={preview} isOpen={modals.form} onClose={() => toggleModal('form', false)} orderToEdit={orderToEdit} API_BASE_URL={API_BASE_URL} token={token} auxData={{dbProducts, dbFabrics, dbClients}} onQuickClientAdd={quickAddClient} onRefresh={refreshOrders} />
             <StatusModal preview={preview} isOpen={modals.status} onClose={() => toggleModal('status', false)} orderToUpdate={orderToUpdateStatus} onUpdateStatus={handleUpdateStatus} />
-            <OrderDetailsModal preview={preview} isOpen={modals.details} onClose={() => toggleModal('details', false)} order={selectedOrderDetails} onReset={handleResetOrder} onExportTxt={handleExportTxt} onOpenPortal={handleOpenClientPortal} onCopyPortal={handleCopyClientPortalLink} onUnlockClient={handleUnlockClient} onRevertToQuote={handleRevertToQuote} API_BASE_URL={API_BASE_URL} userRole={user?.role} />
+            <OrderDetailsModal key={`${modals.details}-${selectedOrderDetails?.id || 'loading'}`} canRevert={canRevertOrderToQuote(selectedOrderDetails)} renderSizes={(line, index) => <OrderSizeGroups sizes={line.sizes_json} itemIndex={index} />} getPrintingTypes={normalizePrintingTypes} formatDateTime={formatDateTime} preview={preview} isOpen={modals.details} onClose={() => toggleModal('details', false)} order={selectedOrderDetails} onReset={handleResetOrder} onExportTxt={handleExportTxt} onOpenPortal={handleOpenClientPortal} onCopyPortal={handleCopyClientPortalLink} onUnlockClient={handleUnlockClient} onRevertToQuote={handleRevertToQuote} API_BASE_URL={API_BASE_URL} userRole={user?.role} />
         </div>
     );
 };

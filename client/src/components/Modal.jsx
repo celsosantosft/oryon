@@ -2,7 +2,7 @@ import { Icons } from './Icons';
 import React, { useEffect, useId, useRef } from 'react';
 import { shouldCloseFromOverlayPointer } from '../utils/modalInteraction';
 
-const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presentation }) => {
+const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presentation, className = '', headerActions, footer }) => {
     const overlayPointerDownTarget = useRef(null);
     const cardRef = useRef(null);
     const titleId = useId();
@@ -71,7 +71,7 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presenta
 
     return (
         <div
-            className={`oryon-modal-overlay${presentation === 'drawer' ? ' oryon-drawer-overlay' : ''}`}
+            className={`oryon-modal-overlay${presentation === 'drawer' ? ' oryon-drawer-overlay' : ''}${className ? ` ${className}` : ''}`}
             style={presentation === 'drawer' ? { ...styles.overlay, padding: 0, justifyContent: 'flex-end' } : styles.overlay}
             onPointerDown={handleOverlayPointerDown}
             onPointerUp={handleOverlayPointerUp}
@@ -81,6 +81,7 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presenta
                 {/* Cabeçalho */}
                 <div className="oryon-modal-header" style={styles.header}>
                     <h3 id={manageFocus ? titleId : undefined} className="oryon-modal-title" style={styles.title}>{title}</h3>
+                    {headerActions && <div className="oryon-modal-header-actions">{headerActions}</div>}
                     <button type="button" onClick={onClose} style={styles.closeButton} aria-label="Fechar (ESC)" title="Fechar (ESC)">
                         <Icons.Close />
                     </button>
@@ -90,6 +91,7 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presenta
                 <div className="oryon-modal-body" style={styles.content}>
                     {children} 
                 </div>
+                {footer && <div className="oryon-modal-footer">{footer}</div>}
             </div>
         </div>
     );

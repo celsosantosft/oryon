@@ -1,5 +1,15 @@
 # Auditoria e progresso do Design System
 
+## Detalhes do pedido — 08/12/2026
+
+- `OrderDetailsModal.jsx` e seu CSS separam a apresentação de Pedidos. O `Modal` compartilhado ganhou slots opcionais de ações de cabeçalho e rodapé e classe de escopo; seus demais consumidores conservam a estrutura anterior. O modal de pedido sempre gerencia foco, Escape e retorno ao acionador.
+- Produtos, Lista e Histórico são abas reais, com contadores, painel identificado e navegação por setas/Home/End. Cabeçalho, abas e ações inferiores permanecem fixos; apenas o conteúdo central rola. Abertura de outro pedido reinicia a aba e os filtros, enquanto uma atualização do mesmo pedido preserva a navegação.
+- Produtos mantêm valores, grade ordenada infantil/adulto, acabamentos, observações e URL original da arte. A descrição elimina repetições de produto/tecido; uma falha da imagem é explícita, sem conteúdo substituto. A Lista filtra por nome/número e tamanhos existentes, mantém a posição original da peça e omite números ausentes, preservando o número zero. Histórico é uma timeline com eventos recentes primeiro.
+- Os handlers de portal, cópia de link, ZIP, desbloqueio, retorno para orçamento e reset continuam em `Orders.jsx`, com endpoints, papéis e confirmações preservados. Não há alteração de servidor ou banco.
+- Verificação: 139 testes de frontend, build e lint do modal, componente compartilhado, helpers e testes direcionados aprovados. Em `Orders.jsx`, a comparação com a base encontrou as mesmas 33 falhas e um aviso de lint preexistentes, sem novas ocorrências.
+- Navegador: pedidos reais de uma cópia SQLite aberta somente leitura, incluindo 250 peças, múltiplos produtos e lista vazia. Foram conferidos os dois temas e as três abas em 375, 390, 1366 e 1920 px: 24 combinações sem transbordamento horizontal, com rodapé visível. Validados rolagem central sem deslocar cabeçalho/rodapé, busca sem resultados, filtro por tamanho, teclado, contenção e retorno de foco, estado vazio e visibilidade das ações por perfil. Duas ações de rodapé cabem lado a lado em 375 px.
+- Limites: handlers foram apenas identificados na revisão isolada, sem executar gravações, reset ou liberação de edição. Imagens históricas indisponíveis no ambiente de revisão exibem o estado de falha. Abertura real de portal, download ZIP, confirmações na página completa e validação em aparelho físico permanecem fora desta revisão.
+
 Revisão de 25/11/2026 a partir de `9006969`. Capturas do app rodando em navegador, com banco local isolado. O conjunto inicial contém 42 capturas de 21 rotas em 1280 e 390 px. As telas vazias retratam a disponibilidade de dados no ambiente de teste.
 
 ## Rotas e achados
