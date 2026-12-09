@@ -31,9 +31,9 @@ test('uses native mobile controls and accessible preview dialogs', () => {
     assert.match(modalSource, /aria-modal=\{manageFocus \|\| undefined\}/);
 });
 
-test('groups order detail sizes from smallest infant to adult sizes', () => {
-    assert.match(ordersSource, /normalizeGradeSize/);
-    assert.match(ordersSource, /sortGradeItems/);
+test('uses the modal size ordering while keeping adult and child size groups', () => {
+    assert.match(ordersSource, /normalizeOrderDetailSize/);
+    assert.match(ordersSource, /sortOrderDetailSizes/);
     assert.match(ordersSource, /label: 'Infantil'/);
     assert.match(ordersSource, /label: 'Adulto'/);
     assert.match(ordersSource, /<OrderSizeGroups sizes=\{line\.sizes_json\}/);

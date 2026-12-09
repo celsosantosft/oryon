@@ -1,21 +1,45 @@
-import { normalizeGradeSize, sortGradeItems } from './cuttingGrouping.js';
-
 const text = value => String(value ?? '').trim();
 const normalized = value => text(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 export const hasShirtNumber = value => text(value) !== '' && text(value) !== '-';
+
+const adultSizes = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EXG', 'G1', 'G2', 'G3'];
+const childSizes = [2, 4, 6, 8, 10, 12, 14, 16].map(age => `${age} ANOS`);
+const sizeOrder = [...adultSizes, ...childSizes];
+
+export function normalizeOrderDetailSize(value) {
+    const size = text(value).toUpperCase().replace(/\s+/g, ' ');
+    const adult = size.replace(/\s/g, '');
+    if (adultSizes.includes(adult)) return adult;
+    const age = size.match(/^(2|4|6|8|10|12|14|16)(?:\s*ANOS?)?$/)?.[1];
+    return age ? `${age} ANOS` : size;
+}
+
+export function sortOrderDetailSizes(sizes) {
+    return sizes.map(normalizeOrderDetailSize).filter(Boolean).sort((left, right) => {
+        const a = sizeOrder.indexOf(left);
+        const b = sizeOrder.indexOf(right);
+        if (a >= 0 || b >= 0) return (a < 0 ? sizeOrder.length : a) - (b < 0 ? sizeOrder.length : b);
+        return left.localeCompare(right, 'pt-BR', { numeric: true, sensitivity: 'base' });
+    });
+}
+
+export function orderDetailSizeGroup(size) {
+    const normalizedSize = normalizeOrderDetailSize(size);
+    return adultSizes.includes(normalizedSize) ? 'Adulto' : childSizes.includes(normalizedSize) ? 'Infantil' : 'Outros';
+}
 
 export function submittedOrderItems(items = []) {
     return items.filter(item => text(item.size) || text(item.player_name) || hasShirtNumber(item.player_number));
 }
 
 export function submittedSizes(items) {
-    return sortGradeItems([...new Set(items.map(item => normalizeGradeSize(item.size)).filter(Boolean))].map(tamanho => ({ tamanho }))).map(item => item.tamanho);
+    return sortOrderDetailSizes([...new Set(items.map(item => normalizeOrderDetailSize(item.size)).filter(Boolean))]);
 }
 
 export function filterSubmittedItems(items, query, size) {
     const search = normalized(query);
     return items.map((item, index) => ({ item, sequence: index + 1 })).filter(({ item }) =>
-        (!size || normalizeGradeSize(item.size) === size) &&
+        (!size || normalizeOrderDetailSize(item.size) === normalizeOrderDetailSize(size)) &&
         (!search || normalized(item.player_name).includes(search) || normalized(item.player_number).includes(search))
     );
 }

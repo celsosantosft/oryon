@@ -3,8 +3,7 @@ import Modal from './Modal';
 import { Icons } from './Icons';
 import { Button, EmptyState, SearchInput, Skeleton, StatusBadge } from './oryon/ui';
 import { formatMoney } from '../utils/format';
-import { normalizeGradeSize } from '../utils/cuttingGrouping';
-import { filterSubmittedItems, hasShirtNumber, productDetailDescription, productDetailQuantity, submittedOrderItems, submittedSizes } from '../utils/orderDetails';
+import { filterSubmittedItems, hasShirtNumber, normalizeOrderDetailSize, productDetailDescription, productDetailQuantity, submittedOrderItems, submittedSizes } from '../utils/orderDetails';
 import './OrderDetailsModal.css';
 
 function OrderArtwork({ path, apiBaseUrl, label }) {
@@ -80,8 +79,8 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
                         {items.length > 0 ? <><SearchInput label="Buscar nome ou número" value={query} onChange={event => setQuery(event.target.value)} />
                             <div className="order-details-size-filters" role="group" aria-label="Filtrar lista por tamanho"><button type="button" aria-pressed={!size} onClick={() => setSize('')}>Todos</button>{sizes.map(value => <button type="button" key={value} aria-pressed={size === value} onClick={() => setSize(value)}>{value}</button>)}</div>
                             <p className="order-details-list-count" role="status">{visibleItems.length} de {items.length} peças</p>
-                            {visibleItems.length ? <div className="order-details-shirt-grid">{visibleItems.map(({ item, sequence }) => <article key={item.id || sequence} className="order-detail-shirt"><div><span>#{String(sequence).padStart(2, '0')}</span>{item.size && <b>{normalizeGradeSize(item.size)}</b>}</div><strong>{item.player_name || 'Sem nome informado'}</strong>{hasShirtNumber(item.player_number) && <p>Nº {item.player_number}</p>}</article>)}</div> : <EmptyState title="Nenhuma peça encontrada" description="Tente outro nome, número ou tamanho." action={<Button variant="ghost" onClick={() => { setQuery(''); setSize(''); }}>Limpar filtros</Button>} />}
-                        </> : <div className="order-details-empty"><span><Icons.Shirt /></span><EmptyState title="Lista ainda não preenchida" description="Os nomes, números e tamanhos aparecem aqui após o preenchimento pelo cliente." /></div>}
+                            {visibleItems.length ? <div className="order-details-shirt-grid">{visibleItems.map(({ item, sequence }) => <article key={item.id || sequence} className="order-detail-shirt"><div><span>#{String(sequence).padStart(2, '0')}</span>{item.size && <b>{normalizeOrderDetailSize(item.size)}</b>}</div><strong>{item.player_name || 'Sem nome informado'}</strong>{hasShirtNumber(item.player_number) && <p>Nº {item.player_number}</p>}</article>)}</div> : <EmptyState title="Nenhuma peça encontrada" description="Tente outro nome, número ou tamanho." action={<Button variant="ghost" onClick={() => { setQuery(''); setSize(''); }}>Limpar filtros</Button>} />}
+                        </> : <div className="order-details-empty"><EmptyState title="Lista ainda não preenchida" description="Os nomes, números e tamanhos aparecem aqui após o preenchimento pelo cliente." /></div>}
                     </>}
                     {tab.key === 'history' && (history.length ? <ol className="order-details-timeline">{history.map((event, index) => <li key={event.id || `${event.change_timestamp}-${index}`}><span className="order-details-event-dot" aria-hidden="true" /><strong>{event.status_text}</strong><div><span>{event.changed_by_name}</span><time dateTime={event.change_timestamp || undefined}>{formatDateTime(event.change_timestamp)}</time></div></li>)}</ol> : <EmptyState title="Sem eventos no histórico" description="As mudanças de status deste pedido aparecem aqui." />)}
                 </section>)}

@@ -1,5 +1,12 @@
 # Auditoria e progresso do Design System
 
+## Acabamento do modal de pedido — 09/12/2026
+
+- Escopo em `OrderDetailsModal.css`: o diálogo e o backdrop não recebem contorno nativo; controles usam anel suave de foco apenas em `:focus-visible`, conforme a cor da empresa. Destaque de toque transparente, fonte `--oryon-font` em todo o modal e código com dígitos tabulares. O X usa SVG de 20 px, traço 2 e fica alinhado com Portal/Link também no celular.
+- Botões ganharam estados coerentes de hover, active e disabled, respeitando movimento reduzido. A barra interna usa 4 px em navegadores WebKit/Chromium e a alternativa fina nativa no Firefox. O estado vazio da lista mantém somente o ícone do componente compartilhado.
+- `orderDetails.js` define a ordem específica do modal: PP a XG, extensões XGG/EXG/G1/G2/G3, infantil de 2 a 16 anos e tamanhos restantes em ordem natural. Filtros e grade usam a mesma normalização. A grade mantém grupos Adulto, Infantil e Outros, preservando quantidades e sem alterar os helpers de corte ou impressão. Handlers, permissões e rotas permanecem iguais.
+- Validação: build e 140 testes aprovados; testes cobrem a ordem completa, normalização, duplicatas e filtro de tamanho. No navegador, Atos/PD em 375, 390, 1366 e 1920 px: sem transbordamento, sem outline no clique, X alinhado, um SVG no vazio e tipografia uniforme. Confirmados o anel por teclado e a barra de 4 px. Revisão com dados locais somente leitura; nenhum handler de gravação foi executado.
+
 ## Detalhes do pedido — 08/12/2026
 
 - `OrderDetailsModal.jsx` e seu CSS separam a apresentação de Pedidos. O `Modal` compartilhado ganhou slots opcionais de ações de cabeçalho e rodapé e classe de escopo; seus demais consumidores conservam a estrutura anterior. O modal de pedido sempre gerencia foco, Escape e retorno ao acionador.

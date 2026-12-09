@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { filterSubmittedItems, hasShirtNumber, productDetailDescription, productDetailQuantity, submittedOrderItems, submittedSizes } from './orderDetails.js';
+import { filterSubmittedItems, hasShirtNumber, normalizeOrderDetailSize, orderDetailSizeGroup, productDetailDescription, productDetailQuantity, sortOrderDetailSizes, submittedOrderItems, submittedSizes } from './orderDetails.js';
 
 test('keeps a real zero shirt number and excludes unfilled records', () => {
     assert.equal(hasShirtNumber(0), true);
@@ -14,7 +14,21 @@ test('combines name or number search with size without renumbering the productio
     assert.deepEqual(filterSubmittedItems(items, 'joa', 'G').map(row => row.sequence), [2]);
     assert.deepEqual(filterSubmittedItems(items, '0', 'P').map(row => row.sequence), [1]);
     assert.equal(items[1].player_name, 'JÔANA');
-    assert.deepEqual(submittedSizes([{ size: 'G' }, { size: '2' }, { size: '2 ANOS' }, { size: 'PP' }]), ['2 ANOS', 'PP', 'G']);
+    assert.deepEqual(submittedSizes([{ size: 'G' }, { size: '2' }, { size: '2 ANOS' }, { size: 'PP' }]), ['PP', 'G', '2 ANOS']);
+});
+
+test('orders adult sizes, extensions, child ages and unknown sizes without changing the input', () => {
+    const sizes = [' 16 anos ', 'g3', 'EXG', '10 ANOS', 'G2', 'XGG', '12 anos', '4', 'XG', '14 anos', 'P', '6 anos', 'G1', '8 ANOS', '2 anos', 'GG', ' M ', 'pp', 'g', 'ESP10', 'ESP2'];
+    const before = [...sizes];
+    assert.deepEqual(sortOrderDetailSizes(sizes), ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EXG', 'G1', 'G2', 'G3', '2 ANOS', '4 ANOS', '6 ANOS', '8 ANOS', '10 ANOS', '12 ANOS', '14 ANOS', '16 ANOS', 'ESP2', 'ESP10']);
+    assert.deepEqual(sizes, before);
+    assert.equal(normalizeOrderDetailSize('  16   anos '), '16 ANOS');
+    assert.equal(normalizeOrderDetailSize(' x gg '), 'XGG');
+    assert.equal(orderDetailSizeGroup('p'), 'Adulto');
+    assert.equal(orderDetailSizeGroup('16'), 'Infantil');
+    assert.equal(orderDetailSizeGroup('ESP'), 'Outros');
+    assert.deepEqual(submittedSizes([{ size: 'p' }, { size: ' P ' }, { size: '16' }, { size: '16 anos' }]), ['P', '16 ANOS']);
+    assert.equal(filterSubmittedItems([{ size: '16', player_name: 'Nome' }], '', ' 16 ANOS ').length, 1);
 });
 
 test('removes repeated title, fabric and finishes while keeping actual product variations', () => {

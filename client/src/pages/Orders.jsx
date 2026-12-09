@@ -13,7 +13,7 @@ import { appConfig } from '../config/appConfig';
 import Modal from '../components/Modal';
 import OrderDetailsModal from '../components/OrderDetailsModal';
 import { exportClientJpg, printOrder, shareClientJpg } from '../utils/printUtils';
-import { normalizeGradeSize, sortGradeItems } from '../utils/cuttingGrouping';
+import { normalizeOrderDetailSize, orderDetailSizeGroup, sortOrderDetailSizes } from '../utils/orderDetails';
 
 // ============================================================================
 // --- ÍCONES ---
@@ -1082,16 +1082,17 @@ const ProductLineEditor = ({
 
 const OrderSizeGroups = ({ sizes, itemIndex }) => {
     const mergedSizes = Object.entries(sizes || {}).reduce((totals, [size, quantity]) => {
-        const normalizedSize = normalizeGradeSize(size);
+        const normalizedSize = normalizeOrderDetailSize(size);
         totals.set(normalizedSize, (totals.get(normalizedSize) || 0) + (Number(quantity) || 0));
         return totals;
     }, new Map());
-    const orderedSizes = sortGradeItems(
-        [...mergedSizes].map(([tamanho, quantidade]) => ({ tamanho, quantidade }))
-    ).filter(({ quantidade }) => quantidade > 0);
+    const orderedSizes = sortOrderDetailSizes([...mergedSizes.keys()])
+        .map(tamanho => ({ tamanho, quantidade: mergedSizes.get(tamanho) }))
+        .filter(({ quantidade }) => quantidade > 0);
     const groups = [
-        { label: 'Infantil', items: orderedSizes.filter(({ tamanho }) => /^\d{1,2} ANOS$/.test(tamanho)) },
-        { label: 'Adulto', items: orderedSizes.filter(({ tamanho }) => !/^\d{1,2} ANOS$/.test(tamanho)) }
+        { label: 'Adulto', items: orderedSizes.filter(({ tamanho }) => orderDetailSizeGroup(tamanho) === 'Adulto') },
+        { label: 'Infantil', items: orderedSizes.filter(({ tamanho }) => orderDetailSizeGroup(tamanho) === 'Infantil') },
+        { label: 'Outros', items: orderedSizes.filter(({ tamanho }) => orderDetailSizeGroup(tamanho) === 'Outros') }
     ].filter(({ items }) => items.length > 0);
 
     return (
