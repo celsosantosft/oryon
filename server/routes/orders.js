@@ -16,8 +16,6 @@ const { appConfig, buildTrackingCode, normalizeTrackingCode } = require('../conf
 const { appPaths } = require('../config/paths');
 const { normalizePlayerNumber } = require('../utils/playerNumber');
 const { chooseEffectiveOrderItems } = require('../utils/effectiveOrderItems');
-const { summarizeProduction } = require('../utils/dashboardProduction');
-const { financialRange, salesQuery, movementsQuery, financialOverview } = require('../utils/dashboardFinance');
 const { syncConvertedOrdersFromQuote } = require('../utils/convertedOrderSync');
 const { linkOrderConversation } = require('../services/metaMessaging');
 const { normalizeSource, resolveOrderSource } = require('../services/orderAcquisition');
@@ -1570,19 +1568,6 @@ router.post('/api/orders/:code/reset', authenticateToken, authorizeRole(['admin'
     });
 });
 
-router.get('/api/dashboard/financial', authenticateToken, authorizeRole(['admin']), async (req, res) => {
-    res.set('Cache-Control', 'no-store');
-    try {
-        const range = financialRange(req.query.start_date, req.query.end_date);
-        const all = sql => new Promise((resolve, reject) => db.all(sql, [range.previousStart, range.end],
-            (error, rows) => error ? reject(error) : resolve(rows)));
-        const [sales, movements] = await Promise.all([all(salesQuery(buildEffectiveOrderTotalExpression('orders'))), all(movementsQuery)]);
-        res.json(financialOverview(range, sales, movements));
-    } catch (error) {
-        res.status(error.status || 500).json({ message: error.status === 400 ? error.message : 'Não foi possível consultar o resumo financeiro.' });
-    }
-});
-
 router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
     const now = new Date();
     const monthStartDate = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -1663,7 +1648,7 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
         db.all(`SELECT status, COUNT(*) AS count FROM orders WHERE status NOT IN ('Entregue/Concluído', 'Cancelado', 'Arte Arquivada') GROUP BY status`, [], (err2, statusCounts) => {
             if (err2) return res.status(500).json({ error: err2.message });
             db.all(`
-                SELECT o.id, o.status, o.delivery_date, o.tracking_code, o.client_name, o.sizes_json AS order_sizes_json,
+                SELECT o.id, o.sizes_json AS order_sizes_json,
                        COALESCE(opl.product_type, o.product_type) AS product_type,
                        opl.sizes_json AS line_sizes_json,
                        COUNT(opl.id) OVER (PARTITION BY o.id) AS line_count
@@ -1680,11 +1665,6 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                     const orderSizes = canUseOrderSizes ? parseSizesValue(row.order_sizes_json) : {};
                     return {
                         id: canUseOrderSizes ? row.id : null,
-                        order_id: row.id,
-                        status: row.status,
-                        delivery_date: row.delivery_date,
-                        tracking_code: row.tracking_code,
-                        client_name: row.client_name,
                         product_type: row.product_type,
                         sizes_json: sumSizes(orderSizes) > 0 ? orderSizes : lineSizes
                     };
@@ -1694,14 +1674,10 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                     const productMap = new Map();
                     for (const row of productRows) {
                         const count = sumSizes(row.effective_sizes_json);
-                        if (!productMap.has(row.product_type)) productMap.set(row.product_type, { count: 0, orderIds: new Set() });
-                        const product = productMap.get(row.product_type);
-                        product.count += count;
-                        product.orderIds.add(row.order_id);
+                        productMap.set(row.product_type, (productMap.get(row.product_type) || 0) + count);
                     }
-                    const productCounts = Array.from(productMap, ([product_type, { count, orderIds }]) => ({ product_type, count, order_ids: [...orderIds] }));
-                    const production = summarizeProduction(productRows.map(row => ({ ...row, pieces: sumSizes(row.effective_sizes_json) })));
-                    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(now);
+                    const productCounts = Array.from(productMap, ([product_type, count]) => ({ product_type, count }));
+                    const today = new Date().toISOString().split('T')[0];
                     db.all(`
                     SELECT
                         orders.*,
@@ -1714,7 +1690,7 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                         ORDER BY delivery_date ASC
                     `, [today], (err4, overdueList) => {
                         if (err4) return res.status(500).json({ error: err4.message });
-                        const nextWeek = new Date(new Date(`${today}T12:00:00Z`).getTime() + 7 * 86400000).toISOString().slice(0, 10);
+                        const nextWeek = new Date(new Date().setDate(new Date().getDate() + 7)).toISOString().split('T')[0];
                         db.all(`
                             SELECT
                                 orders.*,
@@ -1737,8 +1713,6 @@ router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
                                         totals: totals || {active_count:0, completed_count:0, active_value:0, active_cost:0, active_paid:0},
                                         statusCounts,
                                         productCounts,
-                                        production,
-                                        today,
                                         overdueList: hydratedOverdueList.map(serializeOrderRowForResponse),
                                         upcomingList: hydratedUpcomingList.map(serializeOrderRowForResponse)
                                     });

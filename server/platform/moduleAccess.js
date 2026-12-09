@@ -21,7 +21,6 @@ function requiredModules(pathname, method = 'GET') {
     if (/^\/quotes(?:\/|$)/.test(p)) return ['quotes'];
     if (/^\/clients(?:\/|$)/.test(p)) return read ? ['clients', 'orders', 'quotes', 'design', 'whatsapp'] : (method === 'POST' && p === '/clients' ? ['clients', 'orders', 'quotes', 'design'] : ['clients']);
     if (/^\/(?:products|fabrics|fabric-rolls)(?:\/|$)/.test(p)) return read ? ['products', 'orders', 'quotes', 'cutting'] : ['products'];
-    if (p === '/dashboard/financial') return ['finance_dashboard'];
     if (/^\/dashboard(?:\/|$)/.test(p)) return ['dashboard'];
     if (/^\/reports(?:\/|$)/.test(p)) return ['reports'];
     if (/^\/corte(?:\/|$)/.test(p)) return ['cutting'];

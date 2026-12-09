@@ -1262,7 +1262,6 @@ const Orders = ({ preview: forcePreview = false }) => {
     
     const [currentTab, setCurrentTab] = useState('active'); 
     const [filterStatus, setFilterStatus] = useState(null);
-    const [productFilter, setProductFilter] = useState(() => location.state?.dashboardProduct || null);
     const [searchTerm, setSearchTerm] = useState('');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
@@ -1276,24 +1275,10 @@ const Orders = ({ preview: forcePreview = false }) => {
         ? 'orders-preview--monochrome'
         : 'orders-preview--default';
 
-    useEffect(() => {
-        if (location.state?.filterBy) {
-            setFilterStatus(location.state.filterBy);
-            setProductFilter(null);
-            setCurrentTab('active');
-        }
-        if (location.state?.dashboardProduct) {
-            setProductFilter(location.state.dashboardProduct);
-            setCurrentTab('active');
-            setFilterStatus(null);
-            setSearchTerm('');
-            setStartDate('');
-            setEndDate('');
-        }
-    }, [location]);
+    useEffect(() => { if (location.state?.filterBy) setFilterStatus(location.state.filterBy); }, [location]);
 
     const toggleModal = useCallback((name, value) => setModals(prev => ({ ...prev, [name]: value })), []);
-    const clearFilters = useCallback(() => { setFilterStatus(''); setProductFilter(null); setSearchTerm(''); setStartDate(''); setEndDate(''); setSelectedOrderIds([]); }, []);
+    const clearFilters = useCallback(() => { setFilterStatus(''); setSearchTerm(''); setStartDate(''); setEndDate(''); setSelectedOrderIds([]); }, []);
     const handleCheckboxChange = useCallback((id) => setSelectedOrderIds(p => p.includes(id) ? p.filter(x => x!==id) : [...p, id]), []);
 
     const openCreateModal = useCallback(() => { setOrderToEdit(null); toggleModal('form', true); }, [toggleModal]);
@@ -1398,7 +1383,6 @@ const Orders = ({ preview: forcePreview = false }) => {
             if (currentTab === 'active' && isDone) return false;
             if (currentTab === 'history' && !isDone) return false;
             if (filterStatus && o.status !== filterStatus) return false;
-            if (productFilter && !productFilter.orderIds.includes(o.id)) return false;
             const searchLower = searchTerm.toLowerCase();
             if (searchTerm && (!o.client_name || !o.client_name.toLowerCase().includes(searchLower)) && (!o.tracking_code || !o.tracking_code.toLowerCase().includes(searchLower))) return false;
             if (!isMobile && startDate && endDate) {
@@ -1407,7 +1391,7 @@ const Orders = ({ preview: forcePreview = false }) => {
             }
             return true;
         });
-    }, [orders, currentTab, filterStatus, productFilter, searchTerm, startDate, endDate, isMobile]);
+    }, [orders, currentTab, filterStatus, searchTerm, startDate, endDate, isMobile]);
 
     const handleDeleteSelected = useCallback(async () => {
         if (!selectedOrderIds.length) return;
@@ -1470,13 +1454,6 @@ const Orders = ({ preview: forcePreview = false }) => {
             toggleModal('details', true);
         } catch (e) { Swal.fire('Falha ao carregar', 'Não foi possível buscar os detalhes. Tente novamente.', 'error'); }
     }, [API_BASE_URL, token, toggleModal]);
-
-    const detailIntent = useRef(null);
-    useEffect(() => {
-        if (!location.state?.openOrder || detailIntent.current === location.key) return;
-        detailIntent.current = location.key;
-        loadOrderDetails(location.state.openOrder);
-    }, [location.key, location.state, loadOrderDetails]);
 
     const handleUpdateStatus = useCallback(async (newStatus, code) => {
         if(!code) return;
@@ -1638,7 +1615,7 @@ const Orders = ({ preview: forcePreview = false }) => {
                     </div>
                     <div style={styles.selectBox}>
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Filter()}</span>
-                        <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{filterStatus && !ORDER_CONSTANTS.STATUS_OPTIONS.includes(filterStatus) && <option value={filterStatus}>{filterStatus} (etapa existente)</option>}{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
+                        <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
                     </div>
                     {!isMobile && <div style={styles.dateBox}>
                         <span style={{ color: "var(--oryon-muted)", fontSize: '0.8rem', marginRight: '5px', fontWeight: '500' }}>Entrega:</span>
@@ -1646,8 +1623,7 @@ const Orders = ({ preview: forcePreview = false }) => {
                         <span style={{ color: "var(--oryon-muted)" }}>-</span>
                         <input aria-label="Data final" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={preview ? undefined : (e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
                     </div>}
-                    {productFilter && <span role="status">Produto: {productFilter.name || 'Sem categoria'}</span>}
-                    {(productFilter || filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
+                    {(filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
                 </div>
             </div>
 
