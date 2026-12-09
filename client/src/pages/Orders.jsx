@@ -1770,7 +1770,7 @@ const Orders = ({ preview: forcePreview = false }) => {
                     </div>
                     <div style={styles.selectBox}>
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Filter()}</span>
-                        <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
+                        <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{filterStatus && !ORDER_CONSTANTS.STATUS_OPTIONS.includes(filterStatus) && <option value={filterStatus}>{filterStatus} (etapa existente)</option>}{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
                     </div>
                     {!isMobile && <div style={styles.dateBox}>
                         <span style={{ color: "var(--oryon-muted)", fontSize: '0.8rem', marginRight: '5px', fontWeight: '500' }}>Entrega:</span>

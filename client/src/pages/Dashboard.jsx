@@ -1,4 +1,4 @@
-import { formatMoney } from '../utils/format';
+import { formatMoney, pluralize } from '../utils/format';
 import { productDistribution, productionPlan, validDailyCapacity } from '../utils/dashboard';
 import { PageHeader, KpiCard, Card, SectionHeader, IconButton, Button, EmptyState, Skeleton, Input, ProgressBar } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
@@ -66,7 +66,7 @@ const Dashboard = ({ preview = false }) => {
             if (inFlight || document.hidden) return;
             inFlight = true;
             axios.get(`${API_BASE_URL}/api/dashboard/summary`, {
-                headers: { Authorization: `Bearer ${token}` }, signal: controller.signal,
+                headers: { Authorization: `Bearer ${token}` }, signal: controller.signal, timeout: 15000,
             }).then(({ data: summary }) => {
                 if (!controller.signal.aborted) { setData(summary); setError(false); }
             }).catch(requestError => {
@@ -121,6 +121,7 @@ const Dashboard = ({ preview = false }) => {
     const today = data.today || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
     const plan = production ? productionPlan(production.orders, capacity, today) : null;
     const canViewOrders = paths.includes('/orders');
+    const otherStages = (production?.stages || data.statusCounts).filter(stage => !STAGES.some(known => known.status === stage.status));
     const largestStage = plan?.gradesComplete ? production.stages.filter(stage => stage.status !== 'Pronto para Envio')
         .reduce((largest, stage) => stage.pieces > (largest?.pieces || 0) ? stage : largest, null) : null;
     const productionById = new Map(production?.orders.map(order => [order.id, order]));
@@ -157,6 +158,13 @@ const Dashboard = ({ preview = false }) => {
                     })}
                 </div>
             </div>
+            {otherStages.length > 0 && <div className="overview-other-stages">
+                <p>Outras etapas registradas também compõem os totais:</p>
+                {otherStages.map(stage => canViewOrders ? <Button key={stage.status} variant="outline"
+                    onClick={() => navigate('/orders', { state: { filterBy: stage.status } })}>
+                    {stage.status}: {pluralize(stage.count, 'pedido')}{stage.pieces !== undefined && ` · ${pluralize(stage.pieces, 'peça')}`}
+                </Button> : <span key={stage.status}>{stage.status}: {pluralize(stage.count, 'pedido')}</span>)}
+            </div>}
         </Card>
         {plan && <Card as="section" className="overview-card overview-planning">
             <SectionHeader title="Planejamento da carga" description="Referência por prazo, com início hoje e capacidade constante em dias corridos." />

@@ -27,7 +27,7 @@ export default function DashboardFinance({ amountsHidden, refreshKey }) {
             try {
                 const { data } = await axios.get(`${API_BASE_URL}/api/dashboard/financial`, {
                     params: { start_date: range.startDate, end_date: range.endDate },
-                    headers: { Authorization: `Bearer ${token}` }, signal: controller.signal
+                    headers: { Authorization: `Bearer ${token}` }, signal: controller.signal, timeout: 15000
                 });
                 if (!controller.signal.aborted) setResult({ key, data });
             } catch (error) {

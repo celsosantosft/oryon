@@ -27,3 +27,9 @@ test('a missing grade remains explicit even when another line has a quantity', (
     assert.equal(result.stages[0].missing_grades, 1);
     assert.deepEqual(summarizeProduction([]), { orders: [], stages: [] });
 });
+
+test('legacy stages remain in production totals without being silently reassigned', () => {
+    const result = summarizeProduction([{ order_id: 10, status: 'Aguardando Aprovação', pieces: 9 }]);
+    assert.equal(result.orders[0].status, 'Aguardando Aprovação');
+    assert.deepEqual(result.stages, [{ status: 'Aguardando Aprovação', count: 1, pieces: 9, missing_grades: 0 }]);
+});

@@ -1,5 +1,16 @@
 # Auditoria e progresso do Design System
 
+## Painel — Fase 5 (08/12/2026)
+
+- Corrigidos na auditoria: etapas existentes fora das sete padronizadas agora aparecem separadamente, sem reclassificar pedidos; o filtro identifica essas etapas. Consultas do painel têm limite de espera de 15 s.
+- Validação com cópia local de `atos.db` de 02/12, em ambiente descartável restrito a loopback, com conta de teste somente na cópia. Caixa, contagem de pedidos e totais de peças/etapas conciliados independentemente; hash do banco original preservado. Nenhuma integração externa foi acionada.
+- Navegador: 360, 390, 768, 1024, 1366 e 1920 px, com tokens Atos e PD, sem overflow horizontal indevido; gráfico/tabela também conferidos nas seis larguras. Capturas antes/depois locais, sem armazenar dados de clientes no Git. Sem erros/avisos de console na validação final.
+- Fluxos: menu móvel/Escape/retorno do foco, recolhimento/tooltips, filtro por etapa/categoria e limpeza, abertura de detalhes, persistência/remoção da referência de capacidade, período financeiro e privacidade. Gráfico/tabela e textos monetários ausentes do DOM ao ocultar valores.
+- Acessibilidade: rótulos, teclado, foco, alternativa tabular e regras de movimento reduzido conferidos; 33 textos medidos, contraste mínimo 6,47:1. Não houve teste com leitor de tela ou aparelho físico.
+- Checks: 140 testes de frontend e 10 testes pertinentes de backend aprovados; build, sintaxe e lint de `Dashboard`, `DashboardFinance` e `utils/dashboard` aprovados. Lint global (incluindo Pedidos): mesmos 122 erros e 8 avisos da base `b035f8b`, sem acréscimos. Não há script de typecheck no projeto.
+- Arquivos de interface nas cinco fases: `Dashboard.jsx`, `Dashboard.css`, `DashboardFinance.jsx`, `Orders.jsx`, `app-shell.css`, `utils/dashboard.js` e seu teste. API: `routes/orders.js`, `platform/moduleAccess.js`, `utils/dashboardFinance.js`, `utils/dashboardProduction.js` e respectivos testes; registros neste arquivo e na nota de Pedidos.
+- Limites mantidos: capacidade pessoal no navegador; capacidade compartilhada e produção diária por peça dependem de persistência/apontamentos próprios. Sem migrações, dependências novas ou deploy. Resultados locais não comprovam os números atuais de produção.
+
 ## Painel — Fase 4 (08/12/2026)
 
 - `DashboardFinance` carrega sob demanda apenas com acesso a `/finance/dashboard`; endpoint autenticado exige administrador e módulo `finance_dashboard`, com resposta sem cache. Duas consultas somente leitura reutilizam total efetivo de pedidos e exclusão de recebíveis cancelados/arquivados.

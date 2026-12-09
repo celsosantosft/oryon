@@ -122,6 +122,9 @@
 .overview-sales-table table { width: 100%; font-size: 12px; border-collapse: collapse; }
 .overview-sales-table :is(th, td, caption) { padding: 12px; text-align: left; }
 .overview-sales-table td { border-top: 1px solid var(--oryon-border); }
+.overview-other-stages { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--oryon-border); }
+.overview-other-stages p { flex-basis: 100%; margin: 0; font-size: 12px; color: var(--oryon-muted); }
+.overview-other-stages .ds-button { font-size: 12px; white-space: normal; }
 @container (max-width: 560px) {
     .overview-plan-grid { grid-template-columns: minmax(0, 1fr); }
     .overview-capacity label { width: 100%; }
