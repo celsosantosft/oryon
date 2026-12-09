@@ -31,6 +31,23 @@ test('orders adult sizes, extensions, child ages and unknown sizes without chang
     assert.equal(filterSubmittedItems([{ size: '16', player_name: 'Nome' }], '', ' 16 ANOS ').length, 1);
 });
 
+test('Todos orders actual cards by size without changing original numbers or same-size order', () => {
+    const items = [
+        { id: 1, size: 'gg' }, { id: 2, size: 'XG' },
+        { id: 3, size: ' P ' }, { id: 4, size: 'G' },
+        { id: 5, size: 'g' }, { id: 6, size: 'M' },
+        { id: 7, size: 'PP' }, { id: 8, size: 'xxg' },
+        { id: 9, size: '2 ANOS' }, { id: 10, player_name: 'Sem tamanho' }
+    ];
+    const before = structuredClone(items);
+    const ordered = filterSubmittedItems(items, '', '');
+    assert.deepEqual(ordered.map(row => row.item.id), [7, 3, 6, 4, 5, 1, 2, 8, 9, 10]);
+    assert.deepEqual(ordered.map(row => row.sequence), [7, 3, 6, 4, 5, 1, 2, 8, 9, 10]);
+    assert.deepEqual(filterSubmittedItems(items, '', 'G').map(row => row.sequence), [4, 5]);
+    assert.deepEqual(items, before);
+    assert.equal(orderDetailSizeGroup('XXG'), 'Adulto');
+});
+
 test('removes repeated title, fabric and finishes while keeping actual product variations', () => {
     assert.equal(productDetailDescription({ product_type: 'Camisa Básica', fabric_type: 'DryFit Liso', production_label: 'Camisa Básica Gola Redonda DryFit Liso - DTF' }, ['DTF']), 'Gola Redonda • DryFit Liso');
     assert.equal(productDetailDescription({ product_type: 'Polo (Adulto)', fabric_type: 'Piquet', production_label: 'Polo (Adulto) Piquet' }), 'Piquet');

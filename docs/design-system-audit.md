@@ -1,5 +1,10 @@
 # Auditoria e progresso do Design System
 
+## Lista de peças em Todos — 09/12/2026
+
+- A ordenação por tamanho passa a abranger os cartões da Lista, além dos filtros e da grade. PP, P, M, G, GG, XG e XXG precedem as demais extensões e os tamanhos infantis. Dentro de um mesmo tamanho, preservam-se a ordem de entrada e o identificador original da peça. Não há regravação de dados ou alteração de exportações.
+- Teste de regressão cobre cartões originalmente misturados, normalização, XXG, peças sem tamanho, estabilidade dentro do tamanho e preservação da lista original.
+
 ## Publicação do painel — 09/12/2026
 
 - Integrado sobre `f945894`, preservando o modal de pedidos com abas e a remoção do crédito visível no shell. Verificação integrada: 145 testes de frontend, 10 de backend pertinentes e build aprovados.

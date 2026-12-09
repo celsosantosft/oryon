@@ -2,7 +2,7 @@ const text = value => String(value ?? '').trim();
 const normalized = value => text(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 export const hasShirtNumber = value => text(value) !== '' && text(value) !== '-';
 
-const adultSizes = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XGG', 'EXG', 'G1', 'G2', 'G3'];
+const adultSizes = ['PP', 'P', 'M', 'G', 'GG', 'XG', 'XXG', 'XGG', 'EXG', 'G1', 'G2', 'G3'];
 const childSizes = [2, 4, 6, 8, 10, 12, 14, 16].map(age => `${age} ANOS`);
 const sizeOrder = [...adultSizes, ...childSizes];
 
@@ -14,13 +14,18 @@ export function normalizeOrderDetailSize(value) {
     return age ? `${age} ANOS` : size;
 }
 
+function compareOrderDetailSizes(first, second) {
+    const left = normalizeOrderDetailSize(first);
+    const right = normalizeOrderDetailSize(second);
+    if (!left || !right) return left ? -1 : right ? 1 : 0;
+    const a = sizeOrder.indexOf(left);
+    const b = sizeOrder.indexOf(right);
+    if (a >= 0 || b >= 0) return (a < 0 ? sizeOrder.length : a) - (b < 0 ? sizeOrder.length : b);
+    return left.localeCompare(right, 'pt-BR', { numeric: true, sensitivity: 'base' });
+}
+
 export function sortOrderDetailSizes(sizes) {
-    return sizes.map(normalizeOrderDetailSize).filter(Boolean).sort((left, right) => {
-        const a = sizeOrder.indexOf(left);
-        const b = sizeOrder.indexOf(right);
-        if (a >= 0 || b >= 0) return (a < 0 ? sizeOrder.length : a) - (b < 0 ? sizeOrder.length : b);
-        return left.localeCompare(right, 'pt-BR', { numeric: true, sensitivity: 'base' });
-    });
+    return sizes.map(normalizeOrderDetailSize).filter(Boolean).sort(compareOrderDetailSizes);
 }
 
 export function orderDetailSizeGroup(size) {
@@ -41,7 +46,7 @@ export function filterSubmittedItems(items, query, size) {
     return items.map((item, index) => ({ item, sequence: index + 1 })).filter(({ item }) =>
         (!size || normalizeOrderDetailSize(item.size) === normalizeOrderDetailSize(size)) &&
         (!search || normalized(item.player_name).includes(search) || normalized(item.player_number).includes(search))
-    );
+    ).sort((first, second) => compareOrderDetailSizes(first.item.size, second.item.size) || first.sequence - second.sequence);
 }
 
 export function productDetailDescription(line, printingTypes = []) {
