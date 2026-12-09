@@ -71,7 +71,7 @@ const Layout = ({ children }) => {
                         aria-label="Abrir menu lateral" aria-expanded={drawerOpen} aria-controls="oryon-sidebar"><Icons.Menu /></button>
                     <span>{appConfig.brandName}</span>
                 </div>
-                <div className="shell-page-scroll"><PageContainer>{children}<footer className="shell-content-credit"><a href="https://www.flaticon.com/uicons" target="_blank" rel="noreferrer">Uicons por Flaticon</a></footer></PageContainer></div>
+                <div className="shell-page-scroll"><PageContainer>{children}</PageContainer></div>
             </main>
         </div>
     );

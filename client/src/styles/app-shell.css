@@ -164,8 +164,3 @@
  .shell-logout { margin-top: 2px; }
  .shell-nav { padding-bottom: 3px; }
 }
-
-
-.shell-content-credit { padding-top: 20px; font-size: 10px; line-height: 16px; text-align: right; color: var(--oryon-muted); }
-.shell-content-credit a { color: inherit; text-decoration: none; }
-.shell-content-credit a:hover { text-decoration: underline; }
