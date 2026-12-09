@@ -94,9 +94,11 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 ## Ícones de navegação — 08/12/2026
 
 - Flaticon Uicons Regular Rounded 3.3.1 em SVGs locais normalizados para 24 × 24; marca WhatsApp da família Uicons Brands. Os nomes e aliases de `Icons.jsx` permanecem iguais, incluindo os cabeçalhos que os reutilizam. Cor via `currentColor`, sem fonte de ícones nem chamadas externas em runtime.
-- Somente os 25 desenhos necessários estão em `assets/uicons-rounded.json`, renderizados por `components/oryon/RoundedIcons.jsx`. Origem e mapeamento em `assets/uicons-rounded.SOURCE.md`; licença distribuída em `public/licenses/flaticon-uicons.txt`. O crédito exigido pela licença gratuita aparece no rodapé do conteúdo, fora da sidebar.
+- Somente os 25 desenhos necessários estão em `assets/uicons-rounded.json`, renderizados por `components/oryon/RoundedIcons.jsx`. Origem e mapeamento em `assets/uicons-rounded.SOURCE.md`; licença distribuída em `public/licenses/flaticon-uicons.txt`.
 - Build limpo, 135 testes aprovados; navegação normal/financeira em seis larguras (12 verificações), recolhimento, drawer/Escape/foco, cor personalizada e rodapé conferidos. Nenhuma rota, permissão, consulta ou estado de negócio foi alterado.
 
 - Botão desktop de recolher/expandir usa duas setas (Uicons Regular Rounded angle-double-left/right), mantendo rotação suave e posicionamento externo quando recolhido.
 
-- Setas duplas do recolhimento limitadas a 14 × 14 px, preservando a área de clique e o posicionamento do botão. Crédito Flaticon fora da sidebar, no rodapé do conteúdo conforme a licença.
+- Setas duplas do recolhimento limitadas a 14 × 14 px, preservando a área de clique e o posicionamento do botão.
+
+- Por solicitação do proprietário, o link visível “Uicons por Flaticon” foi removido do shell compartilhado em 08/12/2026. Origem e licença dos SVGs permanecem nos arquivos técnicos.

@@ -49,3 +49,8 @@ Referência fornecida: sidebar clara flutuante, superfícies leves e hierarquia 
 - Menu desktop compacto para caber completo em 1366×768; logos do cliente ampliadas para 44/32 px, mantendo as transições existentes.
 - Toolbar de Pedidos com padding, abas separadas dos filtros e campos de data sem caixa duplicada; título sem descrição. Ação principal e aba ativa seguem a cor primária configurada.
 - Build limpo, 135 testes aprovados, seis larguras verificadas sem overflow; handlers e chamadas de API de Pedidos permanecem iguais.
+
+## Remoção do crédito visível — 08/12/2026
+
+- Removido o footer de crédito do Layout compartilhado e seus estilos sem uso, por solicitação do proprietário. Origem e licença preservadas nos arquivos técnicos.
+- Verificação: ESLint de Layout aprovado, build de produção limpo e busca sem ocorrências do crédito nos componentes executáveis.
