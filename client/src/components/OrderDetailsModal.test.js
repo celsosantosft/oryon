@@ -27,5 +27,15 @@ test('preserves action visibility when order details move into tabs and a fixed 
         }
         const unlocked = renderToStaticMarkup(React.createElement(OrderDetailsModal, { ...base, userRole: 'admin', order: { ...base.order, is_locked_by_client: 0 } }));
         assert.equal(unlocked.includes('Permitir nova edição'), false);
+        const sortedList = renderToStaticMarkup(React.createElement(OrderDetailsModal, {
+            ...base, userRole: 'admin', order: { ...base.order, items: [
+                { id: 1, size: 'GG', player_number: '27' },
+                { id: 2, size: 'PP', player_number: '10' },
+                { id: 3, size: 'P', player_number: '9' }
+            ] }
+        }));
+        assert.deepEqual([...sortedList.matchAll(/<span>#(\d+)<\/span>/g)].map(match => match[1]), ['01', '02', '03']);
+        assert.ok(sortedList.indexOf('Nº 10') < sortedList.indexOf('Nº 9'));
+        assert.ok(sortedList.indexOf('Nº 9') < sortedList.indexOf('Nº 27'));
     } finally { await vite.close(); }
 });

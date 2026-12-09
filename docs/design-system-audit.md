@@ -1,5 +1,9 @@
 # Auditoria e progresso do Design System
 
+## Numeração visual da lista — 09/12/2026
+
+- Os cartões agora exibem #01, #02, #03… conforme a posição visível após ordenar por tamanho e aplicar filtros. O índice original permanece apenas interno; o número estampado da camisa e os dados do pedido não são alterados. Teste de renderização confirma a sequência visual e a preservação dos números das camisas.
+
 ## Reversão do painel — 09/12/2026
 
 - A pedido do usuário, revertida a publicação `323fee1` para restaurar o visual e comportamento anteriores do dashboard. Preservada a ordenação recente dos cartões de camisas (`81e2133`). Reversão somente de código, sem restaurar ou apagar o banco de dados.
