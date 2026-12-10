@@ -42,3 +42,7 @@
     .quotes-date-range .ds-field { width: 100%; max-width: 100%; font-size: 1rem; }
     .quotes-search .ds-field { font-size: 1rem; }
 }
+.quotes-filter-row .ds-field { box-sizing: border-box; height: var(--oryon-control); }
+@media (min-width: 768px) {
+    .quotes-filter-row .ds-field { height: 40px; }
+}
