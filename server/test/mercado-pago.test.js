@@ -5,7 +5,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { checkoutAvailable, validSignature, isCredited } = require('../platform/mercadoPago');
-const { reconcile } = require('../platform/mercadoPagoSubscriptions');
+const { installMercadoPagoSubscriptions, reconcile } = require('../platform/mercadoPagoSubscriptions');
 const { createStore } = require('../platform/store');
 
 test('Mercado Pago exige assinatura íntegra e crédito integral em reais', () => {
@@ -86,4 +86,55 @@ test('cartão recorrente baixa a fatura inicial e os ciclos seguintes da mesma e
         { company_slug: 'company-one', period: '2026-12', paid_date: '2026-12-23', payment_method: 'card' },
         { company_slug: 'company-one', period: '2027-03', paid_date: '2027-03-23', payment_method: 'card' }
     ]);
+});
+
+test('a autorização usa o e-mail do pagador e permite corrigir uma rejeição do Mercado Pago', async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'oryon-card-email-'));
+    const profilePath = path.join(root, 'companies', 'sample', 'profile.json');
+    await fs.mkdir(path.dirname(profilePath), { recursive: true });
+    await fs.writeFile(profilePath, JSON.stringify({ publicAppUrl: 'https://erp.example.com' }));
+    const env = { APP_PROFILE_PATH: profilePath, MERCADO_PAGO_SUBSCRIPTIONS_ACCESS_TOKEN: 'fixture',
+        MERCADO_PAGO_SUBSCRIPTIONS_WEBHOOK_SECRET: 'fixture', MERCADO_PAGO_SUBSCRIPTIONS_LIVE: '0' };
+    const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+    Object.assign(process.env, env);
+    const store = createStore(root);
+    t.after(async () => {
+        for (const [key, value] of Object.entries(previous)) {
+            if (value === undefined) delete process.env[key];
+            else process.env[key] = value;
+        }
+        await store.close();
+        await fs.rm(root, { recursive: true, force: true });
+    });
+    await store.ready;
+    await store.run("INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day) VALUES ('sample','erp.example.com','{}',9990,23)");
+    const period = new Date(Date.now() + 35 * 86400000).toISOString().slice(0, 7);
+    await store.run('INSERT INTO invoices(company_slug,period,due_date,amount_cents) VALUES(?,?,?,9990)',
+        ['sample', period, `${period}-23`]);
+    const id = 'a'.repeat(32);
+    const checkoutUrl = `https://www.mercadopago.com.br/subscriptions/checkout?preapproval_id=${id}`;
+    const emails = [];
+    t.mock.method(global, 'fetch', async (url, options) => {
+        assert.equal(url, 'https://api.mercadopago.com/preapproval');
+        const body = JSON.parse(options.body);
+        emails.push(body.payer_email);
+        if (body.payer_email === 'invalid-account@example.com') {
+            return Response.json({ message: 'User bad request' }, { status: 400, headers: { 'x-request-id': 'test-id' } });
+        }
+        return Response.json({ id, external_reference: body.external_reference, status: 'pending', init_point: checkoutUrl });
+    });
+    const routes = new Map();
+    installMercadoPagoSubscriptions({ post: (route, ...handlers) => routes.set(route, handlers.at(-1)) });
+    const activate = routes.get('/api/my-plan/recurring-card');
+    async function call(body) {
+        const res = { code: 200, set() {}, status(code) { this.code = code; return this; }, json(value) { return { code: this.code, ...value }; } };
+        return activate({ body: { period, ...body }, user: { email: 'erp-account@example.com' } }, res);
+    }
+    assert.equal((await call({})).code, 422);
+    const rejection = await call({ payerEmail: 'invalid-account@example.com' });
+    assert.equal(rejection.code, 422);
+    assert.match(rejection.message, /Confira o e-mail/);
+    assert.deepEqual(await call({ payerEmail: '  mercado-pago@example.com  ' }), { code: 200, checkoutUrl });
+    assert.deepEqual(await call({}), { code: 200, checkoutUrl });
+    assert.deepEqual(emails, ['invalid-account@example.com', 'mercado-pago@example.com']);
 });

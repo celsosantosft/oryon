@@ -29,6 +29,10 @@ async function request(endpoint, method = 'GET', body) {
     if (!response.ok) {
         const error = new Error(`Mercado Pago Subscriptions HTTP ${response.status}`);
         error.providerStatus = response.status;
+        const details = await response.json().catch(() => null);
+        error.providerUserRejected = response.status === 400 && details?.message === 'User bad request';
+        const requestId = response.headers.get('x-request-id');
+        error.providerRequestId = /^[a-zA-Z0-9-]{1,80}$/.test(requestId || '') ? requestId : undefined;
         throw error;
     }
     return response.json();
@@ -82,9 +86,6 @@ function installMercadoPagoSubscriptions(app) {
     app.post('/api/my-plan/recurring-card', ...admin, async (req, res) => {
         res.set('Cache-Control', 'no-store');
         if (!subscriptionsEnabled()) return res.sendStatus(503);
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.user.email || '')) {
-            return res.status(422).json({ message: 'Cadastre um e-mail válido no seu usuário para autorizar o cartão.' });
-        }
         try {
             return await withBillingDb(async ({ slug, get, run }) => {
                 const live = Number(subscriptionsLive());
@@ -93,6 +94,10 @@ function installMercadoPagoSubscriptions(app) {
                 if (existing) {
                     if (existing.status === 'pending' && existing.checkout_url) return res.json({ checkoutUrl: existing.checkout_url });
                     return res.status(409).json({ message: 'Já existe uma autorização de cartão para esta empresa. Confira o status antes de tentar novamente.' });
+                }
+                const payerEmail = typeof req.body?.payerEmail === 'string' ? req.body.payerEmail.trim() : '';
+                if (payerEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payerEmail)) {
+                    return res.status(422).json({ message: 'Informe o e-mail da conta que vai autorizar o cartão no Mercado Pago.' });
                 }
                 const invoice = await get(`SELECT i.id,i.period,i.due_date,i.amount_cents,i.billing_cycle
                     FROM invoices i JOIN companies c ON c.slug=i.company_slug
@@ -113,7 +118,7 @@ function installMercadoPagoSubscriptions(app) {
                 const subscription = await request('/preapproval', 'POST', {
                     reason: 'Assinatura Tudo no Verde',
                     external_reference: reference,
-                    payer_email: req.user.email,
+                    payer_email: payerEmail,
                     status: 'pending',
                     auto_recurring: {
                         frequency: cycleMonths(invoice.billing_cycle), frequency_type: 'months',
@@ -134,7 +139,15 @@ function installMercadoPagoSubscriptions(app) {
                     [subscription.id, url, reference]);
                 return res.json({ checkoutUrl: url });
             });
-        } catch {
+        } catch (error) {
+            if (error.providerStatus) {
+                console.warn('[Mercado Pago] Autorização recorrente recusada', {
+                    status: error.providerStatus, requestId: error.providerRequestId
+                });
+            }
+            if (error.providerUserRejected) {
+                return res.status(422).json({ message: 'O Mercado Pago recusou os dados da conta pagadora. Confira o e-mail usado para entrar no Mercado Pago e tente novamente.' });
+            }
             return res.status(502).json({ message: 'Não foi possível verificar a autorização no Mercado Pago. Confira o status antes de tentar novamente.' });
         }
     });

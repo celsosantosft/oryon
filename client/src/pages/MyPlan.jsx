@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, EmptyState, Input, Modal, PageHeader, SectionHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
+import { Button, Card, EmptyState, FormField, Input, Modal, PageHeader, SectionHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
 import '../styles/oryon-tokens.css';
 import { dateLabel, elapsedDays, money, today, billingCycle, invoicePeriodLabel } from '../utils/platformDomain';
 import planArtwork from '../assets/my-plan-tudo-no-verde.png';
@@ -19,6 +19,7 @@ export default function MyPlan() {
     const [checkoutError, setCheckoutError] = useState('');
     const [pix, setPix] = useState(null);
     const [cardAction, setCardAction] = useState(null);
+    const [payerEmail, setPayerEmail] = useState('');
     const isAdmin = user?.role === 'admin';
 
     useEffect(() => {
@@ -80,7 +81,8 @@ export default function MyPlan() {
         }
     }
 
-    async function submitCardAction() {
+    async function submitCardAction(event) {
+        event.preventDefault();
         setCheckoutBusy(true);
         setCheckoutError('');
         const cancel = cardAction === 'cancel';
@@ -88,7 +90,7 @@ export default function MyPlan() {
             const response = await fetch(`${API_BASE_URL}/my-plan/recurring-card${cancel ? '/cancel' : ''}`, {
                 method: 'POST',
                 headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ period: invoice?.period })
+                body: JSON.stringify({ period: invoice?.period, ...(cardAction === 'activate' ? { payerEmail: payerEmail.trim() } : {}) })
             });
             if (cancel && response.ok) {
                 setCardAction(null);
@@ -137,9 +139,9 @@ export default function MyPlan() {
                             {mercadoPagoPix && <Button busy={checkoutBusy} onClick={() => openCheckout('pix')}>Gerar Pix</Button>}
                             {mercadoPago && <Button variant={mercadoPagoPix ? 'outline' : 'primary'} busy={checkoutBusy} onClick={() => openCheckout('checkout')}>Pagar com Mercado Pago</Button>}
                             {recurringCard?.available && !cardStatus && !overdue && <Button variant="outline" busy={checkoutBusy}
-                                onClick={() => { setCheckoutError(''); setCardAction('activate'); }}>Ativar renovação no cartão</Button>}
+                                onClick={() => { setCheckoutError(''); setPayerEmail(user?.email || ''); setCardAction('activate'); }}>Ativar renovação no cartão</Button>}
                             {recurringCard?.status === 'pending' && recurringCard.cancelable && <Button variant="outline" busy={checkoutBusy}
-                                onClick={() => { setCheckoutError(''); setCardAction('activate'); }}>Continuar autorização</Button>}
+                                onClick={() => { setCheckoutError(''); setCardAction('resume'); }}>Continuar autorização</Button>}
                             {cardStatus && recurringCard.cancelable && <Button variant="ghost" disabled={checkoutBusy}
                                 onClick={() => { setCheckoutError(''); setCardAction('cancel'); }}>Cancelar renovação</Button>}
                             {invoice && pixKey && <Button variant={mercadoPago || mercadoPagoPix ? 'outline' : 'primary'} onClick={() => { setFeedback(''); setPaying(true); }}>{mercadoPago || mercadoPagoPix ? 'Pix manual' : 'Pagar assinatura'}</Button>}
@@ -151,15 +153,21 @@ export default function MyPlan() {
             </div>}
         {cardAction && <Modal isOpen title={cardAction === 'cancel' ? 'Cancelar renovação no cartão' : 'Ativar renovação no cartão'}
             manageFocus onClose={() => { if (!checkoutBusy) setCardAction(null); }}>
-            {cardAction === 'cancel' ? <p>As próximas cobranças deixarão de ser feitas automaticamente pelo Mercado Pago.</p> : <>
-                {invoice && <p>Primeira cobrança em {dateLabel(invoice.due_date)}. Valor de <strong>{money(invoice.amount_cents)} {billingCycle(invoice.billing_cycle).suffix}</strong>.</p>}
-                <p>Você vai autorizar as cobranças automáticas no Mercado Pago.</p>
-                {recurringCard?.sandbox && <StatusBadge tone="neutral">Modo de teste</StatusBadge>}
-            </>}
-            {checkoutError && <p role="alert">{checkoutError}</p>}
-            <Button variant={cardAction === 'cancel' ? 'destructive' : 'primary'} busy={checkoutBusy} onClick={submitCardAction}>
-                {cardAction === 'cancel' ? 'Confirmar cancelamento' : 'Continuar no Mercado Pago'}
-            </Button>
+            <form onSubmit={submitCardAction}>
+                {cardAction === 'cancel' ? <p>As próximas cobranças deixarão de ser feitas automaticamente pelo Mercado Pago.</p> : <>
+                    {invoice && <p>Primeira cobrança em {dateLabel(invoice.due_date)}. Valor de <strong>{money(invoice.amount_cents)} {billingCycle(invoice.billing_cycle).suffix}</strong>.</p>}
+                    <p>Você vai autorizar as cobranças automáticas no Mercado Pago.</p>
+                    {cardAction === 'activate' && <FormField label="E-mail da sua conta Mercado Pago">
+                        <Input type="email" autoComplete="email" required maxLength={254} value={payerEmail}
+                            disabled={checkoutBusy} onChange={event => setPayerEmail(event.target.value)} />
+                    </FormField>}
+                    {recurringCard?.sandbox && <StatusBadge tone="neutral">Modo de teste</StatusBadge>}
+                </>}
+                {checkoutError && <p role="alert">{checkoutError}</p>}
+                <Button type="submit" variant={cardAction === 'cancel' ? 'destructive' : 'primary'} busy={checkoutBusy}>
+                    {cardAction === 'cancel' ? 'Confirmar cancelamento' : 'Continuar no Mercado Pago'}
+                </Button>
+            </form>
         </Modal>}
         {pix && createPortal(
             <div className="my-plan-pix">
