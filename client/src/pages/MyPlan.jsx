@@ -18,6 +18,7 @@ export default function MyPlan() {
     const [checkoutBusy, setCheckoutBusy] = useState(false);
     const [checkoutError, setCheckoutError] = useState('');
     const [pix, setPix] = useState(null);
+    const [cardAction, setCardAction] = useState(null);
     const isAdmin = user?.role === 'admin';
 
     useEffect(() => {
@@ -35,7 +36,8 @@ export default function MyPlan() {
     }, [API_BASE_URL, token, isAdmin, retry]);
 
     if (!isAdmin) return <Navigate to="/" replace />;
-    const { subscription, invoice, pixKey, mercadoPago, mercadoPagoPix } = data || {};
+    const { subscription, invoice, pixKey, mercadoPago, mercadoPagoPix, recurringCard } = data || {};
+    const cardStatus = { pending: 'Aguardando autorização', authorized: 'Renovação no cartão ativa', paused: 'Renovação no cartão pausada' }[recurringCard?.status];
     const currentDay = today();
     const overdue = invoice && invoice.due_date < currentDay;
     const daysLeft = invoice && elapsedDays(currentDay, invoice.due_date);
@@ -78,6 +80,32 @@ export default function MyPlan() {
         }
     }
 
+    async function submitCardAction() {
+        setCheckoutBusy(true);
+        setCheckoutError('');
+        const cancel = cardAction === 'cancel';
+        try {
+            const response = await fetch(`${API_BASE_URL}/my-plan/recurring-card${cancel ? '/cancel' : ''}`, {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ period: invoice?.period })
+            });
+            if (cancel && response.ok) {
+                setCardAction(null);
+                setRetry(value => value + 1);
+                return;
+            }
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok || !result.checkoutUrl) throw new Error(result.message || 'Não foi possível completar a solicitação.');
+            window.location.assign(result.checkoutUrl);
+        } catch (error) {
+            setCheckoutError(error.message);
+            setRetry(value => value + 1);
+        } finally {
+            setCheckoutBusy(false);
+        }
+    }
+
     return <div className="ds-page my-plan">
         <PageHeader title="Meu plano" description="Consulte sua assinatura e acompanhe as cobranças da empresa." />
         {error ? <EmptyState title="Não foi possível consultar a assinatura" action={
@@ -102,18 +130,37 @@ export default function MyPlan() {
                                 <strong>{invoice ? `Vencimento · ${dateLabel(invoice.due_date)}` : 'Nenhuma cobrança em aberto'}</strong>
                                 {invoice && <p>{overdue ? `Vencida há ${elapsedDays(invoice.due_date, currentDay)} dia(s)`
                                     : daysLeft === 0 ? 'Vence hoje' : daysLeft === 1 ? 'Falta 1 dia para vencer' : `Faltam ${daysLeft} dias para vencer`}</p>}
-                                {invoice && !pixKey && !mercadoPago && !mercadoPagoPix && <p>Pagamento online indisponível.</p>}
+                                {invoice && !pixKey && !mercadoPago && !mercadoPagoPix && !recurringCard?.available && !cardStatus && <p>Pagamento online indisponível.</p>}
                                 {invoice && <p>Período {invoicePeriodLabel(invoice)} · {money(invoice.amount_cents)}</p>}
+                                {cardStatus && <p role="status">{cardStatus}{recurringCard.sandbox ? ' · Modo de teste' : ''}</p>}
                             </div>
                             {mercadoPagoPix && <Button busy={checkoutBusy} onClick={() => openCheckout('pix')}>Gerar Pix</Button>}
                             {mercadoPago && <Button variant={mercadoPagoPix ? 'outline' : 'primary'} busy={checkoutBusy} onClick={() => openCheckout('checkout')}>Pagar com Mercado Pago</Button>}
+                            {recurringCard?.available && !cardStatus && !overdue && <Button variant="outline" busy={checkoutBusy}
+                                onClick={() => { setCheckoutError(''); setCardAction('activate'); }}>Ativar renovação no cartão</Button>}
+                            {recurringCard?.status === 'pending' && recurringCard.cancelable && <Button variant="outline" busy={checkoutBusy}
+                                onClick={() => { setCheckoutError(''); setCardAction('activate'); }}>Continuar autorização</Button>}
+                            {cardStatus && recurringCard.cancelable && <Button variant="ghost" disabled={checkoutBusy}
+                                onClick={() => { setCheckoutError(''); setCardAction('cancel'); }}>Cancelar renovação</Button>}
                             {invoice && pixKey && <Button variant={mercadoPago || mercadoPagoPix ? 'outline' : 'primary'} onClick={() => { setFeedback(''); setPaying(true); }}>{mercadoPago || mercadoPagoPix ? 'Pix manual' : 'Pagar assinatura'}</Button>}
                         </div>
-                        {checkoutError && <p role="alert">{checkoutError}</p>}
+                        {checkoutError && !cardAction && <p role="alert">{checkoutError}</p>}
                     </Card>
                 </div>
                 <img className="my-plan-artwork" src={planArtwork} width={1254} height={1254} loading="lazy" decoding="async" alt="Sua empresa na palma da sua mão" />
             </div>}
+        {cardAction && <Modal isOpen title={cardAction === 'cancel' ? 'Cancelar renovação no cartão' : 'Ativar renovação no cartão'}
+            manageFocus onClose={() => { if (!checkoutBusy) setCardAction(null); }}>
+            {cardAction === 'cancel' ? <p>As próximas cobranças deixarão de ser feitas automaticamente pelo Mercado Pago.</p> : <>
+                {invoice && <p>Primeira cobrança em {dateLabel(invoice.due_date)}. Valor de <strong>{money(invoice.amount_cents)} {billingCycle(invoice.billing_cycle).suffix}</strong>.</p>}
+                <p>Você vai autorizar as cobranças automáticas no Mercado Pago.</p>
+                {recurringCard?.sandbox && <StatusBadge tone="neutral">Modo de teste</StatusBadge>}
+            </>}
+            {checkoutError && <p role="alert">{checkoutError}</p>}
+            <Button variant={cardAction === 'cancel' ? 'destructive' : 'primary'} busy={checkoutBusy} onClick={submitCardAction}>
+                {cardAction === 'cancel' ? 'Confirmar cancelamento' : 'Continuar no Mercado Pago'}
+            </Button>
+        </Modal>}
         {pix && createPortal(
             <div className="my-plan-pix">
                 <Modal isOpen title="Pagar com Pix" manageFocus onClose={() => setPix(null)}>

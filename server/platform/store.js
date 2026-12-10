@@ -44,6 +44,13 @@ function createStore(root) {
         if (!paymentColumns.some(column => column.name === 'method')) {
             await run("ALTER TABLE mercado_pago_orders ADD COLUMN method TEXT NOT NULL DEFAULT 'checkout'");
         }
+        await run(`CREATE TABLE IF NOT EXISTS mercado_pago_subscriptions (
+            company_slug TEXT NOT NULL, live INTEGER NOT NULL, invoice_id INTEGER NOT NULL,
+            request_key TEXT PRIMARY KEY, provider_id TEXT UNIQUE,
+            checkout_url TEXT, status TEXT NOT NULL DEFAULT 'pending'
+        )`);
+        await run(`CREATE UNIQUE INDEX IF NOT EXISTS mercado_pago_subscriptions_active
+            ON mercado_pago_subscriptions(company_slug,live) WHERE status IN ('pending','authorized','paused')`);
         await run("CREATE TABLE IF NOT EXISTS plans (id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL DEFAULT '', modules TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)");
         const planColumns = await all('PRAGMA table_info(plans)');
         if (!planColumns.some(column => column.name === 'prices')) await run("ALTER TABLE plans ADD COLUMN prices TEXT NOT NULL DEFAULT '{}'");

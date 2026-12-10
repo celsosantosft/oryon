@@ -53,7 +53,9 @@ async function withBillingDb(action) {
     });
     db.configure('busyTimeout', 3000);
     const get = (sql, args) => new Promise((resolve, reject) => db.get(sql, args, (error, row) => error ? reject(error) : resolve(row)));
-    const run = (sql, args) => new Promise((resolve, reject) => db.run(sql, args, error => error ? reject(error) : resolve()));
+    const run = (sql, args) => new Promise((resolve, reject) => db.run(sql, args, function (error) {
+        if (error) reject(error); else resolve({ changes: this.changes });
+    }));
     try { return await action({ slug, get, run }); }
     finally { db.close(); }
 }
@@ -112,7 +114,18 @@ function installMercadoPago(app) {
                     return res.status(409).json({ message: 'A cobrança mudou. Atualize a página para consultar o valor atual.' });
                 }
                 const live = Number(isLive(method));
-                await run('INSERT OR IGNORE INTO mercado_pago_orders(invoice_id, live, request_key, method) VALUES (?,?,?,?)', [invoice.id, live, randomUUID(), method]);
+                const blocked = () => get(`SELECT 1 FROM mercado_pago_subscriptions
+                    WHERE company_slug=? AND live=1 AND status IN ('pending','authorized','paused')`, [slug]);
+                if (live && await blocked()) {
+                    return res.status(409).json({ message: 'A cobrança está vinculada à renovação no cartão.' });
+                }
+                await run(`INSERT OR IGNORE INTO mercado_pago_orders(invoice_id, live, request_key, method)
+                    SELECT ?,?,?,? WHERE ?=0 OR NOT EXISTS (SELECT 1 FROM mercado_pago_subscriptions
+                    WHERE company_slug=? AND live=1 AND status IN ('pending','authorized','paused'))`,
+                [invoice.id, live, randomUUID(), method, live, slug]);
+                if (live && await blocked()) {
+                    return res.status(409).json({ message: 'A cobrança está vinculada à renovação no cartão.' });
+                }
                 const amount = (invoice.amount_cents / 100).toFixed(2);
                 const returnUrl = new URL('/meu-plano', appConfig.publicAppUrl).href;
                 const pix = method === 'pix';
@@ -183,4 +196,4 @@ function installMercadoPago(app) {
     });
 }
 
-module.exports = { checkoutAvailable, installMercadoPago, validSignature, isCredited };
+module.exports = { checkoutAvailable, installMercadoPago, validSignature, isCredited, withBillingDb };

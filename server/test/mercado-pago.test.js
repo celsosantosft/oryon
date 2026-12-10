@@ -1,7 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createHmac } = require('node:crypto');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
 const { checkoutAvailable, validSignature, isCredited } = require('../platform/mercadoPago');
+const { reconcile } = require('../platform/mercadoPagoSubscriptions');
+const { createStore } = require('../platform/store');
 
 test('Mercado Pago exige assinatura íntegra e crédito integral em reais', () => {
     const id = 'ORDABC12345';
@@ -46,4 +51,39 @@ test('Pix real fica disponível e oculta o Checkout Pro em teste', () => {
             else process.env[key] = value;
         }
     }
+});
+
+test('cartão recorrente baixa a fatura inicial e os ciclos seguintes da mesma empresa uma única vez', async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'oryon-card-'));
+    const store = createStore(root);
+    t.after(async () => { await store.close(); await fs.rm(root, { recursive: true, force: true }); });
+    await store.ready;
+    for (const slug of ['company-one', 'company-two']) {
+        await store.run(`INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,billing_cycle,billing_start_period)
+            VALUES(?,?,'{}',9990,23,'quarterly','2026-12')`, [slug, `${slug}.example.com`]);
+    }
+    const invoice = await store.run(`INSERT INTO invoices(company_slug,period,due_date,amount_cents,billing_cycle)
+        VALUES ('company-one','2026-12','2026-12-23',9990,'quarterly')`);
+    await store.run(`INSERT INTO mercado_pago_subscriptions(company_slug,live,invoice_id,request_key,provider_id,status)
+        VALUES ('company-one',1,?,'reference','provider','authorized')`, [invoice.id]);
+    const context = { slug: 'company-one', run: store.run, get: async (...args) => (await store.all(...args))[0] };
+    const payment = { id: 300, status: 'approved', status_detail: 'accredited', live_mode: true, currency_id: 'BRL',
+        transaction_amount: 99.90, payment_type_id: 'credit_card', date_approved: '2026-12-24T02:00:00Z' };
+    const charge = { type: 'scheduled', status: 'processed', currency_id: 'BRL', transaction_amount: '99.90',
+        external_reference: 'reference', preapproval_id: 'provider', debit_date: '2026-12-24T02:00:00Z',
+        payment: { id: 300, status: 'approved', status_detail: 'accredited' } };
+    assert.equal(await reconcile({ ...context, slug: 'company-two' }, charge, payment), false);
+    assert.equal(await reconcile(context, charge, { ...payment, live_mode: false }), false);
+    assert.equal(await reconcile(context, charge, { ...payment, transaction_amount: 100 }), false);
+    assert.equal(await reconcile(context, charge, payment), true);
+    assert.equal(await reconcile(context, charge, payment), true);
+    const second = { ...charge, debit_date: '2027-03-23T18:00:00Z' };
+    assert.equal(await reconcile(context, second, payment), false);
+    assert.equal(await reconcile(context, { ...second, payment: { ...charge.payment, id: 301 } },
+        { ...payment, id: 301, date_approved: '2027-03-23T18:00:00Z' }), true);
+    const rows = await store.all('SELECT company_slug,period,paid_date,payment_method FROM invoices ORDER BY period');
+    assert.deepEqual(rows, [
+        { company_slug: 'company-one', period: '2026-12', paid_date: '2026-12-23', payment_method: 'card' },
+        { company_slug: 'company-one', period: '2027-03', paid_date: '2027-03-23', payment_method: 'card' }
+    ]);
 });

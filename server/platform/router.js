@@ -121,11 +121,21 @@ function createPlatformRouter(store, runtime, config) {
         req.company = { ...row, profile: JSON.parse(row.profile) };
         next();
     });
+    async function recurringTermsLocked(company, nextTerms) {
+        const terms = ['monthly_cents', 'due_day', 'billing_cycle', 'billing_start_period', 'billing_status'];
+        if (!terms.some(key => key in nextTerms && nextTerms[key] !== company[key])) return false;
+        const [card] = await store.all(`SELECT 1 FROM mercado_pago_subscriptions
+            WHERE company_slug=? AND live=1 AND status IN ('pending','authorized','paused')`, [company.slug]);
+        return Boolean(card);
+    }
     router.put('/companies/:slug', async (req, res) => {
         let company;
         let metadata;
         const preserveEmptyLegalName = !req.company.profile.legalName && !req.body.legalName;
         try { company = validateCompany({ billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period, ...req.body, legalName: preserveEmptyLegalName ? req.company.profile.brandName : req.body.legalName, slug: req.company.slug, hostname: req.company.hostname, ...(req.body.billing_configured === false ? { monthly_cents: req.company.monthly_cents, due_day: req.company.due_day, billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period } : {}) }); metadata = billingMetadata(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        if (await recurringTermsLocked(req.company, { ...company, billing_status: metadata.billing_status })) {
+            return res.status(409).json({ message: 'Cancele a renovação no cartão antes de alterar as condições da cobrança.' });
+        }
         if (preserveEmptyLegalName) company.profile.legalName = '';
         company.profile = { ...req.company.profile, ...company.profile, brandingManaged: true };
         company.profile.logoUrl = req.company.profile.logoUrl || '';
@@ -211,6 +221,9 @@ function createPlatformRouter(store, runtime, config) {
     router.put('/companies/:slug/subscription', async (req, res) => {
         let values;
         try { values = validateSubscription({ ...req.company, ...req.body }); } catch (error) { return res.status(400).json({ message: error.message }); }
+        if (await recurringTermsLocked(req.company, values)) {
+            return res.status(409).json({ message: 'Cancele a renovação no cartão antes de alterar as condições da cobrança.' });
+        }
         await store.run('UPDATE companies SET monthly_cents=?,due_day=?,billing_cycle=?,billing_start_period=?,billing_configured=1 WHERE slug=?', [values.monthly_cents, values.due_day, values.billing_cycle, values.billing_start_period, req.company.slug]);
         await audit(req.actor, 'subscription', req.company.slug);
         res.json({ message: 'Mensalidade configurada.' });
@@ -231,8 +244,12 @@ function createPlatformRouter(store, runtime, config) {
         const note = String(req.body.note || '').trim();
         const parsed = new Date(`${date}T12:00:00Z`);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date || date > new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date()) || !['pix', 'card', 'boleto', 'transfer', 'other'].includes(method) || note.length > 1000) return res.status(400).json({ message: 'Data, método ou observação inválidos.' });
-        const result = await store.run("UPDATE invoices SET paid_at=CURRENT_TIMESTAMP,paid_by=?,paid_date=?,payment_method=?,note=? WHERE id=? AND paid_at IS NULL", [req.actor, date, method, note, req.params.id]);
-        if (!result.changes) return res.status(409).json({ message: 'Mensalidade já paga ou não encontrada.' });
+        const result = await store.run(`UPDATE invoices SET paid_at=CURRENT_TIMESTAMP,paid_by=?,paid_date=?,payment_method=?,note=?
+            WHERE id=? AND paid_at IS NULL AND NOT EXISTS (SELECT 1 FROM mercado_pago_subscriptions s
+            JOIN invoices first ON first.id=s.invoice_id WHERE s.company_slug=invoices.company_slug
+            AND s.live=1 AND s.status IN ('pending','authorized','paused') AND invoices.period>=first.period)`,
+        [req.actor, date, method, note, req.params.id]);
+        if (!result.changes) return res.status(409).json({ message: 'Mensalidade paga, indisponível ou vinculada à renovação no cartão.' });
         res.json({ message: 'Pagamento confirmado.' });
     });
     router.post('/billing/generate-month', async (req, res) => {

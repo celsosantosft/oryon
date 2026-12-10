@@ -32,4 +32,4 @@ async function generateInvoice(store, company, period) {
     return result.changes;
 }
 
-module.exports = { validateCycle, validPeriod, isBillingPeriod, generateInvoice };
+module.exports = { validateCycle, validPeriod, isBillingPeriod, generateInvoice, cycleMonths };
