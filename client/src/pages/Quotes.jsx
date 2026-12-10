@@ -1677,7 +1677,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
                 </div>
             </Card>
             {preview && user?.role === 'admin' && filteredQuotes.length > 0 && <label className="quotes-select-visible">
-                <QuoteSelection quotes={filteredQuotes} onSelectAll={selectAllVisible} onDelete={id => deleteQuotes([id])} selectedIds={selectedQuoteIds} onChange={selectAllVisible} /> Selecionar orçamentos visíveis
+                <QuoteSelection quotes={filteredQuotes} selectedIds={selectedQuoteIds} onChange={selectAllVisible} /> Selecionar orçamentos visíveis
             </label>}
 
             {error && <p style={styles.error} role="alert">{error}</p>}
@@ -1685,7 +1685,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
             {preview && (error || auxiliaryError) && !loading && <button className="orders-retry" type="button" onClick={retry}>Tentar novamente</button>}
             {preview && loading && <p role="status">Carregando painel de orçamentos…</p>}
             
-            {(!preview || (!loading && (!error || filteredQuotes.length > 0))) && <QuotesTable preview={preview} editDisabled={preview && auxiliaryError} quotes={filteredQuotes} selectedIds={selectedQuoteIds} onCheckboxChange={handleCheckboxChange} onView={loadQuoteDetails} onEdit={openEditModal} onPrint={handlePrint} onExportJpg={handleExportClientJpg} onStatusClick={(o) => { setQuoteToUpdateStatus(o); toggleModal('status', true); }} onApproveToOrder={handleApproveToOrder} userRole={user?.role} />}
+            {(!preview || (!loading && (!error || filteredQuotes.length > 0))) && <QuotesTable preview={preview} editDisabled={preview && auxiliaryError} onSelectAll={selectAllVisible} onDelete={id => deleteQuotes([id])} quotes={filteredQuotes} selectedIds={selectedQuoteIds} onCheckboxChange={handleCheckboxChange} onView={loadQuoteDetails} onEdit={openEditModal} onPrint={handlePrint} onExportJpg={handleExportClientJpg} onStatusClick={(o) => { setQuoteToUpdateStatus(o); toggleModal('status', true); }} onApproveToOrder={handleApproveToOrder} userRole={user?.role} />}
             
             {/* MODAL UNIFICADO */}
             <QuoteFormModal preview={preview} mobile={isMobile} isOpen={modals.form} onClose={() => toggleModal('form', false)} quoteToEdit={quoteToEdit} API_BASE_URL={API_BASE_URL} token={token} auxData={{dbProducts, dbFabrics, dbClients}} onQuickClientAdd={quickAddClient} onRefresh={refreshQuotes} />
