@@ -1,0 +1,44 @@
+.quotes-filter-card { margin-bottom: var(--oryon-space-5); min-width: 0; }
+.quotes-page .quotes-tabs {
+    display: flex; gap: 8px; padding-inline: 16px;
+    border-bottom: 1px solid var(--oryon-border); overflow-x: auto; scrollbar-width: none;
+}
+.quotes-page .quotes-tabs .orders-tab {
+    flex: none; border-radius: 0; border: 0; border-bottom: 2px solid transparent; white-space: nowrap;
+}
+.quotes-page .quotes-tabs .orders-tab[aria-pressed="true"] { color: var(--oryon-accent); border-bottom-color: var(--oryon-accent); }
+.quotes-tab-count { font-size: .75rem; font-variant-numeric: tabular-nums; color: var(--oryon-muted); }
+.quotes-filter-row, .quotes-date-range, .quotes-page .orders-actions { display: flex; align-items: center; gap: 12px; }
+.quotes-filter-row { padding: 16px; flex-wrap: wrap; }
+.quotes-search { position: relative; flex: 1 1 220px; min-width: 0; }
+.quotes-search > svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); width: 16px; pointer-events: none; color: var(--oryon-muted); }
+.quotes-search .ds-field { padding-inline-start: 36px; width: 100%; }
+.quotes-date-range > span, .quotes-client-meta, .quotes-deadline small { color: var(--oryon-muted); font-size: .75rem; }
+.quotes-date-range .ds-field { min-width: 0; width: auto; }
+.quotes-client-meta, .quotes-deadline small { display: block; margin-top: 4px; }
+.quotes-deadline[data-tone="danger"] small { color: var(--oryon-danger, #b91c1c); }
+.quotes-deadline[data-tone="warning"] small { color: var(--oryon-warning, #92400e); }
+.quotes-page .quotes-total { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quotes-status-button, .quotes-table-row { cursor: pointer; }
+.quotes-page :is(.quotes-row-actions button, .quotes-status-button, .quotes-tabs button):focus:not(:focus-visible) { outline: none; }
+.quotes-status-button:focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: 2px; }
+.quotes-page .quotes-layout-badge { min-height: 32px; color: var(--oryon-accent); }
+.quotes-page .quotes-row-actions, .quotes-page .quotes-card-actions > .quotes-row-actions { display: flex; justify-content: flex-end; gap: 4px; }
+.quotes-page .quotes-row-actions > button { width: auto; }
+.quotes-page .quotes-row-actions > .quotes-approve { background: var(--oryon-success-bg, #dcfce7); color: var(--oryon-success, #15803d); }
+.quotes-more svg { rotate: 90deg; }
+.quotes-action-menu { position: fixed; inset: auto; margin: 0; padding: 4px; overflow: auto; color: var(--oryon-ink); background: var(--oryon-surface); }
+.quotes-page .quotes-action-menu .ds-button { display: flex; width: 100%; justify-content: flex-start; min-height: 44px; text-align: left; }
+.quotes-select-visible { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; font-size: .875rem; }
+@media (hover: hover) and (pointer: fine) {
+    .quotes-table-row:hover { background: var(--oryon-surface-subtle); }
+    .quotes-page .quotes-approve:hover { border-color: currentColor; }
+}
+@media (max-width: 640px) {
+    .quotes-page .quotes-tabs { margin-inline: 0; padding-inline: 8px; gap: 4px !important; }
+    .quotes-search { flex-basis: 100%; }
+    .quotes-date-range { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .quotes-date-range > span { grid-column: 1 / -1; }
+    .quotes-date-range .ds-field { width: 100%; max-width: 100%; font-size: 1rem; }
+    .quotes-search .ds-field { font-size: 1rem; }
+}

@@ -1,8 +1,9 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
 import { pluralize } from '../utils/format.js';
-import { PageHeader, EmptyState } from '../components/oryon/ui';
+import { Button, Card, DatePicker, SearchInput, IconButton, PageHeader, EmptyState } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
+import './Quotes.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
@@ -1135,20 +1136,61 @@ const getQuotePieceCount = (quote) => {
     }, 0);
 };
 
-const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEdit, onPrint, onExportJpg, onStatusClick, onApproveToOrder, userRole, preview, editDisabled }) => {
-    const [isHovered, setIsHovered] = useState(false);
+function QuoteActionsMenu({ items }) {
+    const panel = useRef(null);
+    const id = React.useId();
+    function position(event) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const width = Math.min(208, innerWidth - 16);
+        const below = innerHeight - rect.bottom;
+        const up = below < items.length * 44 + 12 && rect.top > below;
+        Object.assign(panel.current.style, {
+            width: width + 'px', left: Math.max(8, rect.right - width) + 'px',
+            top: up ? 'auto' : rect.bottom + 4 + 'px',
+            bottom: up ? innerHeight - rect.top + 4 + 'px' : 'auto',
+            maxHeight: Math.max(0, (up ? rect.top : below) - 12) + 'px'
+        });
+    }
+    return <>
+        <IconButton label="Mais ações" className="quotes-more" icon={<Icons.More />} popoverTarget={id} onClick={position} />
+        <div id={id} ref={panel} popover="auto" className="quotes-action-menu ds-card" role="group" aria-label="Ações do orçamento">
+            {items.map(({ label, icon, run, disabled }) => <Button key={label} title={label} variant="ghost" icon={icon} disabled={disabled}
+                onClick={() => { panel.current.hidePopover(); run(); }}>{label}</Button>)}
+        </div>
+    </>;
+}
+
+function QuoteSelection({ quotes, selectedIds, onChange }) {
+    const all = quotes.every(quote => selectedIds.includes(quote.id));
+    const some = quotes.some(quote => selectedIds.includes(quote.id));
+    return <input type="checkbox" aria-label="Selecionar orçamentos visíveis" checked={all}
+        ref={input => { if (input) input.indeterminate = some && !all; }} onChange={onChange} style={styles.checkbox} />;
+}
+
+const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEdit, onPrint, onExportJpg, onStatusClick, onApproveToOrder, userRole, preview, editDisabled, onDelete }) => {
     const canEdit = userRole === 'admin' || userRole === 'gerente';
-    const selection = <label className={preview ? 'orders-select-target' : undefined}><input type="checkbox" aria-label={`Selecionar orçamento ${quote.tracking_code}`} checked={isSelected} onChange={() => onCheckboxChange(quote.id)} style={styles.checkbox} /></label>;
+    const selection = userRole === 'admin' && <label className={preview ? 'orders-select-target' : undefined}><input type="checkbox" aria-label={`Selecionar orçamento ${quote.tracking_code}`} checked={isSelected} onChange={() => onCheckboxChange(quote.id)} style={styles.checkbox} /></label>;
     const viewQuote = () => onView(quote.tracking_code);
 
+    const deadline = getQuoteDeadline(quote);
+    const statusStyle = getStatusStyle(quote.status);
+    const pieces = getQuotePieceCount(quote);
+    const actions = <div className="quotes-row-actions" onClick={event => event.stopPropagation()}>
+        {canConvertQuoteToOrder(quote) && <IconButton label={quote.status === 'Aprovado' ? 'Gerar pedido' : 'Aprovar e converter em pedido'} className="quotes-approve" icon={<Icons.Check />} onClick={() => onApproveToOrder(quote)} />}
+        <IconButton label="Visualizar orçamento" icon={<Icons.Eye />} onClick={viewQuote} />
+        <QuoteActionsMenu items={[
+            ...(canEdit ? [{ label: 'Editar', icon: <Icons.Edit />, run: () => onEdit(quote), disabled: editDisabled }] : []),
+            { label: 'Imprimir', icon: <Icons.Printer />, run: () => onPrint(quote) },
+            { label: 'Compartilhar imagem', icon: <Icons.Share />, run: () => onExportJpg(quote) },
+            { label: 'Alterar status', icon: <Icons.Filter />, run: () => onStatusClick(quote) },
+            ...(userRole === 'admin' ? [{ label: 'Excluir', icon: <Icons.Trash />, run: () => onDelete(quote.id) }] : [])
+        ]} />
+    </div>;
     if (preview) {
-        const deadline = getQuoteDeadline(quote);
-        const statusStyle = getStatusStyle(quote.status);
-        const pieces = getQuotePieceCount(quote);
 
         return (
             <tr role="row" className="orders-preview-row quotes-preview-row">
-                <td role="cell" className="orders-card-select">{selection}</td>
+                {selection && <td role="cell" className="orders-card-select">{selection}</td>}
                 <td role="cell" className="orders-card-client">
                     <strong title={quote.client_name}>{quote.client_name}</strong>
                     <span>{quote.tracking_code}</span>
@@ -1175,70 +1217,39 @@ const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEd
                     {quote.layout_path ? <><span aria-hidden="true">{Icons.Image()}</span>Arte anexada</> : 'Sem arte anexada'}
                 </td>
                 <td role="cell" className="orders-card-actions quotes-card-actions">
-                    <div>
-                        <button type="button" onClick={viewQuote}><span aria-hidden="true">{Icons.Eye()}</span>Visualizar</button>
-                        {canConvertQuoteToOrder(quote) && <button type="button" className="quotes-card-convert" onClick={() => onApproveToOrder(quote)}><span aria-hidden="true">{Icons.Check()}</span>{quote.status === 'Aprovado' ? 'Gerar pedido' : 'Aprovar'}</button>}
-                        {canEdit && <button type="button" disabled={editDisabled} onClick={() => onEdit(quote)}><span aria-hidden="true">{Icons.Edit()}</span>Editar</button>}
-                        <button type="button" onClick={() => onPrint(quote)}><span aria-hidden="true">{Icons.Printer()}</span>Imprimir</button>
-                        <button type="button" onClick={() => onExportJpg(quote)}><span aria-hidden="true">{Icons.Share()}</span>Compartilhar</button>
-                    </div>
+                    {actions}
                 </td>
             </tr>
         );
     }
 
     return (
-        <tr
-            onClick={viewQuote}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            style={{ ...styles.tr, ...(isHovered ? styles.trHover : {}), cursor: 'pointer' }}
-        >
-            <td style={styles.td} onClick={(e) => e.stopPropagation()}>{selection}</td>
-            <td style={{ ...styles.td, fontWeight: '600' }}>{quote.client_name}</td>
+        <tr className="quotes-table-row" onClick={viewQuote}>
+            {selection && <td style={styles.td} onClick={event => event.stopPropagation()}>{selection}</td>}
+            <td style={styles.td}><strong>{quote.client_name}</strong>{pieces > 0 && <small className="quotes-client-meta">{pieces} {pieces === 1 ? 'peça' : 'peças'}</small>}</td>
             <td style={styles.td}>{quote.tracking_code}</td>
-            <td style={styles.td}>{quote.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:"var(--oryon-muted)"}}>-</span>}</td>
-            <td style={styles.td}><span onClick={(e) => { e.stopPropagation(); onStatusClick(quote); }} style={{ ...styles.statusBadge, ...getStatusStyle(quote.status), cursor: 'pointer' }}>{quote.status}</span></td>
-            <td style={{...styles.td, fontWeight:'600', color:'#4B5563'}}>{formatDateSafe(quote.delivery_date)}</td>
-            <td style={{...styles.td, fontWeight:'600'}}>{formatMoney(quote.total_price)}</td>
-            <td style={{...styles.td, textAlign:'right'}} onClick={(e) => e.stopPropagation()}>
-                <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                    {canConvertQuoteToOrder(quote) && (
-                        <button
-                            onClick={() => onApproveToOrder(quote)}
-                            aria-label={quote.status === 'Aprovado' ? 'Gerar Pedido' : 'Aprovar Orçamento'}
-                            style={styles.iconButtonApprove}
-                            title={quote.status === 'Aprovado' ? 'Gerar Pedido' : 'Aprovar e Enviar p/ Pedidos'}
-                        >
-                            {Icons.Check()}
-                        </button>
-                    )}
-                    <button onClick={viewQuote} aria-label="Ver Detalhes" style={styles.iconButton} title="Detalhes">{Icons.Eye()}</button>
-                    {canEdit && <button onClick={() => onEdit(quote)} aria-label="Editar" style={styles.iconButton} title="Editar">{Icons.Edit()}</button>}
-                    <button onClick={() => onPrint(quote)} aria-label="Imprimir" style={styles.iconButton} title="Imprimir Orçamento">{Icons.Printer()}</button>
-                    <button onClick={() => onExportJpg(quote)} aria-label="Compartilhar imagem 1080 por 1350" style={styles.iconButton} title="Compartilhar com o cliente">{Icons.Share()}</button>
-                </div>
-            </td>
+            <td style={styles.td}>{quote.layout_path ? <Button variant="ghost" className="quotes-layout-badge" title="Ver layout no orçamento" icon={<Icons.Image />} onClick={event => { event.stopPropagation(); viewQuote(); }}>Anexado</Button> : '—'}</td>
+            <td style={styles.td}><button type="button" className="quotes-status-button" style={{ ...styles.statusBadge, ...statusStyle }} title="Alterar status" onClick={event => { event.stopPropagation(); onStatusClick(quote); }}>{quote.status}</button></td>
+            <td style={styles.td}><span className="quotes-deadline" data-tone={deadline.tone}>{deadline.label}{deadline.note && <small>{deadline.note}</small>}</span></td>
+            <td style={styles.td} className="quotes-total">{formatMoney(quote.total_price)}</td>
+            <td style={styles.td}>{actions}</td>
         </tr>
     );
 });
 
-const QuotesTable = React.memo(({ quotes, selectedIds, onCheckboxChange, onView, onEdit, onPrint, onExportJpg, onStatusClick, onApproveToOrder, userRole, preview, editDisabled }) => {
+const QuotesTable = React.memo(({ quotes, selectedIds, onCheckboxChange, onView, onEdit, onPrint, onExportJpg, onStatusClick, onApproveToOrder, userRole, preview, editDisabled, onDelete, onSelectAll }) => {
     if (quotes.length === 0) return <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", borderRadius: '12px', backgroundColor: "var(--oryon-surface)" }}><EmptyState title="Nenhum orçamento encontrado" /></div>;
 
     return (
         <div className={preview ? 'orders-results' : undefined} style={styles.tableContainer}>
             <table role={preview ? 'table' : undefined} style={styles.table} aria-label="Tabela de Orçamentos">
                 <thead role={preview ? 'rowgroup' : undefined}>
-                    {preview ? (
-                        <tr role="row">
-                            {['Seleção', 'Cliente e código', 'Status', 'Previsão', 'Resumo', 'Arte', 'Ações'].map((label) => (
-                                <th key={label} role="columnheader" scope="col" style={styles.th}>{label}</th>
-                            ))}
-                        </tr>
-                    ) : <tr>
-                        <th scope="col" style={styles.th}></th><th scope="col" style={styles.th}>Cliente</th><th scope="col" style={styles.th}>Código</th><th scope="col" style={styles.th}>Layout</th><th scope="col" style={styles.th}>Status</th><th scope="col" style={styles.th}>Validade / Prev.</th><th scope="col" style={styles.th}>Total (R$)</th><th scope="col" style={{ ...styles.th, textAlign: 'right' }}>Ações</th>
-                    </tr>}
+                    <tr>
+                        {userRole === 'admin' && <th scope="col" style={styles.th}><QuoteSelection quotes={quotes} selectedIds={selectedIds} onChange={onSelectAll} /></th>}
+                        {(preview ? ['Cliente e código', 'Status', 'Previsão', 'Resumo', 'Arte', 'Ações']
+                            : ['Cliente', 'Código', 'Layout', 'Status', 'Previsão de entrega', 'Total', 'Ações'])
+                            .map(label => <th key={label} scope="col" style={styles.th} className={label === 'Total' || label === 'Ações' ? 'quotes-total' : undefined}>{label}</th>)}
+                    </tr>
                 </thead>
                 <tbody role={preview ? 'rowgroup' : undefined}>
                     {quotes.map((quote) => (
@@ -1256,6 +1267,7 @@ const QuotesTable = React.memo(({ quotes, selectedIds, onCheckboxChange, onView,
                             userRole={userRole}
                             preview={preview}
                             editDisabled={editDisabled}
+                            onDelete={onDelete}
                         />
                     ))}
                 </tbody>
@@ -1285,8 +1297,7 @@ const Quotes = ({ preview: forcePreview = false }) => {
     const { quotes, dbProducts, dbFabrics, dbClients, loading, error, auxiliaryError, retry, refreshQuotes, quickAddClient, removeQuotes } = useQuotes(API_BASE_URL, token, preview);
     
     const statusTabs = useMemo(() => getVisibleQuoteStatuses(QUOTE_CONSTANTS.STATUS_OPTIONS), []);
-    const [currentTab, setCurrentTab] = useState(statusTabs[0] || 'Em Análise'); 
-    const [filterStatus, setFilterStatus] = useState(null);
+    const [currentTab, setCurrentTab] = useState('Todos');
     const [searchTerm, setSearchTerm] = useState('');
     const [startDate, setStartDate] = useState('');
     const [endDate, setEndDate] = useState('');
@@ -1296,25 +1307,24 @@ const Quotes = ({ preview: forcePreview = false }) => {
     const [quoteToEdit, setQuoteToEdit] = useState(null);
     const [selectedQuoteDetails, setSelectedQuoteDetails] = useState(null);
     const [quoteToUpdateStatus, setQuoteToUpdateStatus] = useState(null);
-    const tabsRef = useRef(null);
     const previewTheme = appConfig.theme === 'monochrome'
         ? 'orders-preview--monochrome'
         : 'orders-preview--default';
 
-    useEffect(() => { if (location.state?.filterBy) setFilterStatus(location.state.filterBy); }, [location]);
+    useEffect(() => { if (statusTabs.includes(location.state?.filterBy)) setCurrentTab(location.state.filterBy); }, [location, statusTabs]);
 
     const toggleModal = useCallback((name, value) => setModals(prev => ({ ...prev, [name]: value })), []);
-    const clearFilters = useCallback(() => { setFilterStatus(''); setSearchTerm(''); setStartDate(''); setEndDate(''); setSelectedQuoteIds([]); }, []);
+    const clearFilters = useCallback(() => { setCurrentTab('Todos'); setSearchTerm(''); setStartDate(''); setEndDate(''); setSelectedQuoteIds([]); }, []);
     const handleCheckboxChange = useCallback((id) => setSelectedQuoteIds(p => p.includes(id) ? p.filter(x => x!==id) : [...p, id]), []);
 
     const selectQuoteTab = useCallback((status, button) => {
         setCurrentTab(status);
-        clearFilters();
+        setSelectedQuoteIds([]);
         if (preview && button) {
             const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             button.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
         }
-    }, [clearFilters, preview]);
+    }, [preview]);
 
     const fetchQuoteSnapshot = useCallback(async (code) => {
         const res = await QuoteService.getQuoteHistory(API_BASE_URL, token, code);
@@ -1344,32 +1354,41 @@ const Quotes = ({ preview: forcePreview = false }) => {
         }
     }, [fetchQuoteSnapshot, toggleModal]);
 
-    const filteredQuotes = useMemo(() => {
-        return quotes.filter(o => {
-            if (!isQuoteVisibleInBoard(o)) return false;
-            if (currentTab && o.status !== currentTab) return false;
-            if (filterStatus && o.status !== filterStatus) return false;
-            const searchLower = searchTerm.toLowerCase();
-            if (searchTerm && !o.client_name.toLowerCase().includes(searchLower) && !o.tracking_code.toLowerCase().includes(searchLower)) return false;
-            if (!isMobile && startDate && endDate) {
-                const parsedDate = parseDateSafe(o.delivery_date);
-                if (!parsedDate || Number.isNaN(parsedDate.getTime())) return false;
-                const quoteDate = parsedDate.toISOString().split('T')[0];
-                if (quoteDate < startDate || quoteDate > endDate) return false;
-            }
-            return true;
+    const matchingQuotes = useMemo(() => {
+        const search = searchTerm.trim().toLowerCase();
+        return quotes.filter(quote => {
+            if (!isQuoteVisibleInBoard(quote)) return false;
+            if (search && ![quote.client_name, quote.tracking_code].some(value => String(value || '').toLowerCase().includes(search))) return false;
+            if (!startDate && !endDate) return true;
+            const date = parseDateSafe(quote.delivery_date);
+            if (!date || Number.isNaN(date.getTime())) return false;
+            const day = date.toISOString().slice(0, 10);
+            return (!startDate || day >= startDate) && (!endDate || day <= endDate);
         });
-    }, [quotes, currentTab, filterStatus, searchTerm, startDate, endDate, isMobile]);
+    }, [quotes, searchTerm, startDate, endDate]);
+    const statusCounts = useMemo(() => {
+        const counts = new Map();
+        for (const { status } of matchingQuotes) counts.set(status, (counts.get(status) || 0) + 1);
+        return counts;
+    }, [matchingQuotes]);
+    const filteredQuotes = currentTab === 'Todos' ? matchingQuotes : matchingQuotes.filter(quote => quote.status === currentTab);
 
-    const handleDeleteSelected = useCallback(async () => {
-        if (!selectedQuoteIds.length) return;
-        const result = await Swal.fire({ title: 'Confirmar exclusão?', text: `Deseja realmente excluir os ${selectedQuoteIds.length} orçamentos selecionados? Esta ação é definitiva.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#EF4444', confirmButtonText: 'Sim, excluir' });
+    function selectAllVisible() {
+        const ids = filteredQuotes.map(quote => quote.id);
+        setSelectedQuoteIds(previous => ids.every(id => previous.includes(id))
+            ? previous.filter(id => !ids.includes(id))
+            : [...new Set([...previous, ...ids])]);
+    }
+
+    const deleteQuotes = useCallback(async (ids) => {
+        if (!ids.length) return;
+        const result = await Swal.fire({ title: 'Confirmar exclusão?', text: `Deseja realmente excluir os ${ids.length} orçamento(s)? Esta ação é definitiva.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#EF4444', confirmButtonText: 'Sim, excluir' });
         if (result.isConfirmed) {
-            await removeQuotes(selectedQuoteIds);
+            await removeQuotes(ids);
             Swal.fire({ title: 'Tudo certo!', text: 'Itens removidos do sistema.', icon: 'success', showConfirmButton: false, timer: 2500 });
             setSelectedQuoteIds([]);
         }
-    }, [selectedQuoteIds, removeQuotes]);
+    }, [removeQuotes]);
 
     const loadQuoteDetails = useCallback(async (code) => {
         try {
@@ -1563,7 +1582,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
     if (loading && !preview) return <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)" }}>Carregando painel de orçamentos...</div>;
 
     return (
-        <div className={preview ? `orders-preview quotes-preview ${previewTheme}` : undefined} style={{ fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
+        <div className={preview ? `orders-preview quotes-preview quotes-page ${previewTheme}` : 'quotes-page'} style={{ color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
             
  {/* INJEÇÃO DE MICROINTERAÇÕES E ESTILOS PREMIUM */}
             <style>{`
@@ -1633,36 +1652,34 @@ const handleApproveToOrder = useCallback(async (quote) => {
                 }
             `}</style>
 
-            <PageHeader className="orders-header" title="Orçamentos" description="Criação e acompanhamento de propostas comerciais" icon={<Icons.Quote />} actions={<><div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
-                    {selectedQuoteIds.length > 0 && user?.role === 'admin' && (<button onClick={handleDeleteSelected} style={styles.deleteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Trash()}</span> Excluir</button>)}
-                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn${preview ? ' orders-primary-button' : ''}`} style={styles.addButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Orçamento</button>
-                </div></>} />
-
-            <div className="orders-controls" style={styles.controlsContainer}>
-                <div ref={tabsRef} className="quotes-tabs" style={styles.tabsContainer}>
-                    {statusTabs.map((status) => (
-                        <button key={status} className={preview ? 'orders-tab' : undefined} aria-pressed={preview ? currentTab === status && !filterStatus : undefined} onClick={(event) => selectQuoteTab(status, event.currentTarget)} style={currentTab === status && !filterStatus ? styles.tabActive : styles.tabInactive}>{status}</button>
+            <PageHeader className="orders-header" title="Orçamentos" description="Criação e acompanhamento de propostas comerciais" icon={<Icons.Quote />} actions={
+                <div className="orders-actions">
+                    {selectedQuoteIds.length > 0 && user?.role === 'admin' && <Button variant="destructive" icon={<Icons.Trash />} onClick={() => deleteQuotes(selectedQuoteIds)}>Excluir ({selectedQuoteIds.length})</Button>}
+                    <Button icon={<Icons.Plus />} onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)}>Novo Orçamento</Button>
+                </div>
+            } />
+            <Card className="quotes-filter-card">
+                <div className="quotes-tabs" role="group" aria-label="Status dos orçamentos">
+                    {['Todos', ...statusTabs].map(status => (
+                        <Button key={status} variant="ghost" className="orders-tab" aria-pressed={currentTab === status} onClick={event => selectQuoteTab(status, event.currentTarget)}>
+                            {status} <span className="quotes-tab-count">{status === 'Todos' ? matchingQuotes.length : (statusCounts.get(status) || 0)}</span>
+                        </Button>
                     ))}
                 </div>
-                <div className="orders-filters" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                    <div style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
-                        <span style={{ color: "var(--oryon-muted)" }}>{Icons.Search()}</span>
-                        <input aria-label="Buscar orçamentos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
+                <div className="quotes-filter-row">
+                    <div className="quotes-search"><Icons.Search /><SearchInput label="Buscar orçamentos" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={event => setSearchTerm(event.target.value)} /></div>
+                    <div className="quotes-date-range" role="group" aria-label="Previsão de entrega">
+                        <span>Previsão</span>
+                        <DatePicker aria-label="Previsão de entrega inicial" value={startDate} onChange={event => setStartDate(event.target.value)} />
+                        <DatePicker aria-label="Previsão de entrega final" value={endDate} onChange={event => setEndDate(event.target.value)} />
                     </div>
-                    <div className="quotes-status-filter" style={styles.selectBox}>
-                        <span style={{ color: "var(--oryon-muted)" }}>{Icons.Filter()}</span>
-                        <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => { const status = e.target.value || null; setFilterStatus(status); if (status) setCurrentTab(status); }} style={styles.selectInput}><option value="">Todos os Status</option>{statusTabs.map(s => <option key={s} value={s}>{s}</option>)}</select>
-                    </div>
-                    {!isMobile && <div style={styles.dateBox}>
-                        <span style={{ color: "var(--oryon-muted)", fontSize: '0.8rem', marginRight: '5px', fontWeight: '500' }}>Previsão:</span>
-                        <input aria-label="Data inicial" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} onClick={(e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
-                        <span style={{ color: "var(--oryon-muted)" }}>-</span>
-                        <input aria-label="Data final" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={(e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
-                    </div>}
-                    {(filterStatus || searchTerm || (!isMobile && (startDate || endDate))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
+                    {(currentTab !== 'Todos' || searchTerm || startDate || endDate) && <Button variant="ghost" icon={<Icons.Close />} onClick={clearFilters}>Limpar filtros</Button>}
                 </div>
-            </div>
-            
+            </Card>
+            {preview && user?.role === 'admin' && filteredQuotes.length > 0 && <label className="quotes-select-visible">
+                <QuoteSelection quotes={filteredQuotes} onSelectAll={selectAllVisible} onDelete={id => deleteQuotes([id])} selectedIds={selectedQuoteIds} onChange={selectAllVisible} /> Selecionar orçamentos visíveis
+            </label>}
+
             {error && <p style={styles.error} role="alert">{error}</p>}
             {preview && auxiliaryError && <p style={styles.error} role="alert">Falha ao carregar os cadastros necessários para criar ou editar orçamentos.</p>}
             {preview && (error || auxiliaryError) && !loading && <button className="orders-retry" type="button" onClick={retry}>Tentar novamente</button>}
@@ -1682,28 +1699,11 @@ const handleApproveToOrder = useCallback(async (quote) => {
 // --- Estilos Globais Refatorados ---
 const styles = {
 
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' , ...pageVisuals.primary },
-    deleteButton: { backgroundColor: "var(--oryon-surface)", color: '#dc2626', border: '1px solid #fee2e2', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease' },
-    clearFilterButton: { backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' },
-    controlsContainer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: "1px solid var(--oryon-border)", paddingBottom: '16px', gap: '14px', flexWrap: 'wrap' , ...pageVisuals.surface },
-    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 260px)' , ...pageVisuals.filter },
-    searchInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: "var(--oryon-ink)" , ...pageVisuals.embeddedField },
-    selectBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 220px)' },
-    selectInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: "var(--oryon-ink)", backgroundColor: 'transparent' },
-    dateBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', maxWidth: '100%', overflowX: 'auto' },
-    dateInput: { border: 'none', outline: 'none', fontSize: '0.85rem', color: "var(--oryon-ink)", fontFamily: 'inherit', fontWeight: '500' , ...pageVisuals.field },
-    tabsContainer: { display: 'flex', gap: '32px' },
-    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid #2563eb', backgroundColor: 'transparent', color: '#2563eb', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
-    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: "var(--oryon-muted)", cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
     tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: "var(--oryon-shadow)", overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '860px' },
     th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
     td: { padding: '16px 24px', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-ink)", fontSize: '0.95rem' , ...pageVisuals.tableCell },
-    tr: { transition: 'background-color 120ms cubic-bezier(0.23, 1, 0.32, 1)' },
-    trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
     statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' , ...pageVisuals.pill },
-    iconButton: { backgroundColor: 'transparent', border: 'none', color: "var(--oryon-muted)", cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
-    iconButtonApprove: { backgroundColor: '#dcfce7', border: 'none', color: '#15803d', cursor: 'pointer', padding: '6px 12px', borderRadius: '6px', transition: 'background 0.2s', display: 'flex', alignItems: 'center' },
     convertToOrderButton: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#DCFCE7', color: '#15803D', border: '1px solid #86EFAC', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '700', cursor: 'pointer' },
     checkbox: { width:'16px', height:'16px', cursor: 'pointer', accentColor: '#2563eb' },
     error: { color: '#dc2626', marginBottom: '15px', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' },
