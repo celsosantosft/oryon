@@ -48,7 +48,7 @@ jobs:
             exit 1
           }
           node --check server/server.js
-          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js server/test/platform-existing.test.js server/test/platform-branding.test.js server/test/platform-backup.test.js server/test/platform-plans.test.js server/test/platform-billing.test.js
+          node --test server/test/platform.test.js server/test/platform-bootstrap.test.js server/test/platform-existing.test.js server/test/platform-branding.test.js server/test/platform-backup.test.js server/test/platform-plans.test.js server/test/platform-billing.test.js server/test/mercado-pago.test.js
           node --test client/src/config/appConfig.test.js client/src/utils/platformDomain.test.js client/src/utils/moduleAccess.test.js
 
       - name: Prepare SSH
@@ -83,6 +83,8 @@ jobs:
           MERCADO_PAGO_WEBHOOK_SECRET: ${{ secrets.MERCADO_PAGO_WEBHOOK_SECRET }}
           MERCADO_PAGO_PIX_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_PIX_ACCESS_TOKEN }}
           MERCADO_PAGO_PIX_WEBHOOK_SECRET: ${{ secrets.MERCADO_PAGO_PIX_WEBHOOK_SECRET }}
+          MERCADO_PAGO_PIX_PRODUCTION_ACCESS_TOKEN: ${{ secrets.MERCADO_PAGO_PIX_PRODUCTION_ACCESS_TOKEN }}
+          MERCADO_PAGO_PIX_PRODUCTION_WEBHOOK_SECRET: ${{ secrets.MERCADO_PAGO_PIX_PRODUCTION_WEBHOOK_SECRET }}
         run: |
           set -euo pipefail
 
@@ -155,17 +157,29 @@ jobs:
           rm -f "$RUNNER_TEMP/platform-backup.tar.gz"
 
           PLATFORM_CONFIG_FILE="/tmp/oryon-platform-${GITHUB_RUN_ID}.env"
-          if [ -n "$MERCADO_PAGO_ACCESS_TOKEN" ] && [ -n "$MERCADO_PAGO_WEBHOOK_SECRET" ]; then
-              if ! [[ "$MERCADO_PAGO_ACCESS_TOKEN" =~ ^[a-zA-Z0-9_-]+$ && "$MERCADO_PAGO_WEBHOOK_SECRET" =~ ^[a-zA-Z0-9_-]+$ ]]; then
+          pix_live=0
+          if [ -n "$MERCADO_PAGO_PIX_PRODUCTION_ACCESS_TOKEN" ] && [ -n "$MERCADO_PAGO_PIX_PRODUCTION_WEBHOOK_SECRET" ]; then
+              if ! [[ "$MERCADO_PAGO_PIX_PRODUCTION_ACCESS_TOKEN" =~ ^APP_USR-[a-zA-Z0-9_-]+$ ]]; then
+                  echo 'Invalid Mercado Pago Pix production token format.'
+                  exit 1
+              fi
+              MERCADO_PAGO_PIX_ACCESS_TOKEN="$MERCADO_PAGO_PIX_PRODUCTION_ACCESS_TOKEN"
+              MERCADO_PAGO_PIX_WEBHOOK_SECRET="$MERCADO_PAGO_PIX_PRODUCTION_WEBHOOK_SECRET"
+              pix_live=1
+          elif [ -n "$MERCADO_PAGO_PIX_PRODUCTION_ACCESS_TOKEN" ] || [ -n "$MERCADO_PAGO_PIX_PRODUCTION_WEBHOOK_SECRET" ]; then
+              echo 'Configure both Mercado Pago Pix production secrets. Keeping Pix in test mode.'
+          fi
+          if [ -n "$MERCADO_PAGO_ACCESS_TOKEN$MERCADO_PAGO_WEBHOOK_SECRET$MERCADO_PAGO_PIX_ACCESS_TOKEN$MERCADO_PAGO_PIX_WEBHOOK_SECRET" ]; then
+              if ! [[ "$MERCADO_PAGO_ACCESS_TOKEN" =~ ^[a-zA-Z0-9_-]*$ && "$MERCADO_PAGO_WEBHOOK_SECRET" =~ ^[a-zA-Z0-9_-]*$ ]]; then
                   echo 'Invalid Mercado Pago test credential format.'
                   exit 1
               fi
               if ! [[ "$MERCADO_PAGO_PIX_ACCESS_TOKEN" =~ ^[a-zA-Z0-9_-]*$ && "$MERCADO_PAGO_PIX_WEBHOOK_SECRET" =~ ^[a-zA-Z0-9_-]*$ ]]; then
-                  echo 'Invalid Mercado Pago Pix test credential format.'
+                  echo 'Invalid Mercado Pago Pix credential format.'
                   exit 1
               fi
-              printf 'MERCADO_PAGO_ACCESS_TOKEN=%s\nMERCADO_PAGO_WEBHOOK_SECRET=%s\nMERCADO_PAGO_LIVE=0\nMERCADO_PAGO_PIX_ACCESS_TOKEN=%s\nMERCADO_PAGO_PIX_WEBHOOK_SECRET=%s\n' \
-                "$MERCADO_PAGO_ACCESS_TOKEN" "$MERCADO_PAGO_WEBHOOK_SECRET" "$MERCADO_PAGO_PIX_ACCESS_TOKEN" "$MERCADO_PAGO_PIX_WEBHOOK_SECRET" |
+              printf 'MERCADO_PAGO_ACCESS_TOKEN=%s\nMERCADO_PAGO_WEBHOOK_SECRET=%s\nMERCADO_PAGO_LIVE=0\nMERCADO_PAGO_PIX_ACCESS_TOKEN=%s\nMERCADO_PAGO_PIX_WEBHOOK_SECRET=%s\nMERCADO_PAGO_PIX_LIVE=%s\n' \
+                "$MERCADO_PAGO_ACCESS_TOKEN" "$MERCADO_PAGO_WEBHOOK_SECRET" "$MERCADO_PAGO_PIX_ACCESS_TOKEN" "$MERCADO_PAGO_PIX_WEBHOOK_SECRET" "$pix_live" |
                 ssh -i ~/.ssh/oryon_deploy_key -p "$DEPLOY_PORT" "$DEPLOY_USER@$DEPLOY_HOST" \
                   "set -eu; umask 077; cd '$DEPLOY_PATH/server'; config=\$(mktemp .env.mercado-pago.XXXXXXXX); trap 'rm -f \"\$config\"' EXIT; cat > \"\$config\"; mv -f \"\$config\" .env.mercado-pago"
           fi

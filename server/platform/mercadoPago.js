@@ -32,6 +32,18 @@ function checkoutEnabled(method = 'checkout') {
     return Boolean(process.env.APP_PROFILE_PATH && token && secret);
 }
 
+function isLive(method) {
+    const mode = method === 'pix'
+        ? (process.env.MERCADO_PAGO_PIX_LIVE ?? process.env.MERCADO_PAGO_LIVE)
+        : process.env.MERCADO_PAGO_LIVE;
+    return mode === '1';
+}
+
+function checkoutAvailable(method = 'checkout') {
+    return checkoutEnabled(method)
+        && (isLive(method) || !(checkoutEnabled('pix') && isLive('pix')));
+}
+
 async function withBillingDb(action) {
     const companyDir = path.dirname(process.env.APP_PROFILE_PATH);
     const slug = path.basename(companyDir);
@@ -87,7 +99,7 @@ function installMercadoPago(app) {
     app.post('/api/my-plan/checkout', authenticateToken, authorizeRole(['admin']), async (req, res) => {
         res.set('Cache-Control', 'no-store');
         const method = req.body?.method === 'pix' ? 'pix' : 'checkout';
-        if (!checkoutEnabled(method)) return res.sendStatus(503);
+        if (!checkoutAvailable(method)) return res.sendStatus(503);
         if (method === 'pix' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(req.user.email || '')) {
             return res.status(422).json({ message: 'Cadastre um e-mail válido no seu usuário para gerar o Pix.' });
         }
@@ -99,7 +111,7 @@ function installMercadoPago(app) {
                 if (!invoice || invoice.amount_cents <= 0 || invoice.period !== req.body?.period) {
                     return res.status(409).json({ message: 'A cobrança mudou. Atualize a página para consultar o valor atual.' });
                 }
-                const live = Number(process.env.MERCADO_PAGO_LIVE === '1');
+                const live = Number(isLive(method));
                 await run('INSERT OR IGNORE INTO mercado_pago_orders(invoice_id, live, request_key, method) VALUES (?,?,?,?)', [invoice.id, live, randomUUID(), method]);
                 const amount = (invoice.amount_cents / 100).toFixed(2);
                 const returnUrl = new URL('/meu-plano', appConfig.publicAppUrl).href;
@@ -148,7 +160,7 @@ function installMercadoPago(app) {
             console.warn('[Mercado Pago] Webhook rejeitado', { method, validOrderId: typeof orderId === 'string' && /^ORD[A-Z0-9]{8,60}$/i.test(orderId), hasSignature: Boolean(req.get('x-signature')), hasRequestId: Boolean(req.get('x-request-id')) });
             return res.sendStatus(401);
         }
-        if (req.query.type !== 'order' || req.body?.live_mode !== true || process.env.MERCADO_PAGO_LIVE !== '1') return res.sendStatus(200);
+        if (req.query.type !== 'order' || req.body?.live_mode !== true || !isLive(method)) return res.sendStatus(200);
         try {
             await withBillingDb(async ({ slug, get, run }) => {
                 const invoice = await get(`SELECT i.id,i.amount_cents,i.paid_at,o.request_key FROM invoices i JOIN mercado_pago_orders o ON o.invoice_id=i.id
@@ -171,4 +183,4 @@ function installMercadoPago(app) {
     });
 }
 
-module.exports = { checkoutEnabled, installMercadoPago, validSignature, isCredited };
+module.exports = { checkoutAvailable, installMercadoPago, validSignature, isCredited };

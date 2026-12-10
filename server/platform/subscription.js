@@ -1,7 +1,7 @@
 const path = require('path');
 const sqlite3 = require('sqlite3');
 const { authenticateToken, authorizeRole } = require('../middlewares/auth');
-const { checkoutEnabled } = require('./mercadoPago');
+const { checkoutAvailable } = require('./mercadoPago');
 
 function installSubscription(app) {
     app.get('/api/my-plan', authenticateToken, authorizeRole(['admin']), async (_req, res) => {
@@ -29,8 +29,8 @@ function installSubscription(app) {
                 const settings = invoice && await read('SELECT value FROM platform_settings WHERE id=1');
                 const pixKey = settings ? JSON.parse(settings.value).pixKey || '' : '';
                 res.json({ subscription, invoice: invoice || null, pixKey,
-                    mercadoPago: checkoutEnabled() && subscription.billing_status === 'active' && invoice?.amount_cents > 0,
-                    mercadoPagoPix: checkoutEnabled('pix') && subscription.billing_status === 'active' && invoice?.amount_cents > 0 });
+                    mercadoPago: checkoutAvailable() && subscription.billing_status === 'active' && invoice?.amount_cents > 0,
+                    mercadoPagoPix: checkoutAvailable('pix') && subscription.billing_status === 'active' && invoice?.amount_cents > 0 });
             } catch {
                 res.status(503).json({ message: 'Assinatura indisponível no momento.' });
             } finally {

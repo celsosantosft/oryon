@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createHmac } = require('node:crypto');
-const { validSignature, isCredited } = require('../platform/mercadoPago');
+const { checkoutAvailable, validSignature, isCredited } = require('../platform/mercadoPago');
 
 test('Mercado Pago exige assinatura íntegra e crédito integral em reais', () => {
     const id = 'ORDABC12345';
@@ -17,4 +17,33 @@ test('Mercado Pago exige assinatura íntegra e crédito integral em reais', () =
     assert.equal(isCredited(order, 1000), false);
     assert.equal(isCredited({ ...order, status: 'processing' }, 1010), false);
     assert.equal(isCredited({ ...order, currency: 'USD' }, 1010), false);
+});
+
+test('Pix real fica disponível e oculta o Checkout Pro em teste', () => {
+    const env = {
+        APP_PROFILE_PATH: 'test-profile.json',
+        MERCADO_PAGO_ACCESS_TOKEN: 'checkout-test',
+        MERCADO_PAGO_WEBHOOK_SECRET: 'checkout-secret',
+        MERCADO_PAGO_PIX_ACCESS_TOKEN: 'pix-token',
+        MERCADO_PAGO_PIX_WEBHOOK_SECRET: 'pix-secret',
+        MERCADO_PAGO_LIVE: '0',
+        MERCADO_PAGO_PIX_LIVE: '0'
+    };
+    const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+    try {
+        Object.assign(process.env, env);
+        assert.equal(checkoutAvailable(), true);
+        assert.equal(checkoutAvailable('pix'), true);
+        process.env.MERCADO_PAGO_PIX_LIVE = '1';
+        assert.equal(checkoutAvailable(), false);
+        assert.equal(checkoutAvailable('pix'), true);
+        delete process.env.MERCADO_PAGO_PIX_WEBHOOK_SECRET;
+        assert.equal(checkoutAvailable(), true);
+        assert.equal(checkoutAvailable('pix'), false);
+    } finally {
+        for (const [key, value] of Object.entries(previous)) {
+            if (value === undefined) delete process.env[key];
+            else process.env[key] = value;
+        }
+    }
 });
