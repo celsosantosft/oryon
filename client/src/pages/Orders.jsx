@@ -1,10 +1,12 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
 import { pluralize } from '../utils/format.js';
 import { formatMoney as formatBRL } from '../utils/format';
-import { PageHeader, EmptyState } from '../components/oryon/ui';
+import { PageHeader, EmptyState, Button } from '../components/oryon/ui';
+import { createPortal } from 'react-dom';
+import { MobileHeaderSlotContext } from '../context/MobileHeaderSlotContext';
 import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
-import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore, useContext } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
 import Swal from '../utils/swal.jsx';
@@ -1254,6 +1256,7 @@ const subscribeToOrdersViewport = (onChange) => {
 const isOrdersMobileViewport = () => window.matchMedia(ordersMobileQuery).matches;
 
 const Orders = ({ preview: forcePreview = false }) => {
+    const mobileHeaderSlot = useContext(MobileHeaderSlotContext);
     const isMobile = useSyncExternalStore(subscribeToOrdersViewport, isOrdersMobileViewport);
     const preview = forcePreview || isMobile;
     const { token, API_BASE_URL, user } = useAuth();
@@ -1574,6 +1577,11 @@ const Orders = ({ preview: forcePreview = false }) => {
 
     return (
         <div className={preview ? `orders-preview ${previewTheme} orders-page` : 'orders-page'} style={{ fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
+            {mobileHeaderSlot && createPortal(<>
+                <h1>Pedidos</h1>
+                <Button className="orders-mobile-create" icon={<Icons.Plus />} onClick={openCreateModal}
+                    disabled={preview && (loading || auxiliaryError)} aria-label="Novo pedido">Novo</Button>
+            </>, mobileHeaderSlot)}
             <style>{`
                 .no-spin::-webkit-outer-spin-button,
                 .no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1600,20 +1608,20 @@ const Orders = ({ preview: forcePreview = false }) => {
             <PageHeader className="orders-header" title="Pedidos" icon={<Icons.Orders />} actions={<><div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
                     {selectedOrderIds.length > 0 && user?.role === 'admin' && (<button onClick={handleDeleteSelected} style={styles.deleteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Trash()}</span> Excluir</button>)}
                     {selectedOrderIds.length > 0 && (user?.role === 'admin' || user?.role === 'gerente') && (<button onClick={handleRevertSelectedToQuote} style={styles.revertQuoteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Return()}</span> Mover p/ Orçamento</button>)}
-                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn${preview ? ' orders-primary-button' : ''}`} style={styles.addButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Pedido</button>
+                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn orders-create-button${preview ? ' orders-primary-button' : ''}`} style={styles.addButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Pedido</button>
                 </div></>} />
 
             <div className="orders-controls" style={styles.controlsContainer}>
-                <div style={styles.tabsContainer}>
+                <div className="orders-tabs" style={styles.tabsContainer}>
                     <button className={preview ? 'orders-tab' : undefined} aria-pressed={preview ? currentTab === 'active' && !filterStatus : undefined} onClick={() => { setCurrentTab('active'); clearFilters(); }} style={currentTab === 'active' && !filterStatus ? styles.tabActive : styles.tabInactive}>Em Produção</button>
                     <button className={preview ? 'orders-tab' : undefined} aria-pressed={preview ? currentTab === 'history' : undefined} onClick={() => { setCurrentTab('history'); clearFilters(); }} style={currentTab === 'history' ? styles.tabActive : styles.tabInactive}>Histórico</button>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }} className="orders-filters">
-                    <div style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
+                    <div className="orders-search-filter" style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Search()}</span>
                         <input aria-label="Buscar pedidos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
                     </div>
-                    <div style={styles.selectBox}>
+                    <div className={`orders-status-filter${filterStatus ? ' is-active' : ''}`} style={styles.selectBox}>
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Filter()}</span>
                         <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
                     </div>

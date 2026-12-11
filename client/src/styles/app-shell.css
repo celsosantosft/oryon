@@ -63,6 +63,7 @@
 .shell-main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .shell-page-scroll { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; }
 .shell-mobile-bar { display: none; }
+.shell-mobile-page-header { display: none; }
 .shell-drawer-backdrop { position: fixed; inset: 0; z-index: 40; background: rgb(15 23 42 / .3); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--shell-motion) var(--shell-ease), visibility 0s var(--shell-motion); }
 .oryon-shell :is(.shell-nav-item, .shell-icon-button, .shell-plan-card):focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: 2px; }
 .is-collapsed .shell-brand-row { padding-right: 0; gap: 0; justify-content: center; }
@@ -111,6 +112,24 @@
     .shell-nav-item, .shell-icon-button { min-height: 44px; }
 }
 @media (hover: none) { .shell-nav { scrollbar-color: var(--shell-sidebar-scrollbar, #cbd5e1) transparent; } }
+@media (max-width: 767px) {
+    .shell-orders-page .shell-mobile-bar {
+        position: sticky; top: 0; z-index: 30;
+        height: calc(56px + env(safe-area-inset-top, 0px));
+        min-height: calc(56px + env(safe-area-inset-top, 0px));
+        padding: env(safe-area-inset-top, 0px) 16px 0;
+        gap: 8px; background: #fff; border-bottom: 1px solid #e5e7eb;
+    }
+    .shell-orders-page .shell-mobile-bar > span { display: none; }
+    .shell-orders-page .shell-mobile-bar > .shell-icon-button { width: 44px; min-width: 44px; height: 44px; margin-left: -12px; }
+    .shell-orders-page .shell-mobile-bar > .shell-icon-button svg { width: 20px; height: 20px; }
+    .shell-orders-page .shell-mobile-page-header { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
+    .shell-orders-page .shell-mobile-page-header h1 { margin: 0; color: var(--oryon-ink); font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .shell-orders-page .orders-mobile-create { height: 40px; min-height: 40px; padding: 0 12px; border-radius: var(--oryon-radius-sm); font-weight: 600; }
+    .shell-orders-page .shell-page-scroll > .ds-page-container { padding-top: 0; }
+    .shell-orders-page .shell-page-scroll { scrollbar-width: none; }
+    .shell-orders-page .shell-page-scroll::-webkit-scrollbar { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
     .oryon-shell *, .oryon-shell *::before { transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
 }

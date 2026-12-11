@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { appConfig } from '../config/appConfig';
+import { MobileHeaderSlotContext } from '../context/MobileHeaderSlotContext';
 import { Icons } from './Icons';
 import Sidebar from './Sidebar';
 import { PageContainer, Toast } from './oryon/ui';
@@ -11,6 +12,8 @@ import '../styles/internal-pages.css';
 const Layout = ({ children }) => {
     const { notification } = useAuth();
     const { pathname } = useLocation();
+    const [mobileHeaderSlot, setMobileHeaderSlot] = useState(null);
+    const isOrdersPage = pathname === '/orders' || pathname === '/orders-preview';
     const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1000);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(() => {
@@ -55,7 +58,8 @@ const Layout = ({ children }) => {
     };
 
     return (
-        <div className={`oryon-shell${collapsed && !isMobile ? ' is-collapsed' : ''}${drawerOpen ? ' is-drawer-open' : ''}${pathname === '/visao' ? ' dashboard-preview' : ''}`}>
+        <MobileHeaderSlotContext.Provider value={mobileHeaderSlot}>
+        <div className={`oryon-shell${collapsed && !isMobile ? ' is-collapsed' : ''}${drawerOpen ? ' is-drawer-open' : ''}${pathname === '/visao' ? ' dashboard-preview' : ''}${isOrdersPage ? ' shell-orders-page' : ''}`}>
             {notification && <div className="ds-shell-toast"><Toast tone={notification.type === 'error' ? 'danger' : 'success'}>{notification.message}</Toast></div>}
             <div className="shell-sidebar-slot" id="oryon-sidebar" ref={drawer}
                 inert={(isMobile && !drawerOpen) || undefined} role={drawerOpen ? 'dialog' : undefined}
@@ -70,10 +74,12 @@ const Layout = ({ children }) => {
                     <button type="button" className="shell-icon-button" ref={menuTrigger} onClick={() => setIsMenuOpen(true)}
                         aria-label="Abrir menu lateral" aria-expanded={drawerOpen} aria-controls="oryon-sidebar"><Icons.Menu /></button>
                     <span>{appConfig.brandName}</span>
+                    <div className="shell-mobile-page-header" ref={setMobileHeaderSlot} />
                 </div>
                 <div className="shell-page-scroll"><PageContainer>{children}</PageContainer></div>
             </main>
         </div>
+        </MobileHeaderSlotContext.Provider>
     );
 };
 

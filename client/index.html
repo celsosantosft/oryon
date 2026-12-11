@@ -6,7 +6,7 @@
     
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="description" content="__APP_DESCRIPTION__" />
-    <meta name="theme-color" content="__APP_THEME_DARK__" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="preload" as="image" href="__APP_LOGO_MEDIUM_URL__" imagesrcset="__APP_LOGO_SMALL_URL__ 120w, __APP_LOGO_MEDIUM_URL__ 240w, __APP_LOGO_URL__ 580w" imagesizes="120px" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,6 +24,9 @@
       #root:empty {
         min-height: 100vh;
         background: linear-gradient(135deg, __APP_THEME_DARK__ 0%, __APP_THEME_DARK_ALT__ 100%);
+      }
+      @media (max-width: 767px) {
+        html, body, #root, #root:empty { background: #fff; }
       }
     </style>
     

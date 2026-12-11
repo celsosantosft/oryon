@@ -1,5 +1,10 @@
 # Auditoria e progresso do Design System
 
+## Cabeçalho e filtros mobile de Pedidos — 11/12/2026
+
+- `Layout.jsx`, `MobileHeaderSlotContext.js`, `Orders.jsx`, `app-shell.css` e `OrdersPreview.css`: barra compartilhada de 56 px com menu, título e Novo; abas sem card e busca/filtro nativo na mesma linha, exclusivamente abaixo de 768 px. Handlers e ações em lote preservados. `index.html` e `index.css` usam topo branco mobile e safe area.
+- Build e 14 testes pertinentes aprovados; lint do Layout/contexto limpo e mesmas ocorrências preexistentes em Orders. Navegador sem erros: busca, status/limpeza, abas, menu, abertura de pedido e ações em lote. Sem overflow em 360, 390, 768, 1024 e 1366 px; cabeçalho original a partir de 768 px. Em 390×844, primeiro card em y=193 px, controles alinhados a 16 px. Conferência local com cópia de dados, sem gravações; Safari/PWA em iPhone físico ainda não validado. Sem banco ou dependências novos.
+
 ## Numeração visual da lista — 09/12/2026
 
 - Os cartões agora exibem #01, #02, #03… conforme a posição visível após ordenar por tamanho e aplicar filtros. O índice original permanece apenas interno; o número estampado da camisa e os dados do pedido não são alterados. Teste de renderização confirma a sequência visual e a preservação dos números das camisas.
