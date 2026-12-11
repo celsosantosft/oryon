@@ -1,5 +1,5 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
-import { PageHeader, EmptyState } from '../components/oryon/ui';
+import { PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
@@ -259,18 +259,19 @@ const Clients = () => {
             `}</style>
 
             {/* CABEÇALHO */}
-            <PageHeader title="Clientes" description="Gestão de contatos e segmentos" icon={<Icons.Client />} actions={<><button onClick={() => handleOpenModal()} className="premium-btn" style={styles.addButton}>
+            <PageHeader title="Clientes" description="Gestão de contatos e segmentos" icon={<Icons.Client />} actions={<><MobileHeaderAction ariaLabel="Novo cliente"><button onClick={() => handleOpenModal()} className="premium-btn" style={styles.addButton}>
                     <span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Novo Cliente
-                </button></>} />
+                </button></MobileHeaderAction></>} />
 
             {/* BARRA DE PESQUISA E FILTROS */}
-            <div style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
+            <div className="mobile-list-filters" style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
                 <div style={styles.searchBox}>
                     <span style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span>
                     <input className="premium-input" placeholder="Buscar por nome ou WhatsApp..." value={searchTerm} onChange={handleSearchChange} style={styles.searchInput} />
                 </div>
-                <div style={styles.filterBox}>
-                    <select className="premium-input" value={filterSegment} onChange={(e) => setFilterSegment(e.target.value)} style={styles.filterSelect}>
+                <div className={`mobile-select-filter${filterSegment ? ' is-active' : ''}`} style={styles.filterBox}>
+                    <span className="mobile-select-filter-icon" aria-hidden="true"><Icons.Filter /></span>
+                    <select aria-label="Filtrar por segmento" className="premium-input" value={filterSegment} onChange={(e) => setFilterSegment(e.target.value)} style={styles.filterSelect}>
                         <option value="">Todos os Segmentos</option>
                         {SEGMENTS.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>

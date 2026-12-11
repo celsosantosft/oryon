@@ -1,6 +1,6 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
 import { pluralize } from '../utils/format.js';
-import { Button, Card, DatePicker, SearchInput, IconButton, PageHeader, EmptyState } from '../components/oryon/ui';
+import { Button, Card, DatePicker, SearchInput, IconButton, PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
 import './Quotes.css';
@@ -1655,7 +1655,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
             <PageHeader className="orders-header" title="Orçamentos" description="Criação e acompanhamento de propostas comerciais" icon={<Icons.Quote />} actions={
                 <div className="orders-actions">
                     {selectedQuoteIds.length > 0 && user?.role === 'admin' && <Button variant="destructive" icon={<Icons.Trash />} onClick={() => deleteQuotes(selectedQuoteIds)}>Excluir ({selectedQuoteIds.length})</Button>}
-                    <Button icon={<Icons.Plus />} onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)}>Novo Orçamento</Button>
+                    <MobileHeaderAction ariaLabel="Novo orçamento"><Button icon={<Icons.Plus />} onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)}>Novo Orçamento</Button></MobileHeaderAction>
                 </div>
             } />
             <Card className="quotes-filter-card">

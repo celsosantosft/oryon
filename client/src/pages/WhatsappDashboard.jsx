@@ -1,4 +1,6 @@
 import { PageContainer, PageHeader } from '../components/oryon/ui';
+import { MobileHeaderSlotContext } from '../context/MobileHeaderSlotContext';
+import '../styles/app-shell.css';
 import { Icons } from '../components/Icons';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import axios from 'axios';
@@ -125,6 +127,7 @@ function getMetaCapiFeedback(metaCapi) {
 }
 
 const WhatsappDashboard = () => {
+    const [mobileHeaderSlot, setMobileHeaderSlot] = useState(null);
     const { token, API_BASE_URL, user } = useAuth();
     const navigate = useNavigate();
 
@@ -1179,7 +1182,12 @@ const WhatsappDashboard = () => {
     };
 
     return (
-        <div className={`flex ${IS_ATOS ? 'h-dvh' : 'h-screen'} w-full flex-col overflow-hidden bg-slate-50 lg:w-screen lg:flex-row`}>
+        <MobileHeaderSlotContext.Provider value={mobileHeaderSlot}>
+        <div className={`whatsapp-shell flex ${IS_ATOS ? 'h-dvh' : 'h-screen'} w-full flex-col overflow-hidden bg-slate-50 lg:w-screen lg:flex-row`}>
+            <div className="shell-mobile-bar">
+                <button type="button" className="shell-icon-button" onClick={() => navigate('/')} aria-label="Voltar ao ERP"><Icons.Back /></button>
+                <div className="shell-mobile-page-header" ref={setMobileHeaderSlot} />
+            </div>
             <aside className="ds-sidebar flex shrink-0 flex-col bg-[#091A2D] px-3 py-3 text-slate-100 lg:h-full lg:w-[280px] lg:px-5 lg:py-6">
                 <div className="hidden shrink-0 border-b border-slate-800 pb-5 text-center lg:block">
                     <img
@@ -1236,7 +1244,7 @@ const WhatsappDashboard = () => {
             <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-slate-50 lg:h-screen">
                 <div className="ds-whatsapp-userbar"><span>{user?.role === 'admin' ? 'ADMINISTRADOR' : 'COLABORADOR'}</span><strong>{user?.name}</strong></div>
                 <PageContainer className="ds-whatsapp-heading"><PageHeader title="WhatsApp" description="Gestão de conversas, leads e integrações" icon={<Icons.Whatsapp />}
-    actions={<div className="ds-actions">{IS_ATOS && <span className="text-sm text-slate-600"><strong>{loadingLeadHistory ? '…' : sentLeadsTotal}</strong> leads recebidos pela Meta</span>}<button type="button" onClick={() => navigate('/')} aria-label="Voltar ao ERP" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"><Icons.Back /></button></div>} /></PageContainer>
+    actions={<div className="ds-actions">{IS_ATOS && <span className="text-sm text-slate-600"><strong>{loadingLeadHistory ? '…' : sentLeadsTotal}</strong> leads recebidos pela Meta</span>}<button type="button" onClick={() => navigate('/')} aria-label="Voltar ao ERP" className="whatsapp-back-source inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"><Icons.Back /></button></div>} /></PageContainer>
                 {IS_ATOS && error && <p role="alert" className="mx-4 mt-3 shrink-0 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
                 {IS_ATOS && success && <p role="status" className="mx-4 mt-3 shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{success}</p>}
                 <div className="ds-whatsapp-content min-h-0 flex-1 overflow-hidden">
@@ -1244,6 +1252,7 @@ const WhatsappDashboard = () => {
                 </div>
             </main>
         </div>
+        </MobileHeaderSlotContext.Provider>
     );
 };
 

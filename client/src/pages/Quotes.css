@@ -46,3 +46,13 @@
 @media (min-width: 768px) {
     .quotes-filter-row .ds-field { height: 40px; }
 }
+@media (max-width: 767px) {
+    .oryon-shell .quotes-filter-card { width: calc(100% + 32px); margin: 0 -16px 16px; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+    .oryon-shell .quotes-page .quotes-tabs { padding-inline: 16px; margin-inline: 0; gap: 8px !important; }
+    .oryon-shell .quotes-page .quotes-tabs button { min-height: 44px; }
+    .oryon-shell .quotes-filter-row { padding: 12px 16px; gap: 8px; }
+    .oryon-shell .quotes-search { flex-basis: 100%; }
+    .oryon-shell .quotes-date-range { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .oryon-shell .quotes-date-range > span { grid-column: 1 / -1; }
+    .oryon-shell .quotes-date-range .ds-field { width: 100%; font-size: 16px; }
+}

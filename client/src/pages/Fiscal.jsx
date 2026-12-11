@@ -4,7 +4,7 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Icons } from '../components/Icons';
 import { formatMoney as currency } from '../utils/helpers';
-import { Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, Input, Modal, PageHeader, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
+import { Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, Input, Modal, PageHeader, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast, MobileHeaderAction } from '../components/oryon/ui';
 import './Fiscal.css';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -227,7 +227,7 @@ export default function Fiscal() {
     return <div className="fiscal-page">
         <PageHeader title="Notas fiscais" description="Emissão de produtos e serviços vinculada à sua empresa." icon={<Icons.Printer />} actions={<>
             <Button variant="outline" icon={<Icons.Edit />} aria-pressed={configuration} onClick={() => setConfiguration(!configuration)}>{configuration ? 'Voltar às notas' : 'Configuração fiscal'}</Button>
-            {!configuration && <Button disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button>}
+            {!configuration && <MobileHeaderAction ariaLabel="Novo rascunho"><Button disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button></MobileHeaderAction>}
         </>} />
         {error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>}
         {settings && <Card className="fiscal-banner">

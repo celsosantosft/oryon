@@ -2,7 +2,7 @@ import { pageVisuals } from '../components/oryon/pageVisuals';
 import { formatMoney as formatBRL } from '../utils/format';
 import { Icons } from '../components/Icons';
 import { useFinancePreview, useFinanceApi, notifyFinancePreview } from '../utils/financePreview';
-import { Button, MetricCard as SharedMetricCard, PageHeader, ProgressBar, Skeleton } from '../components/oryon/ui';
+import { Button, MetricCard as SharedMetricCard, PageHeader, ProgressBar, Skeleton, MobileHeaderAction } from '../components/oryon/ui';
 import FinanceOverlay from '../components/FinanceOverlay';
 import '../components/finance-overview.css';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -1346,7 +1346,7 @@ const Goals = () => {
             `}</style>
 
             <PageHeader icon={<Icons.Target />} className="ds-finance-heading" title={preview ? "Metas e objetivos" : "Objetivos"} description="Acompanhe metas mensais e objetivos financeiros."
-                actions={<Button icon={<Icons.Bank size={16} />} onClick={openAccountManager}>Adicionar banco</Button>} />
+                actions={<MobileHeaderAction label="Banco" ariaLabel="Adicionar banco"><Button icon={<Icons.Bank size={16} />} onClick={openAccountManager}>Adicionar banco</Button></MobileHeaderAction>} />
 
             <section className="finance-panel" style={styles.sectionShell}>
                 <div style={styles.sectionHeader}>

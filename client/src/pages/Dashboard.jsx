@@ -1,6 +1,6 @@
 import { formatMoney } from '../utils/format';
 import { productBarPercent } from '../utils/dashboard';
-import { PageHeader, KpiCard, Card, SectionHeader, IconButton, Button, EmptyState, Skeleton } from '../components/oryon/ui';
+import { PageHeader, KpiCard, Card, SectionHeader, IconButton, Button, EmptyState, Skeleton, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
@@ -81,7 +81,7 @@ const Dashboard = ({ preview = false }) => {
             <IconButton label={amountsHidden ? 'Mostrar valores monetários' : 'Ocultar valores monetários'}
                 icon={amountsHidden ? <Icons.EyeOff /> : <Icons.Eye />} variant="outline" aria-pressed={amountsHidden} onClick={togglePrivacy} />
             {paths.includes('/quotes') && <Link className="ds-button ds-button--outline" to="/quotes" state={{ createQuote: true }}><Icons.Quote />Orçamento</Link>}
-            {paths.includes('/orders') && <Link className="ds-button ds-button--primary" to="/orders" state={{ createOrder: true }}><Icons.Add />Novo Pedido</Link>}
+            {paths.includes('/orders') && <MobileHeaderAction ariaLabel="Novo pedido"><Link className="ds-button ds-button--primary" to="/orders" state={{ createOrder: true }}><Icons.Add />Novo Pedido</Link></MobileHeaderAction>}
         </div>} />;
 
     if (error) return <div className="overview-dashboard">{header}<Card><EmptyState title="Não foi possível carregar o painel"

@@ -1,5 +1,5 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
-import { PageHeader, KpiCard } from '../components/oryon/ui';
+import { PageHeader, KpiCard, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useMemo } from 'react';
 import axios from 'axios';
@@ -463,9 +463,9 @@ const FinanceTransactions = () => {
                 .sub-row:hover { background-color: #F1F5F9; }
             `}</style>
 
-            <PageHeader title="Contas a Pagar/Receber" description="Gestão de receitas, despesas e baixas" icon={<Icons.Finance />} actions={<><button onClick={openNewTransactionModal} style={styles.btnNovo}>
+            <PageHeader title="Contas a Pagar/Receber" description="Gestão de receitas, despesas e baixas" icon={<Icons.Finance />} actions={<><MobileHeaderAction ariaLabel="Novo lançamento"><button onClick={openNewTransactionModal} style={styles.btnNovo}>
                     {Icons.Plus()} Novo Lançamento
-                </button></>} />
+                </button></MobileHeaderAction></>} />
 
             <div style={styles.cardsGrid}>
                 <KpiCard label="Saldo em Caixa" value={formatMoney(summary.saldo)} icon={<Icons.Wallet />} />
@@ -473,7 +473,7 @@ const FinanceTransactions = () => {
                 <KpiCard label="Despesas Pagas" value={formatMoney(summary.despesas)} icon={<Icons.Wallet />} />
             </div>
 
-            <div style={styles.controlsCard}>
+            <div className="mobile-flat-filters" style={styles.controlsCard}>
                 <div style={styles.tabsContainer}>
                     <button className={`tab-btn ${activeTab === 'A Receber' ? 'tab-active' : 'tab-inactive'}`} onClick={() => { setActiveTab('A Receber'); setSelectedTransactionIds([]); }} style={styles.tabButton}>
                         <span style={{color: activeTab === 'A Receber' ? '#3B82F6' : '#94A3B8'}}>{Icons.ArrowUp()}</span> A Receber

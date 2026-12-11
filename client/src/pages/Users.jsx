@@ -1,6 +1,6 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
 import { formatMoney } from '../utils/format.js';
-import { PageHeader, EmptyState } from '../components/oryon/ui';
+import { PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import axios from 'axios';
@@ -290,9 +290,9 @@ const Users = () => {
     return (
         <div style={styles.mainContainer}>
             {/* ⭐ AQUI ENTROU A RECEITA DO TÍTULO PERFEITO ⭐ */}
-            <PageHeader title="Gestão de Usuários" description="Gestão de permissões e dados dos colaboradores" icon={<Icons.Users />} actions={<><button type="button" onClick={handleOpenCreateModal} className="users-add-button" style={styles.addButton}>
+            <PageHeader title="Gestão de Usuários" description="Gestão de permissões e dados dos colaboradores" icon={<Icons.Users />} actions={<><MobileHeaderAction ariaLabel="Novo usuário"><button type="button" onClick={handleOpenCreateModal} className="users-add-button" style={styles.addButton}>
                     <span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Usuário
-                </button></>} />
+                </button></MobileHeaderAction></>} />
 
             {error && <p style={styles.error}>{error}</p>}
 

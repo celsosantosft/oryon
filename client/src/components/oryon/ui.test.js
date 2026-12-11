@@ -7,13 +7,16 @@ import { createServer } from 'vite';
 test('renders the shared header, actionable KPI and both SVG icon families', async () => {
     const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
     try {
-        const { PageHeader, KpiCard } = await vite.ssrLoadModule('/src/components/oryon/ui.jsx');
+        const { PageHeader, KpiCard, MobileHeaderAction } = await vite.ssrLoadModule('/src/components/oryon/ui.jsx');
         const { Icons } = await vite.ssrLoadModule('/src/components/Icons.jsx');
         const header = renderToStaticMarkup(React.createElement(PageHeader, {
             title: 'Produção', description: 'Controle de fluxo operacional', icon: React.createElement(Icons.Kanban),
         }));
         assert.match(header, /<h1>Produção<\/h1>/);
         assert.match(header, /<p>Controle de fluxo operacional<\/p>/);
+        // Outside the shell the exact original action remains, with no duplicate mobile control.
+        const originalAction = React.createElement('a', { href: '/orders', className: 'original-action' }, 'Novo pedido');
+        assert.equal(renderToStaticMarkup(React.createElement(MobileHeaderAction, { ariaLabel: 'Novo pedido' }, originalAction)), renderToStaticMarkup(originalAction));
         const kpi = renderToStaticMarkup(React.createElement(KpiCard, { label: 'Prontos', value: '1 Pedido', onClick() {} }));
         assert.match(kpi, /^<button type="button"/);
         assert.match(kpi, /1 Pedido/);

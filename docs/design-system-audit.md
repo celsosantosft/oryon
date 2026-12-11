@@ -1,5 +1,11 @@
 # Auditoria e progresso do Design System
 
+## Cabeçalhos dos módulos no celular — 11/12/2026
+
+- `PageHeader` reutiliza o slot mobile do Layout para SVG e título; `MobileHeaderAction` reapresenta o mesmo controle, preservando handlers, permissões e estados. Adotado em Pedidos, Orçamentos, Clientes, Equipe, Produtos/Malhas, painel, lançamentos, notas fiscais e bancos. Os demais cabeçalhos compartilhados recebem o padrão automaticamente. WhatsApp usa seu próprio slot e mantém sua navegação.
+- CSS exclusivo abaixo de 768 px: barra branca de 56 px, safe area, ações compactas, títulos longos com elipse e descrição acessível, ações secundárias preservadas. Orçamentos/lançamentos sem card externo nos filtros; Clientes com seletor nativo de segmento em 44×44 px. Sem mudança em consultas, banco ou dependências.
+- Validação: build, 141 testes e comparação de lint sem novas ocorrências. 54 verificações de 18 módulos em 360/768/1366 px, mais painel e WhatsApp; SVG único, altura, overflow e retorno do cabeçalho original a partir de 768 px. Confirmadas aberturas dos formulários, troca Produto/Malha, filtro de segmento, menu e atalho do painel para novo pedido, sem salvar registros. Integração externa de WhatsApp indisponível na revisão local; iPhone físico não validado.
+
 ## Cabeçalho e filtros mobile de Pedidos — 11/12/2026
 
 - Complemento solicitado: ícone SVG compartilhado de Pedidos junto ao título mobile, com o mesmo fundo suave dos cabeçalhos do site; barra de 56 px e desktop preservados.

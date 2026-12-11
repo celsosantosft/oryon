@@ -1,12 +1,10 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
 import { pluralize } from '../utils/format.js';
 import { formatMoney as formatBRL } from '../utils/format';
-import { PageHeader, EmptyState, Button } from '../components/oryon/ui';
-import { createPortal } from 'react-dom';
-import { MobileHeaderSlotContext } from '../context/MobileHeaderSlotContext';
+import { PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
-import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore, useContext } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
 import Swal from '../utils/swal.jsx';
@@ -1256,7 +1254,6 @@ const subscribeToOrdersViewport = (onChange) => {
 const isOrdersMobileViewport = () => window.matchMedia(ordersMobileQuery).matches;
 
 const Orders = ({ preview: forcePreview = false }) => {
-    const mobileHeaderSlot = useContext(MobileHeaderSlotContext);
     const isMobile = useSyncExternalStore(subscribeToOrdersViewport, isOrdersMobileViewport);
     const preview = forcePreview || isMobile;
     const { token, API_BASE_URL, user } = useAuth();
@@ -1577,11 +1574,6 @@ const Orders = ({ preview: forcePreview = false }) => {
 
     return (
         <div className={preview ? `orders-preview ${previewTheme} orders-page` : 'orders-page'} style={{ fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
-            {mobileHeaderSlot && createPortal(<>
-                <h1><span className="ds-page-icon" aria-hidden="true"><Icons.Orders /></span>Pedidos</h1>
-                <Button className="orders-mobile-create" icon={<Icons.Plus />} onClick={openCreateModal}
-                    disabled={preview && (loading || auxiliaryError)} aria-label="Novo pedido">Novo</Button>
-            </>, mobileHeaderSlot)}
             <style>{`
                 .no-spin::-webkit-outer-spin-button,
                 .no-spin::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
@@ -1608,7 +1600,7 @@ const Orders = ({ preview: forcePreview = false }) => {
             <PageHeader className="orders-header" title="Pedidos" icon={<Icons.Orders />} actions={<><div className="orders-actions" style={{ display: 'flex', gap: '12px' }}>
                     {selectedOrderIds.length > 0 && user?.role === 'admin' && (<button onClick={handleDeleteSelected} style={styles.deleteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Trash()}</span> Excluir</button>)}
                     {selectedOrderIds.length > 0 && (user?.role === 'admin' || user?.role === 'gerente') && (<button onClick={handleRevertSelectedToQuote} style={styles.revertQuoteButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Return()}</span> Mover p/ Orçamento</button>)}
-                    <button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn orders-create-button${preview ? ' orders-primary-button' : ''}`} style={styles.addButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Pedido</button>
+                    <MobileHeaderAction ariaLabel="Novo pedido"><button onClick={openCreateModal} disabled={preview && (loading || auxiliaryError)} className={`premium-btn orders-create-button${preview ? ' orders-primary-button' : ''}`} style={styles.addButton}><span style={{ marginRight: '6px', display: 'flex' }}>{Icons.Plus()}</span> Novo Pedido</button></MobileHeaderAction>
                 </div></>} />
 
             <div className="orders-controls" style={styles.controlsContainer}>

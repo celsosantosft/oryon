@@ -24,6 +24,8 @@ A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda p
 
 ## Escolha dos componentes
 
+Nos módulos internos, abaixo de 768 px, `PageHeader` envia SVG e título ao slot da barra mobile do Layout (56 px, branco e safe area). Envolva a ação principal existente em `MobileHeaderAction` para reaproveitar o próprio handler e estado na barra, com rótulo curto e nome acessível completo. Ações secundárias ficam no conteúdo. Sem o slot, os componentes preservam a apresentação original; a partir de 768 px, o cabeçalho desktop permanece intacto.
+
 | Necessidade | Componente e regra |
 | --- | --- |
 | Ações | `Button` e `IconButton`. Use um `primary` por área de decisão. `secondary` complementa, `outline` oferece ação auxiliar, `ghost` tem menor ênfase e `destructive` sinaliza risco. Passe `busy` e texto como “Salvando…” durante o envio. |

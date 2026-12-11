@@ -1,4 +1,6 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
+import { MobileHeaderSlotContext } from '../../context/MobileHeaderSlotContext';
 import Modal from '../Modal';
 import { Icons } from '../Icons';
 import './ui.css';
@@ -23,8 +25,14 @@ export function PageContainer({ as = 'div', className, ...props }) {
 }
 
 export function PageHeader({ title, description, icon = <Icons.Home />, actions, children, className }) {
+    const mobileHeaderSlot = React.useContext(MobileHeaderSlotContext);
     return (
-        <header className={classes('ds-page-header', className)}>
+        <>
+        {mobileHeaderSlot && createPortal(
+            <h1 className="ds-mobile-page-heading"><span className="ds-page-icon" aria-hidden="true">{icon}</span><span title={typeof title === 'string' ? title : undefined}>{title}</span></h1>,
+            mobileHeaderSlot
+        )}
+        <header className={classes('ds-page-header', mobileHeaderSlot && 'ds-page-header--mobile', className)}>
             <div className="ds-page-heading">
                 <span className="ds-page-icon" aria-hidden="true">{icon}</span>
                 <div className="ds-page-copy">
@@ -35,7 +43,22 @@ export function PageHeader({ title, description, icon = <Icons.Home />, actions,
             </div>
             {actions && <div className="ds-actions">{actions}</div>}
         </header>
+        </>
     );
+}
+
+// Keep the original control and handler; only its mobile presentation moves to the app bar.
+export function MobileHeaderAction({ children, label = 'Novo', ariaLabel, icon = children.props.icon || <Icons.Plus /> }) {
+    const mobileHeaderSlot = React.useContext(MobileHeaderSlotContext);
+    if (!mobileHeaderSlot) return children;
+    return <>
+        {React.cloneElement(children, { className: classes(children.props.className, 'ds-mobile-action-source') })}
+        {createPortal(React.cloneElement(children, {
+            className: 'ds-button ds-button--primary shell-mobile-primary', style: undefined, icon: undefined,
+            'aria-label': ariaLabel,
+            children: <><span className="ds-icon" aria-hidden="true">{icon}</span>{label}</>,
+        }), mobileHeaderSlot)}
+    </>;
 }
 
 export function SectionHeader({ title, description, actions }) {

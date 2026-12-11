@@ -1,6 +1,6 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
 import { formatMoney } from '../utils/format';
-import { PageHeader, EmptyState } from '../components/oryon/ui';
+import { PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
@@ -63,10 +63,10 @@ const FabricsManager = () => {
 
     return (
         <div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px' }}>
-                <button onClick={() => { setFabricToEdit(null); setFormData({ name: '', description: '' }); setIsModalOpen(true); }} style={styles.addButton}>
+            <div className="mobile-primary-only" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px' }}>
+                <MobileHeaderAction ariaLabel="Nova malha" label="Nova"><button onClick={() => { setFabricToEdit(null); setFormData({ name: '', description: '' }); setIsModalOpen(true); }} style={styles.addButton}>
                     <span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Nova Malha
-                </button>
+                </button></MobileHeaderAction>
             </div>
             <div style={styles.tableContainer}>
                 <table style={styles.table}>
@@ -430,7 +430,7 @@ const ProductsManager = () => {
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
                 <div style={styles.searchBox}><span style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span><input placeholder="Buscar produto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyUp={e => e.key === 'Enter' && fetchProducts(searchTerm)} style={styles.searchInput} /></div>
-                <button onClick={() => { setProductToEdit(null); setIsModalOpen(true); }} style={styles.addButton}><span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Novo Produto</button>
+                <MobileHeaderAction ariaLabel="Novo produto"><button onClick={() => { setProductToEdit(null); setIsModalOpen(true); }} style={styles.addButton}><span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Novo Produto</button></MobileHeaderAction>
             </div>
             <div style={styles.tableContainer}>
                 <table style={styles.table}>
