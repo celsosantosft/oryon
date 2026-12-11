@@ -124,7 +124,8 @@
     .shell-orders-page .shell-mobile-bar > .shell-icon-button { width: 44px; min-width: 44px; height: 44px; margin-left: -12px; }
     .shell-orders-page .shell-mobile-bar > .shell-icon-button svg { width: 20px; height: 20px; }
     .shell-orders-page .shell-mobile-page-header { display: flex; flex: 1; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
-    .shell-orders-page .shell-mobile-page-header h1 { margin: 0; color: var(--oryon-ink); font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .shell-orders-page .shell-mobile-page-header h1 { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--oryon-ink); font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .shell-orders-page .shell-mobile-page-header .ds-page-icon svg { width: 20px; height: 20px; }
     .shell-orders-page .orders-mobile-create { height: 40px; min-height: 40px; padding: 0 12px; border-radius: var(--oryon-radius-sm); font-weight: 600; }
     .shell-orders-page .shell-page-scroll > .ds-page-container { padding-top: 0; }
     .shell-orders-page .shell-page-scroll { scrollbar-width: none; }

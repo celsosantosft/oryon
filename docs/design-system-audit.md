@@ -2,6 +2,7 @@
 
 ## Cabeçalho e filtros mobile de Pedidos — 11/12/2026
 
+- Complemento solicitado: ícone SVG compartilhado de Pedidos junto ao título mobile, com o mesmo fundo suave dos cabeçalhos do site; barra de 56 px e desktop preservados.
 - `Layout.jsx`, `MobileHeaderSlotContext.js`, `Orders.jsx`, `app-shell.css` e `OrdersPreview.css`: barra compartilhada de 56 px com menu, título e Novo; abas sem card e busca/filtro nativo na mesma linha, exclusivamente abaixo de 768 px. Handlers e ações em lote preservados. `index.html` e `index.css` usam topo branco mobile e safe area.
 - Build e 14 testes pertinentes aprovados; lint do Layout/contexto limpo e mesmas ocorrências preexistentes em Orders. Navegador sem erros: busca, status/limpeza, abas, menu, abertura de pedido e ações em lote. Sem overflow em 360, 390, 768, 1024 e 1366 px; cabeçalho original a partir de 768 px. Em 390×844, primeiro card em y=193 px, controles alinhados a 16 px. Conferência local com cópia de dados, sem gravações; Safari/PWA em iPhone físico ainda não validado. Sem banco ou dependências novos.
 

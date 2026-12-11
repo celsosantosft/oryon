@@ -1578,7 +1578,7 @@ const Orders = ({ preview: forcePreview = false }) => {
     return (
         <div className={preview ? `orders-preview ${previewTheme} orders-page` : 'orders-page'} style={{ fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
             {mobileHeaderSlot && createPortal(<>
-                <h1>Pedidos</h1>
+                <h1><span className="ds-page-icon" aria-hidden="true"><Icons.Orders /></span>Pedidos</h1>
                 <Button className="orders-mobile-create" icon={<Icons.Plus />} onClick={openCreateModal}
                     disabled={preview && (loading || auxiliaryError)} aria-label="Novo pedido">Novo</Button>
             </>, mobileHeaderSlot)}
