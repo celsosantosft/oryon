@@ -182,7 +182,7 @@
     gap: 4px;
 }
 
-.orders-preview .orders-card-actions button {
+.orders-preview .orders-card-actions > div > button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -196,7 +196,7 @@
 .orders-preview .orders-card-actions button > span { display: inline-flex; }
 .orders-preview .orders-card-actions svg { width: 14px; height: 14px; }
 
-.orders-preview .orders-card-actions button:first-child {
+.orders-preview .orders-card-actions > div > button:first-child {
     flex: 1 0 auto;
     border-color: var(--orders-accent);
     background: var(--orders-accent);

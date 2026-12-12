@@ -27,8 +27,6 @@
 .quotes-page .quotes-row-actions > button { width: auto; }
 .quotes-page .quotes-row-actions > .quotes-approve { background: var(--oryon-success-bg, #dcfce7); color: var(--oryon-success, #15803d); }
 .quotes-more svg { rotate: 90deg; }
-.quotes-action-menu { position: fixed; inset: auto; margin: 0; padding: 4px; overflow: auto; color: var(--oryon-ink); background: var(--oryon-surface); }
-.quotes-page .quotes-action-menu .ds-button { display: flex; width: 100%; justify-content: flex-start; min-height: 44px; text-align: left; }
 .quotes-select-visible { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 8px; font-size: .875rem; }
 @media (hover: hover) and (pointer: fine) {
     .quotes-table-row:hover { background: var(--oryon-surface-subtle); }

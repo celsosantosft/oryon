@@ -6,6 +6,7 @@ const appSource = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
 const ordersSource = readFileSync(new URL('./Orders.jsx', import.meta.url), 'utf8') + readFileSync(new URL('../components/OrderDetailsModal.jsx', import.meta.url), 'utf8');
 const modalSource = readFileSync(new URL('../components/Modal.jsx', import.meta.url), 'utf8');
 const previewStyles = readFileSync(new URL('../styles/OrdersPreview.css', import.meta.url), 'utf8');
+const shareSource = readFileSync(new URL('../utils/clientDocumentShare.js', import.meta.url), 'utf8');
 
 test('lets the official orders route adapt to the viewport and keeps the preview available', () => {
     assert.match(appSource, /path="\/orders" element={<Orders \/>}/);
@@ -56,12 +57,13 @@ test('copies the branded share link instead of the redirected portal address', (
 });
 
 test('shares the current order as a 1080 by 1350 client image', () => {
-    assert.match(ordersSource, /exportClientJpg/);
+    assert.match(ordersSource, /shareClientDocument/);
     assert.match(ordersSource, /onExportJpg\(order\)/);
-    assert.match(ordersSource, /Compartilhar imagem 1080 por 1350/);
-    assert.match(ordersSource, /Icons\.Share\(\)\}<\/span>Compartilhar/);
-    assert.match(ordersSource, /SHARE_UNSUPPORTED/);
-    assert.match(ordersSource, /prepareOnly: true/);
-    assert.match(ordersSource, /preConfirm: async/);
-    assert.match(ordersSource, /shareClientJpg\(prepared\)/);
+    assert.match(ordersSource, /label: 'Compartilhar imagem'/);
+    assert.match(ordersSource, /RowActionsMenu/);
+    assert.match(shareSource, /prepareOnly: true/);
+    assert.match(shareSource, /confirmButtonText: 'Tentar novamente'/);
+    assert.match(shareSource, /confirmButtonText: 'Compartilhar agora'/);
+    assert.match(shareSource, /preConfirm: async/);
+    assert.match(shareSource, /shareClientJpg\(prepared\)/);
 });

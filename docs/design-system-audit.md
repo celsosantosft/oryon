@@ -86,3 +86,9 @@ Revisão de 25/11/2026 a partir de `9006969`. Capturas do app rodando em navegad
 ## Padronização global — 02/12/2026
 
 Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base compartilhada, com Produção como referência. Painel, Criação, Produção, Corte, Comercial, Entregas, Equipe, WhatsApp, Financeiro e shells públicos foram conferidos. Detalhes, validação e lista exata de arquivos em [Padronização visual global](ui-standardization.md).
+
+## Fluxos de uso diário no celular
+
+- Pedidos e Orçamentos reaproveitam o menu de ações por linha. O compartilhamento da confirmação de criação usa o código do orçamento recém-salvo. A preparação do JPG oferece nova tentativa sem ressalvar o documento.
+- O subtotal tem rótulo por item nos detalhes de Pedidos. Produção indica a atualização em andamento e confirma a mudança de etapa. Corte PCP mantém a conclusão separada do botão de fechar. Meu plano distingue visualmente a geração de Pix da abertura do checkout.
+- A compilação e os testes automatizados do frontend cobrem a base da prévia. A medição de tempo do fluxo no WhatsApp depende de um celular com compartilhamento nativo.

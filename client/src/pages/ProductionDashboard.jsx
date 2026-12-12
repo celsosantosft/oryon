@@ -1,7 +1,7 @@
 import { pluralize } from '../utils/format';
-import { PageHeader, KpiCard } from '../components/oryon/ui';
+import { Button, IconButton, PageHeader, KpiCard } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -277,15 +277,29 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
 };
 
 const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage }) => {
+    const [busy, setBusy] = useState(false);
+    const locked = useRef(false);
     if (!order) return null;
     const isReadyToShip = order.status === 'ready';
+    const close = () => { if (!locked.current) onClose(); };
+    const advance = async () => {
+        if (locked.current) return;
+        locked.current = true;
+        setBusy(true);
+        try {
+            await (isReadyToShip ? onDeliver(order.id) : onMoveStage(order));
+        } finally {
+            locked.current = false;
+            setBusy(false);
+        }
+    };
 
     return (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 999 }} onClick={onClose}>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 999 }} onClick={close}>
             <div style={{ backgroundColor: "var(--oryon-surface)", padding: '24px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto', boxShadow: "var(--oryon-shadow)" }} onClick={e => e.stopPropagation()}>
                 <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '20px', borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '12px'}}>
                     <div><span style={{fontSize:'0.8rem', color: THEME.colors.text.disabled, fontWeight:'700'}}>ORDEM #{order.id}</span><h2 style={{margin: '4px 0 0 0', fontSize: '16px', color: THEME.colors.text.primary}}>{order.client}</h2></div>
-                    <button onClick={onClose} style={{background:'none', border:'none', fontSize:'24px', color: THEME.colors.text.secondary, cursor:'pointer'}} aria-label="Fechar detalhes"><Icons.Close /></button>
+                    <IconButton label="Fechar detalhes" icon={<Icons.Close />} disabled={busy} onClick={close} style={{ minWidth: 44, minHeight: 44 }} />
                 </div>
                 <div style={{display:'grid', gap:'16px'}}>
                     <div><strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary}}>ITENS</strong><span style={{fontSize:'1.1rem', color: THEME.colors.text.primary}}>{order.items}</span></div>
@@ -307,8 +321,10 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
                     )}
                 </div>
                 <div style={{marginTop:'24px', display:'flex', gap:'10px', flexWrap: 'wrap'}}>
-                     {!isReadyToShip && <button onClick={() => onMoveStage(order)} style={{flex:1, padding:'12px', backgroundColor: THEME.colors.brand.primary, color:'white', border:'none', borderRadius:'6px', fontWeight:'600', cursor:'pointer'}}>Mover Próxima Etapa</button>}
-                     {isReadyToShip && <button onClick={() => onDeliver(order.id)} style={{flex:1, padding:'12px', backgroundColor: '#16A34A', color:'white', border:'none', borderRadius:'6px', fontWeight:'600', cursor:'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'}}><Icons.Check /> Entregue</button>}
+                    <Button onClick={advance} busy={busy} busyLabel={isReadyToShip ? 'Registrando entrega…' : 'Movendo pedido…'}
+                        icon={isReadyToShip ? <Icons.Check /> : undefined} style={{ flex: 1, minHeight: 44 }}>
+                        {isReadyToShip ? 'Confirmar entrega' : 'Avançar etapa'}
+                    </Button>
                 </div>
             </div>
         </div>
@@ -389,10 +405,11 @@ const ProductionDashboard = () => {
 
         try {
             await axios.post(`${API_BASE_URL}/api/orders/${encodeURIComponent(order.tracking_code)}/status`, { new_status: statusObj.dbValue }, { headers: { Authorization: `Bearer ${token}` } });
-            // Deixe VAZIO aqui. Não faz reload para evitar piscar!
+            return true;
         } catch (error) {
             Swal.fire('Erro', 'Falha ao mover pedido.', 'error');
-            fetchOrders(true); // Desfaz
+            await fetchOrders(true); // Desfaz
+            return false;
         }
     };
 
@@ -459,18 +476,21 @@ const ProductionDashboard = () => {
             if (!order) return;
             try {
                 await axios.post(`${API_BASE_URL}/api/orders/${encodeURIComponent(order.tracking_code)}/status`, { new_status: 'Entregue/Concluído' }, { headers: { Authorization: `Bearer ${token}` } });
-                setOrders(orders.filter(o => o.id !== orderId));
+                setOrders(previous => previous.filter(o => o.id !== orderId));
                 setSelectedOrder(null);
-            } catch (error) { alert("Erro ao finalizar."); }
+                Swal.fire({ title: 'Entrega registrada', icon: 'success', timer: 1400, showConfirmButton: false });
+            } catch { Swal.fire('Falha ao registrar entrega', 'O pedido continua na etapa atual. Tente novamente.', 'error'); }
         }
     };
     
-    const handleMoveStage = (order) => {
+    const handleMoveStage = async (order) => {
          const currentIndex = STATUS_CONFIG.findIndex(s => s.id === order.status);
          if (currentIndex < STATUS_CONFIG.length - 1) {
              const nextStatus = STATUS_CONFIG[currentIndex + 1].id;
-             handleStatusChangeDrop(order.id, order.status, nextStatus); // Usa o otimista!
-             setSelectedOrder(null);
+             if (await handleStatusChangeDrop(order.id, order.status, nextStatus)) {
+                 setSelectedOrder(null);
+                 Swal.fire({ title: 'Pedido avançado', text: STATUS_CONFIG[currentIndex + 1].label, icon: 'success', timer: 1400, showConfirmButton: false });
+             }
          }
     };
 

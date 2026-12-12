@@ -198,7 +198,7 @@ function OrderDetails({ order, apiBaseUrl, completing, onClose, onComplete }) {
     const canCompleteCutting = order.can_concluir_corte !== false;
 
     return (
-        <div className="fixed inset-0 z-[1000] flex items-end bg-slate-950/60 sm:items-center sm:p-6" onClick={onClose}>
+        <div className="fixed inset-0 z-[1000] flex items-end bg-slate-950/60 sm:items-center sm:p-6" onClick={completing ? undefined : onClose}>
             <section
                 className="max-h-[94dvh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:mx-auto sm:max-w-3xl sm:rounded-2xl"
                 onClick={(event) => event.stopPropagation()}
@@ -209,8 +209,8 @@ function OrderDetails({ order, apiBaseUrl, completing, onClose, onComplete }) {
                         <h3 className="truncate text-lg font-black text-slate-950">{order.cliente || 'Cliente não informado'}</h3>
                         <p className="text-sm font-bold text-slate-600">{order.modelingLabel || order.produto?.nome_produto || 'Produto não informado'}</p>
                     </div>
-                    <button type="button" onClick={onClose} className="h-10 w-10 rounded-md text-2xl font-bold text-slate-500 hover:bg-slate-100">
-                        x
+                    <button type="button" onClick={onClose} aria-label="Fechar detalhes" disabled={completing} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100">
+                        <Icons.Close />
                     </button>
                 </div>
 
@@ -285,6 +285,7 @@ function OrderDetails({ order, apiBaseUrl, completing, onClose, onComplete }) {
                     <button
                         type="button"
                         disabled={completing || !canCompleteCutting}
+                        aria-busy={completing || undefined}
                         onClick={() => onComplete(order)}
                         className="h-12 w-full rounded-lg bg-green-600 px-4 text-base font-black uppercase text-white shadow-sm hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-300"
                     >

@@ -3,6 +3,7 @@ import { pluralize } from '../utils/format.js';
 import { formatMoney as formatBRL } from '../utils/format';
 import { Button, PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
+import RowActionsMenu from '../components/oryon/RowActionsMenu';
 import '../styles/OrdersPreview.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
 import axios from 'axios';
@@ -12,7 +13,8 @@ import { useAuth } from '../context/AuthContext';
 import { appConfig } from '../config/appConfig';
 import Modal from '../components/Modal';
 import OrderDetailsModal from '../components/OrderDetailsModal';
-import { exportClientJpg, printOrder, shareClientJpg } from '../utils/printUtils';
+import { printOrder } from '../utils/printUtils';
+import { shareClientDocument } from '../utils/clientDocumentShare';
 import { normalizeOrderDetailSize, orderDetailSizeGroup, sortOrderDetailSizes } from '../utils/orderDetails';
 
 // ============================================================================
@@ -1138,6 +1140,11 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
     const canEdit = userRole === 'admin' || userRole === 'gerente';
     const selection = <label className={preview ? "orders-select-target" : undefined}><input type="checkbox" aria-label={`Selecionar pedido ${order.tracking_code}`} checked={isSelected} onChange={() => onCheckboxChange(order.id)} style={styles.checkbox} /></label>;
     const viewOrder = () => onView(order.tracking_code);
+    const secondaryActions = <RowActionsMenu label="Ações do pedido" items={[
+        ...(canEdit ? [{ label: 'Editar pedido', icon: Icons.Edit(), disabled: editDisabled, run: () => onEdit(order) }] : []),
+        { label: 'Imprimir', icon: Icons.Printer(), run: () => onPrint(order) },
+        { label: 'Compartilhar imagem', icon: Icons.Share(), run: () => onExportJpg(order) }
+    ]} />;
 
     if (preview) {
         const deadline = getPreviewDeadline(order);
@@ -1176,9 +1183,7 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
                 <td role="cell" className="orders-card-actions">
                     <div>
                         <button type="button" onClick={viewOrder}><span aria-hidden="true">{Icons.Eye()}</span>Visualizar</button>
-                        {canEdit && <button type="button" disabled={editDisabled} onClick={() => onEdit(order)}><span aria-hidden="true">{Icons.Edit()}</span>Editar</button>}
-                        <button type="button" onClick={() => onPrint(order)}><span aria-hidden="true">{Icons.Printer()}</span>Imprimir</button>
-                        <button type="button" onClick={() => onExportJpg(order)}><span aria-hidden="true">{Icons.Share()}</span>Compartilhar</button>
+                        {secondaryActions}
                     </div>
                 </td>
             </tr>
@@ -1204,9 +1209,7 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
             <td style={{...styles.td, textAlign:'right'}} onClick={(e) => e.stopPropagation()}>
                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
                     <button onClick={viewOrder} aria-label="Ver Detalhes" style={styles.iconButton} title="Detalhes">{Icons.Eye()}</button>
-                    {canEdit && <button disabled={editDisabled} onClick={() => onEdit(order)} aria-label="Editar e Aprovar" style={styles.iconButton} title="Editar e Aprovar">{Icons.Edit()}</button>}
-                    <button onClick={() => onPrint(order)} aria-label="Imprimir" style={styles.iconButton} title="Imprimir O.S.">{Icons.Printer()}</button>
-                    <button onClick={() => onExportJpg(order)} aria-label="Compartilhar imagem 1080 por 1350" style={styles.iconButton} title="Compartilhar com o cliente">{Icons.Share()}</button>
+                    {secondaryActions}
                 </div>
             </td>
         </tr>
@@ -1336,45 +1339,17 @@ const Orders = ({ preview: forcePreview = false }) => {
         }
     }, [API_BASE_URL, token]);
 
-    const handleExportClientJpg = useCallback(async (order) => {
-        Swal.fire({ title: 'Preparando compartilhamento…', text: 'Organizando a imagem para o cliente.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-        try {
-            const res = await OrderService.getOrderHistory(API_BASE_URL, token, order.tracking_code);
-            const detailedOrder = {
-                ...res.data,
-                sizes_json: { ...ORDER_CONSTANTS.DEFAULT_SIZES, ...(res.data.sizes_json || {}) },
-                product_lines: Array.isArray(res.data.product_lines) ? res.data.product_lines.map((line) => ({
-                    ...line,
-                    sizes_json: { ...ORDER_CONSTANTS.DEFAULT_SIZES, ...(line.sizes_json || {}) }
-                })) : []
-            };
-            const prepared = await exportClientJpg(detailedOrder, API_BASE_URL, { prepareOnly: true });
-            Swal.close();
-            const confirmation = await Swal.fire({
-                title: prepared.count > 1 ? `${prepared.count} imagens prontas` : 'Imagem pronta',
-                text: 'Toque abaixo para abrir o compartilhamento do celular.',
-                icon: 'success',
-                showCancelButton: true,
-                confirmButtonText: 'Compartilhar agora',
-                cancelButtonText: 'Cancelar',
-                showLoaderOnConfirm: true,
-                allowOutsideClick: () => !Swal.isLoading(),
-                preConfirm: async () => {
-                    try {
-                        return await shareClientJpg(prepared);
-                    } catch (error) {
-                        Swal.showValidationMessage(error?.code === 'SHARE_UNSUPPORTED'
-                            ? 'Abra o sistema no celular para compartilhar as imagens.'
-                            : 'Não foi possível abrir o compartilhamento. Tente novamente.');
-                        return false;
-                    }
-                }
-            });
-            if (confirmation.value?.mode === 'shared') Swal.fire({ title: 'Compartilhado!', icon: 'success', showConfirmButton: false, timer: 1400 });
-        } catch {
-            Swal.fire('Falha ao preparar', 'Não foi possível preparar as imagens deste pedido.', 'error');
-        }
-    }, [API_BASE_URL, token]);
+    const handleExportClientJpg = useCallback((order) => shareClientDocument(async () => {
+        const res = await OrderService.getOrderHistory(API_BASE_URL, token, order.tracking_code);
+        return {
+            ...res.data,
+            sizes_json: { ...ORDER_CONSTANTS.DEFAULT_SIZES, ...(res.data.sizes_json || {}) },
+            product_lines: Array.isArray(res.data.product_lines) ? res.data.product_lines.map((line) => ({
+                ...line,
+                sizes_json: { ...ORDER_CONSTANTS.DEFAULT_SIZES, ...(line.sizes_json || {}) }
+            })) : []
+        };
+    }, API_BASE_URL, 'pedido'), [API_BASE_URL, token]);
 
     const filteredOrders = useMemo(() => {
         return orders.filter(o => {

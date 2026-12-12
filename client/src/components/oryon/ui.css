@@ -176,3 +176,5 @@ button.ds-metric:focus-visible { outline: 2px solid var(--oryon-focus); outline-
 .ds-empty-icon svg { width: 20px; height: 20px; }
 .ds-table-scroll th { font-size: 12px; font-weight: 500; color: var(--oryon-muted); }
 @media (min-width: 768px) { .ds-field { min-height: 40px; } }
+.ds-row-actions-menu { position: fixed; inset: auto; margin: 0; padding: 4px; overflow: auto; color: var(--oryon-ink); background: var(--oryon-surface); }
+.ds-row-actions-menu > .ds-button { display: flex; width: 100%; justify-content: flex-start; min-height: 44px; text-align: left; }

@@ -77,7 +77,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
                         const description = productDetailDescription(line, printingTypes);
                         return <article className="order-detail-product" key={line.id || line.line_key || index}>
                             <div className="order-detail-product-heading"><div><span className="order-details-item-label">Item {index + 1}</span><h4>{line.product_type || 'Produto do pedido'}</h4>{description && <p>{description}</p>}</div>
-                                <div className="order-detail-price"><strong>{formatMoney(Number(line.total_price || 0))}</strong><span>{productDetailQuantity(line.sizes_json)} un · Unit. {formatMoney(Number(line.unit_price || 0))}</span></div></div>
+                                <div className="order-detail-price"><span>Subtotal do item</span><strong>{formatMoney(Number(line.total_price || 0))}</strong><span>{productDetailQuantity(line.sizes_json)} un · Unit. {formatMoney(Number(line.unit_price || 0))}</span></div></div>
                             {printingTypes.length > 0 && <div className="order-detail-finishes">{printingTypes.map(type => <span key={type}>{type}</span>)}</div>}
                             {renderSizes(line, index)}
                             {line.production_notes && <div className="order-detail-notes"><strong>Observações do item</strong><p>{line.production_notes}</p></div>}

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 const appSource = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8');
 const quotesSource = readFileSync(new URL('./Quotes.jsx', import.meta.url), 'utf8');
 const previewStyles = readFileSync(new URL('../styles/OrdersPreview.css', import.meta.url), 'utf8');
+const actionsSource = readFileSync(new URL('../components/oryon/RowActionsMenu.jsx', import.meta.url), 'utf8');
 
 test('applies the approved quote experience on mobile and keeps a comparison route', () => {
     assert.match(appSource, /path="\/quotes" element={<Quotes \/>}/);
@@ -27,7 +28,8 @@ test('uses compact quote cards with labeled actions on mobile', () => {
     assert.match(quotesSource, /Gerar pedido/);
     assert.match(quotesSource, /label: 'Editar'/);
     assert.match(quotesSource, /label: 'Imprimir'/);
-    assert.match(quotesSource, /popover="auto"/);
+    assert.match(quotesSource, /<RowActionsMenu label="Ações do orçamento"/);
+    assert.match(actionsSource, /popover="auto"/);
     assert.match(quotesSource, /Quantidade<\/dt>/);
     assert.match(quotesSource, /Arte anexada/);
 });
@@ -78,12 +80,10 @@ test('opens and copies the authenticated customer portal from quote details', ()
 });
 
 test('shares the current quote as a 1080 by 1350 client image', () => {
-    assert.match(quotesSource, /exportClientJpg/);
+    assert.match(quotesSource, /shareClientDocument/);
     assert.match(quotesSource, /onExportJpg\(quote\)/);
     assert.match(quotesSource, /label: 'Compartilhar imagem'/);
     assert.match(quotesSource, /icon: <Icons\.Share \/>/);
-    assert.match(quotesSource, /SHARE_UNSUPPORTED/);
-    assert.match(quotesSource, /prepareOnly: true/);
-    assert.match(quotesSource, /preConfirm: async/);
-    assert.match(quotesSource, /shareClientJpg\(prepared\)/);
+    assert.match(quotesSource, /mobile && data\?\.tracking_code/);
+    assert.match(quotesSource, /choice\.isConfirmed\) await onShare\(data\)/);
 });

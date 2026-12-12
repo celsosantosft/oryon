@@ -2,6 +2,7 @@ import { pageVisuals } from '../components/oryon/pageVisuals';
 import { pluralize } from '../utils/format.js';
 import { Button, Card, DatePicker, SearchInput, IconButton, PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
+import RowActionsMenu from '../components/oryon/RowActionsMenu';
 import '../styles/OrdersPreview.css';
 import './Quotes.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
@@ -11,7 +12,8 @@ import Swal, { alertIcon } from '../utils/swal.jsx';
 import { useAuth } from '../context/AuthContext';
 import { appConfig } from '../config/appConfig';
 import Modal from '../components/Modal';
-import { exportClientJpg, printOrder as printQuote, shareClientJpg } from '../utils/printUtils';
+import { printOrder as printQuote } from '../utils/printUtils';
+import { shareClientDocument } from '../utils/clientDocumentShare';
 import { compressImageSafe } from '../utils/helpers';
 import { getVisibleQuoteStatuses, isQuoteVisibleInBoard } from '../utils/quoteFilters';
 import { normalizeGradeSize, sortGradeItems } from '../utils/cuttingGrouping';
@@ -552,7 +554,7 @@ const ProductLineEditor = ({
     );
 };
 
-const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, auxData, onQuickClientAdd, onRefresh, preview, mobile }) => {
+const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, auxData, onQuickClientAdd, onRefresh, onShare, preview, mobile }) => {
     const isEditMode = !!quoteToEdit;
     const initialState = {
         client_name: '',
@@ -755,8 +757,19 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                 }
                 Swal.fire({ title: 'Atualizado!', text: 'Orçamento salvo com todos os produtos e layouts.', icon: 'success', showConfirmButton: false, timer: 2500 });
             } else {
-                await QuoteService.createQuote(API_BASE_URL, token, formData);
-                Swal.fire({ title: 'Criado!', text: 'Orçamento salvo com sucesso.', icon: 'success', showConfirmButton: false, timer: 2500 });
+                const { data } = await QuoteService.createQuote(API_BASE_URL, token, formData);
+                onClose();
+                onRefresh();
+                if (mobile && data?.tracking_code) {
+                    const choice = await Swal.fire({
+                        title: 'Orçamento salvo', text: data.tracking_code, icon: 'success',
+                        showCancelButton: true, confirmButtonText: 'Compartilhar imagem', cancelButtonText: 'Fechar'
+                    });
+                    if (choice.isConfirmed) await onShare(data);
+                } else {
+                    Swal.fire({ title: 'Orçamento salvo', icon: 'success', showConfirmButton: false, timer: 2500 });
+                }
+                return;
             }
 
             onRefresh();
@@ -769,7 +782,7 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
     };
 
     return (
-        <Modal manageFocus={preview} isOpen={isOpen} onClose={onClose} title={isEditMode ? 'Editar Orçamento' : 'Novo Orçamento'}>
+        <Modal manageFocus={preview} isOpen={isOpen} closeDisabled={isSubmitting} onClose={onClose} title={isEditMode ? 'Editar Orçamento' : 'Novo Orçamento'}>
             <form className="quote-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
                 <nav className="quote-form-mobile-nav" aria-label="Seções do orçamento">
                     <button type="button" onClick={() => scrollToFormSection(basicSectionRef)}>1. Cliente</button>
@@ -1136,30 +1149,6 @@ const getQuotePieceCount = (quote) => {
     }, 0);
 };
 
-function QuoteActionsMenu({ items }) {
-    const panel = useRef(null);
-    const id = React.useId();
-    function position(event) {
-        const rect = event.currentTarget.getBoundingClientRect();
-        const width = Math.min(208, innerWidth - 16);
-        const below = innerHeight - rect.bottom;
-        const up = below < items.length * 44 + 12 && rect.top > below;
-        Object.assign(panel.current.style, {
-            width: width + 'px', left: Math.max(8, rect.right - width) + 'px',
-            top: up ? 'auto' : rect.bottom + 4 + 'px',
-            bottom: up ? innerHeight - rect.top + 4 + 'px' : 'auto',
-            maxHeight: Math.max(0, (up ? rect.top : below) - 12) + 'px'
-        });
-    }
-    return <>
-        <IconButton label="Mais ações" className="quotes-more" icon={<Icons.More />} popoverTarget={id} onClick={position} />
-        <div id={id} ref={panel} popover="auto" className="quotes-action-menu ds-card" role="group" aria-label="Ações do orçamento">
-            {items.map(({ label, icon, run, disabled }) => <Button key={label} title={label} variant="ghost" icon={icon} disabled={disabled}
-                onClick={() => { panel.current.hidePopover(); run(); }}>{label}</Button>)}
-        </div>
-    </>;
-}
-
 function QuoteSelection({ quotes, selectedIds, onChange }) {
     const all = quotes.every(quote => selectedIds.includes(quote.id));
     const some = quotes.some(quote => selectedIds.includes(quote.id));
@@ -1178,7 +1167,7 @@ const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEd
     const actions = <div className="quotes-row-actions" onClick={event => event.stopPropagation()}>
         {canConvertQuoteToOrder(quote) && <IconButton label={quote.status === 'Aprovado' ? 'Gerar pedido' : 'Aprovar e converter em pedido'} className="quotes-approve" icon={<Icons.Check />} onClick={() => onApproveToOrder(quote)} />}
         <IconButton label="Visualizar orçamento" icon={<Icons.Eye />} onClick={viewQuote} />
-        <QuoteActionsMenu items={[
+        <RowActionsMenu label="Ações do orçamento" className="quotes-more" items={[
             ...(canEdit ? [{ label: 'Editar', icon: <Icons.Edit />, run: () => onEdit(quote), disabled: editDisabled }] : []),
             { label: 'Imprimir', icon: <Icons.Printer />, run: () => onPrint(quote) },
             { label: 'Compartilhar imagem', icon: <Icons.Share />, run: () => onExportJpg(quote) },
@@ -1420,37 +1409,9 @@ const Quotes = ({ preview: forcePreview = false }) => {
         }
     }, [API_BASE_URL, fetchQuoteSnapshot]);
 
-    const handleExportClientJpg = useCallback(async (quote) => {
-        Swal.fire({ title: 'Preparando compartilhamento…', text: 'Organizando a imagem para o cliente.', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-        try {
-            const detailedQuote = await fetchQuoteSnapshot(quote.tracking_code);
-            const prepared = await exportClientJpg(detailedQuote, API_BASE_URL, { prepareOnly: true });
-            Swal.close();
-            const confirmation = await Swal.fire({
-                title: prepared.count > 1 ? `${prepared.count} imagens prontas` : 'Imagem pronta',
-                text: 'Toque abaixo para abrir o compartilhamento do celular.',
-                icon: 'success',
-                showCancelButton: true,
-                confirmButtonText: 'Compartilhar agora',
-                cancelButtonText: 'Cancelar',
-                showLoaderOnConfirm: true,
-                allowOutsideClick: () => !Swal.isLoading(),
-                preConfirm: async () => {
-                    try {
-                        return await shareClientJpg(prepared);
-                    } catch (error) {
-                        Swal.showValidationMessage(error?.code === 'SHARE_UNSUPPORTED'
-                            ? 'Abra o sistema no celular para compartilhar as imagens.'
-                            : 'Não foi possível abrir o compartilhamento. Tente novamente.');
-                        return false;
-                    }
-                }
-            });
-            if (confirmation.value?.mode === 'shared') Swal.fire({ title: 'Compartilhado!', icon: 'success', showConfirmButton: false, timer: 1400 });
-        } catch {
-            Swal.fire('Falha ao preparar', 'Não foi possível preparar as imagens deste orçamento.', 'error');
-        }
-    }, [API_BASE_URL, fetchQuoteSnapshot]);
+    const handleExportClientJpg = useCallback((quote) => shareClientDocument(
+        () => fetchQuoteSnapshot(quote.tracking_code), API_BASE_URL, 'orçamento'
+    ), [API_BASE_URL, fetchQuoteSnapshot]);
 
     const handleOpenClientPortal = useCallback(async (quote) => {
         if (!quote?.tracking_code) return;
@@ -1688,7 +1649,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
             {(!preview || (!loading && (!error || filteredQuotes.length > 0))) && <QuotesTable preview={preview} editDisabled={preview && auxiliaryError} onSelectAll={selectAllVisible} onDelete={id => deleteQuotes([id])} quotes={filteredQuotes} selectedIds={selectedQuoteIds} onCheckboxChange={handleCheckboxChange} onView={loadQuoteDetails} onEdit={openEditModal} onPrint={handlePrint} onExportJpg={handleExportClientJpg} onStatusClick={(o) => { setQuoteToUpdateStatus(o); toggleModal('status', true); }} onApproveToOrder={handleApproveToOrder} userRole={user?.role} />}
             
             {/* MODAL UNIFICADO */}
-            <QuoteFormModal preview={preview} mobile={isMobile} isOpen={modals.form} onClose={() => toggleModal('form', false)} quoteToEdit={quoteToEdit} API_BASE_URL={API_BASE_URL} token={token} auxData={{dbProducts, dbFabrics, dbClients}} onQuickClientAdd={quickAddClient} onRefresh={refreshQuotes} />
+            <QuoteFormModal preview={preview} mobile={isMobile} isOpen={modals.form} onClose={() => toggleModal('form', false)} quoteToEdit={quoteToEdit} API_BASE_URL={API_BASE_URL} token={token} auxData={{dbProducts, dbFabrics, dbClients}} onQuickClientAdd={quickAddClient} onRefresh={refreshQuotes} onShare={handleExportClientJpg} />
             
             <StatusModal preview={preview} isOpen={modals.status} onClose={() => toggleModal('status', false)} quoteToUpdate={quoteToUpdateStatus} onUpdateStatus={handleUpdateStatus} />
             <QuoteDetailsModal preview={preview} isOpen={modals.details} onClose={() => toggleModal('details', false)} quote={selectedQuoteDetails} onReset={handleResetQuote} onUnlockClient={handleUnlockQuote} onApproveToOrder={handleApproveToOrder} onOpenPortal={handleOpenClientPortal} onCopyPortal={handleCopyClientPortalLink} API_BASE_URL={API_BASE_URL} userRole={user?.role} />

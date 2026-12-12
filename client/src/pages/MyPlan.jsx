@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -15,7 +15,8 @@ export default function MyPlan() {
     const [retry, setRetry] = useState(0);
     const [paying, setPaying] = useState(false);
     const [feedback, setFeedback] = useState('');
-    const [checkoutBusy, setCheckoutBusy] = useState(false);
+    const [pendingMethod, setPendingMethod] = useState(null);
+    const checkoutLock = useRef(false);
     const [checkoutError, setCheckoutError] = useState('');
     const [pix, setPix] = useState(null);
     const isAdmin = user?.role === 'admin';
@@ -44,7 +45,9 @@ export default function MyPlan() {
         : subscription?.billing_status === 'trial' ? 'Em teste' : 'Em dia';
 
     async function openCheckout(method) {
-        setCheckoutBusy(true);
+        if (checkoutLock.current || !invoice) return;
+        checkoutLock.current = true;
+        setPendingMethod(method);
         setCheckoutError('');
         try {
             const response = await fetch(`${API_BASE_URL}/my-plan/checkout`, {
@@ -52,8 +55,8 @@ export default function MyPlan() {
                 headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ period: invoice.period, method })
             });
-            const result = await response.json();
-            if (!response.ok) throw new Error(result.message);
+            const result = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(result.message || 'Não foi possível preparar o pagamento. Tente novamente.');
             if (method === 'pix' && result.pix) {
                 setFeedback('');
                 setPix(result.pix);
@@ -65,7 +68,8 @@ export default function MyPlan() {
         } catch (error) {
             setCheckoutError(error.message || 'Não foi possível abrir o checkout.');
         } finally {
-            setCheckoutBusy(false);
+            checkoutLock.current = false;
+            setPendingMethod(null);
         }
     }
 
@@ -105,8 +109,8 @@ export default function MyPlan() {
                                 {invoice && !pixKey && !mercadoPago && !mercadoPagoPix && <p>Pagamento online indisponível.</p>}
                                 {invoice && <p>Período {invoicePeriodLabel(invoice)} · {money(invoice.amount_cents)}</p>}
                             </div>
-                            {mercadoPagoPix && <Button busy={checkoutBusy} onClick={() => openCheckout('pix')}>Gerar Pix</Button>}
-                            {mercadoPago && <Button variant={mercadoPagoPix ? 'outline' : 'primary'} busy={checkoutBusy} onClick={() => openCheckout('checkout')}>Pagar com Mercado Pago</Button>}
+                            {mercadoPagoPix && <Button busy={pendingMethod === 'pix'} busyLabel="Gerando Pix…" disabled={Boolean(pendingMethod)} onClick={() => openCheckout('pix')}>Gerar Pix</Button>}
+                            {mercadoPago && <Button variant={mercadoPagoPix ? 'outline' : 'primary'} busy={pendingMethod === 'checkout'} busyLabel="Abrindo pagamento…" disabled={Boolean(pendingMethod)} onClick={() => openCheckout('checkout')}>Pagar com Mercado Pago</Button>}
                             {invoice && pixKey && <Button variant={mercadoPago || mercadoPagoPix ? 'outline' : 'primary'} onClick={() => { setFeedback(''); setPaying(true); }}>{mercadoPago || mercadoPagoPix ? 'Pix manual' : 'Pagar assinatura'}</Button>}
                         </div>
                         {checkoutError && <p role="alert">{checkoutError}</p>}
