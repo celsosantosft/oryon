@@ -92,3 +92,9 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 - Pedidos e Orçamentos reaproveitam o menu de ações por linha. O compartilhamento da confirmação de criação usa o código do orçamento recém-salvo. A preparação do JPG oferece nova tentativa sem ressalvar o documento.
 - O subtotal tem rótulo por item nos detalhes de Pedidos. Produção indica a atualização em andamento e confirma a mudança de etapa. Corte PCP mantém a conclusão separada do botão de fechar. Meu plano distingue visualmente a geração de Pix da abertura do checkout.
 - A compilação e os testes automatizados do frontend cobrem a base da prévia. A medição de tempo do fluxo no WhatsApp depende de um celular com compartilhamento nativo.
+
+### Entregas da Semana
+
+- `WeeklyDeliveries.jsx` reaproveita a estrutura dos cartões de Pedidos com os estilos compartilhados de `OrdersPreview.css`. `WeeklyDeliveries.css` ajusta a distribuição do prazo, do produto, do saldo e das ações. Em telas amplas, os mesmos dados e controles aparecem na tabela.
+- O período inicial inclui atrasos e entregas até sete dias à frente. A busca filtra o período selecionado por cliente ou código. A confirmação da entrega identifica o pedido e o cliente.
+- Chrome com dados de teste cobriu Atos e PD em 360, 390, 430, 768, 1280 e 1920 px, incluindo busca, períodos, saldo, falha e nova tentativa, fechamento dos detalhes por Escape e confirmação. A validação em aparelho físico está pendente.
