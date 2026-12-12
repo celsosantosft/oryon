@@ -1,24 +1,17 @@
-import { pageVisuals } from '../components/oryon/pageVisuals';
-import { PageHeader } from '../components/oryon/ui';
+import { Button, EmptyState, PageHeader, SearchInput, Skeleton, Tabs } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import Modal from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
-import Swal, { alertIcon } from '../utils/swal.jsx';
+import Swal from '../utils/swal.jsx';
 import { formatMoney } from '../utils/helpers';
 import { buildWeeklyDeliveryView, getDeliveryFinancialSummary } from '../utils/weeklyDeliveries';
 import GoogleCalendarIntegrationPanel from '../components/GoogleCalendarIntegrationPanel';
 import { isCalendarAdministrator } from '../utils/calendarIntegration';
+import '../styles/OrdersPreview.css';
+import './WeeklyDeliveries.css';
 
-// ============================================================================
-// --- ÍCONES ---
-// ============================================================================
-
-
-// ============================================================================
-// --- FUNÇÕES AUXILIARES DE DATA E STATUS ---
-// ============================================================================
 const parseDateSafe = (dateString) => {
     if (!dateString) return null;
     const parts = dateString.split('-');
@@ -27,46 +20,29 @@ const parseDateSafe = (dateString) => {
 };
 
 const getRelativeDateText = (dateString) => {
-    if (!dateString) return { text: 'N/A', color: '#64748B' };
+    if (!dateString) return { text: '' };
 
     const targetDate = parseDateSafe(dateString);
-    if (!targetDate || isNaN(targetDate)) return { text: 'Data Inválida', color: '#DC2626' };
+    if (!targetDate || isNaN(targetDate)) return { text: '' };
 
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
     const diffTime = targetDate.getTime() - today.getTime();
     const dayDiff = Math.round(diffTime / (1000 * 60 * 60 * 24));
 
-    let relativeText;
-    let color;
-
-    if (dayDiff < 0) {
-        relativeText = "Atrasado";
-        color = '#DC2626';
-    } else if (dayDiff === 0) {
-        relativeText = "Hoje";
-        color = '#DC2626';
-    } else if (dayDiff === 1) {
-        relativeText = "Amanhã";
-        color = '#F59E0B';
-    } else if (dayDiff > 1 && dayDiff <= 7) {
+    if (dayDiff < 0) return { text: 'Atrasado', tone: 'danger' };
+    if (dayDiff === 0) return { text: 'Hoje', tone: 'danger' };
+    if (dayDiff === 1) return { text: 'Amanhã', tone: 'warning' };
+    if (dayDiff <= 7) {
         const dayNames = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
-        relativeText = dayNames[targetDate.getDay()];
-        color = '#10B981';
-    } else {
-        const d = targetDate.getDate().toString().padStart(2, '0');
-        const m = (targetDate.getMonth() + 1).toString().padStart(2, '0');
-        const y = targetDate.getFullYear();
-        relativeText = `${d}/${m}/${y}`;
-        color = '#64748B'; 
+        return { text: dayNames[targetDate.getDay()] };
     }
-    
-    return { text: relativeText, color: color }; 
+    return { text: '' };
 };
 
 const formatDateSafe = (dateString) => {
     const date = parseDateSafe(dateString);
-    if (!date) return '-';
+    if (!date || isNaN(date)) return '—';
     const d = date.getDate().toString().padStart(2, '0');
     const m = (date.getMonth() + 1).toString().padStart(2, '0');
     const y = date.getFullYear();
@@ -97,246 +73,194 @@ const getStatusStyle = (s) => {
 // ============================================================================
 // --- COMPONENTES SECUNDÁRIOS ---
 // ============================================================================
-const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails }) => {
-    const [isHovered, setIsHovered] = useState(false);
-    const statusStyle = getStatusStyle(order.status);
-    const relativeDate = getRelativeDateText(order.delivery_date); 
+const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails, pendingAction }) => {
+    const status = getStatusStyle(order.status);
+    const deadline = getRelativeDateText(order.delivery_date);
+    const { remaining } = getDeliveryFinancialSummary(order);
+    const code = order.tracking_code;
+    const view = () => onViewDetails(code);
+    const isPending = pendingAction?.code === code;
 
     return (
-        <tr 
-            onClick={() => onViewDetails(order.tracking_code)}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
-            style={{ ...styles.tr, ...(isHovered ? styles.trHover : {}), cursor: 'pointer' }}
-        >
-            <td style={{...styles.td, textAlign:'center', padding: styles.reducedPadding}} onClick={(e) => e.stopPropagation()}>
-                <button 
-                    onClick={(e) => onMarkDelivered(order.tracking_code, e)} 
-                    className="markDeliveredButton" 
-                    style={styles.markDeliveredButton}
-                    title="Marcar como Entregue"
-                    aria-label="Marcar como Entregue"
-                >
-                    {Icons.Check()}
+        <tr role="row" className="orders-preview-row" onClick={event => {
+            if (!pendingAction && !event.target.closest('button')) view();
+        }}>
+            <td role="cell" className="orders-card-client">
+                <button type="button" className="weekly-client-link" onClick={view} disabled={Boolean(pendingAction)}>
+                    <strong>{order.client_name}</strong>
+                    <span className="weekly-mobile-code">{code}</span>
                 </button>
             </td>
-            
-            <td style={{...styles.td, fontWeight:'700', color: relativeDate.color, fontSize:'0.95rem', padding: styles.reducedPadding}}>
-                {relativeDate.text}
-                <span style={{display:'block', fontSize:'0.8rem', textTransform:'uppercase', color: "var(--oryon-muted)", fontWeight:'600', marginTop: '2px'}}>
-                    {formatDateSafe(order.delivery_date)}
+            <td role="cell" className="weekly-desktop-code">{code}</td>
+            <td role="cell">
+                <span className="weekly-status" style={{ background: status.bg, color: status.color, border: status.border }}>
+                    {order.status?.replaceAll('/', '/\u200b')}
                 </span>
             </td>
-            
-            <td style={{ ...styles.td, fontWeight: '600', padding: styles.reducedPadding }}>{order.client_name}</td>
-            <td style={{...styles.td, padding: styles.reducedPadding}}>{order.tracking_code}</td>
-            <td style={{...styles.td, padding: styles.reducedPadding}}>{order.product_type}</td>
-            <td style={{...styles.td, padding: styles.reducedPadding}}>
-                <span style={{ ...styles.statusBadge, ...statusStyle }}>{order.status}</span>
+            <td role="cell" className="orders-card-deadline" data-tone={deadline.tone}>
+                <strong>{formatDateSafe(order.delivery_date)}</strong>
+                {deadline.text && <span className="orders-card-deadline-note">{deadline.text}</span>}
             </td>
-            <td style={{...styles.td, textAlign:'right', padding: styles.reducedPadding}} onClick={(e) => e.stopPropagation()}>
-                <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
-                    <button onClick={() => onViewDetails(order.tracking_code)} style={styles.iconButton} title="Detalhes" aria-label="Ver Detalhes">{Icons.Eye()}</button>
+            <td role="cell" className="weekly-product">{order.product_type}</td>
+            <td role="cell" className="weekly-balance">
+                <span className="weekly-mobile-label">Saldo pendente</span>
+                <strong>{formatMoney(remaining)}</strong>
+            </td>
+            <td role="cell" className="orders-card-actions">
+                <div>
+                    <Button onClick={view} icon={<Icons.Eye />} disabled={Boolean(pendingAction)}
+                        busy={isPending && pendingAction.type === 'details'} busyLabel="Abrindo…">Visualizar</Button>
+                    <Button variant="outline" onClick={() => onMarkDelivered(order)} icon={<Icons.Check />} disabled={Boolean(pendingAction)}
+                        aria-label={`Marcar ${code} como entregue`}
+                        busy={isPending && pendingAction.type === 'delivery'} busyLabel="Registrando…">Entregue</Button>
                 </div>
             </td>
         </tr>
     );
 });
 
-// ============================================================================
-// --- MAIN COMPONENT ---
-// ============================================================================
 const WeeklyDeliveries = () => {
     const { user, token, API_BASE_URL } = useAuth();
     const isCalendarAdmin = isCalendarAdministrator(user?.role);
     
     const [orders, setOrders] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [showAllDeliveries, setShowAllDeliveries] = useState(false);
-    const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+    const [loadError, setLoadError] = useState(false);
+    const [period, setPeriod] = useState('week');
+    const [searchTerm, setSearchTerm] = useState('');
     const [selectedOrder, setSelectedOrder] = useState(null);
+    const [pendingAction, setPendingAction] = useState(null);
+    const actionLock = useRef(false);
 
     const fetchOrders = useCallback(async () => {
+        setLoading(true);
+        setLoadError(false);
         try {
             const response = await axios.get(`${API_BASE_URL}/api/orders/upcoming?all=true`, { headers: { Authorization: `Bearer ${token}` } });
             setOrders(response.data.orders);
-        } catch (err) { 
-            console.error('Erro ao carregar entregas:', err); 
-        } finally { 
-            setLoading(false); 
+        } catch {
+            setLoadError(true);
+        } finally {
+            setLoading(false);
         }
     }, [API_BASE_URL, token]);
 
     // eslint-disable-next-line react-hooks/set-state-in-effect
     useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
-    // ⭐ O ALERTA PREMIUM PARA CONFIRMAR ENTREGA (TAMANHO E BOTÕES CORRIGIDOS) ⭐
-    const handleMarkAsDelivered = async (trackingCode, e) => {
-        if (e) e.stopPropagation();
-        
-        const result = await Swal.fire({
-            title: 'Confirmar Entrega?',
-            html: `<p style="color: #64748B; font-size: 1.05rem; margin-top: 12px;">Marcar o pedido <b>${trackingCode}</b> como Entregue/Concluído?</p>`,
-            icon: 'question',
-            width: '540px', // Largura ideal para 2 botões
-            padding: '32px', // Espaço interno luxuoso
-            showCancelButton: true,
-            reverseButtons: true, // Confirma na direita, cancela na esquerda
-            buttonsStyling: false, 
-            confirmButtonText: `<div style="display:flex; align-items:center; justify-content:center;"><span style="display:inline-flex;margin-right:8px">${alertIcon('check')}</span> Confirmar Entrega</div>`,
-            cancelButtonText: `Cancelar`,
-            customClass: {
-                popup: 'premium-swal-popup',
-                title: 'premium-swal-title',
-                actions: 'premium-swal-actions',
-                confirmButton: 'premium-btn-outline-green', 
-                cancelButton: 'premium-btn-outline-gray'    
-            }
-        });
-
-        if (result.isConfirmed) {
-            setLoading(true);
-            try {
-                await axios.post(`${API_BASE_URL}/api/orders/${encodeURIComponent(trackingCode)}/status`, 
-                    { new_status: 'Entregue/Concluído' }, 
-                    { headers: { Authorization: `Bearer ${token}` } }
-                );
-                await fetchOrders();
-                Swal.fire({
-                    title: 'Tudo certo!',
-                    text: `Pedido ${trackingCode} marcado como entregue.`,
-                    icon: 'success',
-                    timer: 2500,
-                    showConfirmButton: false,
-                    customClass: { popup: 'premium-swal-popup', title: 'premium-swal-title' }
-                });
-            } catch {
-                Swal.fire('Falha na atualização', 'Houve um erro ao marcar como entregue.', 'error');
-                setLoading(false);
-            }
+    const handleMarkAsDelivered = async (order) => {
+        if (actionLock.current) return;
+        actionLock.current = true;
+        const code = order.tracking_code;
+        try {
+            const result = await Swal.fire({
+                title: 'Confirmar entrega?',
+                text: `${code} · ${order.client_name}`,
+                icon: 'question',
+                showCancelButton: true,
+                reverseButtons: true,
+                focusCancel: true,
+                confirmButtonText: 'Confirmar entrega',
+                cancelButtonText: 'Voltar'
+            });
+            if (!result.isConfirmed) return;
+            setPendingAction({ code, type: 'delivery' });
+            await axios.post(`${API_BASE_URL}/api/orders/${encodeURIComponent(code)}/status`,
+                { new_status: 'Entregue/Concluído' },
+                { headers: { Authorization: `Bearer ${token}` } }
+            );
+            setOrders(current => current.filter(item => item.tracking_code !== code));
+            await fetchOrders();
+            Swal.fire({ title: 'Entrega confirmada', text: `Pedido ${code} marcado como entregue.`, icon: 'success', timer: 2500, showConfirmButton: false });
+        } catch {
+            Swal.fire('Falha na atualização', 'Não foi possível marcar o pedido como entregue. Tente novamente.', 'error');
+        } finally {
+            actionLock.current = false;
+            setPendingAction(null);
         }
     };
 
     const deliveryView = useMemo(
-        () => buildWeeklyDeliveryView(orders, new Date(), showAllDeliveries),
-        [orders, showAllDeliveries]
+        () => buildWeeklyDeliveryView(orders, new Date(), period === 'all'),
+        [orders, period]
     );
-
-    const financialSummary = useMemo(
-        () => getDeliveryFinancialSummary(selectedOrder),
-        [selectedOrder]
+    const query = searchTerm.trim().toLocaleLowerCase('pt-BR');
+    const visibleOrders = deliveryView.orders.filter(order =>
+        [order.client_name, order.tracking_code].some(value => String(value ?? '').toLocaleLowerCase('pt-BR').includes(query))
     );
+    const financialSummary = getDeliveryFinancialSummary(selectedOrder);
 
-    const handleViewDetails = async (code) => { 
-        if(!detailsModalOpen) setLoading(true); 
-        try { 
-            const res = await axios.get(`${API_BASE_URL}/api/orders/${encodeURIComponent(code)}/history`, {headers:{Authorization:`Bearer ${token}`}}); 
-            const d = res.data; 
-            if(d.history?.length) d.status = d.history[d.history.length-1].status_text; 
-            d.sizes_json = {...d.sizes_json}; 
-            setSelectedOrder(d); 
-            setDetailsModalOpen(true); 
+    const handleViewDetails = async (code) => {
+        if (actionLock.current) return;
+        actionLock.current = true;
+        setPendingAction({ code, type: 'details' });
+        try {
+            const { data } = await axios.get(`${API_BASE_URL}/api/orders/${encodeURIComponent(code)}/history`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            setSelectedOrder(data);
         } catch {
             Swal.fire('Erro', 'Não foi possível carregar os detalhes.', 'error');
-        } finally{
-            setLoading(false);
-        } 
+        } finally {
+            actionLock.current = false;
+            setPendingAction(null);
+        }
     };
 
-    if (loading && !detailsModalOpen) return <div style={{padding:'40px', textAlign:'center', color:"var(--oryon-muted)", fontFamily:"'Inter', sans-serif"}}>Buscando entregas urgentes...</div>;
-
     return (
-        <div style={{ ...styles.mainContainer, fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto' }}>
-            
-            {/* INJEÇÃO DE MICROINTERAÇÕES E ESTILOS PREMIUM */}
-            <style>{`
-                .premium-swal-popup { border-radius: 24px !important; font-family: 'Inter', sans-serif !important; }
-                .premium-swal-title { font-size: 1.6rem !important; color: #0F172A !important; font-weight: 800 !important; }
-                
-                .premium-swal-actions {
-                    display: flex !important; 
-                    flex-direction: row !important; 
-                    flex-wrap: wrap !important;
-                    gap: 16px !important; 
-                    width: 100% !important; 
-                    justify-content: center !important; 
-                    margin-top: 36px !important;
-                }
+        <div className="weekly-deliveries">
+            <PageHeader title="Entregas da Semana" icon={<Icons.Truck />}
+                actions={isCalendarAdmin && <GoogleCalendarIntegrationPanel token={token} apiBaseUrl={API_BASE_URL} label="Google Agenda" />}
+            />
 
-                .premium-btn-outline-green, .premium-btn-outline-blue, .premium-btn-outline-gray {
-                    display: flex !important; 
-                    align-items: center !important; 
-                    justify-content: center !important;
-                    padding: 14px 32px !important; /* ⭐ Tamanho fixo para não esticar demais! */
-                    border-radius: 10px !important; 
-                    font-weight: 600 !important;
-                    font-size: 0.95rem !important; 
-                    background-color: transparent !important; 
-                    transition: all 0.2s ease !important;
-                    white-space: nowrap !important; 
-                    cursor: pointer !important; 
-                    outline: none !important;
-                }
-
-                .premium-btn-outline-green { border: 1.5px solid #10B981 !important; color: #10B981 !important; }
-                .premium-btn-outline-green:hover { background-color: #ECFDF5 !important; }
-                
-                .premium-btn-outline-gray { border: 1.5px solid #CBD5E1 !important; color: #64748B !important; }
-                .premium-btn-outline-gray:hover { background-color: #F8FAFC !important; color: #0F172A !important; border-color: #94A3B8 !important; }
-                
-                .markDeliveredButton { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
-                .markDeliveredButton:hover { background: #10B981 !important; color: #FFFFFF !important; border-color: #059669 !important; transform: scale(1.05); }
-                .showMoreDeliveriesButton { transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
-                .showMoreDeliveriesButton:hover { background-color: #EFF6FF !important; border-color: #93C5FD !important; transform: translateY(-1px); }
-                .showMoreDeliveriesButton:active { transform: translateY(0); }
-                .statusBadge { padding: 6px 12px !important; font-size: 0.75rem !important; white-space: nowrap; letter-spacing: 0.02em !important; }
-                @media (max-width: 1000px) { .th, .td { padding: 10px 12px !important; } }
-            `}</style>
-
-            <PageHeader title="Entregas da Semana" description={showAllDeliveries ? 'Todos os pedidos com prazo de entrega' : 'Pedidos com prazo de entrega nos próximos 7 dias'} icon={<Icons.Truck />} actions={<>{isCalendarAdmin && <GoogleCalendarIntegrationPanel token={token} apiBaseUrl={API_BASE_URL} label="Google Agenda" />}</>} />
-
-            <div style={styles.tableContainer}>
-                <div style={styles.responsiveTableWrapper}>
-                    <table style={styles.table} aria-label="Tabela de Entregas">
-                        <thead>
-                            <tr>
-                                <th scope="col" style={{...styles.th, width:'80px', textAlign:'center'}}>Entregue</th>
-                                <th scope="col" style={styles.th}>Prazo</th> 
-                                <th scope="col" style={styles.th}>Cliente</th> 
-                                <th scope="col" style={styles.th}>Código</th> 
-                                <th scope="col" style={styles.th}>Produto</th>
-                                <th scope="col" style={styles.th}>Status</th>
-                                <th scope="col" style={{...styles.th, textAlign:'right'}}>Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {deliveryView.orders.map((order) => (
-                                <DeliveryRow 
-                                    key={order.id} 
-                                    order={order} 
-                                    onViewDetails={handleViewDetails}
-                                    onMarkDelivered={handleMarkAsDelivered}
-                                />
-                            ))}
-                        </tbody>
-                    </table>
+            <div className="weekly-delivery-controls">
+                <Tabs label="Período das entregas" value={period} onChange={setPeriod} items={[
+                    { value: 'week', label: 'Até 7 dias' },
+                    { value: 'all', label: 'Todos os prazos' }
+                ]} />
+                <div className="weekly-delivery-search">
+                    <span aria-hidden="true"><Icons.Search /></span>
+                    <SearchInput label="Buscar entregas" placeholder="Buscar cliente ou código…" value={searchTerm}
+                        onChange={event => setSearchTerm(event.target.value)} />
                 </div>
-                {deliveryView.remainingCount > 0 && (
-                    <div style={styles.showMoreFooter}>
-                        <button
-                            type="button"
-                            onClick={() => setShowAllDeliveries(true)}
-                            className="showMoreDeliveriesButton"
-                            style={styles.showMoreButton}
-                        >
-                            Mostrar mais entregas ({deliveryView.remainingCount})
-                        </button>
-                    </div>
-                )}
             </div>
 
-            {/* MODAL DE DETALHES PADRONIZADO (Igual ao Orçamentos/Pedidos) */}
-            <Modal isOpen={detailsModalOpen} onClose={() => setDetailsModalOpen(false)} title="Detalhes da Entrega">
+            {loadError && <div className="weekly-delivery-feedback">
+                <p role="alert">Não foi possível carregar as entregas.</p>
+                <Button variant="outline" onClick={fetchOrders}>Tentar novamente</Button>
+            </div>}
+            {loading && orders.length === 0 && <Skeleton label="Carregando entregas" />}
+            {!loading && !loadError && visibleOrders.length === 0 && (
+                <EmptyState title={query ? 'Nenhuma entrega encontrada' : 'Nenhuma entrega neste período'}
+                    action={!query && deliveryView.remainingCount > 0
+                        ? <Button variant="outline" onClick={() => setPeriod('all')}>Ver todos os prazos</Button>
+                        : undefined}
+                />
+            )}
+
+            {visibleOrders.length > 0 && (
+                <div className="orders-preview weekly-delivery-results" aria-busy={loading}>
+                    <div className="orders-results weekly-table-surface">
+                        <table role="table" aria-label="Tabela de entregas">
+                            <thead role="rowgroup">
+                                <tr role="row">
+                                    {['Cliente', 'Código', 'Status', 'Prazo', 'Produto', 'Saldo pendente', 'Ações'].map(label => (
+                                        <th key={label} role="columnheader" scope="col" className={label === 'Código' ? 'weekly-desktop-code' : undefined}>{label}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody role="rowgroup">
+                                {visibleOrders.map(order => (
+                                    <DeliveryRow key={order.id} order={order} onViewDetails={handleViewDetails}
+                                        onMarkDelivered={handleMarkAsDelivered} pendingAction={pendingAction} />
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            )}
+
+            <Modal manageFocus isOpen={Boolean(selectedOrder)} onClose={() => setSelectedOrder(null)} title="Detalhes da entrega">
                 {selectedOrder ? (
                     <div style={styles.detailsContainer}>
                         <h4 style={{fontSize:'14px', fontWeight:600, marginBottom:'15px'}}>{selectedOrder.client_name} - {selectedOrder.tracking_code}</h4>
@@ -357,7 +281,7 @@ const WeeklyDeliveries = () => {
                         <div style={{marginBottom:'20px'}}>
                             <p style={{fontWeight:'600', marginBottom:'5px', color: "var(--oryon-muted)", fontSize: '0.85rem', textTransform: 'uppercase'}}>Grade Solicitada:</p>
                             <div style={{display:'flex', flexWrap:'wrap', gap:'6px'}}>
-                                {Object.entries(selectedOrder.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'6px 12px', backgroundColor:"var(--oryon-surface-subtle)", borderRadius:'6px', fontSize:'0.85rem', border:"1px solid var(--oryon-border)", color: "var(--oryon-ink)"}}><b>{key}:</b> {val}</span>))}
+                                {Object.entries(selectedOrder.sizes_json ?? {}).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'6px 12px', backgroundColor:"var(--oryon-surface-subtle)", borderRadius:'6px', fontSize:'0.85rem', border:"1px solid var(--oryon-border)", color: "var(--oryon-ink)"}}><b>{key}:</b> {val}</span>))}
                             </div>
                         </div>
 
@@ -401,22 +325,6 @@ const WeeklyDeliveries = () => {
 
 // --- Estilos Globais ---
 const styles = {
-    reducedPadding: '14px 20px',
-    mainContainer: { fontFamily: "'Inter', sans-serif", paddingBottom: '40px' },
-
-
-    tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: "var(--oryon-shadow)", overflow: 'hidden', border: "1px solid var(--oryon-border)", maxWidth: '100%' , ...pageVisuals.surface },
-    responsiveTableWrapper: { overflowX: 'auto', WebkitOverflowScrolling: 'touch' }, 
-    showMoreFooter: { padding: '16px', display: 'flex', justifyContent: 'center', borderTop: "1px solid var(--oryon-border)", backgroundColor: "var(--oryon-surface-subtle)" },
-    showMoreButton: { width: '100%', maxWidth: '360px', minHeight: '44px', border: "1px solid var(--oryon-border)", borderRadius: '8px', backgroundColor: "var(--oryon-surface)", color: '#1D4ED8', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' },
-    table: { width: '100%', borderCollapse: 'collapse', minWidth: '700px' }, 
-    th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
-    td: { padding: '16px 24px', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-ink)", fontSize: '0.95rem' , ...pageVisuals.tableCell },
-    tr: { transition: 'all 0.15s ease-out' },
-    trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
-    statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' , ...pageVisuals.pill },
-    iconButton: { backgroundColor: 'transparent', border: 'none', color: "var(--oryon-muted)", cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
-    markDeliveredButton: { background: "var(--oryon-surface-subtle)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: "var(--oryon-shadow)" },
     detailsContainer: { padding: '10px 0' },
     financialGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', marginBottom: '24px' },
     financialItem: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '14px', borderRadius: '8px', border: "1px solid var(--oryon-border)", backgroundColor: "var(--oryon-surface-subtle)" },

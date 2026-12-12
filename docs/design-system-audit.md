@@ -86,3 +86,9 @@ Revisão de 25/11/2026 a partir de `9006969`. Capturas do app rodando em navegad
 ## Padronização global — 02/12/2026
 
 Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base compartilhada, com Produção como referência. Painel, Criação, Produção, Corte, Comercial, Entregas, Equipe, WhatsApp, Financeiro e shells públicos foram conferidos. Detalhes, validação e lista exata de arquivos em [Padronização visual global](ui-standardization.md).
+
+## Entregas da Semana
+
+- `WeeklyDeliveries.jsx` reaproveita a estrutura dos cartões de Pedidos com os estilos compartilhados de `OrdersPreview.css`. `WeeklyDeliveries.css` ajusta a distribuição do prazo, do produto, do saldo e das ações. Em telas amplas, os mesmos dados e controles aparecem na tabela.
+- O período inicial inclui atrasos e entregas até sete dias à frente. A busca filtra o período selecionado por cliente ou código. A confirmação da entrega identifica o pedido e o cliente.
+- Chrome com dados de teste cobriu Atos e PD em 360, 390, 430, 768, 1280 e 1920 px, incluindo busca, períodos, saldo, falha e nova tentativa, fechamento dos detalhes por Escape e confirmação. A validação em aparelho físico está pendente.

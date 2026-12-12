@@ -1,0 +1,139 @@
+.weekly-deliveries {
+    min-width: 0;
+    color: var(--oryon-ink);
+}
+
+.weekly-delivery-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 0 12px;
+    border: 1px solid var(--oryon-border);
+    border-radius: 12px;
+    background: var(--oryon-surface);
+}
+
+.weekly-delivery-controls .ds-button,
+.weekly-delivery-feedback .ds-button,
+.weekly-deliveries .ds-empty .ds-button {
+    min-height: 44px;
+}
+
+.weekly-delivery-search {
+    position: relative;
+    width: min(100%, 320px);
+}
+
+.weekly-delivery-search > span {
+    position: absolute;
+    inset-inline-start: 12px;
+    top: 50%;
+    display: flex;
+    transform: translateY(-50%);
+    color: var(--oryon-muted);
+    pointer-events: none;
+}
+
+.weekly-delivery-search svg { width: 16px; height: 16px; }
+.weekly-delivery-search input { min-height: 44px; padding-inline-start: 36px; }
+.weekly-delivery-feedback { margin-bottom: 16px; color: var(--oryon-danger); }
+
+.weekly-delivery-results {
+    --orders-accent: var(--oryon-primary);
+}
+
+.weekly-table-surface {
+    border: 1px solid var(--oryon-border);
+    border-radius: 12px;
+    background: var(--oryon-surface);
+}
+
+.weekly-table-surface table { width: 100%; border-collapse: collapse; }
+
+.weekly-table-surface th {
+    padding: 12px 10px;
+    border-bottom: 1px solid var(--oryon-border);
+    background: var(--oryon-surface-subtle);
+    color: var(--oryon-muted);
+    font-size: .75rem;
+    font-weight: 600;
+    text-align: start;
+}
+
+.weekly-table-surface tbody tr:last-child td { border-bottom: 0; }
+
+@media (hover: hover) and (pointer: fine) {
+    .weekly-table-surface tbody tr:hover { background: var(--oryon-surface-subtle); }
+}
+
+.weekly-client-link {
+    display: block;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.weekly-delivery-results .weekly-client-link .weekly-mobile-code,
+.weekly-mobile-label { display: none; }
+
+.weekly-status {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: .75rem;
+    font-weight: 600;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.weekly-balance strong { font-size: .875rem; font-variant-numeric: tabular-nums; }
+.weekly-delivery-results .orders-card-actions > div { gap: 8px; }
+.weekly-delivery-results .orders-card-actions > div > button { padding-inline: 8px; }
+.weekly-delivery-results .orders-card-actions > div > button:first-child { color: var(--oryon-primary-text); }
+
+@container (max-width: 880px) {
+    .weekly-delivery-results .weekly-desktop-code { display: none; }
+    .weekly-delivery-results .weekly-client-link .weekly-mobile-code,
+    .weekly-mobile-label { display: block; }
+
+    .weekly-delivery-results .orders-preview-row {
+        padding: 12px;
+        gap: 8px;
+        background: var(--oryon-surface);
+    }
+
+    .weekly-delivery-results .orders-preview-row .orders-card-client { padding-inline-end: 0; }
+    .weekly-delivery-results .orders-card-client strong { display: block; }
+    .weekly-delivery-results .orders-card-deadline { text-align: end; }
+    .weekly-product { font-size: .8125rem; }
+
+    .weekly-delivery-results .orders-preview-row .weekly-balance {
+        padding: 6px 8px;
+        border-radius: 8px;
+        background: var(--oryon-surface-subtle);
+        text-align: end;
+    }
+
+    .weekly-mobile-label { color: var(--oryon-muted); font-size: .75rem; }
+    .weekly-delivery-results .orders-card-actions > div > button { flex: 1 1 0; }
+}
+
+@media (max-width: 767px) {
+    .weekly-delivery-controls { display: grid; gap: 0; padding: 0; }
+    .weekly-delivery-controls .ds-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0;
+        border-bottom: 1px solid var(--oryon-border);
+    }
+    .weekly-delivery-search { width: auto; margin: 12px; }
+    .weekly-delivery-search input { font-size: 16px; }
+}
