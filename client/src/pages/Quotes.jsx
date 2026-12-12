@@ -3,6 +3,7 @@ import { pluralize } from '../utils/format.js';
 import { Button, Card, DatePicker, SearchInput, IconButton, PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import RowActionsMenu from '../components/oryon/RowActionsMenu';
+import DecimalCurrencyInput from '../components/oryon/DecimalCurrencyInput';
 import '../styles/OrdersPreview.css';
 import './Quotes.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
@@ -340,9 +341,9 @@ const FinancialSummary = ({ subtotal, totalCost, discount, onDiscountChange }) =
                 </div>
 
                 <div style={{ display: 'flex', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '6px', padding: '8px 12px', width: '110px', boxSizing: 'border-box' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '6px', padding: '8px 12px', width: '132px', boxSizing: 'border-box' }}>
                         <span style={{ color: '#EF4444', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
-                        <input type="number" inputMode="decimal" className="no-spin premium-input" value={discount === 0 ? '' : discount} onChange={(e) => onDiscountChange(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#EF4444', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.01" placeholder="0.00" />
+                        <DecimalCurrencyInput aria-label="Desconto em reais" allowNegative={false} className="premium-input" value={discount === 0 ? '' : discount} onValueChange={onDiscountChange} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#EF4444', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} placeholder="0,00" />
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface-subtle)", border: "1px solid var(--oryon-border)", borderRadius: '6px', padding: '8px', width: '60px', boxSizing: 'border-box' }}>
                         <input type="number" inputMode="decimal" aria-label="Porcentagem de desconto" className="no-spin premium-input" value={percentDisplay} onChange={(e) => onDiscountChange(((subtotal * (parseFloat(e.target.value) || 0)) / 100).toFixed(2))} style={{ border: 'none', background: 'transparent', outline: 'none', color: "var(--oryon-muted)", fontWeight: '700', width: '100%', textAlign: 'center', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.1" placeholder="0" />
@@ -452,12 +453,12 @@ const ProductLineEditor = ({
 
                 <div style={styles.formGroup}>
                     <label style={styles.label}>Preço Unit. (R$)</label>
-                    <input type="number" inputMode="decimal" step="0.01" className="premium-input" value={line.unit_price} onChange={(event) => onFieldChange(line.line_key, 'unit_price', event.target.value)} style={{ ...styles.input, fontWeight: '700' }} placeholder="0,00" />
+                    <DecimalCurrencyInput aria-label="Preço unitário em reais" className="premium-input" value={line.unit_price} onValueChange={(value) => onFieldChange(line.line_key, 'unit_price', value)} style={{ ...styles.input, fontWeight: '700' }} placeholder="0,00" />
                 </div>
 
                 <div style={styles.formGroup}>
                     <label style={styles.label}>Custo Unit. (R$)</label>
-                    <input type="number" inputMode="decimal" step="0.01" className="premium-input" value={line.unit_cost} onChange={(event) => onFieldChange(line.line_key, 'unit_cost', event.target.value)} style={styles.input} placeholder="0,00" />
+                    <DecimalCurrencyInput aria-label="Custo unitário em reais" className="premium-input" value={line.unit_cost} onValueChange={(value) => onFieldChange(line.line_key, 'unit_cost', value)} style={styles.input} placeholder="0,00" />
                 </div>
             </div>
 
