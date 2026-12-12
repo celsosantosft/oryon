@@ -28,13 +28,13 @@ Nos módulos internos, abaixo de 768 px, `PageHeader` envia SVG e título ao slo
 
 | Necessidade | Componente e regra |
 | --- | --- |
-| Ações | `Button` e `IconButton`. Use um `primary` por área de decisão. `secondary` complementa, `outline` oferece ação auxiliar, `ghost` tem menor ênfase e `destructive` sinaliza risco. Passe `busy` e texto como “Salvando…” durante o envio. |
+| Ações | `Button` e `IconButton`. Use um `primary` por área de decisão. `secondary` complementa, `outline` oferece ação auxiliar, `ghost` tem menor ênfase e `destructive` sinaliza risco. Durante o envio, passe `busy` e `busyLabel="Salvando…"`: o botão fica indisponível, com indicador de progresso que respeita movimento reduzido. Preserve a trava síncrona no handler de gravação. |
 | Estrutura | `PageContainer` no shell: largura máxima de 1600 px e padding de 24 px (16 px lateral até 767 px). As páginas internas não repetem padding nem limites de largura. `PageHeader` com ícone igual ao da sidebar, container de 40 px, H1, descrição e ações; separação de 24 px do conteúdo. `SectionHeader` organiza regiões e `Card` delimita superfícies. |
 | Indicadores | `KpiCard` (`MetricCard` é um alias compatível) com rótulo, valor, ícone e contexto opcional. Fundo branco, borda sutil, raio de 12 px e padding de 20 px. Indicadores acionáveis usam botão nativo. Preserve o cálculo do módulo e apresente valores indisponíveis como tal. |
 | Listas | `DataTable` recebe a tabela semântica existente. `Pagination` recebe a página selecionada e o total do fluxo atual. No celular, adapte as colunas e deixe ações acessíveis. Avalie cartões para registros operacionais e rolagem localizada para matrizes. |
 | Campos | `FilterBar`, `FormField`, `SearchInput`, `Input`, `Select` e `DatePicker`. Campo com rótulo, instruções junto à entrada e `aria-invalid` quando aplicável. Data usa controle nativo. |
 | Alternância | `Tabs` serve para filtros segmentados de uma mesma região com `aria-pressed`. Um componente que alterna entre painéis distintos deve implementar navegação própria de abas. |
-| Sobreposições | Use o `Modal` existente com `manageFocus` em novos fluxos. `Drawer` usa o mesmo modal com apresentação lateral. `Dropdown` é uma divulgação nativa com conteúdo interativo. `ConfirmDialog` pede confirmação explícita e recebe o rótulo da ação. |
+| Sobreposições | Use o `Modal` existente com `manageFocus` em novos fluxos. `Drawer` usa o mesmo modal com apresentação lateral. `Dropdown` é uma divulgação nativa com conteúdo interativo. `ConfirmDialog` pede confirmação explícita e recebe o rótulo da ação; com `busy`, mostra “Processando…” e bloqueia fechar/cancelar até a resposta. Use `closeDisabled` em formulários apenas durante o envio. |
 | Feedback | `StatusBadge`, `ProgressBar`, `EmptyState`, `Skeleton` e `Toast`. Diferencie lista vazia, carregamento, erro de busca e sucesso. A barra é limitada visualmente a 100%; o texto pode exibir o atingimento real. Para erros, dê uma ação de recuperação quando existir. |
 
 ## Escrita e entrega

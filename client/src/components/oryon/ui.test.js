@@ -7,7 +7,15 @@ import { createServer } from 'vite';
 test('renders the shared header, actionable KPI and both SVG icon families', async () => {
     const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
     try {
-        const { PageHeader, KpiCard, MobileHeaderAction } = await vite.ssrLoadModule('/src/components/oryon/ui.jsx');
+        const { Button, ConfirmDialog, PageHeader, KpiCard, MobileHeaderAction } = await vite.ssrLoadModule('/src/components/oryon/ui.jsx');
+        const busyButton = renderToStaticMarkup(React.createElement(Button, { busy: true, busyLabel: 'Salvando…', type: 'submit' }, 'Salvar'));
+        assert.match(busyButton, /disabled="" aria-busy="true"/);
+        assert.match(busyButton, /ds-button-spinner/);
+        assert.match(busyButton, /Salvando…/);
+        assert.doesNotMatch(busyButton, /busyLabel=/);
+        const confirmation = renderToStaticMarkup(React.createElement(ConfirmDialog, { isOpen: true, busy: true, title: 'Confirmar ação' }));
+        assert.match(confirmation, /Processando…/);
+        assert.equal((confirmation.match(/disabled=""/g) || []).length, 3, 'fechar, cancelar e confirmar indisponíveis durante o envio');
         const { Icons } = await vite.ssrLoadModule('/src/components/Icons.jsx');
         const header = renderToStaticMarkup(React.createElement(PageHeader, {
             title: 'Produção', description: 'Controle de fluxo operacional', icon: React.createElement(Icons.Kanban),

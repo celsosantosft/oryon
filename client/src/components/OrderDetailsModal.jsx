@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import Modal from './Modal';
 import { Icons } from './Icons';
 import { Button, EmptyState, SearchInput, Skeleton, StatusBadge } from './oryon/ui';
@@ -19,10 +19,22 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
     const [activeTab, setActiveTab] = useState('products');
     const [query, setQuery] = useState('');
     const [size, setSize] = useState('');
+    const [pendingAction, setPendingAction] = useState(null);
+    const actionLock = useRef(false);
     const tabId = useId();
     const tabRefs = useRef({});
     const bodyRef = useRef(null);
     const scrollPositions = useRef({});
+    useEffect(() => {
+        if (isOpen && bodyRef.current) bodyRef.current.scrollTop = scrollPositions.current[activeTab] || 0;
+    }, [isOpen, activeTab]);
+    const runAction = async (key, action) => {
+        if (actionLock.current) return;
+        actionLock.current = true;
+        setPendingAction(key);
+        try { await action(); }
+        finally { actionLock.current = false; setPendingAction(null); }
+    };
     const lines = order ? (Array.isArray(order.product_lines) && order.product_lines.length ? order.product_lines : [order]) : [];
     const items = submittedOrderItems(order?.items || []);
     const sizes = submittedSizes(items);
@@ -32,7 +44,6 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
     const selectTab = key => {
         scrollPositions.current[activeTab] = bodyRef.current?.scrollTop || 0;
         setActiveTab(key);
-        requestAnimationFrame(() => { if (bodyRef.current) bodyRef.current.scrollTop = scrollPositions.current[key] || 0; });
     };
     const handleTabKey = (event, index) => {
         let next;
@@ -46,20 +57,20 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
         tabRefs.current[tabs[next].key]?.focus();
     };
     const footer = order && (userRole === 'admin' || (userRole === 'gerente' && canRevert)) ? <>
-        {canRevert && <Button variant="outline" icon={Icons.Return()} onClick={() => onRevertToQuote(order)}>Retornar para orçamento</Button>}
-        {userRole === 'admin' && <Button variant="ghost" className="order-details-reset" icon={Icons.History()} onClick={onReset}>Resetar histórico</Button>}
+        {canRevert && <Button variant="outline" icon={Icons.Return()} disabled={!!pendingAction} busy={pendingAction === 'revert'} busyLabel="Aguarde…" onClick={() => runAction('revert', () => onRevertToQuote(order))}>Retornar para orçamento</Button>}
+        {userRole === 'admin' && <Button variant="ghost" className="order-details-reset" icon={Icons.History()} disabled={!!pendingAction} busy={pendingAction === 'reset'} busyLabel="Aguarde…" onClick={() => runAction('reset', onReset)}>Resetar histórico</Button>}
     </> : null;
-    return <Modal className="order-details-overlay" manageFocus isOpen={isOpen} onClose={onClose}
+    return <Modal className="order-details-overlay" manageFocus isOpen={isOpen} closeDisabled={['reset', 'unlock', 'revert'].includes(pendingAction)} onClose={onClose}
         title={order ? <><span className="order-details-client" title={order.client_name}>{order.client_name}</span><span className="order-details-meta"><span className="order-details-code">{order.tracking_code}</span>{order.status && <StatusBadge tone="neutral">{order.status}</StatusBadge>}</span></> : 'Detalhes do pedido'}
         headerActions={order && <>
-            <Button variant="outline" onClick={() => onOpenPortal(order)} aria-label="Acessar portal do cliente"><span>{Icons.Eye()}</span> Portal</Button>
-            <Button variant="outline" onClick={() => onCopyPortal(order)} aria-label="Copiar link do portal para o WhatsApp"><span>{Icons.Link()}</span> Link</Button>
+            <Button variant="outline" disabled={!!pendingAction} busy={pendingAction === 'portal'} busyLabel="Abrindo…" onClick={() => runAction('portal', () => onOpenPortal(order))} aria-label="Acessar portal do cliente"><span>{Icons.Eye()}</span> Portal</Button>
+            <Button variant="outline" disabled={!!pendingAction} busy={pendingAction === 'link'} busyLabel="Copiando…" onClick={() => runAction('link', () => onCopyPortal(order))} aria-label="Copiar link do portal para o WhatsApp"><span>{Icons.Link()}</span> Link</Button>
         </>} footer={footer}>
         {order ? <>
             <div className="order-details-tabs" role="tablist" aria-label="Detalhes do pedido">
                 {tabs.map((tab, index) => <button key={tab.key} ref={el => { tabRefs.current[tab.key] = el; }} type="button" role="tab" id={`${tabId}-${tab.key}`} aria-controls={`${tabId}-${tab.key}-panel`} aria-selected={activeTab === tab.key} tabIndex={activeTab === tab.key ? 0 : -1} onKeyDown={event => handleTabKey(event, index)} onClick={() => selectTab(tab.key)}>{tab.label} <span>({tab.count})</span></button>)}
             </div>
-            <div className="order-details-content" ref={bodyRef}>
+            <div className="order-details-content" ref={bodyRef} onScroll={event => { scrollPositions.current[activeTab] = event.currentTarget.scrollTop; }}>
                 {tabs.map(tab => <section key={tab.key} role="tabpanel" id={`${tabId}-${tab.key}-panel`} aria-labelledby={`${tabId}-${tab.key}`} hidden={activeTab !== tab.key} tabIndex={0}>
                     {tab.key === 'products' && <div className="order-details-products">{lines.map((line, index) => {
                         const printingTypes = getPrintingTypes(line.printing_types_json);
@@ -74,8 +85,8 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
                         </article>;
                     })}</div>}
                     {tab.key === 'list' && <>
-                        <div className="order-details-list-actions"><Button icon={Icons.Download()} onClick={() => onExportTxt(order.id)}>Baixar TXT para produção (ZIP)</Button>
-                            {order.is_locked_by_client === 1 && (userRole === 'admin' || userRole === 'gerente') && <Button variant="outline" icon={Icons.Unlock()} onClick={() => onUnlockClient(order.id)}>Permitir nova edição</Button>}</div>
+                        <div className="order-details-list-actions"><Button icon={Icons.Download()} disabled={!!pendingAction} busy={pendingAction === 'export'} busyLabel="Preparando ZIP…" onClick={() => runAction('export', () => onExportTxt(order.id))}>Baixar TXT para produção (ZIP)</Button>
+                            {order.is_locked_by_client === 1 && (userRole === 'admin' || userRole === 'gerente') && <Button variant="outline" icon={Icons.Unlock()} disabled={!!pendingAction} busy={pendingAction === 'unlock'} busyLabel="Aguarde…" onClick={() => runAction('unlock', () => onUnlockClient(order.id))}>Permitir nova edição</Button>}</div>
                         {items.length > 0 ? <><SearchInput label="Buscar nome ou número" value={query} onChange={event => setQuery(event.target.value)} />
                             <div className="order-details-size-filters" role="group" aria-label="Filtrar lista por tamanho"><button type="button" aria-pressed={!size} onClick={() => setSize('')}>Todos</button>{sizes.map(value => <button type="button" key={value} aria-pressed={size === value} onClick={() => setSize(value)}>{value}</button>)}</div>
                             <p className="order-details-list-count" role="status">{visibleItems.length} de {items.length} peças</p>

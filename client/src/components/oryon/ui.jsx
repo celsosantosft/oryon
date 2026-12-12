@@ -7,11 +7,11 @@ import './ui.css';
 
 const classes = (...values) => values.filter(Boolean).join(' ');
 
-export function Button({ variant = 'primary', busy = false, disabled, icon, type = 'button', className, children, ...props }) {
+export function Button({ variant = 'primary', busy = false, busyLabel, disabled, icon, type = 'button', className, children, ...props }) {
     return (
         <button {...props} type={type} className={classes('ds-button', `ds-button--${variant}`, className)} disabled={disabled || busy} aria-busy={busy || undefined}>
-            {icon && <span className="ds-icon" aria-hidden="true">{icon}</span>}
-            {children}
+            {busy ? <span className="ds-button-spinner" aria-hidden="true" /> : icon && <span className="ds-icon" aria-hidden="true">{icon}</span>}
+            {busy && busyLabel ? busyLabel : children}
         </button>
     );
 }
@@ -176,12 +176,12 @@ export function Pagination({ page, totalPages, onChange }) {
     </nav>;
 }
 
-export function ConfirmDialog({ title, children, isOpen, onClose, onConfirm, confirmLabel = 'Confirmar', destructive = false, busy = false }) {
-    return <Modal title={title} isOpen={isOpen} onClose={onClose} manageFocus>
+export function ConfirmDialog({ title, children, isOpen, onClose, onConfirm, confirmLabel = 'Confirmar', busyLabel = 'Processando…', destructive = false, busy = false }) {
+    return <Modal title={title} isOpen={isOpen} onClose={onClose} closeDisabled={busy} manageFocus>
         <div className="ds-confirm">{children}
             <div className="ds-actions">
-                <Button variant="secondary" onClick={onClose}>Cancelar</Button>
-                <Button variant={destructive ? 'destructive' : 'primary'} busy={busy} onClick={onConfirm}>{confirmLabel}</Button>
+                <Button variant="secondary" disabled={busy} onClick={onClose}>Cancelar</Button>
+                <Button variant={destructive ? 'destructive' : 'primary'} busy={busy} busyLabel={busyLabel} onClick={onConfirm}>{confirmLabel}</Button>
             </div>
         </div>
     </Modal>;

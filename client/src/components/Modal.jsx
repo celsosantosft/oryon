@@ -2,7 +2,7 @@ import { Icons } from './Icons';
 import React, { useEffect, useId, useRef } from 'react';
 import { shouldCloseFromOverlayPointer } from '../utils/modalInteraction';
 
-const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presentation, className = '', headerActions, footer }) => {
+const Modal = ({ isOpen, onClose, title, children, manageFocus = false, closeDisabled = false, presentation, className = '', headerActions, footer }) => {
     const overlayPointerDownTarget = useRef(null);
     const cardRef = useRef(null);
     const titleId = useId();
@@ -39,7 +39,7 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presenta
     // --- LÓGICA DO ESC E SCROLL ---
     useEffect(() => {
         const handleKeyDown = (e) => {
-            if (e.key === 'Escape' && (!manageFocus || !document.querySelector('.swal2-container'))) {
+            if (!closeDisabled && e.key === 'Escape' && (!manageFocus || !document.querySelector('.swal2-container'))) {
                 onClose();
             }
         };
@@ -53,7 +53,7 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presenta
             document.removeEventListener('keydown', handleKeyDown);
             if (!manageFocus) document.body.style.overflow = 'unset';
         };
-    }, [isOpen, onClose, manageFocus]);
+    }, [isOpen, onClose, manageFocus, closeDisabled]);
     // -----------------------------
 
     if (!isOpen) return null;
@@ -63,7 +63,7 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presenta
     };
 
     const handleOverlayPointerUp = (event) => {
-        if (shouldCloseFromOverlayPointer(event.currentTarget, overlayPointerDownTarget.current, event.target)) {
+        if (!closeDisabled && shouldCloseFromOverlayPointer(event.currentTarget, overlayPointerDownTarget.current, event.target)) {
             onClose();
         }
         overlayPointerDownTarget.current = null;
@@ -82,7 +82,7 @@ const Modal = ({ isOpen, onClose, title, children, manageFocus = false, presenta
                 <div className="oryon-modal-header" style={styles.header}>
                     <h3 id={manageFocus ? titleId : undefined} className="oryon-modal-title" style={styles.title}>{title}</h3>
                     {headerActions && <div className="oryon-modal-header-actions">{headerActions}</div>}
-                    <button type="button" onClick={onClose} style={styles.closeButton} aria-label="Fechar (ESC)" title="Fechar (ESC)">
+                    <button type="button" disabled={closeDisabled} onClick={onClose} style={{ ...styles.closeButton, opacity: closeDisabled ? .5 : 1, cursor: closeDisabled ? 'default' : 'pointer' }} aria-label="Fechar (ESC)" title={closeDisabled ? 'Aguarde a conclusão' : 'Fechar (ESC)'}>
                         <Icons.Close />
                     </button>
                 </div>

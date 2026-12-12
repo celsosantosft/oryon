@@ -60,7 +60,10 @@
     line-height: 1.3;
     text-align: center;
     cursor: pointer;
-    transition: background-color var(--oryon-motion-fast) var(--oryon-ease-out);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: background-color var(--oryon-motion-fast) var(--oryon-ease-out), border-color var(--oryon-motion-fast) var(--oryon-ease-out), color var(--oryon-motion-fast) var(--oryon-ease-out);
 }
 .ds-button--primary { --ds-button-bg: var(--oryon-primary); --ds-button-ink: var(--oryon-primary-text); --ds-button-hover: var(--oryon-primary-hover); }
 .ds-button--secondary { --ds-button-bg: var(--oryon-accent-bg); --ds-button-ink: var(--oryon-accent); --ds-button-hover: var(--oryon-accent-border); }
@@ -69,6 +72,11 @@
 .ds-button--destructive { --ds-button-bg: var(--oryon-danger); --ds-button-ink: white; --ds-button-hover: var(--oryon-danger-hover); }
 .ds-button:disabled { opacity: .55; cursor: default; }
 .ds-button[aria-busy="true"] { cursor: progress; }
+.ds-button-spinner { width: 16px; height: 16px; flex-shrink: 0; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ds-button-spin .7s linear infinite; }
+@keyframes ds-button-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .ds-button-spinner { animation: none; }
+}
 .ds-icon-button { min-width: var(--oryon-control); padding-inline: var(--oryon-space-2); }
 .ds-icon { display: inline-grid; flex: none; place-items: center; }
 .ds-icon svg { width: var(--oryon-icon); height: var(--oryon-icon); }

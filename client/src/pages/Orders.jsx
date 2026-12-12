@@ -1,7 +1,7 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
 import { pluralize } from '../utils/format.js';
 import { formatMoney as formatBRL } from '../utils/format';
-import { PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
+import { Button, PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
@@ -737,7 +737,7 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
     };
 
     return (
-        <Modal manageFocus={preview} isOpen={isOpen} onClose={onClose} title={isEditMode ? "Revisar e Aprovar Pedido" : "Novo Pedido"}>
+        <Modal manageFocus isOpen={isOpen} closeDisabled={isSubmitting} onClose={onClose} title={isEditMode ? "Revisar e Aprovar Pedido" : "Novo Pedido"}>
             <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: "1px solid var(--oryon-border)", paddingBottom: '8px' }}>Informações Básicas</h4>
@@ -817,9 +817,9 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', minHeight: '175px', flex: 1, minWidth: '250px', maxWidth: '350px' }}>
-                        <button type="submit" className={`premium-btn${preview ? ' orders-primary-button' : ''}`} disabled={isSubmitting} style={{ ...styles.submitButton, width: '100%', padding: '16px', fontSize: '1.05rem', boxShadow: "var(--oryon-shadow)", opacity: isSubmitting ? 0.75 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>
-                            {isSubmitting ? 'Salvando...' : (isEditMode ? 'Salvar Alterações e Lançar' : 'Salvar Pedido')}
-                        </button>
+                        <Button type="submit" className={preview ? 'orders-primary-button' : undefined} busy={isSubmitting} busyLabel="Salvando…" style={{ width: '100%', padding: '16px', fontSize: '1.05rem' }}>
+                            {isEditMode ? 'Salvar Alterações e Lançar' : 'Salvar Pedido'}
+                        </Button>
                     </div>
                 </div>
             </form>
@@ -1445,13 +1445,13 @@ const Orders = ({ preview: forcePreview = false }) => {
         Swal.fire('Pronto!', `${succeededCount} pedido(s) movido(s) para orçamento.`, 'success');
     }, [API_BASE_URL, token, orders, selectedOrderIds, refreshOrders]);
 
-    const loadOrderDetails = useCallback(async (code) => {
+    const loadOrderDetails = useCallback(async (code, open = true) => {
         try {
             const res = await OrderService.getOrderHistory(API_BASE_URL, token, code);
             const d = res.data;
             d.sizes_json = { ...ORDER_CONSTANTS.DEFAULT_SIZES, ...d.sizes_json };
             setSelectedOrderDetails(d);
-            toggleModal('details', true);
+            if (open) toggleModal('details', true);
         } catch (e) { Swal.fire('Falha ao carregar', 'Não foi possível buscar os detalhes. Tente novamente.', 'error'); }
     }, [API_BASE_URL, token, toggleModal]);
 
@@ -1461,7 +1461,7 @@ const Orders = ({ preview: forcePreview = false }) => {
             const res = await OrderService.updateStatus(API_BASE_URL, token, code, newStatus);
             const whatsapp = res.data?.whatsapp;
             toggleModal('status', false);
-            if(modals.details) await loadOrderDetails(code);
+            if(modals.details) await loadOrderDetails(code, false);
             refreshOrders();
             const whatsappText = whatsapp?.sent
                 ? ' WhatsApp enviado ao cliente.'
@@ -1479,7 +1479,7 @@ const Orders = ({ preview: forcePreview = false }) => {
             try {
                 await OrderService.resetOrder(API_BASE_URL, token, selectedOrderDetails.tracking_code);
                 Swal.fire({ title: 'Resetado!', text: 'Pedido voltou para o status inicial.', icon: 'success', showConfirmButton: false, timer: 2500 });
-                await loadOrderDetails(selectedOrderDetails.tracking_code);
+                await loadOrderDetails(selectedOrderDetails.tracking_code, false);
                 refreshOrders();
             } catch (e) { Swal.fire('Falha ao resetar', 'Verifique sua conexão e tente novamente.', 'error'); }
         }
@@ -1540,7 +1540,7 @@ const Orders = ({ preview: forcePreview = false }) => {
             try {
                 const res = await OrderService.unlockOrder(API_BASE_URL, token, id);
                 Swal.fire('Desbloqueado!', res.data.message || 'O cliente já pode editar.', 'success');
-                await loadOrderDetails(selectedOrderDetails.tracking_code);
+                await loadOrderDetails(selectedOrderDetails.tracking_code, false);
             } catch (e) { Swal.fire('Erro', 'Não foi possível desbloquear a lista.', 'error'); }
         }
     };
@@ -1563,7 +1563,7 @@ const Orders = ({ preview: forcePreview = false }) => {
         try {
             const response = await OrderService.revertToQuote(API_BASE_URL, token, order.id);
             await refreshOrders();
-            await loadOrderDetails(order.tracking_code);
+            await loadOrderDetails(order.tracking_code, false);
             Swal.fire('Pronto!', response.data?.message || 'Pedido retornou para orçamento.', 'success');
         } catch (error) {
             Swal.fire('Não foi possível reverter', error.response?.data?.error || 'Tente novamente em alguns instantes.', 'error');
@@ -1642,7 +1642,7 @@ const Orders = ({ preview: forcePreview = false }) => {
 
             <OrderFormModal preview={preview} isOpen={modals.form} onClose={() => toggleModal('form', false)} orderToEdit={orderToEdit} API_BASE_URL={API_BASE_URL} token={token} auxData={{dbProducts, dbFabrics, dbClients}} onQuickClientAdd={quickAddClient} onRefresh={refreshOrders} />
             <StatusModal preview={preview} isOpen={modals.status} onClose={() => toggleModal('status', false)} orderToUpdate={orderToUpdateStatus} onUpdateStatus={handleUpdateStatus} />
-            <OrderDetailsModal key={`${modals.details}-${selectedOrderDetails?.id || 'loading'}`} canRevert={canRevertOrderToQuote(selectedOrderDetails)} renderSizes={(line, index) => <OrderSizeGroups sizes={line.sizes_json} itemIndex={index} />} getPrintingTypes={normalizePrintingTypes} formatDateTime={formatDateTime} preview={preview} isOpen={modals.details} onClose={() => toggleModal('details', false)} order={selectedOrderDetails} onReset={handleResetOrder} onExportTxt={handleExportTxt} onOpenPortal={handleOpenClientPortal} onCopyPortal={handleCopyClientPortalLink} onUnlockClient={handleUnlockClient} onRevertToQuote={handleRevertToQuote} API_BASE_URL={API_BASE_URL} userRole={user?.role} />
+            <OrderDetailsModal key={selectedOrderDetails?.id || 'loading'} canRevert={canRevertOrderToQuote(selectedOrderDetails)} renderSizes={(line, index) => <OrderSizeGroups sizes={line.sizes_json} itemIndex={index} />} getPrintingTypes={normalizePrintingTypes} formatDateTime={formatDateTime} preview={preview} isOpen={modals.details} onClose={() => toggleModal('details', false)} order={selectedOrderDetails} onReset={handleResetOrder} onExportTxt={handleExportTxt} onOpenPortal={handleOpenClientPortal} onCopyPortal={handleCopyClientPortalLink} onUnlockClient={handleUnlockClient} onRevertToQuote={handleRevertToQuote} API_BASE_URL={API_BASE_URL} userRole={user?.role} />
         </div>
     );
 };

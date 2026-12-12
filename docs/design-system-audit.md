@@ -1,5 +1,12 @@
 # Auditoria e progresso do Design System
 
+## Feedback de ações e contexto de pedidos — 12/12/2026
+
+- `Button` compartilha indicador de progresso, `busyLabel`, bloqueio nativo, resposta de toque e movimento reduzido. `ConfirmDialog` bloqueia fechar/cancelar enquanto ocupado; `Modal` recebe `closeDisabled` para envio em andamento. Sem dependências novas.
+- Em Pedidos, o envio usa o botão compartilhado e impede fechamento enquanto salva, preservando a trava e as validações existentes. Detalhes protege Portal/Link/ZIP/liberação/reset/reversão contra cliques repetidos e mostra a ação em andamento. Confirmações, erros, permissões e endpoints preservados.
+- Reabrir o mesmo pedido mantém aba, busca, tamanho e rolagem por aba enquanto a página estiver montada; outro pedido inicia em Produtos, sem filtros. Recarregar após uma ação não reabre um diálogo fechado. Não persiste dados em storage nem altera filtros da tabela.
+- Build e 141 testes aprovados; lint dos componentes compartilhados limpo, Orders mantém as 33 falhas e um aviso preexistentes. Navegador em revisão isolada sem API: clique duplo gera uma chamada, conclusão libera controles, confirmação ocupada bloqueia Escape/fechar/cancelar, retorno de foco e contexto preservados. Atos/PD em 360, 390, 430, 768, 1280 e 1920 px sem overflow; controles móveis conferidos com pelo menos 44 px. Nenhuma gravação operacional executada; aparelho físico e envio real fora da revisão.
+
 ## Cabeçalhos dos módulos no celular — 11/12/2026
 
 - `PageHeader` reutiliza o slot mobile do Layout para SVG e título; `MobileHeaderAction` reapresenta o mesmo controle, preservando handlers, permissões e estados. Adotado em Pedidos, Orçamentos, Clientes, Equipe, Produtos/Malhas, painel, lançamentos, notas fiscais e bancos. Os demais cabeçalhos compartilhados recebem o padrão automaticamente. WhatsApp usa seu próprio slot e mantém sua navegação.
