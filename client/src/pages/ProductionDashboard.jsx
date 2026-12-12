@@ -1,4 +1,5 @@
 import { pluralize } from '../utils/format';
+import { normalizeOrderDetailSize, orderDetailSizeGroup, productDetailQuantity, sortOrderDetailSizes } from '../utils/orderDetails';
 import { Button, IconButton, PageHeader, KpiCard } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useRef } from 'react';
@@ -276,10 +277,29 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
     );
 };
 
-const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage }) => {
+const OrderDetailsModal = ({ order, apiBaseUrl, token, onClose, onDeliver, onMoveStage }) => {
     const [busy, setBusy] = useState(false);
+    const [products, setProducts] = useState(null);
+    const [loadFailed, setLoadFailed] = useState(false);
+    const [reload, setReload] = useState(0);
     const locked = useRef(false);
-    if (!order) return null;
+    useEffect(() => {
+        const controller = new AbortController();
+        setLoadFailed(false);
+        axios.get(`${apiBaseUrl}/api/orders/${encodeURIComponent(order.tracking_code)}/history`, {
+            headers: { Authorization: `Bearer ${token}` },
+            signal: controller.signal
+        }).then(({ data }) => {
+            if (controller.signal.aborted) return;
+            const lines = data.product_lines ?? [];
+            setProducts(lines.map(line => line.id === `legacy-${order.id}`
+                ? { ...line, sizes_json: data.sizes_json ?? line.sizes_json }
+                : line));
+        }).catch(() => {
+            if (!controller.signal.aborted) setLoadFailed(true);
+        });
+        return () => controller.abort();
+    }, [apiBaseUrl, order.id, order.tracking_code, reload, token]);
     const isReadyToShip = order.status === 'ready';
     const close = () => { if (!locked.current) onClose(); };
     const advance = async () => {
@@ -302,23 +322,19 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
                     <IconButton label="Fechar detalhes" icon={<Icons.Close />} disabled={busy} onClick={close} style={{ minWidth: 44, minHeight: 44 }} />
                 </div>
                 <div style={{display:'grid', gap:'16px'}}>
-                    <div><strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary}}>ITENS</strong><span style={{fontSize:'1.1rem', color: THEME.colors.text.primary}}>{order.items}</span></div>
-                    {order.layout_path && (
-                        <div style={{border:`1px solid ${THEME.colors.border}`, borderRadius:'8px', padding:'10px', backgroundColor:"var(--oryon-surface-subtle)"}}>
-                            <strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary, marginBottom:'8px'}}>LAYOUT DO PEDIDO</strong>
-                            <img src={`${apiBaseUrl}/uploads/${order.layout_path}`} alt={`Layout do pedido ${order.tracking_code}`} style={{display:'block', width:'100%', maxHeight:'320px', objectFit:'contain', borderRadius:'6px', backgroundColor:"var(--oryon-surface)"}} />
-                            <a href={`${apiBaseUrl}/uploads/${order.layout_path}`} target="_blank" rel="noreferrer" style={{display:'inline-block', marginTop:'8px', color:THEME.colors.brand.primary, fontSize:'0.8rem', fontWeight:'600'}}>Ver imagem original</a>
-                        </div>
-                    )}
                     <div><strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary}}>STATUS ATUAL</strong><span style={{fontSize:'1rem', fontWeight:'600', color: THEME.colors.brand.primary}}>{STATUS_CONFIG.find(s=>s.id === order.status)?.label}</span></div>
-                    {order.sizes_json && (
+                    {loadFailed ? (
                         <div>
-                            <strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary, marginBottom:'4px'}}>GRADE</strong>
-                            <div style={{display:'flex', flexWrap:'wrap', gap:'5px'}}>
-                                {Object.entries(order.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'4px 8px', backgroundColor:"var(--oryon-surface-subtle)", borderRadius:'4px', fontSize:'0.8rem', border:"1px solid var(--oryon-border)"}}><b>{key}:</b> {val}</span>))}
-                            </div>
+                            <p role="alert">Não foi possível carregar os produtos do pedido.</p>
+                            <Button variant="outline" onClick={() => setReload(value => value + 1)}>Tentar novamente</Button>
                         </div>
-                    )}
+                    ) : products === null ? (
+                        <p role="status">Carregando produtos…</p>
+                    ) : products.length === 0 ? (
+                        <p>Nenhum produto encontrado.</p>
+                    ) : products.map((product, index) => (
+                        <ProductionProduct key={product.id ?? index} product={product} index={index} apiBaseUrl={apiBaseUrl} />
+                    ))}
                 </div>
                 <div style={{marginTop:'24px', display:'flex', gap:'10px', flexWrap: 'wrap'}}>
                     <Button onClick={advance} busy={busy} busyLabel={isReadyToShip ? 'Registrando entrega…' : 'Movendo pedido…'}
@@ -328,6 +344,49 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
                 </div>
             </div>
         </div>
+    );
+};
+
+const ProductionProduct = ({ product, index, apiBaseUrl }) => {
+    const title = product.production_label || product.product_type || 'Produto';
+    const quantities = {};
+    for (const [rawSize, value] of Object.entries(product.sizes_json ?? {})) {
+        const size = normalizeOrderDetailSize(rawSize);
+        if (size && Number(value) > 0) quantities[size] = (quantities[size] ?? 0) + Number(value);
+    }
+    const sizes = sortOrderDetailSizes(Object.keys(quantities));
+    const layoutUrl = product.layout_path && `${apiBaseUrl}/uploads/${product.layout_path}`;
+
+    return (
+        <section style={{ display: 'grid', gap: 12, padding: 12, border: `1px solid ${THEME.colors.border}`, borderRadius: 12, background: 'var(--oryon-surface-subtle)' }}>
+            <div>
+                <h3 style={{ margin: '0 0 4px', fontSize: 14 }}>Item {index + 1} · {title}</h3>
+                <span style={{ color: 'var(--oryon-muted)', fontSize: 12 }}>{pluralize(productDetailQuantity(quantities), 'peça', 'peças')}</span>
+            </div>
+            {sizes.length === 0 && <small>Grade não informada.</small>}
+            {['Adulto', 'Infantil', 'Outros'].map(group => {
+                const groupSizes = sizes.filter(size => orderDetailSizeGroup(size) === group);
+                if (!groupSizes.length) return null;
+                return (
+                    <div key={group}>
+                        <strong style={{ display: 'block', fontSize: 12, marginBottom: 4 }}>{group}</strong>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                            {groupSizes.map(size => (
+                                <span key={size} style={{ padding: '4px 8px', background: 'var(--oryon-surface)', border: '1px solid var(--oryon-border)', borderRadius: 8, fontSize: 12 }}>
+                                    <b>{size}:</b> {quantities[size]}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                );
+            })}
+            {layoutUrl ? (
+                <div>
+                    <img src={layoutUrl} alt={`Layout do item ${index + 1}: ${title}`} loading="lazy" style={{ display: 'block', width: '100%', maxHeight: 320, objectFit: 'contain', borderRadius: 8, background: 'var(--oryon-surface)' }} />
+                    <a href={layoutUrl} target="_blank" rel="noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44, color: THEME.colors.brand.primary, fontSize: 12, fontWeight: 600 }}>Ver imagem original</a>
+                </div>
+            ) : <small>Sem layout anexado.</small>}
+        </section>
     );
 };
 
@@ -361,7 +420,6 @@ const ProductionDashboard = () => {
                     rawDate: order.delivery_date, 
                     status: mappedStatus,
                     sizes_json: order.sizes_json || {},
-                    layout_path: order.layout_path || null,
                     notes: 'Sem observações.',
                     priority: order.priority || 'normal'
                 };
@@ -556,7 +614,7 @@ const ProductionDashboard = () => {
                 </div>
             </section>
 
-            {selectedOrder && <OrderDetailsModal order={selectedOrder} apiBaseUrl={API_BASE_URL} onClose={() => setSelectedOrder(null)} onDeliver={handleDeliver} onMoveStage={handleMoveStage} />}
+            {selectedOrder && <OrderDetailsModal key={selectedOrder.id} order={selectedOrder} apiBaseUrl={API_BASE_URL} token={token} onClose={() => setSelectedOrder(null)} onDeliver={handleDeliver} onMoveStage={handleMoveStage} />}
         </div>
     );
 };

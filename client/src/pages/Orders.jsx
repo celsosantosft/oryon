@@ -766,7 +766,9 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
                         <div className="flex flex-col gap-1 w-full">
                             <label htmlFor="status" style={styles.label}>Status Inicial</label>
                             <select id="status" name="status" className="premium-input" value={orderData.status} onChange={handleInputChange} style={styles.select}>
-                                {ORDER_CONSTANTS.STATUS_OPTIONS.map((status) => <option key={status} value={status}>{status}</option>)}
+                                {ORDER_CONSTANTS.STATUS_OPTIONS.filter(status => status !== 'Cancelado' || orderToEdit?.status === 'Cancelado').map(status => (
+                                    <option key={status} value={status}>{status}</option>
+                                ))}
                             </select>
                         </div>
                         <div className="flex flex-col gap-1 w-full">
@@ -832,18 +834,68 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
 // ============================================================================
 // --- OUTROS MODAIS E TABELA ---
 // ============================================================================
-const StatusModal = ({ isOpen, onClose, orderToUpdate, onUpdateStatus, preview }) => (
-    <Modal manageFocus={preview} isOpen={isOpen} onClose={onClose} title="Atualizar Status">
-        <div style={{ padding: '8px 0' }}>
-            <div style={styles.buttonsGrid}>
-                {ORDER_CONSTANTS.STATUS_OPTIONS.filter(s => s !== 'Criação de Arte').map(status => { 
-                    const isActive = isStatusActive(status, orderToUpdate?.status); 
-                    return (<button key={status} onClick={() => onUpdateStatus(status, orderToUpdate?.tracking_code)} aria-label={`Mudar status para ${status}`} style={isActive ? styles.statusButtonCompleted : styles.statusButton}>{status} {isActive && Icons.Check()}</button>);
-                })}
-            </div>
-        </div>
-    </Modal>
-);
+const StatusModal = ({ isOpen, onClose, orderToUpdate, onUpdateStatus }) => {
+    const [confirming, setConfirming] = useState(false);
+    const [pendingStatus, setPendingStatus] = useState(null);
+    const statusLock = useRef(false);
+    const confirmationHeading = useRef(null);
+    const cancelButton = useRef(null);
+
+    useEffect(() => {
+        if (!isOpen) setConfirming(false);
+        if (isOpen && confirming) confirmationHeading.current?.focus();
+    }, [confirming, isOpen]);
+
+    const updateStatus = async (status) => {
+        if (statusLock.current || !orderToUpdate?.tracking_code) return;
+        statusLock.current = true;
+        setPendingStatus(status);
+        try {
+            await onUpdateStatus(status, orderToUpdate.tracking_code);
+        } finally {
+            statusLock.current = false;
+            setPendingStatus(null);
+        }
+    };
+
+    const close = () => {
+        if (!statusLock.current) onClose();
+    };
+
+    return (
+        <Modal manageFocus isOpen={isOpen} closeDisabled={Boolean(pendingStatus)} onClose={close} title="Atualizar Status">
+            {confirming ? (
+                <section aria-labelledby="order-cancel-heading" style={{ display: 'grid', gap: 12 }}>
+                    <h3 id="order-cancel-heading" ref={confirmationHeading} tabIndex={-1} style={{ margin: 0 }}>Cancelar este pedido?</h3>
+                    <p style={{ margin: 0, overflowWrap: 'anywhere' }}>
+                        {orderToUpdate?.tracking_code} · {orderToUpdate?.client_name}
+                    </p>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                        <Button variant="outline" disabled={Boolean(pendingStatus)} onClick={() => {
+                            setConfirming(false);
+                            requestAnimationFrame(() => cancelButton.current?.focus());
+                        }}>Manter pedido</Button>
+                        <Button variant="destructive" busy={pendingStatus === 'Cancelado'} busyLabel="Cancelando…" onClick={() => updateStatus('Cancelado')}>Confirmar cancelamento</Button>
+                    </div>
+                </section>
+            ) : (
+                <div style={{ padding: '8px 0' }}>
+                    <div style={styles.buttonsGrid}>
+                        {ORDER_CONSTANTS.STATUS_OPTIONS.filter(status => status !== 'Criação de Arte' && status !== 'Cancelado').map(status => {
+                            const isActive = isStatusActive(status, orderToUpdate?.status);
+                            return (<button key={status} disabled={Boolean(pendingStatus)} onClick={() => updateStatus(status)} aria-label={`Mudar status para ${status}`} style={isActive ? styles.statusButtonCompleted : styles.statusButton}>{status} {isActive && Icons.Check()}</button>);
+                        })}
+                    </div>
+                    {orderToUpdate?.status !== 'Cancelado' && (
+                        <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--oryon-border)' }}>
+                            <Button ref={cancelButton} variant="destructive" disabled={Boolean(pendingStatus)} onClick={() => setConfirming(true)}>Cancelar pedido</Button>
+                        </div>
+                    )}
+                </div>
+            )}
+        </Modal>
+    );
+};
 
 const ProductLineEditor = ({
     line,
@@ -1616,7 +1668,7 @@ const Orders = ({ preview: forcePreview = false }) => {
             />}
 
             <OrderFormModal preview={preview} isOpen={modals.form} onClose={() => toggleModal('form', false)} orderToEdit={orderToEdit} API_BASE_URL={API_BASE_URL} token={token} auxData={{dbProducts, dbFabrics, dbClients}} onQuickClientAdd={quickAddClient} onRefresh={refreshOrders} />
-            <StatusModal preview={preview} isOpen={modals.status} onClose={() => toggleModal('status', false)} orderToUpdate={orderToUpdateStatus} onUpdateStatus={handleUpdateStatus} />
+            <StatusModal isOpen={modals.status} onClose={() => toggleModal('status', false)} orderToUpdate={orderToUpdateStatus} onUpdateStatus={handleUpdateStatus} />
             <OrderDetailsModal key={selectedOrderDetails?.id || 'loading'} canRevert={canRevertOrderToQuote(selectedOrderDetails)} renderSizes={(line, index) => <OrderSizeGroups sizes={line.sizes_json} itemIndex={index} />} getPrintingTypes={normalizePrintingTypes} formatDateTime={formatDateTime} preview={preview} isOpen={modals.details} onClose={() => toggleModal('details', false)} order={selectedOrderDetails} onReset={handleResetOrder} onExportTxt={handleExportTxt} onOpenPortal={handleOpenClientPortal} onCopyPortal={handleCopyClientPortalLink} onUnlockClient={handleUnlockClient} onRevertToQuote={handleRevertToQuote} API_BASE_URL={API_BASE_URL} userRole={user?.role} />
         </div>
     );

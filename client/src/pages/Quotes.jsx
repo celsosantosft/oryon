@@ -368,6 +368,7 @@ const ProductLineEditor = ({
     auxData,
     compact,
     canRemove,
+    showProductError,
     onFieldChange,
     onProductSelect,
     onFabricSelect,
@@ -382,6 +383,10 @@ const ProductLineEditor = ({
     const selectedPrintingTypes = normalizePrintingTypes(line.printing_types_json);
     const productionPreview = buildProductionLabel(line, auxData.dbProducts, auxData.dbFabrics);
     const hasEnhancements = selectedPrintingTypes.length > 0 || Boolean(line.production_notes?.trim());
+    const productError = showProductError && !String(effectiveProduct || '').trim();
+    const customProduct = line.product_type === 'Outro';
+    const productId = `quote-product-${index}`;
+    const errorId = `${productId}-error`;
 
     const handleTogglePrintingType = (printingType) => {
         const nextTypes = selectedPrintingTypes.includes(printingType)
@@ -428,15 +433,16 @@ const ProductLineEditor = ({
 
             <div className="orders-product-fields" style={styles.productLineFields}>
                 <div style={styles.formGroup}>
-                    <label style={styles.label}>Produto</label>
-                    <select data-quote-product-select className="premium-input" value={line.product_type} onChange={(event) => onProductSelect(line.line_key, event.target.value)} style={styles.select} required>
+                    <label htmlFor={productId} style={styles.label}>Produto</label>
+                    <select id={productId} data-quote-product-line={line.line_key} aria-invalid={productError && !customProduct || undefined} aria-describedby={productError && !customProduct ? errorId : undefined} className="premium-input" value={line.product_type} onChange={(event) => onProductSelect(line.line_key, event.target.value)} style={styles.select} required>
                         <option value="">-- Selecione --</option>
                         {auxData.dbProducts.map((product) => <option key={product.id} value={product.name}>{product.name}</option>)}
                         <option value="Outro">Outro (Digitar)</option>
                     </select>
-                    {line.product_type === 'Outro' && (
-                        <input type="text" className="premium-input" value={line.custom_product_type} onChange={(event) => onFieldChange(line.line_key, 'custom_product_type', event.target.value)} placeholder="Digite o nome do produto" style={styles.input} required />
+                    {customProduct && (
+                        <input id={`${productId}-custom`} data-quote-product-line={line.line_key} aria-label="Nome do produto" aria-invalid={productError || undefined} aria-describedby={productError ? errorId : undefined} type="text" className="premium-input" value={line.custom_product_type} onChange={(event) => onFieldChange(line.line_key, 'custom_product_type', event.target.value)} placeholder="Digite o nome do produto" style={styles.input} required />
                     )}
+                    {productError && <small id={errorId} className="quote-product-error" role="alert">{customProduct ? 'Digite o nome deste produto.' : 'Selecione o tipo deste produto.'}</small>}
                 </div>
 
                 <div style={styles.formGroup}>
@@ -572,7 +578,10 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
     const [quoteData, setQuoteData] = useState(initialState);
     const [productLines, setProductLines] = useState([createProductLineDraft()]);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [activeSection, setActiveSection] = useState(0);
+    const [invalidProductKey, setInvalidProductKey] = useState(null);
     const submitLockRef = useRef(false);
+    const mobileNavRef = useRef(null);
     const basicSectionRef = useRef(null);
     const productsSectionRef = useRef(null);
     const summarySectionRef = useRef(null);
@@ -582,6 +591,8 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
 
         submitLockRef.current = false;
         setIsSubmitting(false);
+        setActiveSection(0);
+        setInvalidProductKey(null);
 
         if (isEditMode) {
             const preparedLines = Array.isArray(quoteToEdit.product_lines) && quoteToEdit.product_lines.length > 0
@@ -628,11 +639,54 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
         totalPieces > 0
     ].filter(Boolean).length;
 
-    const scrollToFormSection = useCallback((sectionRef) => {
-        if (!sectionRef.current) return;
+    useEffect(() => {
+        if (!isOpen || !mobile) return;
+        const nav = mobileNavRef.current;
+        const scrollBody = nav?.closest('.oryon-modal-body');
+        if (!scrollBody) return;
+
+        const updateActiveSection = () => {
+            const boundary = nav.getBoundingClientRect().bottom + 28;
+            const nearBottom = scrollBody.scrollTop > 0
+                && scrollBody.scrollHeight - scrollBody.clientHeight - scrollBody.scrollTop <= 2;
+            if (nearBottom || summarySectionRef.current?.getBoundingClientRect().top <= boundary) {
+                setActiveSection(2);
+            } else {
+                setActiveSection(productsSectionRef.current?.getBoundingClientRect().top <= boundary ? 1 : 0);
+            }
+        };
+
+        scrollBody.addEventListener('scroll', updateActiveSection, { passive: true });
+        return () => scrollBody.removeEventListener('scroll', updateActiveSection);
+    }, [isOpen, mobile]);
+
+    const scrollToFormSection = (sectionRef, index) => {
+        setActiveSection(index);
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        sectionRef.current.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    }, []);
+        sectionRef.current?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    };
+
+    const showInvalidProduct = (field) => {
+        if (!field) return;
+        setInvalidProductKey(field.dataset.quoteProductLine);
+        setActiveSection(1);
+        requestAnimationFrame(() => {
+            if (!field.isConnected) return;
+            field.focus({ preventScroll: true });
+            field.scrollIntoView({ block: 'center' });
+        });
+    };
+
+    const handleInvalidField = (event) => {
+        const field = event.target;
+        const firstInvalidField = event.currentTarget.querySelector('input:invalid, select:invalid, textarea:invalid');
+        if (firstInvalidField?.hasAttribute('data-quote-product-line')) {
+            event.preventDefault();
+            if (field === firstInvalidField) showInvalidProduct(field);
+        } else if (field === firstInvalidField && basicSectionRef.current?.contains(field)) {
+            setActiveSection(0);
+        }
+    };
 
     const handleInputChange = useCallback((e) => setQuoteData((prev) => ({ ...prev, [e.target.name]: e.target.value })), []);
 
@@ -716,12 +770,12 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
         if (submitLockRef.current) return;
 
         const serializedLines = productLines.map((line) => serializeLineForApi(line, auxData.dbProducts, auxData.dbFabrics));
-        const hasInvalidLine = serializedLines.some((line) => !String(line.product_type || '').trim());
+        const invalidIndex = serializedLines.findIndex((line) => !String(line.product_type || '').trim());
 
-        if (hasInvalidLine) {
-            await Swal.fire('Produto incompleto', 'Cada produto precisa ter pelo menos o nome/tipo preenchido.', 'warning');
-            scrollToFormSection(productsSectionRef);
-            productsSectionRef.current?.querySelector('[data-quote-product-select]:invalid')?.focus({ preventScroll: true });
+        if (invalidIndex >= 0) {
+            const customProduct = productLines[invalidIndex].product_type === 'Outro';
+            const fieldId = `quote-product-${invalidIndex}${customProduct ? '-custom' : ''}`;
+            showInvalidProduct(e.currentTarget.querySelector(`#${fieldId}`));
             return;
         }
 
@@ -784,11 +838,11 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
 
     return (
         <Modal manageFocus={preview} isOpen={isOpen} closeDisabled={isSubmitting} onClose={onClose} title={isEditMode ? 'Editar Orçamento' : 'Novo Orçamento'}>
-            <form className="quote-form" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
-                <nav className="quote-form-mobile-nav" aria-label="Seções do orçamento">
-                    <button type="button" onClick={() => scrollToFormSection(basicSectionRef)}>1. Cliente</button>
-                    <button type="button" onClick={() => scrollToFormSection(productsSectionRef)}>2. Produtos</button>
-                    <button type="button" onClick={() => scrollToFormSection(summarySectionRef)}>3. Resumo</button>
+            <form className="quote-form" onSubmit={handleSubmit} onInvalidCapture={handleInvalidField} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+                <nav ref={mobileNavRef} className="quote-form-mobile-nav" aria-label="Seções do orçamento">
+                    <button type="button" aria-current={activeSection === 0 ? 'step' : undefined} onClick={() => scrollToFormSection(basicSectionRef, 0)}>1. Cliente</button>
+                    <button type="button" aria-current={activeSection === 1 ? 'step' : undefined} onClick={() => scrollToFormSection(productsSectionRef, 1)}>2. Produtos</button>
+                    <button type="button" aria-current={activeSection === 2 ? 'step' : undefined} onClick={() => scrollToFormSection(summarySectionRef, 2)}>3. Resumo</button>
                 </nav>
 
                 <div className="quote-form-progress" aria-live="polite">
@@ -859,6 +913,7 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                             index={index}
                             auxData={{ ...auxData, API_BASE_URL }}
                             compact={mobile}
+                            showProductError={invalidProductKey === line.line_key}
                             canRemove={productLines.length > 1}
                             onFieldChange={handleLineFieldChange}
                             onProductSelect={handleLineProductSelect}

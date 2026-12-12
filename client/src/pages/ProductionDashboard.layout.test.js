@@ -4,12 +4,14 @@ import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('./ProductionDashboard.jsx', import.meta.url), 'utf8');
 
-test('production order mapping preserves the attached layout', () => {
-    assert.match(source, /layout_path:\s*order\.layout_path\s*\|\|\s*null/);
+test('production details load product lines for the selected order', () => {
+    assert.match(source, /api\/orders\/\$\{encodeURIComponent\(order\.tracking_code\)\}\/history/);
+    assert.match(source, /data\.product_lines/);
+    assert.match(source, /<ProductionProduct[^>]+product=\{product\}/);
 });
 
-test('production order details render the attached layout', () => {
-    assert.match(source, /LAYOUT DO PEDIDO/);
-    assert.match(source, /uploads\/\$\{order\.layout_path\}/);
+test('production details render the grade and layout of each item', () => {
+    assert.match(source, /Object\.entries\(product\.sizes_json/);
+    assert.match(source, /uploads\/\$\{product\.layout_path\}/);
     assert.match(source, /Ver imagem original/);
 });

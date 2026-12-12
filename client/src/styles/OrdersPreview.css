@@ -442,6 +442,10 @@
     scroll-margin-top: 72px;
 }
 
+.quote-product-error {
+    color: var(--oryon-danger);
+}
+
 .quote-form-products {
     display: grid;
     gap: 18px;
@@ -576,7 +580,8 @@
         font-weight: 800;
     }
 
-    .quotes-preview .quote-form-mobile-nav button:active {
+    .quotes-preview .quote-form-mobile-nav button:active,
+    .quotes-preview .quote-form-mobile-nav button[aria-current="step"] {
         border-color: var(--orders-accent);
         background: var(--orders-accent-soft);
         color: var(--orders-accent-strong);
