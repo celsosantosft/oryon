@@ -124,7 +124,7 @@
         height: calc(56px + env(safe-area-inset-top, 0px));
         min-height: calc(56px + env(safe-area-inset-top, 0px));
         padding: env(safe-area-inset-top, 0px) 16px 0;
-        gap: 8px; background: #fff; border-bottom: 1px solid #e5e7eb;
+        gap: 8px; background: var(--dark-surface, #fff); border-bottom: 1px solid var(--dark-border, #e5e7eb);
     }
     :is(.oryon-shell, .whatsapp-shell):has(.ds-mobile-page-heading) .shell-mobile-bar > span { display: none; }
     :is(.oryon-shell, .whatsapp-shell):has(.ds-mobile-page-heading) .shell-mobile-bar > .shell-icon-button { width: 44px; min-width: 44px; height: 44px; margin-left: -12px; }

@@ -31,7 +31,7 @@
     max-width: 100%;
     height: auto;
     padding: var(--oryon-space-2);
-    background: white;
+    background: var(--dark-surface, white);
     border: 1px solid var(--oryon-border);
     border-radius: var(--oryon-radius);
 }

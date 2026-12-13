@@ -280,8 +280,8 @@ const MetricCard = ({ title, current, target, unit = '', type = 'number', icon, 
 
 const StatusPill = ({ status }) => {
     const config = status === 'completed'
-        ? { bg: '#EDE9FE', color: '#6D28D9', label: 'Concluído' }
-        : { bg: '#EEF2FF', color: '#4338CA', label: 'Em andamento' };
+        ? { bg: 'var(--dark-violet-bg, #EDE9FE)', color: 'var(--dark-violet, #6D28D9)', label: 'Concluído' }
+        : { bg: 'var(--dark-indigo-bg, #EEF2FF)', color: 'var(--dark-indigo, #4338CA)', label: 'Em andamento' };
 
     return (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', borderRadius: '999px', backgroundColor: config.bg, color: config.color, fontWeight: '800', fontSize: '0.76rem' }}>
@@ -339,7 +339,7 @@ const MoneyField = ({ label, icon, value, onChange, helperText, allowZero = fals
     return (
         <label style={styles.moneyFieldBlock}>
             <span style={styles.fieldTitle}>{label}</span>
-            <div style={{ ...styles.moneyFieldShell, borderBottomColor: invalid ? '#F97316' : '#CBD5E1' }}>
+            <div style={{ ...styles.moneyFieldShell, borderBottomColor: invalid ? '#F97316' : 'var(--dark-border, #CBD5E1)' }}>
                 <div style={styles.moneyFieldRow}>
                     <span style={styles.fieldPrefix}>{icon}</span>
                     <span style={styles.moneyCurrency}>R$</span>
@@ -358,7 +358,7 @@ const MoneyField = ({ label, icon, value, onChange, helperText, allowZero = fals
                 </div>
             </div>
             {helperText ? (
-                <span style={{ ...styles.moneyFieldHint, color: invalid ? '#F97316' : '#94A3B8' }}>
+                <span style={{ ...styles.moneyFieldHint, color: invalid ? '#F97316' : 'var(--dark-muted, #94A3B8)' }}>
                     {invalid ? helperText : '\u00A0'}
                 </span>
             ) : null}
@@ -526,7 +526,7 @@ const AccountManagerModal = ({
                                         style={{
                                             ...styles.colorDot,
                                             backgroundColor: color,
-                                            boxShadow: draft.color === color ? `0 0 0 4px rgba(255,255,255,0.96), 0 0 0 6px ${color}33` : 'none'
+                                            boxShadow: draft.color === color ? `0 0 0 4px var(--dark-glass, rgba(255,255,255,0.96)), 0 0 0 6px ${color}33` : 'none'
                                         }}
                                     >
                                         {draft.color === color ? <Icons.Check size={14} /> : null}
@@ -544,12 +544,12 @@ const AccountManagerModal = ({
                             onClick={() => onDraftChange('isDefault', !draft.isDefault)}
                             style={{
                                 ...styles.defaultToggle,
-                                borderColor: draft.isDefault ? '#C4B5FD' : '#D9E2F2',
-                                backgroundColor: draft.isDefault ? '#F5F3FF' : '#FFFFFF',
-                                color: draft.isDefault ? '#6D28D9' : '#475569'
+                                borderColor: draft.isDefault ? 'var(--dark-violet-bg, #C4B5FD)' : 'var(--dark-border, #D9E2F2)',
+                                backgroundColor: draft.isDefault ? 'var(--dark-violet-bg, #F5F3FF)' : 'var(--dark-surface, #FFFFFF)',
+                                color: draft.isDefault ? 'var(--dark-violet, #6D28D9)' : 'var(--dark-muted, #475569)'
                             }}
                         >
-                            <span style={{ ...styles.defaultIndicator, backgroundColor: draft.isDefault ? '#6D28D9' : '#CBD5E1' }} />
+                            <span style={{ ...styles.defaultIndicator, backgroundColor: draft.isDefault ? '#6D28D9' : 'var(--dark-border, #CBD5E1)' }} />
                             Definir como banco principal
                         </button>
 
@@ -564,7 +564,7 @@ const AccountManagerModal = ({
                             {accounts.map((account) => (
                                 <div key={account.id} style={styles.accountRow}>
                                     <div style={styles.accountInfo}>
-                                        <span style={{ ...styles.accountColorDot, backgroundColor: account.color || '#2563EB' }} />
+                                        <span style={{ ...styles.accountColorDot, backgroundColor: account.color || 'var(--brand, #2563EB)' }} />
                                         <div>
                                             <strong style={styles.accountName}>{account.name}</strong>
                                             <div style={styles.accountMetaRow}>
@@ -576,7 +576,7 @@ const AccountManagerModal = ({
                                         <button type="button" aria-label="Editar banco" onClick={() => onEdit(account)} style={styles.accountIconButton}>
                                             <Icons.Edit size={14} />
                                         </button>
-                                        <button type="button" aria-label="Excluir banco" onClick={() => onDelete(account)} style={{ ...styles.accountIconButton, color: '#DC2626', borderColor: '#FECACA', backgroundColor: '#FEF2F2' }}>
+                                        <button type="button" aria-label="Excluir banco" onClick={() => onDelete(account)} style={{ ...styles.accountIconButton, color: 'var(--dark-red, #DC2626)', borderColor: 'var(--dark-red-bg, #FECACA)', backgroundColor: 'var(--dark-red-bg, #FEF2F2)' }}>
                                             <Icons.Trash size={14} />
                                         </button>
                                     </div>
@@ -696,7 +696,7 @@ const CreateObjectiveModal = ({
                                         style={{
                                             ...styles.colorDot,
                                             backgroundColor: color,
-                                            boxShadow: draft.color === color ? `0 0 0 4px rgba(255,255,255,0.96), 0 0 0 6px ${color}33` : 'none'
+                                            boxShadow: draft.color === color ? `0 0 0 4px var(--dark-glass, rgba(255,255,255,0.96)), 0 0 0 6px ${color}33` : 'none'
                                         }}
                                     >
                                         {draft.color === color ? <Icons.Check size={14} /> : null}
@@ -723,7 +723,7 @@ const CreateObjectiveModal = ({
                                             onClick={() => onChange('iconKey', item.key)}
                                             style={{
                                                 ...styles.iconDot,
-                                                backgroundColor: isActive ? draft.color : '#D1D5DB',
+                                                backgroundColor: isActive ? draft.color : 'var(--dark-border, #D1D5DB)',
                                                 color: '#FFFFFF'
                                             }}
                                         >
@@ -1315,7 +1315,7 @@ const Goals = () => {
         fontSize: '1rem',
         color: THEME.text.primary,
         outline: 'none',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
         fontFamily: "'Inter', sans-serif"
     };
 
@@ -1501,7 +1501,7 @@ const Goals = () => {
                                         <button type="button" onClick={() => handleToggleObjectiveStatus(selectedObjective)} style={styles.detailMenuItem}>
                                             <Icons.Check size={15} /> {getObjectiveStatus(selectedObjective) === 'completed' ? 'Reativar objetivo' : 'Marcar como concluído'}
                                         </button>
-                                        <button type="button" onClick={() => handleDeleteObjective(selectedObjective)} style={{ ...styles.detailMenuItem, color: '#DC2626' }}>
+                                        <button type="button" onClick={() => handleDeleteObjective(selectedObjective)} style={{ ...styles.detailMenuItem, color: 'var(--dark-red, #DC2626)' }}>
                                             <Icons.Trash size={15} /> Excluir objetivo
                                         </button>
                                     </div>
@@ -1532,7 +1532,7 @@ const Goals = () => {
 
                                 <div style={{
                                     ...styles.progressRing,
-                                    background: `conic-gradient(${selectedObjective.color} ${Math.min(objectiveProgress, 100)}%, #E5E7EB 0%)`
+                                    background: `conic-gradient(${selectedObjective.color} ${Math.min(objectiveProgress, 100)}%, var(--dark-border, #E5E7EB) 0%)`
                                 }}>
                                     <div style={styles.progressRingInner}>
                                         <strong style={{ fontSize: '1.4rem', color: "var(--oryon-ink)" }}>{Math.round(objectiveProgress)}%</strong>
@@ -1552,7 +1552,7 @@ const Goals = () => {
                                 </div>
 
                                 <div style={styles.suggestionBox}>
-                                    <span style={{ color: '#6D28D9', display: 'flex', alignItems: 'center' }}><Icons.Spark size={16} /></span>
+                                    <span style={{ color: 'var(--dark-violet, #6D28D9)', display: 'flex', alignItems: 'center' }}><Icons.Spark size={16} /></span>
                                     <span>
                                         Para atingir seu objetivo no prazo, você precisa poupar por semana <strong>{formatMoney(objectiveWeekly)}</strong>.
                                     </span>
@@ -1718,7 +1718,7 @@ const styles = {
         alignItems: 'center',
         gap: '8px',
         margin: '0 0 18px 0',
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontSize: '0.96rem',
         fontWeight: '800',
         textTransform: 'uppercase',
@@ -1763,7 +1763,7 @@ const styles = {
         borderRadius: '14px',
         border: "1px solid var(--oryon-border)",
         backgroundColor: "var(--oryon-surface)",
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontWeight: '700',
         padding: '11px 14px',
         outline: 'none',
@@ -1818,8 +1818,8 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#F5F3FF',
-        color: '#6D28D9'
+        backgroundColor: 'var(--dark-violet-bg, #F5F3FF)',
+        color: 'var(--dark-violet, #6D28D9)'
     },
     objectiveCard: {
         border: "1px solid var(--oryon-border)",
@@ -2011,8 +2011,8 @@ const styles = {
         gap: '10px',
         padding: '14px',
         borderRadius: '16px',
-        backgroundColor: '#F5F3FF',
-        color: '#4C1D95',
+        backgroundColor: 'var(--dark-violet-bg, #F5F3FF)',
+        color: 'var(--dark-violet, #4C1D95)',
         lineHeight: 1.6,
         fontSize: '0.9rem'
     },
@@ -2054,9 +2054,9 @@ const styles = {
         width: '34px',
         height: '34px',
         borderRadius: '10px',
-        border: '1px solid #FECACA',
-        backgroundColor: '#FEF2F2',
-        color: '#DC2626',
+        border: '1px solid var(--dark-red-bg, #FECACA)',
+        backgroundColor: 'var(--dark-red-bg, #FEF2F2)',
+        color: 'var(--dark-red, #DC2626)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2115,7 +2115,7 @@ const styles = {
     modalGhostButton: {
         border: "1px solid var(--oryon-border)",
         backgroundColor: "var(--oryon-surface)",
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         borderRadius: '12px',
         padding: '9px 12px',
         fontWeight: '700',
@@ -2174,8 +2174,8 @@ const styles = {
     },
     accountFormCard: {
         borderRadius: '22px',
-        border: '1px solid #E9D5FF',
-        backgroundColor: '#FCFAFF',
+        border: '1px solid var(--dark-purple-bg, #E9D5FF)',
+        backgroundColor: 'var(--dark-subtle, #FCFAFF)',
         padding: '22px'
     },
     accountListCard: {
@@ -2225,8 +2225,8 @@ const styles = {
         alignItems: 'center',
         padding: '5px 10px',
         borderRadius: '999px',
-        backgroundColor: '#F5F3FF',
-        color: '#6D28D9',
+        backgroundColor: 'var(--dark-violet-bg, #F5F3FF)',
+        color: 'var(--dark-violet, #6D28D9)',
         fontSize: '0.75rem',
         fontWeight: '800'
     },
@@ -2274,7 +2274,7 @@ const styles = {
     fieldTitle: {
         display: 'block',
         marginBottom: '8px',
-        color: '#6B7280',
+        color: 'var(--dark-muted, #6B7280)',
         fontSize: '0.78rem',
         fontWeight: '700'
     },
@@ -2288,7 +2288,7 @@ const styles = {
     inlineTextButton: {
         border: 'none',
         backgroundColor: 'transparent',
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontWeight: '800',
         cursor: 'pointer',
         padding: 0
@@ -2310,7 +2310,7 @@ const styles = {
         gap: '10px'
     },
     moneyCurrency: {
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontWeight: '500',
         fontSize: '2rem',
         lineHeight: 1
@@ -2320,7 +2320,7 @@ const styles = {
         border: 'none',
         outline: 'none',
         backgroundColor: 'transparent',
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontSize: '2rem',
         lineHeight: 1,
         fontWeight: '500',
@@ -2331,7 +2331,7 @@ const styles = {
         minHeight: '16px'
     },
     fieldPrefix: {
-        color: '#6B7280',
+        color: 'var(--dark-muted, #6B7280)',
         display: 'flex',
         alignItems: 'center'
     },
@@ -2384,7 +2384,7 @@ const styles = {
         overflow: 'hidden',
         backgroundColor: "var(--oryon-surface)",
         boxShadow: "var(--oryon-shadow)",
-        border: '1px solid #E9D5FF'
+        border: '1px solid var(--dark-purple-bg, #E9D5FF)'
     },
     calendarHero: {
         padding: '18px 18px 16px',
@@ -2502,7 +2502,7 @@ const styles = {
         height: '34px',
         borderRadius: '999px',
         border: 'none',
-        backgroundColor: '#D1D5DB',
+        backgroundColor: 'var(--dark-border, #D1D5DB)',
         color: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',

@@ -118,7 +118,7 @@ const Login = () => {
                             height="240"
                             decoding="async"
                             fetchPriority="high"
-                            style={styles.logo} 
+                            className="tenant-logo" style={styles.logo}
                             onError={(e) => { e.target.style.display='none'; document.getElementById('fallback').style.display='block'; }}
                         />
                     </div>
@@ -185,23 +185,23 @@ const Login = () => {
 // --- ESTILOS ORIGINAIS ---
 const styles = {
     container: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'linear-gradient(135deg, #091A2D 0%, #0D1F33 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", zIndex: 1 },
-    glowEffect: { position: 'absolute', width: '600px', height: '600px', background: 'radial-gradient(circle, rgba(37,99,235,0.08) 0%, rgba(0,0,0,0) 70%)', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: -1, pointerEvents: 'none' },
-    card: { backgroundColor: '#ffffff', padding: '44px 40px', borderRadius: '12px', border: '1px solid rgba(226, 232, 240, 0.9)', boxShadow: '0 18px 36px -16px rgba(0, 0, 0, 0.35), 0 8px 18px -14px rgba(0, 0, 0, 0.28)', width: '100%', maxWidth: '420px', boxSizing: 'border-box', position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'stretch' },
+    glowEffect: { position: 'absolute', width: '600px', height: '600px', background: 'radial-gradient(circle, color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 8%, transparent) 0%, rgba(0,0,0,0) 70%)', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: -1, pointerEvents: 'none' },
+    card: { backgroundColor: 'var(--dark-surface, #ffffff)', padding: '44px 40px', borderRadius: '12px', border: '1px solid var(--dark-glass, rgba(226, 232, 240, 0.9))', boxShadow: '0 18px 36px -16px rgba(0, 0, 0, 0.35), 0 8px 18px -14px rgba(0, 0, 0, 0.28)', width: '100%', maxWidth: '420px', boxSizing: 'border-box', position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'stretch' },
     logoHeader: { display: 'grid', placeItems: 'center', width: '100%', textAlign: 'center', marginBottom: '32px' },
     logoFrame: { width: '120px', height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px auto' },
     logo: { display: 'block', width: '120px', height: '120px', maxWidth: '100%', objectFit: 'contain', objectPosition: 'center', margin: 0 },
-    titleFallback: { display: 'none', color: '#0f172a', fontSize: '2rem', fontWeight: '800', letterSpacing: '-1px', margin: 0 },
+    titleFallback: { display: 'none', color: 'var(--dark-ink, #0f172a)', fontSize: '2rem', fontWeight: '800', letterSpacing: '-1px', margin: 0 },
     form: { display: 'flex', flexDirection: 'column', gap: '24px' },
     inputGroup: { textAlign: 'left' },
-    label: { display: 'block', marginBottom: '8px', color: '#334155', fontWeight: '600', fontSize: '0.875rem' },
-    input: { width: '100%', padding: '12px 16px', borderRadius: '8px', border: '1px solid #E2E8F0', fontSize: '1rem', outline: 'none', boxSizing: 'border-box', color: '#0f172a', backgroundColor: '#F8FAFC', transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)' },
-    inputFocus: { borderColor: '#3B82F6', backgroundColor: '#FFFFFF', boxShadow: '0 0 0 4px rgba(59, 130, 246, 0.1)' },
-    button: { width: '100%', padding: '14px', backgroundColor: 'var(--brand-primary, #2563EB)', color: 'var(--oryon-primary-text, white)', border: 'none', borderRadius: '8px', fontSize: '0.95rem', fontWeight: '700', cursor: 'pointer', marginTop: '12px', letterSpacing: '0.5px', transition: 'all 0.2s ease', boxShadow: '0 4px 6px -1px rgba(37, 99, 235, 0.2)' },
-    buttonHover: { backgroundColor: 'var(--oryon-primary-hover, #1D4ED8)', transform: 'translateY(-1px)', boxShadow: '0 10px 15px -3px rgba(37, 99, 235, 0.3)' },
+    label: { display: 'block', marginBottom: '8px', color: 'var(--dark-ink, #334155)', fontWeight: '600', fontSize: '0.875rem' },
+    input: { width: '100%', padding: '12px 16px', borderRadius: '8px', border: '1px solid var(--dark-border, #E2E8F0)', fontSize: '1rem', outline: 'none', boxSizing: 'border-box', color: 'var(--dark-ink, #0f172a)', backgroundColor: 'var(--dark-subtle, #F8FAFC)', transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)' },
+    inputFocus: { borderColor: 'var(--dark-link, var(--brand-link, #3B82F6))', backgroundColor: 'var(--dark-surface, #FFFFFF)', boxShadow: '0 0 0 4px color-mix(in srgb, var(--dark-link, var(--brand, rgb(59, 130, 246))) 10%, transparent)' },
+    button: { width: '100%', padding: '14px', backgroundColor: 'var(--brand-primary, #2563EB)', color: 'var(--oryon-primary-text, white)', border: 'none', borderRadius: '8px', fontSize: '0.95rem', fontWeight: '700', cursor: 'pointer', marginTop: '12px', letterSpacing: '0.5px', transition: 'all 0.2s ease', boxShadow: '0 4px 6px -1px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 20%, transparent)' },
+    buttonHover: { backgroundColor: 'var(--oryon-primary-hover, #1D4ED8)', transform: 'translateY(-1px)', boxShadow: '0 10px 15px -3px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 30%, transparent)' },
     buttonDisabled: { opacity: 0.7, cursor: 'not-allowed', transform: 'none' },
-    notice: { backgroundColor: '#EFF6FF', color: '#1D4ED8', padding: '12px', borderRadius: '8px', fontSize: '0.875rem', textAlign: 'center', border: '1px solid #BFDBFE', fontWeight: '600', marginBottom: '20px' },
-    error: { backgroundColor: '#FEF2F2', color: '#B91C1C', padding: '12px', borderRadius: '8px', fontSize: '0.875rem', textAlign: 'center', border: '1px solid #FECACA', fontWeight: '500', marginBottom: '20px' },
-    footer: { marginTop: '40px', borderTop: '1px solid #F1F5F9', paddingTop: '24px', fontSize: '0.75rem', color: '#64748B', textAlign: 'center', fontWeight: '500' }
+    notice: { backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', padding: '12px', borderRadius: '8px', fontSize: '0.875rem', textAlign: 'center', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))', fontWeight: '600', marginBottom: '20px' },
+    error: { backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #B91C1C)', padding: '12px', borderRadius: '8px', fontSize: '0.875rem', textAlign: 'center', border: '1px solid var(--dark-red-bg, #FECACA)', fontWeight: '500', marginBottom: '20px' },
+    footer: { marginTop: '40px', borderTop: '1px solid var(--dark-border, #F1F5F9)', paddingTop: '24px', fontSize: '0.75rem', color: 'var(--dark-muted, #64748B)', textAlign: 'center', fontWeight: '500' }
 };
 
 export default Login;

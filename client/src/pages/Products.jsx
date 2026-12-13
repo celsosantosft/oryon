@@ -108,7 +108,7 @@ const FabricsManager = () => {
                                     <td style={{...styles.td, textAlign:'right'}}>
                                         <div style={styles.actionButtons}>
                                             <button onClick={(e) => handleEditClick(e, f)} style={styles.iconButton} title="Editar">{Icons.Edit()}</button>
-                                            <button onClick={(e) => handleDelete(e, f.id)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash()}</button>
+                                            <button onClick={(e) => handleDelete(e, f.id)} style={{...styles.iconButton, color:'var(--dark-red, #DC2626)'}} title="Excluir">{Icons.Trash()}</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -490,7 +490,7 @@ const ProductsManager = () => {
                                     <td style={{...styles.td, textAlign:'right'}}>
                                         <div style={styles.actionButtons}>
                                             <button onClick={(e) => handleEditClick(e, p)} style={styles.iconButton} title="Editar">{Icons.Edit()}</button>
-                                            <button onClick={(e) => handleDelete(e, p.id)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash()}</button>
+                                            <button onClick={(e) => handleDelete(e, p.id)} style={{...styles.iconButton, color:'var(--dark-red, #DC2626)'}} title="Excluir">{Icons.Trash()}</button>
                                         </div>
                                     </td>
                                 </tr>
@@ -547,8 +547,8 @@ const Products = () => {
         <div style={styles.mainContainer}>
             <PageHeader title="Produtos" description="Gestão de produtos e materiais" icon={<Icons.Box />}  />
             <div style={styles.tabsBar}>
-                <button onClick={() => setActiveTab('products')} style={{ ...styles.tabButton, borderBottom: activeTab === 'products' ? '3px solid #2563eb' : '3px solid transparent', color: activeTab === 'products' ? '#2563eb' : '#64748b' }}><span style={{marginRight:'8px', display:'inline-flex', alignItems:'center'}}>{Icons.Box()}</span> Produtos (Peças)</button>
-                <button onClick={() => setActiveTab('fabrics')} style={{ ...styles.tabButton, borderBottom: activeTab === 'fabrics' ? '3px solid #2563eb' : '3px solid transparent', color: activeTab === 'fabrics' ? '#2563eb' : '#64748b' }}><span style={{marginRight:'8px', display:'inline-flex', alignItems:'center'}}>{Icons.Fabric()}</span> Malhas (Tecidos)</button>
+                <button onClick={() => setActiveTab('products')} style={{ ...styles.tabButton, borderBottom: activeTab === 'products' ? '3px solid var(--dark-link, var(--brand-link, #2563eb))' : '3px solid transparent', color: activeTab === 'products' ? 'var(--dark-link, var(--brand-link, #2563eb))' : 'var(--dark-muted, #64748b)' }}><span style={{marginRight:'8px', display:'inline-flex', alignItems:'center'}}>{Icons.Box()}</span> Produtos (Peças)</button>
+                <button onClick={() => setActiveTab('fabrics')} style={{ ...styles.tabButton, borderBottom: activeTab === 'fabrics' ? '3px solid var(--dark-link, var(--brand-link, #2563eb))' : '3px solid transparent', color: activeTab === 'fabrics' ? 'var(--dark-link, var(--brand-link, #2563eb))' : 'var(--dark-muted, #64748b)' }}><span style={{marginRight:'8px', display:'inline-flex', alignItems:'center'}}>{Icons.Fabric()}</span> Malhas (Tecidos)</button>
             </div>
             {activeTab === 'products' ? <ProductsManager /> : <FabricsManager />}
         </div>
@@ -563,12 +563,12 @@ const styles = {
 
     tabsBar: { display: 'flex', gap: '16px', marginBottom: '20px', borderBottom: "1px solid var(--oryon-border)", overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
     tabButton: { background: 'none', border: 'none', padding: '10px 14px', fontSize: '14px', fontWeight: 500, cursor: 'pointer', transition: 'all 0.2s', display:'flex', alignItems:'center', whiteSpace: 'nowrap' },
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', display:'flex', alignItems:'center', minHeight: '44px' , ...pageVisuals.primary },
-    submitButton: { padding: '12px 24px', backgroundColor: '#2563EB', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700' , ...pageVisuals.primary },
+    addButton: { backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, white)', border: 'none', padding: '10px 20px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', display:'flex', alignItems:'center', minHeight: '44px' , ...pageVisuals.primary },
+    submitButton: { padding: '12px 24px', backgroundColor: 'var(--brand, #2563EB)', color: 'var(--brand-ink, white)', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: '700' , ...pageVisuals.primary },
     cancelButton: { padding: '12px 24px', border: "1px solid var(--oryon-border)", borderRadius: '6px', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", cursor: 'pointer', fontWeight: '600' , ...pageVisuals.secondary },
     input: { width: '100%', padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.95rem', outline: 'none' , ...pageVisuals.field },
     select: { width: '100%', padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.95rem', backgroundColor:"var(--oryon-surface)", outline: 'none' , ...pageVisuals.field },
-    secondaryButton: { padding: '12px 18px', backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', whiteSpace: 'nowrap' },
+    secondaryButton: { padding: '12px 18px', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', whiteSpace: 'nowrap' },
     searchBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '6px', padding: '0 10px', width: 'min(100%, 300px)', flex: '1 1 220px' , ...pageVisuals.filter },
     searchInput: { border: 'none', outline: 'none', width: '100%', padding: '10px 0', fontSize: '0.9rem' , ...pageVisuals.embeddedField },
     tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '8px', boxShadow: "var(--oryon-shadow)", overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
@@ -580,7 +580,7 @@ const styles = {
     trHover: { backgroundColor: "var(--oryon-surface-subtle)", transform: 'scale(1)' },
     
     actionButtons: { display: 'flex', gap: '8px', justifyContent: 'flex-end' },
-    iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '6px', fontSize:'1.1rem', color:"var(--oryon-muted)", transition:'color 0.2s', ':hover':{color:'#2563eb'} },
+    iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '6px', fontSize:'1.1rem', color:"var(--oryon-muted)", transition:'color 0.2s', ':hover':{color:'var(--dark-link, var(--brand-link, #2563eb))'} },
     
     form: { display: 'flex', flexDirection: 'column', gap: '20px' },
     formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '15px' },
@@ -592,13 +592,13 @@ const styles = {
     checkboxRow: { display: 'flex', alignItems: 'center', gap: '10px', fontWeight: '700', color: "var(--oryon-ink)" },
     presetTagsWrap: { display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '10px' },
     presetTag: { padding: '10px 14px', borderRadius: '999px', border: "1px solid var(--oryon-border)", background: "var(--oryon-surface)", color: "var(--oryon-ink)", fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s ease' },
-    presetTagActive: { background: '#DBEAFE', border: '1px solid #60A5FA', color: '#1D4ED8' },
+    presetTagActive: { background: 'var(--dark-active, var(--brand-soft, #DBEAFE))', border: '1px solid var(--dark-link, var(--brand-link, #60A5FA))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))' },
     customTagRow: { display: 'flex', gap: '10px', marginTop: '12px', alignItems: 'center', flexWrap: 'wrap' },
     selectedTagsWrap: { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px', minHeight: '28px', alignItems: 'center' },
     selectedTag: { display: 'inline-flex', alignItems: 'center', gap: '8px', background: "var(--oryon-ink)", color: '#FFFFFF', borderRadius: '999px', padding: '8px 12px', fontSize: '0.82rem', fontWeight: '700' },
     selectedTagRemove: { border: 'none', background: 'transparent', color: '#FFFFFF', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: 0 },
     tableTagsWrap: { display: 'flex', flexWrap: 'wrap', gap: '6px' },
-    tableTag: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: '#EFF6FF', color: '#1D4ED8', fontSize: '0.75rem', fontWeight: '700', border: '1px solid #BFDBFE' },
+    tableTag: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontSize: '0.75rem', fontWeight: '700', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))' },
     sectionTitle: { margin: '20px 0 10px 0', fontSize: '16px', color: "var(--oryon-ink)", fontWeight: 600, borderBottom: "1px solid var(--oryon-border)", paddingBottom: '8px' , ...pageVisuals.sectionTitle },
     formActions: { display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: "1px solid var(--oryon-border)", paddingTop: '20px', marginTop: '10px', flexWrap: 'wrap' }
 };

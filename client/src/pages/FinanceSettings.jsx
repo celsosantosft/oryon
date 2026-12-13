@@ -96,9 +96,9 @@ const FinanceSettings = () => {
             <style>{`
                 .premium-input:focus { border-color: #6366F1 !important; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important; outline: none; }
                 .list-item { transition: background-color 0.2s; }
-                .list-item:hover { background-color: #F8FAFC; }
-                .icon-btn { color: #94A3B8; transition: all 0.2s; }
-                .icon-btn.edit:hover { color: #3B82F6; transform: scale(1.1); }
+                .list-item:hover { background-color: var(--dark-subtle, #F8FAFC); }
+                .icon-btn { color: var(--dark-muted, #94A3B8); transition: all 0.2s; }
+                .icon-btn.edit:hover { color: var(--dark-link, var(--brand-link, #3B82F6)); transform: scale(1.1); }
                 .icon-btn.trash:hover { color: #EF4444; transform: scale(1.1); }
             `}</style>
 
@@ -154,8 +154,8 @@ const FinanceSettings = () => {
                                             padding: '4px 8px',
                                             borderRadius: '6px',
                                             letterSpacing: '0.05em',
-                                            backgroundColor: acc.type === 'Receita' ? '#D1FAE5' : '#FEE2E2',
-                                            color: acc.type === 'Receita' ? '#059669' : '#DC2626'
+                                            backgroundColor: acc.type === 'Receita' ? 'var(--dark-emerald-bg, #D1FAE5)' : 'var(--dark-red-bg, #FEE2E2)',
+                                            color: acc.type === 'Receita' ? 'var(--dark-emerald, #059669)' : 'var(--dark-red, #DC2626)'
                                         }}>
                                             {acc.type.toUpperCase()}
                                         </span>
@@ -207,7 +207,7 @@ const FinanceSettings = () => {
                         />
                     </div>
 
-                    {preview ? <Button type="submit">Salvar alterações</Button> : <button type="submit" style={{ padding: '14px', backgroundColor: '#3B82F6', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '1rem', cursor: 'pointer', marginTop: '10px' }}>
+                    {preview ? <Button type="submit">Salvar alterações</Button> : <button type="submit" style={{ padding: '14px', backgroundColor: 'var(--brand, #3B82F6)', color: 'var(--brand-ink, white)', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '1rem', cursor: 'pointer', marginTop: '10px' }}>
                         Salvar Alterações
                     </button>}
                 </form>

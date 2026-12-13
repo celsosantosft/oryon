@@ -219,9 +219,9 @@ const FinanceExpenseReport = () => {
                     <div style={styles.bigValue}>{formatMoney(summary.total)}</div>
                     <div style={styles.metricMeta}>{selectedCategoryName} · {summary.count || 0} lançamento(s)</div>
                 </div>
-                <MetricCard icon={Icons.Wallet()} label="Pago" value={formatMoney(summary.paid)} accent="#047857" />
-                <MetricCard icon={Icons.Trend()} label="Pendente" value={formatMoney(summary.pending)} accent="#B45309" />
-                <MetricCard icon={Icons.Card()} label="Ticket médio" value={formatMoney(summary.average)} accent="#2563EB" />
+                <MetricCard icon={Icons.Wallet()} label="Pago" value={formatMoney(summary.paid)} accent="var(--dark-emerald, #047857)" />
+                <MetricCard icon={Icons.Trend()} label="Pendente" value={formatMoney(summary.pending)} accent="var(--dark-amber, #B45309)" />
+                <MetricCard icon={Icons.Card()} label="Ticket médio" value={formatMoney(summary.average)} accent="var(--dark-link, var(--brand-link, #2563EB))" />
             </div>
 
             <div style={styles.insightsGrid}>
@@ -267,11 +267,11 @@ const FinanceExpenseReport = () => {
                         {dailyData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={dailyData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                                    <XAxis dataKey="name" tickFormatter={formatDate} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                                    <YAxis tickFormatter={formatShortMoney} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} width={55} />
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dark-border, #E2E8F0)" />
+                                    <XAxis dataKey="name" tickFormatter={formatDate} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                    <YAxis tickFormatter={formatShortMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 11 }} axisLine={false} tickLine={false} width={55} />
                                     <Tooltip formatter={(value) => formatMoney(value)} labelFormatter={formatDate} contentStyle={styles.tooltip} />
-                                    <Area type="monotone" dataKey="total" stroke="#DC2626" fill="#FEE2E2" strokeWidth={3} />
+                                    <Area type="monotone" dataKey="total" stroke="var(--dark-red, #DC2626)" fill="var(--dark-red-bg, #FEE2E2)" strokeWidth={3} />
                                 </AreaChart>
                             </ResponsiveContainer>
                         ) : <div style={styles.emptyState}>Sem dados para o gráfico.</div>}
@@ -289,10 +289,10 @@ const FinanceExpenseReport = () => {
                         {methodData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={methodData} layout="vertical" margin={{ top: 10, right: 12, left: 15, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
-                                    <XAxis type="number" tickFormatter={formatShortMoney} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                                    <YAxis dataKey="name" type="category" tick={{ fill: '#334155', fontSize: 11 }} axisLine={false} tickLine={false} width={105} />
-                                    <Tooltip formatter={(value) => formatMoney(value)} contentStyle={styles.tooltip} cursor={{ fill: '#F8FAFC' }} />
+                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--dark-border, #E2E8F0)" />
+                                    <XAxis type="number" tickFormatter={formatShortMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                    <YAxis dataKey="name" type="category" tick={{ fill: 'var(--dark-ink, #334155)', fontSize: 11 }} axisLine={false} tickLine={false} width={105} />
+                                    <Tooltip formatter={(value) => formatMoney(value)} contentStyle={styles.tooltip} cursor={{ fill: 'var(--dark-subtle, #F8FAFC)' }} />
                                     <Bar dataKey="total" fill="#0EA5E9" radius={[0, 6, 6, 0]} barSize={18} />
                                 </BarChart>
                             </ResponsiveContainer>
@@ -352,7 +352,7 @@ const styles = {
     page: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '44px', color: "var(--oryon-ink)" },
     header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', marginBottom: '22px', flexWrap: 'wrap' },
     headerTitleGroup: { display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 },
-    iconBox: { width: '52px', height: '52px', borderRadius: '8px', backgroundColor: '#E0F2FE', color: '#0369A1', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+    iconBox: { width: '52px', height: '52px', borderRadius: '8px', backgroundColor: 'var(--dark-sky-bg, #E0F2FE)', color: 'var(--dark-sky, #0369A1)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
     title: { fontSize: '1.8rem', fontWeight: '800', margin: 0, color: "var(--oryon-ink)" },
     subtitle: { margin: '4px 0 0', color: "var(--oryon-muted)", fontSize: '0.92rem', fontWeight: '500' },
     headerActions: { display: 'flex', gap: '10px', flexWrap: 'wrap' },
@@ -361,17 +361,17 @@ const styles = {
     filterPanel: { backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '16px', marginBottom: '20px', boxShadow: "var(--oryon-shadow)" },
     filterTitle: { display: 'flex', alignItems: 'center', gap: '8px', color: "var(--oryon-ink)", fontWeight: '800', marginBottom: '12px' },
     quickPeriods: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' },
-    chipButton: { border: '1px solid #D9E2EC', backgroundColor: "var(--oryon-surface-subtle)", color: "var(--oryon-ink)", padding: '8px 12px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' },
-    clearButton: { border: '1px solid #FECACA', backgroundColor: '#FEF2F2', color: '#B91C1C', padding: '8px 12px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' },
+    chipButton: { border: '1px solid var(--dark-border, #D9E2EC)', backgroundColor: "var(--oryon-surface-subtle)", color: "var(--oryon-ink)", padding: '8px 12px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' },
+    clearButton: { border: '1px solid var(--dark-red-bg, #FECACA)', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #B91C1C)', padding: '8px 12px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' },
     filtersGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '12px', alignItems: 'end' },
     fieldLabel: { display: 'flex', flexDirection: 'column', gap: '6px', color: "var(--oryon-muted)", fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase' },
     input: { width: '100%', boxSizing: 'border-box', border: "1px solid var(--oryon-border)", backgroundColor: "var(--oryon-surface)", color: "var(--oryon-ink)", padding: '10px 11px', borderRadius: '8px', outline: 'none', fontSize: '0.92rem', fontWeight: '650' , ...pageVisuals.field },
     searchBox: { display: 'flex', alignItems: 'center', gap: '8px', border: "1px solid var(--oryon-border)", backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", padding: '0 10px', borderRadius: '8px', minHeight: '40px' , ...pageVisuals.filter },
     searchInput: { width: '100%', border: 'none', outline: 'none', color: "var(--oryon-ink)", fontSize: '0.92rem', fontWeight: '650' , ...pageVisuals.embeddedField },
-    applyButton: { marginTop: '14px', width: '100%', border: 'none', backgroundColor: '#2563EB', color: 'white', padding: '12px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: '800' },
+    applyButton: { marginTop: '14px', width: '100%', border: 'none', backgroundColor: 'var(--brand, #2563EB)', color: 'var(--brand-ink, white)', padding: '12px 16px', borderRadius: '8px', cursor: 'pointer', fontWeight: '800' },
     heroGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' },
     mainMetric: { backgroundColor: "var(--oryon-ink)", color: 'white', borderRadius: '8px', padding: '22px', minHeight: '125px', display: 'flex', flexDirection: 'column', justifyContent: 'center' },
-    metricTopline: { color: '#A7F3D0', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', marginBottom: '8px' },
+    metricTopline: { color: 'var(--dark-emerald-bg, #A7F3D0)', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', marginBottom: '8px' },
     bigValue: { fontSize: '2.35rem', fontWeight: '900', lineHeight: 1.1, wordBreak: 'break-word' },
     metricMeta: { color: "var(--oryon-border)", fontSize: '0.88rem', fontWeight: '600', marginTop: '8px' },
     metricCard: { backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderTop: "4px solid var(--oryon-border)", borderRadius: '8px', padding: '18px', display: 'flex', alignItems: 'center', gap: '12px' , ...pageVisuals.surface },
@@ -391,7 +391,7 @@ const styles = {
     smallMuted: { color: "var(--oryon-muted)", fontSize: '0.78rem', fontWeight: '700' },
     categoryList: { display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '390px', overflowY: 'auto', paddingRight: '2px' },
     categoryButton: { textAlign: 'left', border: "1px solid var(--oryon-border)", backgroundColor: "var(--oryon-surface)", borderRadius: '8px', padding: '12px', cursor: 'pointer' },
-    categoryButtonActive: { borderColor: '#0EA5E9', backgroundColor: '#F0F9FF' },
+    categoryButtonActive: { borderColor: '#0EA5E9', backgroundColor: 'var(--dark-sky-bg, #F0F9FF)' },
     categoryButtonTop: { display: 'flex', justifyContent: 'space-between', gap: '12px', color: "var(--oryon-ink)", fontSize: '0.9rem', fontWeight: '850' },
     categoryButtonBottom: { color: "var(--oryon-muted)", fontSize: '0.78rem', fontWeight: '700', marginTop: '7px' },
     progressTrack: { height: '7px', backgroundColor: "var(--oryon-border)", borderRadius: '8px', overflow: 'hidden', marginTop: '10px' },
@@ -401,13 +401,13 @@ const styles = {
     statementList: { display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '420px', overflowY: 'auto', paddingRight: '2px' },
     statementRow: { display: 'grid', gridTemplateColumns: '88px 36px minmax(0, 1fr) auto', gap: '10px', alignItems: 'center', border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px', backgroundColor: "var(--oryon-surface)" },
     datePill: { color: "var(--oryon-muted)", backgroundColor: "var(--oryon-surface-subtle)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '7px 8px', fontSize: '0.75rem', fontWeight: '800', textAlign: 'center' },
-    rowIcon: { width: '34px', height: '34px', borderRadius: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+    rowIcon: { width: '34px', height: '34px', borderRadius: '8px', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #DC2626)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
     rowContent: { minWidth: 0 },
     rowTitle: { color: "var(--oryon-ink)", fontWeight: '850', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
     rowMeta: { display: 'flex', gap: '8px', flexWrap: 'wrap', color: "var(--oryon-muted)", fontSize: '0.76rem', fontWeight: '700', marginTop: '4px' },
-    statusPaid: { color: '#047857', backgroundColor: '#ECFDF5', padding: '2px 7px', borderRadius: '8px' },
-    statusPending: { color: '#B45309', backgroundColor: '#FFFBEB', padding: '2px 7px', borderRadius: '8px' },
-    amountOut: { color: '#DC2626', fontWeight: '900', whiteSpace: 'nowrap' },
+    statusPaid: { color: 'var(--dark-emerald, #047857)', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)', padding: '2px 7px', borderRadius: '8px' },
+    statusPending: { color: 'var(--dark-amber, #B45309)', backgroundColor: 'var(--dark-amber-bg, #FFFBEB)', padding: '2px 7px', borderRadius: '8px' },
+    amountOut: { color: 'var(--dark-red, #DC2626)', fontWeight: '900', whiteSpace: 'nowrap' },
     emptyState: { minHeight: '140px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: "var(--oryon-muted)", fontWeight: '700', textAlign: 'center' }
 };
 

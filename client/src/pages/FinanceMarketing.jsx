@@ -42,8 +42,8 @@ import {
     sanitizeCustomRange
 } from '../utils/financeIntelligence';
 
-const ACTIVE_FILTER_GRADIENT = 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(239,246,255,0.94) 100%)';
-const PRIMARY_ACTION_GRADIENT = 'linear-gradient(135deg, #1E3A8A 0%, #38BDF8 100%)';
+const ACTIVE_FILTER_GRADIENT = 'linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.98)) 0%, var(--dark-glass, rgba(239,246,255,0.94)) 100%)';
+const PRIMARY_ACTION_GRADIENT = 'var(--brand, linear-gradient(135deg, #1E3A8A 0%, #38BDF8 100%))';
 const CHANNEL_COLORS = ['#2563EB', '#16A34A', '#F97316', '#7C3AED', '#0F766E'];
 const SOURCE_OPTIONS = [
     { value: 'card', label: 'Cartão' },
@@ -212,7 +212,7 @@ const getRecommendationTone = (tone) => {
     if (tone === 'positive') {
         return {
             border: 'rgba(34,197,94,0.22)',
-            background: 'linear-gradient(180deg, rgba(240,253,244,0.96), rgba(220,252,231,0.82))',
+            background: 'linear-gradient(180deg, var(--dark-glass, rgba(240,253,244,0.96)), var(--dark-glass, rgba(220,252,231,0.82)))',
             icon: '#16A34A'
         };
     }
@@ -220,14 +220,14 @@ const getRecommendationTone = (tone) => {
     if (tone === 'warning') {
         return {
             border: 'rgba(249,115,22,0.22)',
-            background: 'linear-gradient(180deg, rgba(255,247,237,0.96), rgba(255,237,213,0.82))',
+            background: 'linear-gradient(180deg, var(--dark-glass, rgba(255,247,237,0.96)), var(--dark-glass, rgba(255,237,213,0.82)))',
             icon: '#EA580C'
         };
     }
 
     return {
-        border: 'rgba(37,99,235,0.2)',
-        background: 'linear-gradient(180deg, rgba(239,246,255,0.96), rgba(219,234,254,0.82))',
+        border: 'color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 20%, transparent)',
+        background: 'linear-gradient(180deg, var(--dark-glass, rgba(239,246,255,0.96)), var(--dark-glass, rgba(219,234,254,0.82)))',
         icon: '#2563EB'
     };
 };
@@ -235,41 +235,41 @@ const getRecommendationTone = (tone) => {
 const KPI_THEMES = {
     spend: {
         surface: '#FAFAFA',
-        border: '#FED7AA',
-        iconBackground: '#FFF7ED',
-        iconColor: '#EA580C',
-        labelColor: '#64748B',
-        helperColor: '#475569'
+        border: 'var(--dark-orange-bg, #FED7AA)',
+        iconBackground: 'var(--dark-orange-bg, #FFF7ED)',
+        iconColor: 'var(--dark-orange, #EA580C)',
+        labelColor: 'var(--dark-muted, #64748B)',
+        helperColor: 'var(--dark-muted, #475569)'
     },
     share: {
         surface: '#FAFAFA',
-        border: '#BFDBFE',
-        iconBackground: '#EFF6FF',
-        iconColor: '#1D4ED8',
-        labelColor: '#64748B',
-        helperColor: '#475569'
+        border: 'var(--dark-active, var(--brand-border, #BFDBFE))',
+        iconBackground: 'var(--dark-active, var(--brand-soft, #EFF6FF))',
+        iconColor: 'var(--dark-link, var(--brand-link, #1D4ED8))',
+        labelColor: 'var(--dark-muted, #64748B)',
+        helperColor: 'var(--dark-muted, #475569)'
     },
     roas: {
         surface: '#FAFAFA',
-        border: '#A7F3D0',
-        iconBackground: '#ECFDF5',
-        iconColor: '#15803D',
-        labelColor: '#64748B',
-        helperColor: '#475569'
+        border: 'var(--dark-emerald-bg, #A7F3D0)',
+        iconBackground: 'var(--dark-emerald-bg, #ECFDF5)',
+        iconColor: 'var(--dark-green, #15803D)',
+        labelColor: 'var(--dark-muted, #64748B)',
+        helperColor: 'var(--dark-muted, #475569)'
     },
     profit: {
         surface: '#FAFAFA',
-        border: '#CBD5E1',
-        iconBackground: '#F8FAFC',
-        iconColor: '#0F172A',
-        labelColor: '#64748B',
-        helperColor: '#475569'
+        border: 'var(--dark-border, #CBD5E1)',
+        iconBackground: 'var(--dark-subtle, #F8FAFC)',
+        iconColor: 'var(--dark-ink, #0F172A)',
+        labelColor: 'var(--dark-muted, #64748B)',
+        helperColor: 'var(--dark-muted, #475569)'
     }
 };
 
 const StatCard = ({ icon, label, value, helper, accent }) => <KpiCard icon={icon} label={label} value={value} detail={helper}>{accent && <span>{accent}</span>}</KpiCard>;
 
-const ScenarioCard = ({ label, value, helper, tone = '#0F172A' }) => (
+const ScenarioCard = ({ label, value, helper, tone = 'var(--dark-ink, #0F172A)' }) => (
     <div style={styles.scenarioCard}>
         <span style={styles.scenarioLabel}>{label}</span>
         <strong style={{ ...styles.scenarioValue, color: tone }}>{value}</strong>
@@ -695,8 +695,8 @@ const FinanceMarketing = () => {
         <div style={styles.mainContainer}>
             <style>{`
                 .glass-card {
-                    background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.64) 100%);
-                    border: 1px solid rgba(255,255,255,0.46);
+                    background: linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.82)) 0%, var(--dark-glass, rgba(255,255,255,0.64)) 100%);
+                    border: 1px solid var(--dark-glass, rgba(255,255,255,0.46));
                     backdrop-filter: blur(18px);
                     -webkit-backdrop-filter: blur(18px);
                     box-shadow: 0 16px 34px rgba(15, 23, 42, 0.08);
@@ -707,13 +707,13 @@ const FinanceMarketing = () => {
                 }
 
                 .preset-button:hover {
-                    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(239,246,255,0.82));
+                    background: linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.98)), var(--dark-glass, rgba(239,246,255,0.82)));
                     border-color: rgba(96,165,250,0.32) !important;
                 }
 
                 .preset-button.active {
-                    color: #1D4ED8 !important;
-                    box-shadow: 0 10px 24px rgba(59, 130, 246, 0.14), inset 0 1px 0 rgba(255,255,255,0.9);
+                    color: var(--dark-link, var(--brand-link, #1D4ED8)) !important;
+                    box-shadow: 0 10px 24px color-mix(in srgb, var(--dark-link, var(--brand, rgb(59, 130, 246))) 14%, transparent), inset 0 1px 0 var(--dark-glass, rgba(255,255,255,0.9));
                 }
 
                 .marketing-stat-card {
@@ -816,7 +816,7 @@ const FinanceMarketing = () => {
                                 ...(selectedPreset === preset.id ? {
                                     background: ACTIVE_FILTER_GRADIENT,
                                     borderColor: 'rgba(96,165,250,0.42)',
-                                    color: '#1D4ED8',
+                                    color: 'var(--dark-link, var(--brand-link, #1D4ED8))',
                                     boxShadow: "var(--oryon-shadow)"
                                 } : {})
                             }}
@@ -898,23 +898,23 @@ const FinanceMarketing = () => {
                                 <AreaChart data={marketingTrendData} margin={{ top: 12, right: 16, left: 0, bottom: 0 }}>
                                     <defs>
                                         <linearGradient id="marketingRevenueFill" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%" stopColor="#2563EB" stopOpacity={0.22} />
-                                            <stop offset="95%" stopColor="#2563EB" stopOpacity={0.02} />
+                                            <stop offset="5%" stopColor="var(--dark-link, var(--brand-link, #2563EB))" stopOpacity={0.22} />
+                                            <stop offset="95%" stopColor="var(--dark-link, var(--brand-link, #2563EB))" stopOpacity={0.02} />
                                         </linearGradient>
                                         <linearGradient id="marketingSpendFill" x1="0" y1="0" x2="0" y2="1">
                                             <stop offset="5%" stopColor="#FB923C" stopOpacity={0.16} />
                                             <stop offset="95%" stopColor="#FB923C" stopOpacity={0.02} />
                                         </linearGradient>
                                     </defs>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                                    <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
-                                    <YAxis tickFormatter={formatCompactMoney} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dark-border, #E2E8F0)" />
+                                    <XAxis dataKey="label" tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                    <YAxis tickFormatter={formatCompactMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
                                     <Tooltip
                                         formatter={(value) => formatMoney(value)}
                                         labelFormatter={(label, payload) => payload?.[0]?.payload?.fullLabel || label}
                                         contentStyle={styles.tooltipCard}
                                     />
-                                    <Area type="monotone" dataKey="Receita" stroke="#2563EB" strokeWidth={2.5} fill="url(#marketingRevenueFill)" />
+                                    <Area type="monotone" dataKey="Receita" stroke="var(--dark-link, var(--brand-link, #2563EB))" strokeWidth={2.5} fill="url(#marketingRevenueFill)" />
                                     <Area type="monotone" dataKey="Marketing" stroke="#FB923C" strokeWidth={2.5} fill="url(#marketingSpendFill)" />
                                 </AreaChart>
                             </ResponsiveContainer>
@@ -956,7 +956,7 @@ const FinanceMarketing = () => {
                                         ...styles.quickBudgetButton,
                                         ...(Number(plan.dailyBudget) === amount ? {
                                             background: ACTIVE_FILTER_GRADIENT,
-                                            color: '#1D4ED8',
+                                            color: 'var(--dark-link, var(--brand-link, #1D4ED8))',
                                             borderColor: 'rgba(96,165,250,0.42)',
                                             boxShadow: "var(--oryon-shadow)"
                                         } : {})
@@ -1044,10 +1044,10 @@ const FinanceMarketing = () => {
                     </div>
 
                     <div style={styles.scenarioGrid}>
-                        <ScenarioCard label="Orçamento do recorte" value={formatMoney(marketingInsights.projectedBudget)} helper={`${rangeDays} dia(s) simulados`} tone="#1D4ED8" />
-                        <ScenarioCard label="Empata em" value={breakEvenText} helper="Pedidos para pagar a mídia" tone="#EA580C" />
-                        <ScenarioCard label="Escala confortável" value={comfortText} helper="Faixa com mais folga" tone="#16A34A" />
-                        <ScenarioCard label="Sugestão por dia" value={marketingInsights.suggestedDailyBudget > 0 ? formatMoney(marketingInsights.suggestedDailyBudget) : 'Sem base'} helper="Leitura do histórico" tone="#0F766E" />
+                        <ScenarioCard label="Orçamento do recorte" value={formatMoney(marketingInsights.projectedBudget)} helper={`${rangeDays} dia(s) simulados`} tone="var(--dark-link, var(--brand-link, #1D4ED8))" />
+                        <ScenarioCard label="Empata em" value={breakEvenText} helper="Pedidos para pagar a mídia" tone="var(--dark-orange, #EA580C)" />
+                        <ScenarioCard label="Escala confortável" value={comfortText} helper="Faixa com mais folga" tone="var(--dark-green, #16A34A)" />
+                        <ScenarioCard label="Sugestão por dia" value={marketingInsights.suggestedDailyBudget > 0 ? formatMoney(marketingInsights.suggestedDailyBudget) : 'Sem base'} helper="Leitura do histórico" tone="var(--dark-teal, #0F766E)" />
                     </div>
 
                     <div style={styles.recommendationsGrid}>
@@ -1149,13 +1149,13 @@ const FinanceMarketing = () => {
                                 ]}
                                 margin={{ top: 10, right: 16, left: 0, bottom: 0 }}
                             >
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                                <XAxis dataKey="name" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
-                                <YAxis tickFormatter={formatCompactMoney} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dark-border, #E2E8F0)" />
+                                <XAxis dataKey="name" tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                <YAxis tickFormatter={formatCompactMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
                                 <Tooltip formatter={(value) => formatMoney(value)} contentStyle={styles.tooltipCard} />
                                 <Bar dataKey="value" radius={[12, 12, 0, 0]} barSize={44}>
-                                    <Cell fill="#2563EB" />
-                                    <Cell fill="#0F766E" />
+                                    <Cell fill="var(--dark-link, var(--brand-link, #2563EB))" />
+                                    <Cell fill="var(--dark-teal, #0F766E)" />
                                     <Cell fill="#FB923C" />
                                 </Bar>
                             </BarChart>
@@ -1169,7 +1169,7 @@ const FinanceMarketing = () => {
                         </div>
                         <div style={styles.metricRow}>
                             <span style={styles.metricLabel}>Lucro sobre mídia</span>
-                            <strong style={{ ...styles.metricValue, color: marketingInsights.estimatedProfitRoas >= 2 ? '#16A34A' : '#EA580C' }}>
+                            <strong style={{ ...styles.metricValue, color: marketingInsights.estimatedProfitRoas >= 2 ? 'var(--dark-green, #16A34A)' : 'var(--dark-orange, #EA580C)' }}>
                                 {marketingInsights.estimatedProfitRoas > 0 ? `${marketingInsights.estimatedProfitRoas.toFixed(1)}x` : 'Sem base'}
                             </strong>
                         </div>
@@ -1179,7 +1179,7 @@ const FinanceMarketing = () => {
                         </div>
                         <div style={styles.metricRow}>
                             <span style={styles.metricLabel}>Resultado do recorte</span>
-                            <strong style={{ ...styles.metricValue, color: rangeInsights.saldo >= 0 ? '#16A34A' : '#EA580C' }}>
+                            <strong style={{ ...styles.metricValue, color: rangeInsights.saldo >= 0 ? 'var(--dark-green, #16A34A)' : 'var(--dark-orange, #EA580C)' }}>
                                 {formatMoney(rangeInsights.saldo)}
                             </strong>
                         </div>
@@ -1237,7 +1237,7 @@ const styles = {
     heroSubtitle: {
         margin: 0,
         fontSize: '1rem',
-        color: 'rgba(255,255,255,0.82)',
+        color: 'var(--dark-glass, rgba(255,255,255,0.82))',
         lineHeight: 1.5
     },
     heroActions: {
@@ -1292,7 +1292,7 @@ const styles = {
         fontSize: '0.76rem',
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
-        color: 'rgba(255,255,255,0.78)',
+        color: 'var(--dark-glass, rgba(255,255,255,0.78))',
         fontWeight: '800'
     },
     colorInput: {
@@ -1340,25 +1340,25 @@ const styles = {
         gap: '8px',
         backgroundColor: 'rgba(255,255,255,0.1)',
         border: '1px solid rgba(255,255,255,0.14)',
-        color: 'rgba(255,255,255,0.88)',
+        color: 'var(--dark-glass, rgba(255,255,255,0.88))',
         padding: '10px 12px',
         borderRadius: '999px',
         fontSize: '0.84rem',
         fontWeight: '700'
     , ...pageVisuals.meta },
     errorBanner: {
-        backgroundColor: '#FEF2F2',
-        border: '1px solid #FECACA',
-        color: '#B91C1C',
+        backgroundColor: 'var(--dark-red-bg, #FEF2F2)',
+        border: '1px solid var(--dark-red-bg, #FECACA)',
+        color: 'var(--dark-red, #B91C1C)',
         borderRadius: '16px',
         padding: '14px 18px',
         marginBottom: '16px',
         fontWeight: '700'
     },
     successBanner: {
-        backgroundColor: '#F0FDF4',
-        border: '1px solid #BBF7D0',
-        color: '#166534',
+        backgroundColor: 'var(--dark-green-bg, #F0FDF4)',
+        border: '1px solid var(--dark-green-bg, #BBF7D0)',
+        color: 'var(--dark-green, #166534)',
         borderRadius: '16px',
         padding: '14px 18px',
         marginBottom: '24px',
@@ -1389,7 +1389,7 @@ const styles = {
         gap: '8px',
         borderRadius: '12px',
         border: '1px solid rgba(148,163,184,0.22)',
-        backgroundColor: 'rgba(255,255,255,0.58)',
+        backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.58))',
         color: "var(--oryon-ink)",
         padding: '10px 12px',
         fontWeight: '700',
@@ -1403,7 +1403,7 @@ const styles = {
     },
     presetButton: {
         borderRadius: '16px',
-        border: '1px solid rgba(226,232,240,0.86)',
+        border: '1px solid var(--dark-glass, rgba(226,232,240,0.86))',
         backgroundColor: "var(--oryon-surface)",
         padding: '14px 12px',
         fontWeight: '800',
@@ -1419,8 +1419,8 @@ const styles = {
     dateButton: {
         position: 'relative',
         borderRadius: '14px',
-        border: '1px solid rgba(203,213,225,0.9)',
-        backgroundColor: 'rgba(255,255,255,0.68)',
+        border: '1px solid var(--dark-glass, rgba(203,213,225,0.9))',
+        backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.68))',
         color: "var(--oryon-ink)",
         padding: '12px 14px',
         fontWeight: '700',
@@ -1536,8 +1536,8 @@ const styles = {
     inputCard: {
         borderRadius: '18px',
         padding: '16px',
-        background: 'linear-gradient(180deg, rgba(255,255,255,0.76), rgba(248,250,252,0.78))',
-        border: '1px solid rgba(226,232,240,0.84)'
+        background: 'linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.76)), var(--dark-glass, rgba(248,250,252,0.78)))',
+        border: '1px solid var(--dark-glass, rgba(226,232,240,0.84))'
     },
     inputLabel: {
         display: 'block',
@@ -1574,7 +1574,7 @@ const styles = {
     },
     quickBudgetButton: {
         borderRadius: '14px',
-        border: '1px solid rgba(226,232,240,0.86)',
+        border: '1px solid var(--dark-glass, rgba(226,232,240,0.86))',
         backgroundColor: "var(--oryon-surface)",
         color: "var(--oryon-ink)",
         padding: '12px 10px',
@@ -1601,8 +1601,8 @@ const styles = {
     },
     fieldInput: {
         borderRadius: '14px',
-        border: '1px solid rgba(203,213,225,0.9)',
-        backgroundColor: 'rgba(255,255,255,0.68)',
+        border: '1px solid var(--dark-glass, rgba(203,213,225,0.9))',
+        backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.68))',
         color: "var(--oryon-ink)",
         padding: '12px 14px',
         fontWeight: '700',
@@ -1614,12 +1614,12 @@ const styles = {
         gap: '12px',
         padding: '16px',
         borderRadius: '18px',
-        background: 'linear-gradient(180deg, rgba(239,246,255,0.92), rgba(219,234,254,0.72))',
+        background: 'linear-gradient(180deg, var(--dark-glass, rgba(239,246,255,0.92)), var(--dark-glass, rgba(219,234,254,0.72)))',
         border: '1px solid rgba(147,197,253,0.5)'
     },
     previewLabel: {
         display: 'block',
-        color: '#1E40AF',
+        color: 'var(--dark-link, var(--brand-link, #1E40AF))',
         fontSize: '0.76rem',
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
@@ -1646,7 +1646,7 @@ const styles = {
     secondaryButton: {
         borderRadius: '12px',
         border: '1px solid rgba(148,163,184,0.26)',
-        backgroundColor: 'rgba(255,255,255,0.64)',
+        backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.64))',
         color: "var(--oryon-ink)",
         padding: '12px 14px',
         fontWeight: '700',
@@ -1655,8 +1655,8 @@ const styles = {
     ghostButton: {
         borderRadius: '12px',
         border: '1px solid rgba(30,64,175,0.18)',
-        backgroundColor: 'rgba(219,234,254,0.68)',
-        color: '#1D4ED8',
+        backgroundColor: 'var(--dark-glass, rgba(219,234,254,0.68))',
+        color: 'var(--dark-link, var(--brand-link, #1D4ED8))',
         padding: '12px 14px',
         fontWeight: '800',
         cursor: 'pointer'
@@ -1665,7 +1665,7 @@ const styles = {
         borderRadius: '12px',
         border: 'none',
         background: PRIMARY_ACTION_GRADIENT,
-        color: '#FFFFFF',
+        color: 'var(--brand-ink, #FFFFFF)',
         padding: '12px 16px',
         fontWeight: '800',
         cursor: 'pointer'
@@ -1679,8 +1679,8 @@ const styles = {
     scenarioCard: {
         borderRadius: '20px',
         padding: '16px',
-        background: 'linear-gradient(180deg, rgba(255,255,255,0.76), rgba(248,250,252,0.82))',
-        border: '1px solid rgba(226,232,240,0.84)'
+        background: 'linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.76)), var(--dark-glass, rgba(248,250,252,0.82)))',
+        border: '1px solid var(--dark-glass, rgba(226,232,240,0.84))'
     },
     scenarioLabel: {
         display: 'block',
@@ -1722,7 +1722,7 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: 'rgba(255,255,255,0.74)',
+        backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.74))',
         flexShrink: 0
     },
     recommendationTitle: {
@@ -1743,7 +1743,7 @@ const styles = {
     pendingCard: {
         borderRadius: '18px',
         padding: '16px',
-        background: 'linear-gradient(180deg, rgba(255,247,237,0.96), rgba(255,237,213,0.82))',
+        background: 'linear-gradient(180deg, var(--dark-glass, rgba(255,247,237,0.96)), var(--dark-glass, rgba(255,237,213,0.82)))',
         border: '1px solid rgba(249,115,22,0.16)'
     },
     pendingTop: {
@@ -1761,11 +1761,11 @@ const styles = {
         display: 'flex',
         flexWrap: 'wrap',
         gap: '10px',
-        color: '#9A3412',
+        color: 'var(--dark-orange, #9A3412)',
         fontSize: '0.84rem'
     },
     pendingAmount: {
-        color: '#EA580C',
+        color: 'var(--dark-orange, #EA580C)',
         whiteSpace: 'nowrap'
     },
     pendingActions: {
@@ -1779,8 +1779,8 @@ const styles = {
         gap: '8px',
         borderRadius: '12px',
         border: '1px solid rgba(30,64,175,0.14)',
-        backgroundColor: 'rgba(219,234,254,0.68)',
-        color: '#1D4ED8',
+        backgroundColor: 'var(--dark-glass, rgba(219,234,254,0.68))',
+        color: 'var(--dark-link, var(--brand-link, #1D4ED8))',
         padding: '12px 14px',
         fontWeight: '800',
         cursor: 'pointer'
@@ -1791,8 +1791,8 @@ const styles = {
         gap: '8px',
         borderRadius: '12px',
         border: '1px solid rgba(239,68,68,0.14)',
-        backgroundColor: 'rgba(254,226,226,0.8)',
-        color: '#DC2626',
+        backgroundColor: 'var(--dark-glass, rgba(254,226,226,0.8))',
+        color: 'var(--dark-red, #DC2626)',
         padding: '12px 14px',
         fontWeight: '800',
         cursor: 'pointer'
@@ -1827,7 +1827,7 @@ const styles = {
         alignItems: 'center',
         gap: '12px',
         paddingBottom: '12px',
-        borderBottom: '1px solid rgba(241,245,249,0.84)'
+        borderBottom: '1px solid var(--dark-glass, rgba(241,245,249,0.84))'
     },
     channelName: {
         display: 'inline-flex',
@@ -1849,8 +1849,8 @@ const styles = {
     movementItem: {
         borderRadius: '16px',
         padding: '14px',
-        background: 'linear-gradient(180deg, rgba(255,255,255,0.76), rgba(248,250,252,0.78))',
-        border: '1px solid rgba(226,232,240,0.84)'
+        background: 'linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.76)), var(--dark-glass, rgba(248,250,252,0.78)))',
+        border: '1px solid var(--dark-glass, rgba(226,232,240,0.84))'
     },
     movementTop: {
         display: 'flex',
@@ -1885,7 +1885,7 @@ const styles = {
         alignItems: 'center',
         gap: '14px',
         paddingBottom: '12px',
-        borderBottom: '1px solid rgba(241,245,249,0.84)'
+        borderBottom: '1px solid var(--dark-glass, rgba(241,245,249,0.84))'
     },
     metricLabel: {
         color: "var(--oryon-muted)",

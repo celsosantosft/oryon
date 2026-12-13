@@ -1,3 +1,4 @@
+import { darkAccent, luminance } from './brandColors.js';
 import { applyThemeColors, resolveThemeColors } from '../utils/themeColors.js';
 const DEFAULT_BRAND_NAME = 'Atos Fardamentos';
 const DEFAULT_SYSTEM_NAME = 'Atos System';
@@ -106,22 +107,32 @@ export async function loadCompanyConfig() {
         icon.href = appConfig.faviconUrl || appConfig.logoUrl;
     }
     document.documentElement.dataset.oryonTheme = appConfig.theme === 'monochrome' ? 'pd' : 'atos';
-    if (/^#[a-f0-9]{6}$/i.test(appConfig.primaryColor)) {
-        const rgb = appConfig.primaryColor.slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255)
-            .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-        const luminance = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-        const style = document.documentElement.style;
-        for (const name of ['primary', 'primary-hover']) style.setProperty(`--oryon-${name}`, appConfig.primaryColor);
-        for (const name of ['accent', 'focus']) style.setProperty(`--oryon-${name}`, luminance > 0.179 ? '#0f172a' : appConfig.primaryColor);
-        style.setProperty('--oryon-primary-text', luminance > 0.179 ? '#000' : '#fff');
-        style.setProperty('--color-primary', appConfig.primaryColor);
-        style.setProperty('--color-secondary', appConfig.primaryColor);
+    for (const [key, value] of Object.entries(appConfig.themeColors)) {
+        if (/^#[a-f0-9]{6}$/i.test(value) && /^[a-z]+$/i.test(key)) {
+            document.documentElement.style.setProperty(`--contrast-${key}`, darkAccent(value));
+        }
+    }
+    const custom = /^#[a-f0-9]{6}$/i.test(appConfig.primaryColor);
+    const style = document.documentElement.style;
+    const primary = custom ? appConfig.primaryColor :
+        getComputedStyle(document.documentElement).getPropertyValue('--oryon-primary').trim();
+    if (/^#[a-f0-9]{6}$/i.test(primary)) style.setProperty('--brand-dark', darkAccent(primary));
+    if (custom) {
+        document.documentElement.dataset.customBrand = 'true';
+        const bright = luminance(primary) > 0.179;
+        style.setProperty('--brand', primary);
+        style.setProperty('--brand-soft', 'color-mix(in srgb, var(--brand) 9%, white)');
+        style.setProperty('--brand-border', 'color-mix(in srgb, var(--brand) 28%, white)');
+        style.setProperty('--brand-ink', bright ? '#000' : '#fff');
+        style.setProperty('--brand-link', bright ? '#0f172a' : primary);
+        style.setProperty('--color-primary', primary);
+        style.setProperty('--color-secondary', primary);
         style.setProperty('--brand-primary', appConfig.primaryColor);
         style.setProperty('--brand-secondary', /^#[a-f0-9]{6}$/i.test(appConfig.secondaryColor) ? appConfig.secondaryColor : appConfig.primaryColor);
         const light = appConfig.themeMode === 'light';
         style.setProperty('--brand-sidebar', light ? '#fff' : appConfig.themeMode === 'brand' ? appConfig.primaryColor : appConfig.theme === 'monochrome' ? '#171717' : '#0f172a');
-        style.setProperty('--brand-nav-active', appConfig.themeMode === 'brand' ? (luminance > 0.179 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.16)') : appConfig.primaryColor);
-        style.setProperty('--brand-sidebar-text', light || (appConfig.themeMode === 'brand' && luminance > 0.179) ? '#0f172a' : '#f8fafc');
-        style.setProperty('--brand-sidebar-muted', light ? '#475569' : appConfig.themeMode === 'brand' ? (luminance > 0.179 ? '#334155' : '#f1f5f9') : '#94a3b8');
+        style.setProperty('--brand-nav-active', appConfig.themeMode === 'brand' ? (bright ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.16)') : appConfig.primaryColor);
+        style.setProperty('--brand-sidebar-text', light || (appConfig.themeMode === 'brand' && bright) ? '#0f172a' : '#f8fafc');
+        style.setProperty('--brand-sidebar-muted', light ? '#475569' : appConfig.themeMode === 'brand' ? (bright ? '#334155' : '#f1f5f9') : '#94a3b8');
     }
 }

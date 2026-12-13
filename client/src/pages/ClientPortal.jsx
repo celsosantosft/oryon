@@ -229,11 +229,11 @@ const ClientPortal = ({ preview = false, modern = false }) => {
 
     if (loading) {
         return (
-            <div className={useModernPortal ? 'portal-preview portal-state-screen' : undefined} style={{ height: useModernPortal ? '100dvh' : '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8FAFC', width: '100%', padding: '20px', boxSizing: 'border-box' }}>
+            <div className={useModernPortal ? 'portal-preview portal-state-screen' : undefined} style={{ height: useModernPortal ? '100dvh' : '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--dark-subtle, #F8FAFC)', width: '100%', padding: '20px', boxSizing: 'border-box' }}>
                 <style>{`@keyframes spin-premium { to { transform: rotate(360deg); } }`}</style>
-                <div style={{ width: '36px', height: '36px', border: '3px solid rgba(37, 99, 235, 0.15)', borderTopColor: '#2563EB', borderRadius: '50%', animation: 'spin-premium 1s linear infinite', marginBottom: '16px' }}></div>
-                <div style={{ color: '#0F172A', fontWeight: '800', fontSize: '1.1rem', letterSpacing: '0.02em', marginBottom: '6px' }}>Preparando seu portal...</div>
-                <div style={{ color: '#64748B', fontWeight: '500', fontSize: '0.85rem' }}>Buscando as informações do pedido</div>
+                <div style={{ width: '36px', height: '36px', border: '3px solid color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 15%, transparent)', borderTopColor: 'var(--dark-link, var(--brand-link, #2563EB))', borderRadius: '50%', animation: 'spin-premium 1s linear infinite', marginBottom: '16px' }}></div>
+                <div style={{ color: 'var(--dark-ink, #0F172A)', fontWeight: '800', fontSize: '1.1rem', letterSpacing: '0.02em', marginBottom: '6px' }}>Preparando seu portal...</div>
+                <div style={{ color: 'var(--dark-muted, #64748B)', fontWeight: '500', fontSize: '0.85rem' }}>Buscando as informações do pedido</div>
             </div>
         );
     }
@@ -241,14 +241,14 @@ const ClientPortal = ({ preview = false, modern = false }) => {
     if (!order) {
         const errorContent = getPortalErrorContent(error);
         return (
-            <div className={useModernPortal ? 'portal-preview portal-state-screen' : undefined} style={{ height: useModernPortal ? '100dvh' : '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: '#F8FAFC', padding: '20px', boxSizing: 'border-box' }}>
-                <div className={useModernPortal ? 'portal-state-card' : undefined} style={{ backgroundColor: '#fff', padding: '40px', borderRadius: useModernPortal ? '8px' : '24px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', maxWidth: '400px', width: '100%', textAlign: 'center' }}>
+            <div className={useModernPortal ? 'portal-preview portal-state-screen' : undefined} style={{ height: useModernPortal ? '100dvh' : '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--dark-subtle, #F8FAFC)', padding: '20px', boxSizing: 'border-box' }}>
+                <div className={useModernPortal ? 'portal-state-card' : undefined} style={{ backgroundColor: 'var(--dark-surface, #fff)', padding: '40px', borderRadius: useModernPortal ? '8px' : '24px', boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)', maxWidth: '400px', width: '100%', textAlign: 'center' }}>
                     <div style={{ color: '#EF4444', marginBottom: '16px' }}>
                         <svg width="64" height="64" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" style={{ margin: '0 auto' }}><path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
                     </div>
-                    <h2 style={{ color: '#0F172A', fontSize: '1.5rem', fontWeight: '800', marginBottom: '8px' }}>{errorContent.title}</h2>
-                    <p style={{ color: '#64748B', marginBottom: '24px' }}>{errorContent.message}</p>
-                    <button onClick={() => window.location.href = preview ? '/portal-preview' : '/portal'} style={{ padding: '12px 24px', backgroundColor: '#2563EB', color: '#fff', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', width: '100%', fontSize: '1rem' }}>Fazer Nova Busca</button>
+                    <h2 style={{ color: 'var(--dark-ink, #0F172A)', fontSize: '1.5rem', fontWeight: '800', marginBottom: '8px' }}>{errorContent.title}</h2>
+                    <p style={{ color: 'var(--dark-muted, #64748B)', marginBottom: '24px' }}>{errorContent.message}</p>
+                    <button onClick={() => window.location.href = preview ? '/portal-preview' : '/portal'} style={{ padding: '12px 24px', backgroundColor: 'var(--brand, #2563EB)', color: 'var(--brand-ink, #fff)', border: 'none', borderRadius: '8px', fontWeight: '700', cursor: 'pointer', width: '100%', fontSize: '1rem' }}>Fazer Nova Busca</button>
                 </div>
             </div>
         );
@@ -274,30 +274,30 @@ const ClientPortal = ({ preview = false, modern = false }) => {
                     background-position: right 14px center !important;
                     background-size: 16px !important;
                     padding: 12px 44px 12px 16px !important;
-                    border: 2px solid #E2E8F0 !important;
+                    border: 2px solid var(--dark-border, #E2E8F0) !important;
                     border-radius: 12px !important;
-                    background-color: #F8FAFC !important;
-                    color: #0F172A !important;
+                    background-color: var(--dark-subtle, #F8FAFC) !important;
+                    color: var(--dark-ink, #0F172A) !important;
                     font-size: 0.95rem !important;
                     font-weight: 700 !important;
                     cursor: pointer !important;
                     transition: all 0.2s ease !important;
                 }
                 select:focus {
-                    border-color: #3B82F6 !important;
-                    background-color: #FFFFFF !important;
-                    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15) !important;
+                    border-color: var(--dark-link, var(--brand-link, #3B82F6)) !important;
+                    background-color: var(--dark-surface, #FFFFFF) !important;
+                    box-shadow: 0 0 0 4px color-mix(in srgb, var(--dark-link, var(--brand, rgb(59, 130, 246))) 15%, transparent) !important;
                     outline: none !important;
                 }
-                select:hover { border-color: #CBD5E1 !important; }
-                select option { font-weight: 600; color: #0F172A; padding: 10px; }
+                select:hover { border-color: var(--dark-muted, #CBD5E1) !important; }
+                select option { font-weight: 600; color: var(--dark-ink, #0F172A); padding: 10px; }
             `}</style>
 
             {editingItem && (
                 <div className={useModernPortal ? 'portal-modal-overlay' : undefined} style={styles.modalOverlay}>
                     <div className={`animate-fade-in${useModernPortal ? ' portal-modal-content' : ''}`} style={styles.modalContent}>
                         <div style={styles.modalHeader}>
-                            <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#0F172A', fontWeight: '800' }}>Editar Camisa</h3>
+                            <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--dark-ink, #0F172A)', fontWeight: '800' }}>Editar Camisa</h3>
                             <button onClick={() => setEditingItem(null)} style={styles.modalCloseBtn}><Icons.Close /></button>
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -375,11 +375,11 @@ const ClientPortal = ({ preview = false, modern = false }) => {
                 {!useModernPortal && <div style={{ ...styles.navPill, left: `calc(${activeNavIndex * 20}% + 1%)`, width: '18%' }} />}
                 {navItems.map((item) => {
                     const isActive = activeTab === item.id;
-                    const activeColor = appConfig.theme === 'monochrome' ? '#FFFFFF' : '#60A5FA';
+                    const activeColor = appConfig.theme === 'monochrome' ? 'var(--brand-dark, #FFFFFF)' : 'var(--brand-dark, #60A5FA)';
                     const navContent = (
                         <>
-                            <div className={useModernPortal ? 'portal-nav-icon' : undefined} style={{ color: isActive ? activeColor : '#9CA3AF', filter: isActive ? `drop-shadow(0 0 6px ${appConfig.theme === 'monochrome' ? 'rgba(255, 255, 255, 0.4)' : 'rgba(96, 165, 250, 0.4)'})` : 'none', transition: useModernPortal ? 'color 400ms ease, filter 400ms ease' : 'all 0.4s' }}><item.icon /></div>
-                            <span className={useModernPortal ? 'portal-nav-label' : undefined} style={{ fontSize: '0.65rem', fontWeight: isActive ? '700' : '500', color: isActive ? activeColor : '#9CA3AF', marginTop: '4px', transition: useModernPortal ? 'color 400ms ease' : 'all 0.4s' }}>{item.label}</span>
+                            <div className={useModernPortal ? 'portal-nav-icon' : undefined} style={{ color: isActive ? activeColor : 'var(--dark-muted, #9CA3AF)', filter: isActive ? `drop-shadow(0 0 6px ${appConfig.theme === 'monochrome' ? 'rgba(255, 255, 255, 0.4)' : 'rgba(96, 165, 250, 0.4)'})` : 'none', transition: useModernPortal ? 'color 400ms ease, filter 400ms ease' : 'all 0.4s' }}><item.icon /></div>
+                            <span className={useModernPortal ? 'portal-nav-label' : undefined} style={{ fontSize: '0.65rem', fontWeight: isActive ? '700' : '500', color: isActive ? activeColor : 'var(--dark-muted, #9CA3AF)', marginTop: '4px', transition: useModernPortal ? 'color 400ms ease' : 'all 0.4s' }}>{item.label}</span>
                         </>
                     );
 

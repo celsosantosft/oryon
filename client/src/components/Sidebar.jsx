@@ -1,3 +1,5 @@
+import ThemeToggle from './ThemeToggle';
+import { useTheme } from '../context/useTheme';
 import { Icons } from './Icons';
 import providerLogo from '../assets/provider-logo.svg';
 import React, { useEffect, useState } from 'react';
@@ -163,13 +165,14 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
     const currentPlanName = planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || 'Meu plano';
     const sidebarColor = appConfig.themeColors?.sidebar || '#ffffff';
     const rgb = /^#[a-f0-9]{6}$/i.test(sidebarColor) ? sidebarColor.slice(1).match(/../g).map(part => parseInt(part, 16)) : [255, 255, 255];
-    const darkSidebar = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 < 128;
+    const { theme } = useTheme();
+    const darkSidebar = theme === 'dark' || (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 < 128;
     const logoSource = darkSidebar ? appConfig.logoDarkUrl || appConfig.logoWhiteUrl || appConfig.logoUrl : appConfig.logoUrl || appConfig.logoMediumUrl || appConfig.logoWhiteUrl;
 
     return <aside className="ds-sidebar shell-sidebar">
         <div className="shell-brand-row">
             <div className="shell-brand" title={appConfig.brandName}>
-                {logoSource && !logoFailed ? <img src={logoSource}
+                {logoSource && !logoFailed ? <img className={logoSource === appConfig.logoUrl ? "tenant-logo" : undefined} src={logoSource}
                     alt={appConfig.brandName} width="160" height="44" onError={() => setLogoFailed(true)} />
                     : <span className="shell-brand-fallback">{collapsed ? appConfig.orderPrefix : appConfig.systemName}</span>}
             </div>
@@ -208,6 +211,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 <span className="shell-plan-status" role="img" aria-label={indicator.label} title={indicator.label} style={{ backgroundColor: indicator.color }} />
                 <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>
             </Link> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
+            <ThemeToggle className="shell-nav-item" />
             <button type="button" className="shell-nav-item shell-logout" onClick={logout} aria-label="Sair" title={collapsed ? 'Sair' : undefined}>
                 <span className="shell-nav-icon" aria-hidden="true"><Icons.Logout /></span><span className="shell-nav-label">Sair</span>
             </button>

@@ -74,7 +74,7 @@ function getOrderSelectionKey(order) {
 function GradePills({ grade, compact = false }) {
     if (!grade || grade.length === 0) {
         return (
-            <span className={`inline-flex rounded-md border border-amber-200 bg-amber-50 font-black text-amber-700 ${
+            <span className={`inline-flex rounded-md border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 font-black text-amber-700 dark:text-amber-300 ${
                 compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1.5 text-sm'
             }`}>
                 Grade não informada
@@ -87,12 +87,12 @@ function GradePills({ grade, compact = false }) {
             {(grade || []).map(({ tamanho, quantidade }) => (
                 <span
                     key={tamanho}
-                    className={`inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white font-black text-slate-800 ${
+                    className={`inline-flex items-center gap-1 rounded-md border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 font-black text-slate-800 dark:text-slate-100 ${
                         compact ? 'px-2 py-1 text-xs' : 'px-2.5 py-1.5 text-sm'
                     }`}
                 >
                     <span>{tamanho}</span>
-                    <span className="cutter-accent-text text-blue-700">{quantidade}</span>
+                    <span className="cutter-accent-text text-brandLink">{quantidade}</span>
                 </span>
             ))}
         </div>
@@ -105,10 +105,10 @@ function DeadlineBadge({ order }) {
     const tone = urgency?.tone || deadline.tone;
     const label = urgency?.label || deadline.label;
     const className = tone === 'danger'
-        ? 'border-red-200 bg-red-50 text-red-700'
+        ? 'border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300'
         : tone === 'warning'
-          ? 'border-amber-200 bg-amber-50 text-amber-700'
-          : 'border-slate-200 bg-slate-100 text-slate-600';
+          ? 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300'
+          : 'border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
 
     return (
         <span className={`rounded-md border px-2 py-1 text-[11px] font-black uppercase ${className}`}>
@@ -128,17 +128,17 @@ function OrderCard({ order, selected, onToggle, onOpen }) {
             onKeyDown={(event) => {
                 if (event.key === 'Enter') onOpen(order);
             }}
-            className={`cutter-order-card w-full rounded-lg border bg-white p-4 text-left shadow-sm transition active:scale-[0.99] ${
-                urgent ? 'border-red-200 ring-1 ring-red-100' : 'border-slate-200'
+            className={`cutter-order-card w-full rounded-lg border bg-white dark:bg-slate-900 p-4 text-left shadow-sm transition active:scale-[0.99] ${
+                urgent ? 'border-red-200 dark:border-red-500/30 ring-1 ring-red-100 dark:ring-red-500/30' : 'border-slate-200 dark:border-slate-700/80'
             }`}
         >
             <div className="mb-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                    <p className="cutter-accent-text text-xs font-black uppercase tracking-wide text-blue-700">
+                    <p className="cutter-accent-text text-xs font-black uppercase tracking-wide text-brandLink">
                         {order.tracking_code || `#${order.id_pedido}`}
                     </p>
-                    <h4 className="mt-0.5 truncate text-base font-black text-slate-950">{order.cliente || 'Cliente não informado'}</h4>
-                    <p className="mt-1 text-sm font-bold text-slate-700">{order.modelingLabel || order.produto?.nome_produto || 'Produto não informado'}</p>
+                    <h4 className="mt-0.5 truncate text-base font-black text-slate-950 dark:text-slate-100">{order.cliente || 'Cliente não informado'}</h4>
+                    <p className="mt-1 text-sm font-bold text-slate-700 dark:text-slate-300">{order.modelingLabel || order.produto?.nome_produto || 'Produto não informado'}</p>
                 </div>
                 <div className="flex shrink-0 items-start gap-2">
                     <DeadlineBadge order={order} />
@@ -158,7 +158,7 @@ function OrderCard({ order, selected, onToggle, onOpen }) {
                             }
                         }}
                         className={`flex h-9 w-9 items-center justify-center rounded-md border text-base font-black ${
-                            selected ? 'cutter-accent-button border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-transparent'
+                            selected ? 'cutter-accent-button border-brandLink bg-brand text-brandInk' : 'border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-transparent'
                         }`}
                     >
                         <Icons.Check />
@@ -166,16 +166,16 @@ function OrderCard({ order, selected, onToggle, onOpen }) {
                 </div>
             </div>
 
-            <div className="cutter-order-meta mb-3 grid grid-cols-2 gap-2 text-xs font-bold text-slate-500">
-                <span className="rounded-md bg-slate-50 px-2 py-1">Malha: {order.produto?.tecido || order.fabricLabel || '-'}</span>
-                <span className="rounded-md bg-slate-50 px-2 py-1">Cor: {order.cor_tecido || 'Não informada'}</span>
+            <div className="cutter-order-meta mb-3 grid grid-cols-2 gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
+                <span className="rounded-md bg-slate-50 dark:bg-slate-800 px-2 py-1">Malha: {order.produto?.tecido || order.fabricLabel || '-'}</span>
+                <span className="rounded-md bg-slate-50 dark:bg-slate-800 px-2 py-1">Cor: {order.cor_tecido || 'Não informada'}</span>
             </div>
 
             <GradePills grade={order.grade} compact />
 
-            <div className="cutter-order-footer mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
-                <span className="text-sm font-black text-slate-900">{pluralize(order.totalPieces || gradeTotal(order.grade), 'peça')}</span>
-                <span className="text-xs font-bold text-slate-500">Prazo {formatDate(order.delivery_date)}</span>
+            <div className="cutter-order-footer mt-3 flex items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-700/80 pt-3">
+                <span className="text-sm font-black text-slate-900 dark:text-slate-100">{pluralize(order.totalPieces || gradeTotal(order.grade), 'peça')}</span>
+                <span className="text-xs font-bold text-slate-500 dark:text-slate-400">Prazo {formatDate(order.delivery_date)}</span>
             </div>
         </article>
     );
@@ -200,66 +200,66 @@ function OrderDetails({ order, apiBaseUrl, completing, onClose, onComplete }) {
     return (
         <div className="fixed inset-0 z-[1000] flex items-end bg-slate-950/60 sm:items-center sm:p-6" onClick={onClose}>
             <section
-                className="max-h-[94dvh] w-full overflow-y-auto rounded-t-2xl bg-white shadow-2xl sm:mx-auto sm:max-w-3xl sm:rounded-2xl"
+                className="max-h-[94dvh] w-full overflow-y-auto rounded-t-2xl bg-white dark:bg-slate-900 shadow-2xl sm:mx-auto sm:max-w-3xl sm:rounded-2xl"
                 onClick={(event) => event.stopPropagation()}
             >
-                <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4">
+                <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-4 py-4">
                     <div className="min-w-0">
-                        <p className="cutter-accent-text text-xs font-black uppercase tracking-wider text-blue-700">{order.tracking_code || `#${order.id_pedido}`}</p>
-                        <h3 className="truncate text-lg font-black text-slate-950">{order.cliente || 'Cliente não informado'}</h3>
-                        <p className="text-sm font-bold text-slate-600">{order.modelingLabel || order.produto?.nome_produto || 'Produto não informado'}</p>
+                        <p className="cutter-accent-text text-xs font-black uppercase tracking-wider text-brandLink">{order.tracking_code || `#${order.id_pedido}`}</p>
+                        <h3 className="truncate text-lg font-black text-slate-950 dark:text-slate-100">{order.cliente || 'Cliente não informado'}</h3>
+                        <p className="text-sm font-bold text-slate-600 dark:text-slate-300">{order.modelingLabel || order.produto?.nome_produto || 'Produto não informado'}</p>
                     </div>
-                    <button type="button" onClick={onClose} className="h-10 w-10 rounded-md text-2xl font-bold text-slate-500 hover:bg-slate-100">
+                    <button type="button" onClick={onClose} className="h-10 w-10 rounded-md text-2xl font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
                         x
                     </button>
                 </div>
 
                 <div className="grid gap-5 p-4 sm:p-5 md:grid-cols-[minmax(0,1fr)_290px]">
                     <div>
-                        <p className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500">Layout / anexo</p>
+                        <p className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Layout / anexo</p>
                         {imageUrl ? (
                             <img
                                 src={imageUrl}
                                 alt={`Layout do pedido ${order.tracking_code || order.id_pedido}`}
-                                className="max-h-[430px] w-full rounded-lg border border-slate-200 bg-slate-50 object-contain"
+                                className="max-h-[430px] w-full rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800 object-contain"
                             />
                         ) : (
-                            <div className="flex min-h-[220px] items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-center text-sm font-bold text-slate-400">
+                            <div className="flex min-h-[220px] items-center justify-center rounded-lg border border-dashed border-slate-300 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800 p-6 text-center text-sm font-bold text-slate-400">
                                 Nenhum layout anexado a este pedido.
                             </div>
                         )}
                     </div>
 
                     <aside className="space-y-4">
-                        <div className="rounded-lg border border-slate-200 p-3">
-                            <p className="text-xs font-black uppercase tracking-widest text-slate-500">Produção</p>
-                            <p className="mt-1 font-black text-slate-950">{order.produto?.nome_produto || order.modelingLabel || '-'}</p>
-                            <p className="text-sm font-bold text-slate-600">{order.produto?.tecido || order.fabricLabel || '-'}</p>
-                            <p className="text-sm font-bold text-slate-600">Cor: {order.cor_tecido || 'Não informada'}</p>
-                            <p className="text-sm font-bold text-slate-600">Status: {order.status || '-'}</p>
-                            {finishes.length > 0 && <p className="mt-1 text-xs font-bold text-slate-500">{finishes.join(' | ')}</p>}
+                        <div className="rounded-lg border border-slate-200 dark:border-slate-700/80 p-3">
+                            <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Produção</p>
+                            <p className="mt-1 font-black text-slate-950 dark:text-slate-100">{order.produto?.nome_produto || order.modelingLabel || '-'}</p>
+                            <p className="text-sm font-bold text-slate-600 dark:text-slate-300">{order.produto?.tecido || order.fabricLabel || '-'}</p>
+                            <p className="text-sm font-bold text-slate-600 dark:text-slate-300">Cor: {order.cor_tecido || 'Não informada'}</p>
+                            <p className="text-sm font-bold text-slate-600 dark:text-slate-300">Status: {order.status || '-'}</p>
+                            {finishes.length > 0 && <p className="mt-1 text-xs font-bold text-slate-500 dark:text-slate-400">{finishes.join(' | ')}</p>}
                         </div>
 
                         <div>
-                            <p className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500">Grade completa</p>
+                            <p className="mb-2 text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Grade completa</p>
                             <GradePills grade={order.grade} />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 p-3">
+                        <div className="grid grid-cols-2 gap-3 rounded-lg bg-slate-50 dark:bg-slate-800 p-3">
                             <div>
                                 <p className="text-[11px] font-black uppercase text-slate-400">Prazo</p>
-                                <p className="font-black text-slate-900">{formatDate(order.delivery_date)}</p>
+                                <p className="font-black text-slate-900 dark:text-slate-100">{formatDate(order.delivery_date)}</p>
                             </div>
                             <div>
                                 <p className="text-[11px] font-black uppercase text-slate-400">Peças</p>
-                                <p className="font-black text-slate-900">{order.totalPieces || gradeTotal(order.grade)}</p>
+                                <p className="font-black text-slate-900 dark:text-slate-100">{order.totalPieces || gradeTotal(order.grade)}</p>
                             </div>
                         </div>
 
                         {order.observacao && (
                             <div>
-                                <p className="text-xs font-black uppercase tracking-widest text-slate-500">Observações</p>
-                                <p className="mt-1 whitespace-pre-wrap rounded-lg border border-slate-200 p-3 text-sm text-slate-700">{order.observacao}</p>
+                                <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Observações</p>
+                                <p className="mt-1 whitespace-pre-wrap rounded-lg border border-slate-200 dark:border-slate-700/80 p-3 text-sm text-slate-700 dark:text-slate-300">{order.observacao}</p>
                             </div>
                         )}
 
@@ -268,7 +268,7 @@ function OrderDetails({ order, apiBaseUrl, completing, onClose, onComplete }) {
                                 href={order.url_referencia}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="cutter-accent-soft block rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-black text-blue-700"
+                                className="cutter-accent-soft block rounded-lg border border-brandLink bg-brandSoft px-4 py-3 text-center text-sm font-black text-brandLink"
                             >
                                 Abrir referência
                             </a>
@@ -276,9 +276,9 @@ function OrderDetails({ order, apiBaseUrl, completing, onClose, onComplete }) {
                     </aside>
                 </div>
 
-                <div className="sticky bottom-0 border-t border-slate-200 bg-white p-4">
+                <div className="sticky bottom-0 border-t border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-4">
                     {!canCompleteCutting && (
-                        <p className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-bold text-amber-800">
+                        <p className="mb-3 rounded-lg border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 p-3 text-sm font-bold text-amber-800 dark:text-amber-300">
                             Este pedido está em outra etapa da produção. Ele aparece porque é real, mas não pode ser concluído pelo corte neste status.
                         </p>
                     )}
@@ -662,7 +662,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
     };
 
     return (
-        <main className={`${useModernCutting ? `cutter-preview ${previewTheme}` : ''} min-h-screen bg-slate-50 text-slate-900 ${cuttingPlan ? 'pb-44' : ''}`}>
+        <main className={`${useModernCutting ? `cutter-preview ${previewTheme}` : ''} min-h-screen bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 ${cuttingPlan ? 'pb-44' : ''}`}>
             <div className="cutter-workspace">
                 <PageHeader title="Corte PCP" description="Planejamento e acompanhamento da fila de corte" icon={<Icons.Cutter />} actions={<>{preview && <span className="cutter-preview-badge">Ambiente de teste</span>}</>} />
 
@@ -674,22 +674,22 @@ export default function CutterDashboard({ preview = false, modern = false }) {
 
                 {notice && (
                     <p className={`mb-4 rounded-lg border px-4 py-3 text-sm font-bold ${
-                        notice.startsWith('Não') ? 'border-red-200 bg-red-50 text-red-700' : 'border-green-200 bg-green-50 text-green-700'
+                        notice.startsWith('Não') ? 'border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300' : 'border-green-200 dark:border-green-500/30 bg-green-50 dark:bg-green-500/10 text-green-700 dark:text-green-300'
                     }`}>
                         {notice}
                     </p>
                 )}
 
                 {loadError && (
-                    <p className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-700">
+                    <p className="mb-4 rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-4 py-3 text-sm font-bold text-red-700 dark:text-red-300">
                         {loadError}
                     </p>
                 )}
 
-                {loading && <p className="cutter-accent-soft rounded-lg bg-blue-50 p-4 text-sm font-bold text-blue-700">Carregando pedidos reais liberados para corte...</p>}
+                {loading && <p className="cutter-accent-soft rounded-lg bg-brandSoft p-4 text-sm font-bold text-brandLink">Carregando pedidos reais liberados para corte...</p>}
 
                 {!loading && !loadError && fabricTabs.length === 0 && (
-                    <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm font-bold text-slate-500">
+                    <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-8 text-center text-sm font-bold text-slate-500 dark:text-slate-400">
                         Nenhum pedido liberado para corte.
                     </div>
                 )}
@@ -710,12 +710,12 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                         }}
                                         className={`rounded-lg border px-4 py-3 text-sm font-black transition ${
                                             activeFabric?.id === tab.id
-                                                ? 'cutter-accent-button border-blue-600 bg-blue-600 text-white shadow-sm'
-                                                : 'border-slate-200 bg-white text-slate-700'
+                                                ? 'cutter-accent-button border-brandLink bg-brand text-brandInk shadow-sm'
+                                                : 'border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300'
                                         }`}
                                     >
                                         {tab.label}
-                                        <span className={`ml-2 rounded-md px-2 py-1 text-xs ${activeFabric?.id === tab.id ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}>
+                                        <span className={`ml-2 rounded-md px-2 py-1 text-xs ${activeFabric?.id === tab.id ? 'bg-white/20' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}`}>
                                             {tab.orderCount}
                                         </span>
                                     </button>
@@ -725,26 +725,26 @@ export default function CutterDashboard({ preview = false, modern = false }) {
 
                         {activeFabric && (
                             <section className="cutter-active-fabric space-y-4">
-                                <div className="cutter-fabric-summary rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                                <div className="cutter-fabric-summary rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-4 shadow-sm">
                                     <div className="mb-3 flex items-center justify-between gap-3">
                                         <div>
-                                            <p className="cutter-accent-text text-xs font-black uppercase tracking-widest text-blue-700">Malha na mesa</p>
-                                            <h2 className="text-2xl font-black text-slate-950">{activeFabric.label}</h2>
+                                            <p className="cutter-accent-text text-xs font-black uppercase tracking-widest text-brandLink">Malha na mesa</p>
+                                            <h2 className="text-2xl font-black text-slate-950 dark:text-slate-100">{activeFabric.label}</h2>
                                         </div>
-                                        <span className="cutter-accent-soft rounded-md bg-blue-50 px-3 py-2 text-sm font-black text-blue-700">
+                                        <span className="cutter-accent-soft rounded-md bg-brandSoft px-3 py-2 text-sm font-black text-brandLink">
                                             {pluralize(activeFabric.totalPieces, 'peça')}
                                         </span>
                                     </div>
                                     <GradePills grade={activeFabric.gradeTotals} compact />
 
-                                    <div className="mt-4 border-t border-slate-200 pt-4">
+                                    <div className="mt-4 border-t border-slate-200 dark:border-slate-700/80 pt-4">
                                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                             <div>
-                                                <p className="text-xs font-black uppercase tracking-widest text-slate-500">Área útil do corte</p>
-                                                <p className="mt-1 text-base font-black text-slate-950">
+                                                <p className="text-xs font-black uppercase tracking-widest text-slate-500 dark:text-slate-400">Área útil do corte</p>
+                                                <p className="mt-1 text-base font-black text-slate-950 dark:text-slate-100">
                                                     {formatCentimeters(activeCuttingArea.width)} × {formatCentimeters(activeCuttingArea.height)} cm
                                                 </p>
-                                                <p className="mt-0.5 text-xs font-bold text-slate-500">
+                                                <p className="mt-0.5 text-xs font-bold text-slate-500 dark:text-slate-400">
                                                     Malha {formatCentimeters(activeFabricWidth)} cm · Mesa {formatCentimeters(cuttingSettings.table.width)} × {formatCentimeters(cuttingSettings.table.height)} cm
                                                 </p>
                                             </div>
@@ -767,7 +767,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                                     setSettingsOpen(!isEditingActiveFabric);
                                                     setSettingsError('');
                                                 }}
-                                                className="cutter-settings-trigger inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+                                                className="cutter-settings-trigger inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-4 text-sm font-black text-slate-700 dark:text-slate-300 transition hover:border-brandLink hover:bg-brandSoft hover:text-brandLink active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                                             >
                                                 <Icons.Edit />
                                                 Ajustar medidas
@@ -775,15 +775,15 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                         </div>
 
                                         {settingsLoadError && (
-                                            <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-700">
+                                            <p className="mt-3 rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-3 py-2 text-sm font-bold text-red-700 dark:text-red-300">
                                                 {settingsLoadError}
                                             </p>
                                         )}
 
                                         {isEditingActiveFabric && (
-                                            <form onSubmit={saveCuttingSettings} className="cutter-settings-form mt-4 border-t border-slate-200 pt-4">
+                                            <form onSubmit={saveCuttingSettings} className="cutter-settings-form mt-4 border-t border-slate-200 dark:border-slate-700/80 pt-4">
                                                 <div className="grid gap-3 sm:grid-cols-3">
-                                                    <label className="block text-sm font-black text-slate-700">
+                                                    <label className="block text-sm font-black text-slate-700 dark:text-slate-300">
                                                         Largura da malha
                                                         <span className="relative mt-1 block">
                                                             <input
@@ -791,13 +791,13 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                                                 inputMode="decimal"
                                                                 value={settingsDraft.fabricWidth}
                                                                 onChange={(event) => setSettingsDraft((current) => ({ ...current, fabricWidth: event.target.value }))}
-                                                                className="cutter-accent-field h-12 w-full rounded-lg border border-slate-300 bg-white px-3 pr-12 text-base font-black text-slate-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                                                className="cutter-accent-field h-12 w-full rounded-lg border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3 pr-12 text-base font-black text-slate-950 dark:text-slate-100 outline-none transition focus:border-brandLink focus:ring-2 focus:ring-brandSoft"
                                                                 aria-label={`Largura da malha ${activeFabric.label} em centímetros`}
                                                             />
                                                             <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-bold text-slate-400">cm</span>
                                                         </span>
                                                     </label>
-                                                    <label className="block text-sm font-black text-slate-700">
+                                                    <label className="block text-sm font-black text-slate-700 dark:text-slate-300">
                                                         Largura da mesa
                                                         <span className="relative mt-1 block">
                                                             <input
@@ -805,13 +805,13 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                                                 inputMode="decimal"
                                                                 value={settingsDraft.tableWidth}
                                                                 onChange={(event) => setSettingsDraft((current) => ({ ...current, tableWidth: event.target.value }))}
-                                                                className="cutter-accent-field h-12 w-full rounded-lg border border-slate-300 bg-white px-3 pr-12 text-base font-black text-slate-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                                                className="cutter-accent-field h-12 w-full rounded-lg border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3 pr-12 text-base font-black text-slate-950 dark:text-slate-100 outline-none transition focus:border-brandLink focus:ring-2 focus:ring-brandSoft"
                                                                 aria-label="Largura da mesa em centímetros"
                                                             />
                                                             <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-bold text-slate-400">cm</span>
                                                         </span>
                                                     </label>
-                                                    <label className="block text-sm font-black text-slate-700">
+                                                    <label className="block text-sm font-black text-slate-700 dark:text-slate-300">
                                                         Comprimento da mesa
                                                         <span className="relative mt-1 block">
                                                             <input
@@ -819,7 +819,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                                                 inputMode="decimal"
                                                                 value={settingsDraft.tableLength}
                                                                 onChange={(event) => setSettingsDraft((current) => ({ ...current, tableLength: event.target.value }))}
-                                                                className="cutter-accent-field h-12 w-full rounded-lg border border-slate-300 bg-white px-3 pr-12 text-base font-black text-slate-950 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                                                className="cutter-accent-field h-12 w-full rounded-lg border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3 pr-12 text-base font-black text-slate-950 dark:text-slate-100 outline-none transition focus:border-brandLink focus:ring-2 focus:ring-brandSoft"
                                                                 aria-label="Comprimento da mesa em centímetros"
                                                             />
                                                             <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm font-bold text-slate-400">cm</span>
@@ -828,7 +828,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                                 </div>
 
                                                 {settingsError && (
-                                                    <p className="mt-3 text-sm font-bold text-red-700">{settingsError}</p>
+                                                    <p className="mt-3 text-sm font-bold text-red-700 dark:text-red-300">{settingsError}</p>
                                                 )}
 
                                                 <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -848,14 +848,14 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                                             setSettingsOpen(false);
                                                             setSettingsError('');
                                                         }}
-                                                        className="h-11 rounded-lg border border-slate-300 px-4 text-sm font-black text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
+                                                        className="h-11 rounded-lg border border-slate-300 dark:border-slate-700/80 px-4 text-sm font-black text-slate-700 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800 active:scale-[0.98]"
                                                     >
                                                         Cancelar
                                                     </button>
                                                     <button
                                                         type="submit"
                                                         disabled={settingsSaving}
-                                                        className="cutter-accent-button h-11 rounded-lg bg-blue-600 px-5 text-sm font-black text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-wait disabled:bg-slate-400"
+                                                        className="cutter-accent-button h-11 rounded-lg bg-brand px-5 text-sm font-black text-brandInk shadow-sm transition hover:bg-brand active:scale-[0.98] disabled:cursor-wait disabled:bg-slate-400"
                                                     >
                                                         {settingsSaving ? 'Salvando...' : 'Salvar medidas'}
                                                     </button>
@@ -866,11 +866,11 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                                 </div>
 
                                 {activeFabric.modelings.map((group) => (
-                                    <article key={group.id} className="cutter-modeling rounded-xl border border-slate-200 bg-slate-100 p-3 shadow-sm">
+                                    <article key={group.id} className="cutter-modeling rounded-xl border border-slate-200 dark:border-slate-700/80 bg-slate-100 dark:bg-slate-800 p-3 shadow-sm">
                                         <div className="mb-3 flex items-start justify-between gap-3">
                                             <div>
-                                                <h3 className="text-xl font-black text-slate-950">{group.label}</h3>
-                                                <p className="text-sm font-bold text-slate-500">
+                                                <h3 className="text-xl font-black text-slate-950 dark:text-slate-100">{group.label}</h3>
+                                                <p className="text-sm font-bold text-slate-500 dark:text-slate-400">
                                                     {group.orderCount} pedido{group.orderCount === 1 ? '' : 's'} · {pluralize(group.totalPieces, 'peça')}
                                                 </p>
                                             </div>
@@ -900,29 +900,29 @@ export default function CutterDashboard({ preview = false, modern = false }) {
             </div>
 
             {cuttingPlan && (
-                <aside className="cutter-selection-bar fixed inset-x-0 bottom-0 z-[900] border-t border-slate-200 bg-white p-3 shadow-2xl">
+                <aside className="cutter-selection-bar fixed inset-x-0 bottom-0 z-[900] border-t border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-3 shadow-2xl">
                     <div className="mx-auto grid max-w-6xl gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
                         <div>
-                            <p className="cutter-accent-text text-xs font-black uppercase tracking-widest text-blue-700">Plano de enfesto</p>
-                            <p className="text-sm font-bold text-slate-700">
+                            <p className="cutter-accent-text text-xs font-black uppercase tracking-widest text-brandLink">Plano de enfesto</p>
+                            <p className="text-sm font-bold text-slate-700 dark:text-slate-300">
                                 {selectedCuttingOrders.length} pedido{selectedCuttingOrders.length === 1 ? '' : 's'} · {pluralize(cuttingPlan.totalPieces, 'peça')} · {cuttingPlan.spreads.length} enfesto{cuttingPlan.spreads.length === 1 ? '' : 's'}
                             </p>
                             <GradePills grade={cuttingPlan.gradeTotals} compact />
                             {cuttingPlan.shortages.length > 0 && (
-                                <p className="mt-2 rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
+                                <p className="mt-2 rounded-md border border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 text-xs font-bold text-amber-800 dark:text-amber-300">
                                     Sem encaixe para: {cuttingPlan.shortages.map((item) => `${item.tamanho} ${item.quantidade}`).join(', ')}
                                 </p>
                             )}
                         </div>
                         <div className="flex gap-2">
-                            <button type="button" onClick={() => setSelectedCuttingKeys([])} className="h-11 rounded-lg border border-slate-300 px-4 text-sm font-black text-slate-700">
+                            <button type="button" onClick={() => setSelectedCuttingKeys([])} className="h-11 rounded-lg border border-slate-300 dark:border-slate-700/80 px-4 text-sm font-black text-slate-700 dark:text-slate-300">
                                 Limpar
                             </button>
                             <button
                                 type="button"
                                 disabled={settingsSaving || hasUnsavedSettings}
                                 onClick={handlePrintCuttingPlan}
-                                className="cutter-accent-button h-11 rounded-lg bg-blue-600 px-4 text-sm font-black text-white shadow-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                                className="cutter-accent-button h-11 rounded-lg bg-brand px-4 text-sm font-black text-brandInk shadow-sm hover:bg-brand disabled:cursor-not-allowed disabled:bg-slate-400"
                             >
                                 Gerar PDF
                             </button>

@@ -52,12 +52,12 @@ const unpackAddressData = (addressString) => {
 // --- Cores Dinâmicas ---
 const getSegmentStyle = (segment) => {
     switch (segment) {
-        case 'Corporativo / Empresas': return { bg: '#e0f2fe', color: '#0369a1', border: '1px solid #bae6fd' };
-        case 'Interclasse / Esportivo': return { bg: '#dcfce7', color: '#15803d', border: '1px solid #86efac' };
-        case 'Igrejas / Eventos Religiosos': return { bg: '#f3e8ff', color: '#7e22ce', border: '1px solid #d8b4fe' };
-        case 'Escolar / Faculdades': return { bg: '#fef3c7', color: '#b45309', border: '1px solid #fde68a' };
-        case 'Pessoa Física / Varejo': return { bg: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0' };
-        default: return { bg: '#f8fafc', color: '#64748b', border: '1px solid #e2e8f0' };
+        case 'Corporativo / Empresas': return { bg: 'var(--dark-sky-bg, #e0f2fe)', color: 'var(--dark-sky, #0369a1)', border: '1px solid var(--dark-sky-bg, #bae6fd)' };
+        case 'Interclasse / Esportivo': return { bg: 'var(--dark-green-bg, #dcfce7)', color: 'var(--dark-green, #15803d)', border: '1px solid var(--dark-green-bg, #86efac)' };
+        case 'Igrejas / Eventos Religiosos': return { bg: 'var(--dark-purple-bg, #f3e8ff)', color: 'var(--dark-purple, #7e22ce)', border: '1px solid var(--dark-purple-bg, #d8b4fe)' };
+        case 'Escolar / Faculdades': return { bg: 'var(--dark-amber-bg, #fef3c7)', color: 'var(--dark-amber, #b45309)', border: '1px solid var(--dark-amber-bg, #fde68a)' };
+        case 'Pessoa Física / Varejo': return { bg: 'var(--dark-subtle, #f1f5f9)', color: 'var(--dark-muted, #475569)', border: '1px solid var(--dark-border, #e2e8f0)' };
+        default: return { bg: 'var(--dark-subtle, #f8fafc)', color: 'var(--dark-muted, #64748b)', border: '1px solid var(--dark-border, #e2e8f0)' };
     }
 };
 
@@ -250,20 +250,20 @@ const Clients = () => {
                 }
                 .premium-btn-solid-green:hover { background-color: #059669 !important; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important; }
                 
-                .premium-btn-solid-blue { background-color: #3B82F6 !important; color: white !important; border: none !important; padding: 12px 24px !important; border-radius: 8px !important; cursor: pointer; font-weight: 600 !important; font-size: 0.95rem !important; }
+                .premium-btn-solid-blue { background-color: var(--brand, #3B82F6) !important; color: var(--brand-ink, white) !important; border: none !important; padding: 12px 24px !important; border-radius: 8px !important; cursor: pointer; font-weight: 600 !important; font-size: 0.95rem !important; }
                 
                 .premium-btn { transition: all 0.2s ease; }
-                .premium-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 12px -2px rgba(37, 99, 235, 0.25); background-color: #1D4ED8 !important; }
+                .premium-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 12px -2px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 25%, transparent); background-color: var(--brand, #1D4ED8) !important; }
                 .premium-btn:active { transform: translateY(0); box-shadow: none; }
                 
                 .premium-swal-popup { border-radius: 24px !important; font-family: 'Inter', sans-serif !important; }
-                .premium-swal-title { font-size: 1.6rem !important; color: #0F172A !important; font-weight: 800 !important; }
+                .premium-swal-title { font-size: 1.6rem !important; color: var(--dark-ink, #0F172A) !important; font-weight: 800 !important; }
                 .premium-swal-actions { display: flex !important; flex-direction: row !important; gap: 16px !important; width: 100% !important; justify-content: center !important; margin-top: 36px !important; }
                 .premium-btn-danger-solid, .premium-btn-outline-gray { display: flex !important; align-items: center !important; justify-content: center !important; padding: 12px 28px !important; border-radius: 8px !important; font-weight: 600 !important; font-size: 0.95rem !important; transition: all 0.2s ease !important; cursor: pointer !important; outline: none !important; flex: 1 !important; }
                 .premium-btn-danger-solid { background-color: #EF4444 !important; color: white !important; border: none !important; }
                 .premium-btn-danger-solid:hover { background-color: #DC2626 !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important; transform: translateY(-1px); }
-                .premium-btn-outline-gray { background-color: transparent !important; border: 1.5px solid #CBD5E1 !important; color: #64748B !important; }
-                .premium-btn-outline-gray:hover { background-color: #F8FAFC !important; color: #0F172A !important; border-color: #94A3B8 !important; }
+                .premium-btn-outline-gray { background-color: transparent !important; border: 1.5px solid var(--dark-border, #CBD5E1) !important; color: var(--dark-muted, #64748B) !important; }
+                .premium-btn-outline-gray:hover { background-color: var(--dark-subtle, #F8FAFC) !important; color: var(--dark-ink, #0F172A) !important; border-color: #94A3B8 !important; }
             `}</style>
 
             {/* CABEÇALHO */}
@@ -402,7 +402,7 @@ const Clients = () => {
                             <label htmlFor="client-form-cep" style={styles.label}>CEP <span style={{fontSize: '0.65rem', color: "var(--oryon-muted)", fontWeight: '400'}}>(Automático)</span></label>
                             <div style={{ display: 'flex', width: '100%', border: "1px solid var(--oryon-border)", borderRadius: '8px', overflow: 'hidden', backgroundColor: "var(--oryon-surface-subtle)" }}>
                                 <input id="client-form-cep" inputMode="numeric" className="premium-input" name="cep" value={formData.cep || ''} onChange={handleFormChange} style={{...styles.input, border: 'none', borderRadius: '0', flex: 1, backgroundColor: 'transparent'}} placeholder="00000-000" />
-                                <div style={{ display: 'flex', alignItems: 'center', padding: '0 12px', color: isCepLoading ? '#2563EB' : '#94A3B8' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', padding: '0 12px', color: isCepLoading ? 'var(--dark-link, var(--brand-link, #2563EB))' : 'var(--dark-muted, #94A3B8)' }}>
                                     {isCepLoading ? '...' : Icons.MapPin()}
                                 </div>
                             </div>
@@ -440,7 +440,7 @@ const styles = {
     searchInput: { border: 'none', outline: 'none', width: '100%', fontSize: '0.95rem', color: "var(--oryon-ink)", backgroundColor: 'transparent' , ...pageVisuals.embeddedField },
     filterBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', minWidth: '220px', maxWidth: '100%' , ...pageVisuals.filter },
     filterSelect: { border: 'none', outline: 'none', width: '100%', fontSize: '0.95rem', color: "var(--oryon-ink)", backgroundColor: 'transparent', cursor: 'pointer' , ...pageVisuals.embeddedField },
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.95rem' , ...pageVisuals.primary },
+    addButton: { backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, white)', border: 'none', padding: '12px 24px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.95rem' , ...pageVisuals.primary },
     tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: "var(--oryon-shadow)", overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '760px' },
     th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },

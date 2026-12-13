@@ -16,7 +16,7 @@ const THEME = {
         card: "var(--oryon-surface)",
         border: "var(--oryon-border)",
         text: { primary: "var(--oryon-ink)", secondary: "var(--oryon-muted)", disabled: "var(--oryon-muted)" },
-        brand: { primary: "var(--oryon-primary)", light: '#EFF6FF' }
+        brand: { primary: "var(--oryon-primary)", light: 'var(--dark-active, var(--brand-soft, #EFF6FF))' }
     },
     shadows: {
         sm: '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
@@ -27,8 +27,8 @@ const THEME = {
 const DESIGN_FLOW_KEYS = ['Criação de Arte', 'Em Criação', 'Ajustes', 'Aguardando Aprovação', 'Arte Aprovada/Liberada'];
 
 const STATUS_CONFIG = [
-    { id: 'Criação de Arte', label: 'Novas Solicitações', shortLabel: 'Novas', color: '#0284C7' },
-    { id: 'Em Criação', label: 'Em Criação', shortLabel: 'Em criação', color: '#3B82F6' },
+    { id: 'Criação de Arte', label: 'Novas Solicitações', shortLabel: 'Novas', color: 'var(--dark-sky, #0284C7)' },
+    { id: 'Em Criação', label: 'Em Criação', shortLabel: 'Em criação', color: 'var(--dark-link, var(--brand-link, #3B82F6))' },
     { id: 'Ajustes', label: 'Ajustes', shortLabel: 'Ajustes', color: '#F59E0B' },
     { id: 'Aguardando Aprovação', label: 'Aguardando Aprovação', shortLabel: 'Aprovação', color: '#8B5CF6' },
     { id: 'Arte Aprovada/Liberada', label: 'Aprovadas', shortLabel: 'Aprovadas', color: '#10B981' }
@@ -53,9 +53,9 @@ const formatDateSimple = (dateString) => {
 
 const Pill = ({ children, colorClass }) => {
     const colorMap = {
-        blue: { bg: '#EFF6FF', text: '#1D4ED8' },
-        orange: { bg: '#FFF7ED', text: '#C2410C' },
-        gray: { bg: '#F1F5F9', text: '#475569' }
+        blue: { bg: 'var(--dark-active, var(--brand-soft, #EFF6FF))', text: 'var(--dark-link, var(--brand-link, #1D4ED8))' },
+        orange: { bg: 'var(--dark-orange-bg, #FFF7ED)', text: 'var(--dark-orange, #C2410C)' },
+        gray: { bg: 'var(--dark-subtle, #F1F5F9)', text: 'var(--dark-muted, #475569)' }
     };
     const style = colorMap[colorClass] || colorMap.gray;
     return (
@@ -108,11 +108,11 @@ const ClientAutocomplete = ({ value, onChange, onAddNew, clients }) => {
                     onChange={handleChange} 
                     onFocus={() => value && setShowSuggestions(true)} 
                     placeholder="Nome do cliente..." 
-                    style={{ ...styles.input, width: '100%', boxSizing: 'border-box', borderColor: isSuccess ? '#10B981' : '#cbd5e1', backgroundColor: isSuccess ? '#ECFDF5' : '#fff' }} 
+                    style={{ ...styles.input, width: '100%', boxSizing: 'border-box', borderColor: isSuccess ? '#10B981' : 'var(--dark-border, #cbd5e1)', backgroundColor: isSuccess ? 'var(--dark-emerald-bg, #ECFDF5)' : 'var(--dark-surface, #fff)' }}
                     required 
                     autoComplete="off" 
                 />
-                <div style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: isSuccess ? '#10B981' : '#94a3b8', pointerEvents: 'none' }}>
+                <div style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: isSuccess ? '#10B981' : 'var(--dark-muted, #94a3b8)', pointerEvents: 'none' }}>
                     {isSuccess ? <Icons.Check /> : null}
                 </div>
             </div>
@@ -120,12 +120,12 @@ const ClientAutocomplete = ({ value, onChange, onAddNew, clients }) => {
             {showSuggestions && (
                 <ul style={{ position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '6px', maxHeight: '200px', overflowY: 'auto', zIndex: 1000, listStyle: 'none', padding: 0, margin: '4px 0 0 0', boxShadow: THEME.shadows.md }}>
                     {suggestions.map(s => (
-                        <li key={s.id} onClick={() => handleSelect(s.name)} style={{ padding: '10px 12px', cursor: 'pointer', borderBottom: "1px solid var(--oryon-surface-subtle)", display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', color: THEME.colors.text.primary }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
+                        <li key={s.id} onClick={() => handleSelect(s.name)} style={{ padding: '10px 12px', cursor: 'pointer', borderBottom: "1px solid var(--oryon-surface-subtle)", display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', color: THEME.colors.text.primary }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-subtle, #f1f5f9)'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
                             <Icons.User /> {s.name}
                         </li>
                     ))}
                     {!exactMatch && value?.trim() && (
-                        <li onClick={handleCreate} style={{ padding: '10px 12px', cursor: 'pointer', color: THEME.colors.brand.primary, fontWeight: '600', backgroundColor: THEME.colors.brand.light, borderTop: '1px solid #DBEAFE', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#DBEAFE'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = THEME.colors.brand.light}>
+                        <li onClick={handleCreate} style={{ padding: '10px 12px', cursor: 'pointer', color: THEME.colors.brand.primary, fontWeight: '600', backgroundColor: THEME.colors.brand.light, borderTop: '1px solid var(--dark-active, var(--brand-border, #DBEAFE))', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-active, var(--brand-soft, #DBEAFE))'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = THEME.colors.brand.light}>
                             <Icons.Plus /> Cadastrar novo: "{value}"
                         </li>
                     )}
@@ -141,7 +141,7 @@ const OrderCard = ({
 }) => {
     const [isHovered, setIsHovered] = useState(false);
 
-    const statusColor = STATUS_CONFIG.find(s => s.id === order.status)?.color || '#CBD5E1';
+    const statusColor = STATUS_CONFIG.find(s => s.id === order.status)?.color || 'var(--dark-border, #CBD5E1)';
     const isApproved = order.status === 'Arte Aprovada/Liberada';
     const canDrag = isAdmin || !isApproved;
     
@@ -149,12 +149,12 @@ const OrderCard = ({
     const isDragTarget = dragTargetId === order.id;
     const isTopPriority = !isArchivedView && index <= 2;
 
-    let badgeBg = '#F1F5F9';
-    let badgeColor = '#64748B';
+    let badgeBg = 'var(--dark-subtle, #F1F5F9)';
+    let badgeColor = 'var(--dark-muted, #64748B)';
     if (!isArchivedView) {
-        if (index === 0) { badgeBg = '#FEE2E2'; badgeColor = '#DC2626'; } 
-        else if (index === 1) { badgeBg = '#FEF3C7'; badgeColor = '#D97706'; } 
-        else if (index === 2) { badgeBg = '#DCFCE7'; badgeColor = '#16A34A'; } 
+        if (index === 0) { badgeBg = 'var(--dark-red-bg, #FEE2E2)'; badgeColor = 'var(--dark-red, #DC2626)'; }
+        else if (index === 1) { badgeBg = 'var(--dark-amber-bg, #FEF3C7)'; badgeColor = 'var(--dark-amber, #D97706)'; }
+        else if (index === 2) { badgeBg = 'var(--dark-green-bg, #DCFCE7)'; badgeColor = 'var(--dark-green, #16A34A)'; }
     }
 
     const handleDragStartLocal = (e) => {
@@ -216,11 +216,11 @@ const OrderCard = ({
                 onDragStart={handleDragStartLocal}
                 onDragEnd={() => { onDragEndGlobal(); }}
                 style={{
-                    backgroundColor: isDragging ? '#F1F5F9' : THEME.colors.card, 
+                    backgroundColor: isDragging ? 'var(--dark-subtle, #F1F5F9)' : THEME.colors.card,
                     padding: (isTopPriority || isArchivedView || isDragging) ? '10px 12px' : '10px 12px 10px 15px', 
                     borderRadius: '6px', 
-                    border: isDragging ? '2px dashed #CBD5E1' : `1px solid ${THEME.colors.border}`, 
-                    borderLeft: isDragging ? '2px dashed #CBD5E1' : (isTopPriority || isArchivedView ? `4px solid ${isArchivedView ? '#94A3B8' : statusColor}` : `1px solid ${THEME.colors.border}`), 
+                    border: isDragging ? '2px dashed var(--dark-border, #CBD5E1)' : `1px solid ${THEME.colors.border}`,
+                    borderLeft: isDragging ? '2px dashed var(--dark-border, #CBD5E1)' : (isTopPriority || isArchivedView ? `4px solid ${isArchivedView ? 'var(--dark-muted, #94A3B8)' : statusColor}` : `1px solid ${THEME.colors.border}`),
                     transform: (isHovered && canDrag && !isArchivedView && !isDragging) ? 'translateY(-2px)' : 'none',
                     boxShadow: isDragging ? 'none' : (isHovered && canDrag && !isArchivedView && !isDragging ? THEME.shadows.md : THEME.shadows.sm),
                     cursor: (canDrag && !isArchivedView) ? (isDragging ? 'grabbing' : 'grab') : 'default', 
@@ -259,7 +259,7 @@ const OrderCard = ({
                             {order.tipo_estampa && <Pill colorClass="orange">{order.tipo_estampa}</Pill>}
                         </div>
 
-                        <div className="card-actions-container" style={{ display: 'flex', gap: '2px', opacity: (isHovered || isArchivedView) ? 1 : 0, transition: 'opacity 0.2s ease', paddingLeft: '4px', backgroundColor: 'rgba(255,255,255,0.8)' }}>
+                        <div className="card-actions-container" style={{ display: 'flex', gap: '2px', opacity: (isHovered || isArchivedView) ? 1 : 0, transition: 'opacity 0.2s ease', paddingLeft: '4px', backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.8))' }}>
                             <button type="button" onClick={() => onViewDetails(order)} style={styles.iconButton} aria-label="Ver detalhes" title="Ver detalhes"><Icons.Eye /><span className="design-mobile-label">Detalhes</span></button>
                             {!isArchivedView && <button type="button" onClick={() => onEdit(order)} style={styles.iconButton} aria-label="Editar solicitação" title="Editar solicitação"><Icons.Edit /></button>}
                             {!isApproved && !isArchivedView && <button type="button" onClick={() => onArchive(order)} style={{...styles.iconButton, color: 'var(--oryon-danger)'}} aria-label="Arquivar arte" title="Arquivar arte"><Icons.Archive /></button>}
@@ -276,15 +276,15 @@ const OrderCard = ({
                     {isApproved && !isArchivedView && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px', borderTop: `1px solid ${THEME.colors.border}`, paddingTop: '8px' }}>
                             <button onClick={() => onGenerateQuote(order)} style={{ ...styles.actionBtn, backgroundColor: THEME.colors.brand.light, color: THEME.colors.brand.primary }}><Icons.Dollar /> Gerar Orçamento</button>
-                            <button onClick={() => onSendToProduction(order)} style={{ ...styles.actionBtn, backgroundColor: '#DCFCE7', color: '#16A34A' }}><Icons.Check /> Enviar p/ Produção</button>
-                            <button onClick={() => onArchive(order)} style={{ ...styles.actionBtn, backgroundColor: '#FEE2E2', color: '#DC2626' }}><Icons.Archive /> Desistiu</button>
+                            <button onClick={() => onSendToProduction(order)} style={{ ...styles.actionBtn, backgroundColor: 'var(--dark-green-bg, #DCFCE7)', color: 'var(--dark-green, #16A34A)' }}><Icons.Check /> Enviar p/ Produção</button>
+                            <button onClick={() => onArchive(order)} style={{ ...styles.actionBtn, backgroundColor: 'var(--dark-red-bg, #FEE2E2)', color: 'var(--dark-red, #DC2626)' }}><Icons.Archive /> Desistiu</button>
                         </div>
                     )}
 
                     {isArchivedView && isAdmin && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px', borderTop: `1px solid ${THEME.colors.border}`, paddingTop: '8px' }}>
                             <button onClick={() => onRestore(order)} style={{ ...styles.actionBtn, backgroundColor: THEME.colors.brand.light, color: THEME.colors.brand.primary }}>Restaurar Arte</button>
-                            <button onClick={() => onDelete(order)} style={{ ...styles.actionBtn, backgroundColor: '#FEE2E2', color: '#DC2626' }}><Icons.Trash /> Excluir Definitivamente</button>
+                            <button onClick={() => onDelete(order)} style={{ ...styles.actionBtn, backgroundColor: 'var(--dark-red-bg, #FEE2E2)', color: 'var(--dark-red, #DC2626)' }}><Icons.Trash /> Excluir Definitivamente</button>
                         </div>
                     )}
                 </div>
@@ -313,9 +313,9 @@ const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, o
                 }
             }}
             style={{ 
-                backgroundColor: isEmpty ? '#F8FAFC' : '#F1F5F9', 
+                backgroundColor: isEmpty ? 'var(--dark-subtle, #F8FAFC)' : 'var(--dark-subtle, #F1F5F9)',
                 borderRadius: '8px', 
-                border: isEmpty ? `1px dashed #CBD5E1` : `1px solid transparent`,
+                border: isEmpty ? `1px dashed var(--dark-border, #CBD5E1)` : `1px solid transparent`,
                 padding: '12px 10px', display: 'flex', flexDirection: 'column', minHeight: '500px',
                 height: '100%', 
                 boxSizing: 'border-box',
@@ -425,7 +425,7 @@ const DesignDashboard = () => {
                     Swal.fire({
                         title: 'Nova arte na fila!',
                         text: newlyArrived.length === 1 ? `Cliente: ${newlyArrived[0].client_name}` : `${newlyArrived.length} novas artes aguardando criação.`,
-                        icon: 'info', toast: true, position: 'top-end', showConfirmButton: false, timer: 5000, background: '#EFF6FF', color: '#1D4ED8', iconColor: '#2563EB',
+                        icon: 'info', toast: true, position: 'top-end', showConfirmButton: false, timer: 5000, background: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', iconColor: 'var(--dark-link, var(--brand-link, #2563EB))',
                     });
 
                     const newNotifs = newlyArrived.map(newOrder => ({
@@ -803,7 +803,7 @@ const DesignDashboard = () => {
                 <section>
                     <div className="design-archive-grid">
                         {archivedOrders.length === 0 ? (
-                            <div style={{ gridColumn: '1 / -1', padding: '60px', textAlign: 'center', backgroundColor: "var(--oryon-surface-subtle)", borderRadius: '12px', border: `1px dashed #CBD5E1`, color: THEME.colors.text.disabled, fontWeight: '500' }}>
+                            <div style={{ gridColumn: '1 / -1', padding: '60px', textAlign: 'center', backgroundColor: "var(--oryon-surface-subtle)", borderRadius: '12px', border: `1px dashed var(--dark-border, #CBD5E1)`, color: THEME.colors.text.disabled, fontWeight: '500' }}>
                                 Nenhuma arte arquivada por aqui.
                             </div>
                         ) : (
@@ -853,7 +853,7 @@ const DesignDashboard = () => {
 
                     <div style={styles.formGroup}><label style={styles.label}>Link de Referência</label><input type="url" placeholder="https://..." value={reqData.url_referencia} onChange={e => setReqData({...reqData, url_referencia: e.target.value})} style={styles.input} /></div>
                     <div style={styles.formGroup}><label style={styles.label}>Observações para o Designer</label><textarea rows="3" value={reqData.observacao} onChange={e => setReqData({...reqData, observacao: e.target.value})} style={{...styles.input, resize: 'vertical'}} placeholder="Descreva os detalhes..."></textarea></div>
-                    <button type="submit" style={{ padding: '12px', backgroundColor: THEME.colors.brand.primary, color: 'white', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>Enviar Solicitação</button>
+                    <button type="submit" style={{ padding: '12px', backgroundColor: "var(--oryon-primary)", color: 'var(--brand-ink, white)', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>Enviar Solicitação</button>
                 </form>
             </Modal>
 
@@ -889,7 +889,7 @@ const DesignDashboard = () => {
 
                     <div style={styles.formGroup}><label style={styles.label}>Link de Referência</label><input type="url" value={editData.url_referencia} onChange={e => setEditData({...editData, url_referencia: e.target.value})} style={styles.input} /></div>
                     <div style={styles.formGroup}><label style={styles.label}>Observações</label><textarea rows="3" value={editData.observacao} onChange={e => setEditData({...editData, observacao: e.target.value})} style={{...styles.input, resize: 'vertical'}}></textarea></div>
-                    <button type="submit" style={{ padding: '12px', backgroundColor: THEME.colors.brand.primary, color: 'white', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>Salvar Alterações</button>
+                    <button type="submit" style={{ padding: '12px', backgroundColor: "var(--oryon-primary)", color: 'var(--brand-ink, white)', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>Salvar Alterações</button>
                 </form>
             </Modal>
 
@@ -933,7 +933,7 @@ const DesignDashboard = () => {
                             <div><strong style={{ display:'block', fontSize:'0.75rem', color:"var(--oryon-muted)", textTransform:'uppercase' }}>Produto</strong> <span style={{ fontWeight:'600', color:"var(--oryon-ink)" }}>{selectedOrderDetails.product_type || '-'}</span></div>
                             <div><strong style={{ display:'block', fontSize:'0.75rem', color:"var(--oryon-muted)", textTransform:'uppercase' }}>Cor Predominante</strong> <span style={{ fontWeight:'600', color:"var(--oryon-ink)" }}>{selectedOrderDetails.cor || '-'}</span></div>
                             <div><strong style={{ display:'block', fontSize:'0.75rem', color:"var(--oryon-muted)", textTransform:'uppercase' }}>Tipo de Estampa</strong> <span style={{ fontWeight:'600', color:"var(--oryon-ink)" }}>{selectedOrderDetails.tipo_estampa || '-'}</span></div>
-                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:"var(--oryon-muted)", textTransform:'uppercase' }}>Prazo da Arte</strong> <span style={{ fontWeight:'600', color:'#dc2626' }}>{formatDateSimple(selectedOrderDetails.data_entrega_arte) || '-'}</span></div>
+                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:"var(--oryon-muted)", textTransform:'uppercase' }}>Prazo da Arte</strong> <span style={{ fontWeight:'600', color:'var(--dark-red, #dc2626)' }}>{formatDateSimple(selectedOrderDetails.data_entrega_arte) || '-'}</span></div>
                         </div>
 
                         {selectedOrderDetails.url_referencia && (

@@ -3,6 +3,8 @@
 A biblioteca é compartilhada pelas instalações Atos e PD. A identidade muda pelos tokens de marca. Contraste, estados semânticos, anatomia e comportamento dos controles seguem as mesmas regras.
 
 - A fonte central é `client/src/styles/oryon-tokens.css`. `main.jsx` usa `appConfig.theme` para definir `data-oryon-theme` antes da montagem. `VITE_APP_THEME=monochrome` seleciona PD.
+- A aparência clara ou escura é independente da identidade da empresa. O script de `index.html` e `useTheme` usam `localStorage.theme` e seguem o sistema quando não há escolha. Use os tokens de superfície, texto, borda e estado em ambos os modos.
+- Nas empresas gerenciadas, `/public-config` fornece a cor principal após cada recarga. Use `--oryon-primary` junto de `--oryon-primary-text` para botões e `--oryon-accent` para links, ícones e progresso. O painel mostra a prévia do contraste sem modificar a cor salva.
 - Os componentes e estilos ficam em `client/src/components/oryon/ui.jsx` e `ui.css`. A rota autenticada `/design-system` mostra as variantes em ambos os temas. Os números desse catálogo são exemplos visuais.
 - O financeiro usa a biblioteca como referência. Caixa e Marketing compartilham ainda cabeçalho e filtros de período em `FinanceOverviewHeader.jsx`. A personalização já existente de cores aparece como amostra no cabeçalho e segue salva no navegador.
 - Consulte o [inventário e registro de progresso](design-system-audit.md) antes de migrar uma área legada.

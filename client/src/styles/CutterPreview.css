@@ -1,16 +1,16 @@
 .cutter-preview--default {
   --cut-accent: #2563eb;
-  --cut-accent-strong: #1d4ed8;
-  --cut-accent-soft: #eff6ff;
-  --cut-accent-border: #bfdbfe;
-  --cut-accent-ring: rgba(37, 99, 235, 0.16);
+  --cut-accent-strong: var(--dark-link, var(--brand-link, #1d4ed8));
+  --cut-accent-soft: var(--dark-active, var(--brand-soft, #eff6ff));
+  --cut-accent-border: var(--dark-active, var(--brand-border, #bfdbfe));
+  --cut-accent-ring: color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 16%, transparent);
 }
 
 .cutter-preview--monochrome {
   --cut-accent: #111827;
-  --cut-accent-strong: #030712;
-  --cut-accent-soft: #f3f4f6;
-  --cut-accent-border: #d1d5db;
+  --cut-accent-strong: var(--dark-ink, #030712);
+  --cut-accent-soft: var(--dark-subtle, #f3f4f6);
+  --cut-accent-border: var(--dark-border, #d1d5db);
   --cut-accent-ring: rgba(17, 24, 39, 0.16);
 }
 
@@ -39,7 +39,7 @@
   align-items: end;
   column-gap: 20px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #dbe1e8;
+  border-bottom: 1px solid var(--dark-border, #dbe1e8);
 }
 
 .cutter-preview .cutter-header-kicker {
@@ -72,9 +72,9 @@
 .cutter-preview .cutter-metrics {
   gap: 0;
   overflow: hidden;
-  border: 1px solid #dbe1e8;
+  border: 1px solid var(--dark-border, #dbe1e8);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--dark-surface, #ffffff);
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
@@ -91,7 +91,7 @@
   margin-right: 0;
   margin-left: 0;
   padding: 10px 0;
-  background: rgba(244, 246, 248, 0.96);
+  background: var(--dark-glass, rgba(244, 246, 248, 0.96));
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   overscroll-behavior-x: contain;
@@ -116,14 +116,14 @@
 .cutter-preview .cutter-fabric-summary {
   min-width: 0;
   max-width: 100%;
-  border-color: #dbe1e8;
+  border-color: var(--dark-muted, #dbe1e8);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
 .cutter-preview .cutter-settings-form {
   padding: 16px;
-  border: 1px solid #dbe1e8;
+  border: 1px solid var(--dark-border, #dbe1e8);
   border-radius: 8px;
   background: var(--oryon-surface-subtle);
 }
@@ -133,7 +133,7 @@
   max-width: 100%;
   padding: 14px 0 0;
   border: 0;
-  border-top: 1px solid #dbe1e8;
+  border-top: 1px solid var(--dark-border, #dbe1e8);
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -149,7 +149,7 @@
   min-width: 0;
   max-width: 100%;
   height: 100%;
-  border-color: #dbe1e8;
+  border-color: var(--dark-muted, #dbe1e8);
   border-radius: 8px;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
   touch-action: manipulation;
@@ -209,7 +209,7 @@
 
 .cutter-preview .cutter-settings-trigger {
   border-color: var(--oryon-border) !important;
-  background: #ffffff !important;
+  background: var(--dark-surface, #ffffff) !important;
   color: var(--oryon-ink) !important;
   transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 160ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -219,8 +219,8 @@
 
 .cutter-preview .cutter-selection-bar {
   padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-  border-color: #dbe1e8;
-  background: rgba(255, 255, 255, 0.97);
+  border-color: var(--dark-muted, #dbe1e8);
+  background: var(--dark-glass, rgba(255, 255, 255, 0.97));
   box-shadow: 0 -10px 28px rgba(15, 23, 42, 0.12);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

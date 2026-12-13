@@ -20,8 +20,15 @@ export const alertIcon = name => markup[name] || '';
 export default class Swal extends SweetAlert {
     static fire(...args) {
         const options = typeof args[0] === 'object' ? args[0] : { title: args[0], html: args[1], icon: args[2] };
+        const primary = !options?.confirmButtonColor || /^#(?:2563eb|3b82f6)$/i.test(options.confirmButtonColor);
         return super.fire({
             ...options,
+            ...(primary && {
+                customClass: {
+                    ...options?.customClass,
+                    confirmButton: [options?.customClass?.confirmButton, 'oryon-confirm'].flat().filter(Boolean).join(' ')
+                }
+            }),
             ...(markup[options?.icon] && { iconHtml: options.iconHtml ?? markup[options.icon] }),
             closeButtonHtml: options?.closeButtonHtml ?? markup.close,
         });

@@ -116,11 +116,11 @@ const UserFormModal = React.memo(({ isOpen, onClose, userToEdit, onSave, API_BAS
                         name="email" 
                         value={formData.email || ''} 
                         onChange={handleFormChange} 
-                        style={{...styles.input, backgroundColor: userToEdit ? '#f3f4f6' : 'white', color: userToEdit ? '#9ca3af' : 'inherit'}} 
+                        style={{...styles.input, backgroundColor: userToEdit ? 'var(--dark-subtle, #f3f4f6)' : 'var(--dark-surface, white)', color: userToEdit ? 'var(--dark-muted, #9ca3af)' : 'inherit'}}
                         required 
                         disabled={!!userToEdit} 
                     />
-                    {userToEdit && <small style={{ color: '#6b7280', marginTop: '5px' }}>O e-mail não pode ser editado.</small>}
+                    {userToEdit && <small style={{ color: 'var(--dark-muted, #6b7280)', marginTop: '5px' }}>O e-mail não pode ser editado.</small>}
                 </div>
 
                 <div style={styles.formGroup}>
@@ -308,8 +308,8 @@ const Users = () => {
             />
             <style>{`
                 .users-add-button:hover {
-                    background-color: #1d4ed8 !important;
-                    box-shadow: 0 8px 18px rgba(37, 99, 235, 0.24) !important;
+                    background-color: var(--brand, #1d4ed8) !important;
+                    box-shadow: 0 8px 18px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 24%, transparent) !important;
                     transform: translateY(-1px);
                 }
 
@@ -319,16 +319,16 @@ const Users = () => {
                 }
 
                 .users-icon-button:hover {
-                    border-color: #93c5fd !important;
-                    color: #2563eb !important;
-                    background-color: #eff6ff !important;
+                    border-color: var(--dark-active, var(--brand-border, #93c5fd)) !important;
+                    color: var(--dark-link, var(--brand-link, #2563eb)) !important;
+                    background-color: var(--dark-active, var(--brand-soft, #eff6ff)) !important;
                     transform: translateY(-1px);
                 }
 
                 .users-icon-button-danger:hover {
-                    border-color: #fca5a5 !important;
-                    color: #dc2626 !important;
-                    background-color: #fef2f2 !important;
+                    border-color: var(--dark-red-bg, #fca5a5) !important;
+                    color: var(--dark-red, #dc2626) !important;
+                    background-color: var(--dark-red-bg, #fef2f2) !important;
                 }
             `}</style>
         </div>
@@ -342,24 +342,24 @@ const styles = {
     mainContainer: { fontFamily: "'Inter', sans-serif", padding: 0, maxWidth: '100%', margin: '0 auto' },
 
 
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '11px 18px', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', boxShadow: "var(--oryon-shadow)" , ...pageVisuals.primary },
+    addButton: { backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, white)', border: 'none', padding: '11px 18px', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', transition: 'all 0.2s ease', display: 'flex', alignItems: 'center', boxShadow: "var(--oryon-shadow)" , ...pageVisuals.primary },
     tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '8px', boxShadow: "var(--oryon-shadow)", overflow: 'hidden', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse' },
     th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 20px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
     td: { padding: '16px 20px', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-ink)", fontSize: '0.9rem', verticalAlign: 'middle' , ...pageVisuals.tableCell },
     tr: { transition: 'background 0.15s ease', cursor: 'pointer' },
     trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
-    roleTag: { backgroundColor: '#e0f2fe', color: '#0369a1', padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', border: '1px solid #bae6fd' , ...pageVisuals.pill },
+    roleTag: { backgroundColor: 'var(--dark-sky-bg, #e0f2fe)', color: 'var(--dark-sky, #0369a1)', padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', border: '1px solid var(--dark-sky-bg, #bae6fd)' , ...pageVisuals.pill },
     actionButton: { width: '36px', height: '36px', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", padding: 0, borderRadius: '8px', cursor: 'pointer', transition: 'all 0.2s ease', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
-    deleteActionButton: { color: '#dc2626', borderColor: '#fecaca', marginLeft: '8px' },
-    error: { color: '#ef4444', marginBottom: '15px', padding: '12px', backgroundColor: '#fee2e2', borderRadius: '6px', fontWeight: '500', border: '1px solid #fca5a5' },
+    deleteActionButton: { color: 'var(--dark-red, #dc2626)', borderColor: 'var(--dark-red-bg, #fecaca)', marginLeft: '8px' },
+    error: { color: '#ef4444', marginBottom: '15px', padding: '12px', backgroundColor: 'var(--dark-red-bg, #fee2e2)', borderRadius: '6px', fontWeight: '500', border: '1px solid var(--dark-red-bg, #fca5a5)' },
     form: { display: 'flex', flexDirection: 'column', gap: '20px' },
     formGroup: { display: 'flex', flexDirection: 'column', flex: 1, gap: '6px' },
     row: { display: 'flex', gap: '20px' },
     label: { fontSize: '0.85rem', fontWeight: '600', color: "var(--oryon-ink)" },
     input: { padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.95rem', outline: 'none', transition: 'border 0.2s', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-ink)" , ...pageVisuals.field },
     select: { padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.95rem', backgroundColor: "var(--oryon-surface)", outline: 'none', color: "var(--oryon-ink)" , ...pageVisuals.field },
-    submitButton: { padding: '14px', backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '1rem', fontWeight: '600', marginTop: '10px', transition: 'background 0.2s', boxShadow: "var(--oryon-shadow)" , ...pageVisuals.primary }
+    submitButton: { padding: '14px', backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, white)', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '1rem', fontWeight: '600', marginTop: '10px', transition: 'background 0.2s', boxShadow: "var(--oryon-shadow)" , ...pageVisuals.primary }
 };
 
 export default Users;

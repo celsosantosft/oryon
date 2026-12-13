@@ -19,19 +19,19 @@ const formatPlanCard = (strategy, title, description, plan, recommended = false)
     const metrics = plan?.metrics || {};
     const surplus = formatSurplus(plan?.surplusParts);
     return `
-        <label style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; align-items: start; border: 1px solid ${recommended ? '#93c5fd' : '#cbd5e1'}; background: ${recommended ? '#eff6ff' : '#f8fafc'}; padding: 14px; border-radius: 8px; text-align: left; cursor: pointer;">
-            <input type="radio" name="cutting-plan" value="${strategy}" ${recommended ? 'checked' : ''} style="width: 18px; height: 18px; margin-top: 2px; accent-color: #2563eb;" />
+        <label style="display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 11px; align-items: start; border: 1px solid ${recommended ? 'var(--dark-active, var(--brand-soft, #93c5fd))' : 'var(--dark-border, #cbd5e1)'}; background: ${recommended ? 'var(--dark-active, var(--brand-soft, #eff6ff))' : 'var(--dark-subtle, #f8fafc)'}; padding: 14px; border-radius: 8px; text-align: left; cursor: pointer;">
+            <input type="radio" name="cutting-plan" value="${strategy}" ${recommended ? 'checked' : ''} style="width: 18px; height: 18px; margin-top: 2px; accent-color: var(--dark-link, var(--brand-link, #2563eb));" />
             <span>
-                <strong style="display: block; color: #0f172a; margin-bottom: 3px;">${escapeAlertHtml(title)}${recommended ? ' · Recomendado' : ''}</strong>
-                <small style="display: block; color: #64748b; margin-bottom: 7px; line-height: 1.4;">${escapeAlertHtml(description)}</small>
-                <span style="display: block; color: #334155; line-height: 1.55;">
+                <strong style="display: block; color: var(--dark-ink, #0f172a); margin-bottom: 3px;">${escapeAlertHtml(title)}${recommended ? ' · Recomendado' : ''}</strong>
+                <small style="display: block; color: var(--dark-muted, #64748b); margin-bottom: 7px; line-height: 1.4;">${escapeAlertHtml(description)}</small>
+                <span style="display: block; color: var(--dark-ink, #334155); line-height: 1.55;">
                     ${pluralize(metrics.spreadCount || 0, 'enfesto', 'enfestos')} ·
                     ${pluralize(metrics.totalLayers || 0, 'folha somada', 'folhas somadas')} ·
                     ${Number(metrics.fabricMeters || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} m ·
                     ${pluralize(metrics.looseCutPieces || 0, 'componente em retalho', 'componentes em retalho')} ·
                     ${pluralize(metrics.surplusPieces || 0, 'componente excedente', 'componentes excedentes')}
                 </span>
-                ${surplus ? `<small style="display: block; color: #92400e; margin-top: 7px; line-height: 1.45;">Sobras: ${surplus}</small>` : ''}
+                ${surplus ? `<small style="display: block; color: var(--dark-amber, #92400e); margin-top: 7px; line-height: 1.45;">Sobras: ${surplus}</small>` : ''}
             </span>
         </label>
     `;
@@ -55,14 +55,14 @@ export const normalizeCuttingLayerCounts = (values) => {
 
 export const buildCuttingLayersEditorHtml = (plan) => `
     <div style="display: grid; gap: 10px; max-height: min(52dvh, 440px); margin-top: 8px; padding-right: 2px; overflow-y: auto; overscroll-behavior: contain; text-align: left;">
-        <p style="margin: 0 0 2px; color: #475569; font-size: 0.875rem; line-height: 1.45;">
+        <p style="margin: 0 0 2px; color: var(--dark-muted, #475569); font-size: 0.875rem; line-height: 1.45;">
             Ajuste livremente as folhas de cada enfesto. Informe qualquer número inteiro positivo compatível com sua operação.
         </p>
         ${(plan?.spreads || []).map((spread, index) => `
-            <label style="display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 12px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 11px 12px; background: #f8fafc;">
+            <label style="display: grid; grid-template-columns: minmax(0, 1fr) 92px; align-items: center; gap: 12px; border: 1px solid var(--dark-border, #cbd5e1); border-radius: 8px; padding: 11px 12px; background: var(--dark-subtle, #f8fafc);">
                 <span>
-                    <strong style="display: block; color: #0f172a;">Enfesto ${index + 1}</strong>
-                    <small style="display: block; margin-top: 2px; color: #64748b;">${escapeAlertHtml((spread.sizes || []).join(' · ') || 'Grade selecionada')}</small>
+                    <strong style="display: block; color: var(--dark-ink, #0f172a);">Enfesto ${index + 1}</strong>
+                    <small style="display: block; margin-top: 2px; color: var(--dark-muted, #64748b);">${escapeAlertHtml((spread.sizes || []).join(' · ') || 'Grade selecionada')}</small>
                 </span>
                 <span style="position: relative;">
                     <input
@@ -73,9 +73,9 @@ export const buildCuttingLayersEditorHtml = (plan) => `
                         step="1"
                         value="${spread.layers}"
                         aria-label="Folhas do enfesto ${index + 1}"
-                        style="box-sizing: border-box; width: 100%; min-height: 44px; border: 1px solid #94a3b8; border-radius: 7px; padding: 8px 34px 8px 10px; font-size: 16px; font-weight: 800; color: #0f172a; background: white;"
+                        style="box-sizing: border-box; width: 100%; min-height: 44px; border: 1px solid #94a3b8; border-radius: 7px; padding: 8px 34px 8px 10px; font-size: 16px; font-weight: 800; color: var(--dark-ink, #0f172a); background: var(--dark-surface, white);"
                     />
-                    <small style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: #64748b; pointer-events: none;">fls.</small>
+                    <small style="position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--dark-muted, #64748b); pointer-events: none;">fls.</small>
                 </span>
             </label>
         `).join('')}
@@ -162,7 +162,7 @@ export const showToastEdit = async (title = 'Alteração salva!') => {
         title: title,
         showConfirmButton: false,
         timer: 1500,
-        background: '#2563EB', // Azul
+        background: 'var(--brand, #2563EB)', // Azul
         color: '#ffffff',
         iconColor: '#ffffff'
     });
@@ -174,10 +174,10 @@ export const confirmSubmitListAlert = async (quantidade) => {
     return await Swal.fire({
         title: 'Confirmar e Enviar?',
         html: `
-            <div style="font-size: 0.95rem; color: #334155; text-align: left; margin-top: 10px;">
-                <div style="background-color: #EFF6FF; border: 1px solid #BFDBFE; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
-                    <strong style="color: #1E40AF; display: block; margin-bottom: 8px; font-size: 1rem;">Termo de Responsabilidade</strong>
-                    <span style="color: #1E40AF; font-size: 0.85rem; line-height: 1.5; display: block;">
+            <div style="font-size: 0.95rem; color: var(--dark-ink, #334155); text-align: left; margin-top: 10px;">
+                <div style="background-color: var(--dark-active, var(--brand-soft, #EFF6FF)); border: 1px solid var(--dark-active, var(--brand-border, #BFDBFE)); padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+                    <strong style="color: var(--dark-link, var(--brand-link, #1E40AF)); display: block; margin-bottom: 8px; font-size: 1rem;">Termo de Responsabilidade</strong>
+                    <span style="color: var(--dark-link, var(--brand-link, #1E40AF)); font-size: 0.85rem; line-height: 1.5; display: block;">
                         Revisei e aprovo todos os nomes, números e tamanhos adicionados. Estou ciente de que a confecção copiará exatamente o que digitei, isentando-a de responsabilidade por erros de ortografia.
                     </span>
                 </div>
@@ -199,10 +199,10 @@ export const confirmBulkSubmitAlert = async (quantidade) => {
     return await Swal.fire({
         title: 'Confirmar Grade Final?',
         html: `
-            <div style="font-size: 0.95rem; color: #334155; text-align: left; margin-top: 10px;">
-                <div style="background-color: #EFF6FF; border: 1px solid #BFDBFE; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
-                    <strong style="color: #1E40AF; display: block; margin-bottom: 8px; font-size: 1rem;">Termo de Responsabilidade</strong>
-                    <span style="color: #1E40AF; font-size: 0.85rem; line-height: 1.5; display: block;">
+            <div style="font-size: 0.95rem; color: var(--dark-ink, #334155); text-align: left; margin-top: 10px;">
+                <div style="background-color: var(--dark-active, var(--brand-soft, #EFF6FF)); border: 1px solid var(--dark-active, var(--brand-border, #BFDBFE)); padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+                    <strong style="color: var(--dark-link, var(--brand-link, #1E40AF)); display: block; margin-bottom: 8px; font-size: 1rem;">Termo de Responsabilidade</strong>
+                    <span style="color: var(--dark-link, var(--brand-link, #1E40AF)); font-size: 0.85rem; line-height: 1.5; display: block;">
                         Confirmo as quantidades exatas. Assumo a responsabilidade pela grade escolhida e estou ciente de que não poderei alterá-la após o envio para a produção.
                     </span>
                 </div>
@@ -224,10 +224,10 @@ export const confirmApproveArtAlert = async () => {
     return await Swal.fire({
         title: 'Aprovação de Arte',
         html: `
-            <div style="font-size: 0.95rem; color: #334155; text-align: left; margin-top: 10px;">
-                <div style="background-color: #FFFBEB; border: 1px solid #FDE68A; padding: 16px; border-radius: 8px; margin-bottom: 20px;">
-                    <strong style="color: #92400E; display: block; margin-bottom: 8px; font-size: 1rem;">Termo de Responsabilidade</strong>
-                    <span style="color: #92400E; font-size: 0.85rem; line-height: 1.5; display: block;">
+            <div style="font-size: 0.95rem; color: var(--dark-ink, #334155); text-align: left; margin-top: 10px;">
+                <div style="background-color: var(--dark-amber-bg, #FFFBEB); border: 1px solid var(--dark-amber-bg, #FDE68A); padding: 16px; border-radius: 8px; margin-bottom: 20px;">
+                    <strong style="color: var(--dark-amber, #92400E); display: block; margin-bottom: 8px; font-size: 1rem;">Termo de Responsabilidade</strong>
+                    <span style="color: var(--dark-amber, #92400E); font-size: 0.85rem; line-height: 1.5; display: block;">
                         Eu li, conferi e aprovo a arte apresentada. Estou ciente de que após esta confirmação não haverá alterações, assumindo responsabilidade total pelo layout que será produzido.
                     </span>
                 </div>

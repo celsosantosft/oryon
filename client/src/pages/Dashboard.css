@@ -33,8 +33,8 @@
 .overview-product-track > span { display: block; height: 100%; border-radius: inherit; background: var(--oryon-accent); }
 .overview-product-count { text-align: right; color: var(--oryon-ink, #334155); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .overview-alerts { display: grid; gap: 20px; }
-.overview-alert--danger { --alert-ink: var(--theme-danger, #b91c1c); --alert-bg: var(--oryon-danger-bg, #fef2f2); --alert-border: #fecaca; }
-.overview-alert--warning { --alert-ink: var(--theme-warning, #92400e); --alert-bg: var(--oryon-warning-bg, #fffbeb); --alert-border: #fde68a; }
+.overview-alert--danger { --alert-ink: var(--theme-danger, #b91c1c); --alert-bg: var(--oryon-danger-bg, #fef2f2); --alert-border: var(--dark-red-bg, #fecaca); }
+.overview-alert--warning { --alert-ink: var(--theme-warning, #92400e); --alert-bg: var(--oryon-warning-bg, #fffbeb); --alert-border: var(--dark-amber-bg, #fde68a); }
 .overview-alert { padding: 0; overflow: hidden; border-color: color-mix(in srgb, var(--alert-border) 55%, var(--oryon-border, #e2e8f0)); }
 .overview-alert-header { display: flex; align-items: center; gap: 10px; padding: 20px; border-bottom: 1px solid var(--oryon-surface-subtle, #f1f5f9); }
 .overview-alert-header h2 { color: var(--alert-ink); font-size: 16px; font-weight: 600; margin: 0; }

@@ -226,17 +226,17 @@ export const isStatusActive = (btn, curr) => {
 
 export const getStatusStyle = (s) => { 
     const stylesMap = {
-        'Criação de Arte': {bg:'#fff7ed', color:'#c2410c', border:'1px solid #ffedd5'},
-        'Arte Aprovada/Liberada': {bg:'#e0f2fe', color:'#0369a1', border:'1px solid #bae6fd'},
-        'Corte Iniciado': {bg:'#fef3c7', color:'#b45309', border:'1px solid #fde68a'},
-        'Impressão/Estampa Iniciada': {bg:'#fce7f3', color:'#be185d', border:'1px solid #fbcfe8'},
-        'Costura Iniciada': {bg:'#f3e8ff', color:'#7e22ce', border:'1px solid #d8b4fe'},
-        'Controle de Qualidade': {bg:'#ccfbf1', color:'#0f766e', border:'1px solid #99f6e4'},
-        'Pronto para Envio': {bg:'#ecfccb', color:'#3f6212', border:'1px solid #d9f99d'},
-        'Entregue/Concluído': {bg:'#dcfce7', color:'#15803d', border:'1px solid #86efac'},
-        'Cancelado': {bg:'#fee2e2', color:'#991b1b', border:'1px solid #fca5a5'}
+        'Criação de Arte': {bg:'var(--dark-orange-bg, #fff7ed)', color:'var(--dark-orange, #c2410c)', border:'1px solid var(--dark-orange-bg, #ffedd5)'},
+        'Arte Aprovada/Liberada': {bg:'var(--dark-sky-bg, #e0f2fe)', color:'var(--dark-sky, #0369a1)', border:'1px solid var(--dark-sky-bg, #bae6fd)'},
+        'Corte Iniciado': {bg:'var(--dark-amber-bg, #fef3c7)', color:'var(--dark-amber, #b45309)', border:'1px solid var(--dark-amber-bg, #fde68a)'},
+        'Impressão/Estampa Iniciada': {bg:'var(--dark-pink-bg, #fce7f3)', color:'var(--dark-pink, #be185d)', border:'1px solid var(--dark-pink-bg, #fbcfe8)'},
+        'Costura Iniciada': {bg:'var(--dark-purple-bg, #f3e8ff)', color:'var(--dark-purple, #7e22ce)', border:'1px solid var(--dark-purple-bg, #d8b4fe)'},
+        'Controle de Qualidade': {bg:'var(--dark-teal-bg, #ccfbf1)', color:'var(--dark-teal, #0f766e)', border:'1px solid var(--dark-teal-bg, #99f6e4)'},
+        'Pronto para Envio': {bg:'var(--dark-lime-bg, #ecfccb)', color:'var(--dark-lime, #3f6212)', border:'1px solid var(--dark-lime-bg, #d9f99d)'},
+        'Entregue/Concluído': {bg:'var(--dark-green-bg, #dcfce7)', color:'var(--dark-green, #15803d)', border:'1px solid var(--dark-green-bg, #86efac)'},
+        'Cancelado': {bg:'var(--dark-red-bg, #fee2e2)', color:'var(--dark-red, #991b1b)', border:'1px solid var(--dark-red-bg, #fca5a5)'}
     };
-    return stylesMap[s] || {bg:'#f1f5f9',color:'#475569', border:'1px solid #e2e8f0'}; 
+    return stylesMap[s] || {bg:'var(--dark-subtle, #f1f5f9)',color:'var(--dark-muted, #475569)', border:'1px solid var(--dark-border, #e2e8f0)'};
 };
 
 const canRevertOrderToQuote = (order) => {
@@ -395,24 +395,24 @@ const ClientAutocomplete = ({ value, onChange, onSelectClient, onAddNew, clients
     return (
         <div ref={wrapperRef} style={{ position: 'relative', width: '100%' }}>
             <div className="flex flex-col gap-1 w-full">
-                <label htmlFor="client_name" className="text-sm font-semibold text-slate-700">Cliente</label>
+                <label htmlFor="client_name" className="text-sm font-semibold text-slate-700 dark:text-slate-300">Cliente</label>
                 <div className="flex w-full rounded-md shadow-sm">
-                    <input ref={inputRef} id="client_name" type="text" className="flex-1 border border-slate-300 border-r-0 rounded-l-md p-2 text-sm outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500" value={value || ''} onChange={handleChange} onFocus={() => value && setShowSuggestions(true)} placeholder="Digite o nome do cliente..." autoComplete="off" required />
-                    <button type="button" className="shrink-0 px-3 border border-slate-300 rounded-r-md bg-slate-50 hover:bg-slate-100 flex items-center justify-center text-slate-500 transition-colors" onClick={handleSearchClick} aria-label="Buscar cliente" title="Buscar cliente">
-                    <span style={{ color: isSuccess ? '#10B981' : '#94A3B8' }}>{isSuccess ? Icons.Check() : Icons.Search()}</span>
+                    <input ref={inputRef} id="client_name" type="text" className="flex-1 border border-slate-300 dark:border-slate-700/80 border-r-0 rounded-l-md p-2 text-sm outline-none focus:border-brandLink focus:ring-1 focus:ring-brandSoft" value={value || ''} onChange={handleChange} onFocus={() => value && setShowSuggestions(true)} placeholder="Digite o nome do cliente..." autoComplete="off" required />
+                    <button type="button" className="shrink-0 px-3 border border-slate-300 dark:border-slate-700/80 rounded-r-md bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 transition-colors" onClick={handleSearchClick} aria-label="Buscar cliente" title="Buscar cliente">
+                    <span style={{ color: isSuccess ? '#10B981' : 'var(--dark-muted, #94A3B8)' }}>{isSuccess ? Icons.Check() : Icons.Search()}</span>
                     </button>
                 </div>
             </div>
             {showSuggestions && (
                 <ul style={styles.autocompleteList} role="listbox">
                     {suggestions.map((s) => (
-                        <li key={s.id} onClick={() => handleSelect(s)} style={styles.autocompleteItem} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F8FAFC'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'} role="option" aria-selected="false">
+                        <li key={s.id} onClick={() => handleSelect(s)} style={styles.autocompleteItem} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-subtle, #F8FAFC)'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'} role="option" aria-selected="false">
                             <span style={{ color: "var(--oryon-muted)", marginRight: '8px' }}>{Icons.User()}</span>{s.name}
                             {s.phone && <span style={{ marginLeft: '8px', color: "var(--oryon-muted)", fontSize: '0.78rem' }}>{s.phone}</span>}
                         </li>
                     ))}
                     {!exactMatch && value?.trim() && (
-                        <li onClick={handleCreate} style={{ ...styles.autocompleteItem, color: '#2563EB', fontWeight: '600', backgroundColor: '#EFF6FF', borderTop: '1px solid #DBEAFE' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#DBEAFE'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#EFF6FF'} role="option" aria-selected="false">
+                        <li onClick={handleCreate} style={{ ...styles.autocompleteItem, color: 'var(--dark-link, var(--brand-link, #2563EB))', fontWeight: '600', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderTop: '1px solid var(--dark-active, var(--brand-border, #DBEAFE))' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-active, var(--brand-soft, #DBEAFE))'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-active, var(--brand-soft, #EFF6FF))'} role="option" aria-selected="false">
                             <span style={{ marginRight: '8px' }}>{Icons.Plus()}</span>Cadastrar novo: "{value}"
                         </li>
                     )}
@@ -449,7 +449,7 @@ const OrderSizeInputs = React.memo(({ sizes, onChange }) => {
                 </div>
             </div>
             <div style={{ borderTop: "1px solid var(--oryon-border)", paddingTop: '16px', marginTop: '8px', textAlign: 'right' }}>
-                <span style={{ fontSize: '0.95rem', fontWeight: '600', color: "var(--oryon-muted)" }}>Total de Peças: <span style={{ color: '#2563EB', fontSize: '1.2rem', fontWeight: '800', marginLeft: '6px' }}>{totalQty}</span></span>
+                <span style={{ fontSize: '0.95rem', fontWeight: '600', color: "var(--oryon-muted)" }}>Total de Peças: <span style={{ color: 'var(--dark-link, var(--brand-link, #2563EB))', fontSize: '1.2rem', fontWeight: '800', marginLeft: '6px' }}>{totalQty}</span></span>
             </div>
         </div>
     );
@@ -489,7 +489,7 @@ const FinancialSummary = ({ subtotal, totalCost, discount, onDiscountChange, amo
                     <span style={{ fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '600' }}>Desconto</span>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '6px', padding: '8px 12px', width: '110px', boxSizing: 'border-box' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', border: '1px solid var(--dark-red-bg, #FCA5A5)', borderRadius: '6px', padding: '8px 12px', width: '110px', boxSizing: 'border-box' }}>
                         <span style={{ color: '#EF4444', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
                         <input type="number" className="no-spin premium-input" value={discount === 0 ? '' : discount} onChange={(e) => onDiscountChange(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#EF4444', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.01" placeholder="0.00" />
                     </div>
@@ -504,15 +504,15 @@ const FinancialSummary = ({ subtotal, totalCost, discount, onDiscountChange, amo
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '600' }}>Sinal / Pago</span>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#ECFDF5', border: '1px solid #A7F3D0', borderRadius: '6px', padding: '8px 12px', width: '120px', boxSizing: 'border-box' }}>
-                    <span style={{ color: '#059669', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
-                    <input type="number" name="amount_paid" inputMode="decimal" className="no-spin premium-input" value={amountPaid === 0 ? '' : amountPaid} onChange={(e) => onAmountPaidChange(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#059669', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.01" placeholder="0.00" />
+                <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)', border: '1px solid var(--dark-emerald-bg, #A7F3D0)', borderRadius: '6px', padding: '8px 12px', width: '120px', boxSizing: 'border-box' }}>
+                    <span style={{ color: 'var(--dark-emerald, #059669)', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
+                    <input type="number" name="amount_paid" inputMode="decimal" className="no-spin premium-input" value={amountPaid === 0 ? '' : amountPaid} onChange={(e) => onAmountPaidChange(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', color: 'var(--dark-emerald, #059669)', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.01" placeholder="0.00" />
                 </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: remaining > 0 ? '#FEF2F2' : '#F8FAFC', padding: '16px', borderRadius: '8px', border: remaining > 0 ? '1px solid #FCA5A5' : '1px solid #E2E8F0', marginTop: '4px' }}>
-                <span style={{ fontSize: '0.9rem', color: remaining > 0 ? '#DC2626' : '#64748B', fontWeight: '800' }}>Falta Pagar</span>
-                <span style={{ fontSize: '1.2rem', color: remaining > 0 ? '#DC2626' : '#64748B', fontWeight: '800', letterSpacing: '-0.5px' }}>{formatMoney(remaining)}</span>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: remaining > 0 ? 'var(--dark-red-bg, #FEF2F2)' : 'var(--dark-subtle, #F8FAFC)', padding: '16px', borderRadius: '8px', border: remaining > 0 ? '1px solid var(--dark-red-bg, #FCA5A5)' : '1px solid var(--dark-border, #E2E8F0)', marginTop: '4px' }}>
+                <span style={{ fontSize: '0.9rem', color: remaining > 0 ? 'var(--dark-red, #DC2626)' : 'var(--dark-muted, #64748B)', fontWeight: '800' }}>Falta Pagar</span>
+                <span style={{ fontSize: '1.2rem', color: remaining > 0 ? 'var(--dark-red, #DC2626)' : 'var(--dark-muted, #64748B)', fontWeight: '800', letterSpacing: '-0.5px' }}>{formatMoney(remaining)}</span>
             </div>
         </div>
     );
@@ -1190,9 +1190,9 @@ const OrderRow = React.memo(({ order, isSelected, onCheckboxChange, onView, onEd
             <td style={styles.td} onClick={(e) => e.stopPropagation()}>{selection}</td>
             <td style={{ ...styles.td, fontWeight: '600' }}>{order.client_name}</td>
             <td style={styles.td}>{order.tracking_code}</td>
-            <td style={styles.td}>{order.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:"var(--oryon-muted)"}}>-</span>}</td>
+            <td style={styles.td}>{order.layout_path ? <span style={{color:'var(--dark-link, var(--brand-link, #2563EB))', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:"var(--oryon-muted)"}}>-</span>}</td>
             <td style={styles.td}><span onClick={(e) => { e.stopPropagation(); onStatusClick(order); }} style={{ ...styles.statusBadge, ...getStatusStyle(order.status), cursor: 'pointer' }}>{order.status}</span></td>
-            <td style={{...styles.td, fontWeight:'600', color:'#4B5563'}}>{formatDateSafe(order.delivery_date)}</td>
+            <td style={{...styles.td, fontWeight:'600', color:'var(--dark-muted, #4B5563)'}}>{formatDateSafe(order.delivery_date)}</td>
             <td style={{...styles.td, fontWeight:'800', color:"var(--oryon-ink)"}}>
                 {formatMoney(total)}
                 {paid > 0 && (
@@ -1580,14 +1580,14 @@ const Orders = ({ preview: forcePreview = false }) => {
                 .no-spin { -moz-appearance: textfield; }
                 
                 .premium-input { transition: all 0.2s ease-in-out; }
-                .premium-input:focus { outline: none !important; border-color: #3B82F6 !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important; }
+                .premium-input:focus { outline: none !important; border-color: var(--dark-link, var(--brand-link, #3B82F6)) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dark-link, var(--brand, rgb(59, 130, 246))) 15%, transparent) !important; }
                 
                 .premium-btn { transition: all 0.2s ease; }
-                .premium-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 12px -2px rgba(37, 99, 235, 0.25); background-color: #1D4ED8 !important; }
+                .premium-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 12px -2px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 25%, transparent); background-color: var(--brand, #1D4ED8) !important; }
                 .premium-btn:active { transform: translateY(0); box-shadow: none; }
 
                 .premium-btn-danger { transition: all 0.2s ease; }
-                .premium-btn-danger:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4) !important; background-color: #FEE2E2 !important; border-color: #EF4444 !important; color: #B91C1C !important; }
+                .premium-btn-danger:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4) !important; background-color: var(--dark-red-bg, #FEE2E2) !important; border-color: #EF4444 !important; color: var(--dark-red, #B91C1C) !important; }
                 .premium-btn-danger:active { transform: translateY(0); box-shadow: none; }
 
                 @media (max-width: 960px) {
@@ -1649,9 +1649,9 @@ const Orders = ({ preview: forcePreview = false }) => {
 
 const styles = {
 
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' , ...pageVisuals.primary },
-    deleteButton: { backgroundColor: "var(--oryon-surface)", color: '#dc2626', border: '1px solid #fee2e2', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
-    revertQuoteButton: { backgroundColor: '#EFF6FF', color: '#2563EB', border: '1px solid #BFDBFE', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
+    addButton: { backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, white)', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' , ...pageVisuals.primary },
+    deleteButton: { backgroundColor: "var(--oryon-surface)", color: 'var(--dark-red, #dc2626)', border: '1px solid var(--dark-red-bg, #fee2e2)', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
+    revertQuoteButton: { backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #2563EB))', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'all 0.2s' },
     clearFilterButton: { backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' },
     controlsContainer: { ...pageVisuals.surface, display: 'grid', gap: '14px', marginBottom: '24px', padding: '16px 20px' },
     searchBox: { display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface)", border: "1px solid var(--oryon-border)", borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 260px)' , ...pageVisuals.filter },
@@ -1671,8 +1671,8 @@ const styles = {
     trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
     statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' , ...pageVisuals.pill },
     iconButton: { backgroundColor: 'transparent', border: 'none', color: "var(--oryon-muted)", cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
-    checkbox: { width:'16px', height:'16px', cursor: 'pointer', accentColor: '#2563eb' },
-    error: { color: '#dc2626', marginBottom: '15px', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' },
+    checkbox: { width:'16px', height:'16px', cursor: 'pointer', accentColor: 'var(--dark-link, var(--brand-link, #2563eb))' },
+    error: { color: 'var(--dark-red, #dc2626)', marginBottom: '15px', backgroundColor: 'var(--dark-red-bg, #fef2f2)', padding: '12px', borderRadius: '8px', border: '1px solid var(--dark-red-bg, #fecaca)' },
     formGroup: { display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 },
     row: { display: 'flex', gap: '20px', flexWrap: 'wrap' },
     sizeGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(64px, 1fr))', gap: '10px' },
@@ -1680,16 +1680,16 @@ const styles = {
     label: { fontSize: '0.85rem', fontWeight: '700', color: "var(--oryon-ink)", marginBottom: '2px' },
     input: { padding: '12px 14px', border: "1px solid var(--oryon-border)", borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-ink)" , ...pageVisuals.field },
     select: { padding: '12px 14px', border: "1px solid var(--oryon-border)", borderRadius: '8px', fontSize: '0.95rem', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-ink)", outline: 'none' , ...pageVisuals.field },
-    submitButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' , ...pageVisuals.primary },
+    submitButton: { backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, white)', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' , ...pageVisuals.primary },
     multiProductSectionHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' },
-    addLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '10px', padding: '10px 16px', fontWeight: '700', cursor: 'pointer' },
+    addLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, #fff)', border: 'none', borderRadius: '10px', padding: '10px 16px', fontWeight: '700', cursor: 'pointer' },
     productLinesStack: { display: 'grid', gap: '18px' },
-    productLineCard: { border: '1px solid #DBEAFE', backgroundColor: "var(--oryon-surface-subtle)", borderRadius: '18px', padding: '20px', display: 'grid', gap: '18px' },
+    productLineCard: { border: '1px solid var(--dark-active, var(--brand-border, #DBEAFE))', backgroundColor: "var(--oryon-surface-subtle)", borderRadius: '18px', padding: '20px', display: 'grid', gap: '18px' },
     productLineHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' },
     productLineTitle: { margin: 0, fontSize: '1rem', fontWeight: '800', color: "var(--oryon-ink)" },
     productLineSubtitle: { margin: '4px 0 0 0', fontSize: '0.88rem', color: "var(--oryon-muted)" },
-    productLinePreviewText: { margin: '8px 0 0 0', fontSize: '0.82rem', color: '#1D4ED8', fontWeight: '700', lineHeight: 1.5 },
-    removeLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', borderRadius: '10px', padding: '9px 14px', fontWeight: '700', cursor: 'pointer' },
+    productLinePreviewText: { margin: '8px 0 0 0', fontSize: '0.82rem', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontWeight: '700', lineHeight: 1.5 },
+    removeLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #DC2626)', border: '1px solid var(--dark-red-bg, #FECACA)', borderRadius: '10px', padding: '9px 14px', fontWeight: '700', cursor: 'pointer' },
     productLineFields: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '18px' },
     productLineContent: { display: 'grid', gridTemplateColumns: '1.3fr 0.9fr', gap: '20px', alignItems: 'start' },
     productLineEnhancementsCard: { border: "1px solid var(--oryon-border)", borderRadius: '16px', backgroundColor: "var(--oryon-surface)", padding: '16px', display: 'grid', gap: '12px' },
@@ -1697,9 +1697,9 @@ const styles = {
     productLineEnhancementsHint: { fontSize: '0.8rem', color: "var(--oryon-muted)", lineHeight: 1.5 },
     productLinePrintingWrap: { display: 'flex', flexWrap: 'wrap', gap: '10px' },
     orderPrintingTag: { padding: '9px 13px', borderRadius: '999px', border: "1px solid var(--oryon-border)", background: "var(--oryon-surface)", color: "var(--oryon-ink)", fontWeight: '700', cursor: 'pointer', transition: 'all 0.2s ease' },
-    orderPrintingTagActive: { background: '#DBEAFE', borderColor: '#60A5FA', color: '#1D4ED8' },
+    orderPrintingTagActive: { background: 'var(--dark-active, var(--brand-soft, #DBEAFE))', borderColor: 'var(--dark-link, var(--brand-link, #60A5FA))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))' },
     customPrintingRow: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '10px', alignItems: 'center' },
-    addPrintingTypeButton: { padding: '12px 18px', backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', whiteSpace: 'nowrap' },
+    addPrintingTypeButton: { padding: '12px 18px', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))', borderRadius: '8px', cursor: 'pointer', fontWeight: '700', whiteSpace: 'nowrap' },
     selectedPrintingWrap: { display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '28px', alignItems: 'center' },
     selectedPrintingTag: { display: 'inline-flex', alignItems: 'center', gap: '8px', background: "var(--oryon-ink)", color: '#FFFFFF', borderRadius: '999px', padding: '8px 12px', fontSize: '0.82rem', fontWeight: '700' },
     selectedPrintingRemove: { border: 'none', background: 'transparent', color: '#FFFFFF', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: 0 },
@@ -1718,19 +1718,19 @@ const styles = {
     detailsContainer: { padding: '10px 0' },
     detailProductCard: { border: "1px solid var(--oryon-border)", borderRadius: '12px', padding: '14px', backgroundColor: "var(--oryon-surface-subtle)" },
     detailProductHeader: { display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'flex-start', marginBottom: '12px', flexWrap: 'wrap' },
-    tableTagLikeChip: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: '#EFF6FF', color: '#1D4ED8', fontSize: '0.75rem', fontWeight: '700', border: '1px solid #BFDBFE' , ...pageVisuals.pill },
-    detailNoteBox: { border: '1px solid #DBEAFE', backgroundColor: '#EFF6FF', borderRadius: '10px', padding: '10px 12px', marginBottom: '12px' },
-    detailNoteTitle: { display: 'block', color: '#1D4ED8', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' },
+    tableTagLikeChip: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontSize: '0.75rem', fontWeight: '700', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))' , ...pageVisuals.pill },
+    detailNoteBox: { border: '1px solid var(--dark-active, var(--brand-border, #DBEAFE))', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderRadius: '10px', padding: '10px 12px', marginBottom: '12px' },
+    detailNoteTitle: { display: 'block', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' },
     detailNoteText: { color: "var(--oryon-ink)", fontSize: '0.86rem', lineHeight: 1.6, whiteSpace: 'pre-wrap' },
     detailLayoutBox: { border: "1px solid var(--oryon-border)", borderRadius: '10px', backgroundColor: "var(--oryon-surface)", padding: '10px' },
     detailLayoutImage: { maxWidth: '100%', borderRadius: '8px', maxHeight: '260px', objectFit: 'contain' },
     actionsContainer: { backgroundColor: "var(--oryon-surface-subtle)", padding: '24px', borderRadius: '12px', marginBottom: '24px', border: "1px solid var(--oryon-border)" },
     buttonsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' },
     statusButton: { padding: '12px', border: "1px solid var(--oryon-border)", borderRadius: '8px', backgroundColor: "var(--oryon-surface)", cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', color: "var(--oryon-muted)", transition: 'all 0.2s', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-    statusButtonCompleted: { padding: '10px', border: '1px solid #16a34a', borderRadius: '8px', backgroundColor: '#dcfce7', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '700', color: '#166534', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: "var(--oryon-shadow)" },
-    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid #cbd5e1', marginLeft: '10px' },
+    statusButtonCompleted: { padding: '10px', border: '1px solid #16a34a', borderRadius: '8px', backgroundColor: 'var(--dark-green-bg, #dcfce7)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '700', color: 'var(--dark-green, #166534)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: "var(--oryon-shadow)" },
+    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid var(--dark-border, #cbd5e1)', marginLeft: '10px' },
     historyItem: { marginBottom: '28px', position: 'relative' },
-    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: '#3b82f6', borderRadius: '50%', border: '2px solid white', boxShadow:"var(--oryon-shadow)" },
+    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: 'var(--brand, #3b82f6)', borderRadius: '50%', border: '2px solid white', boxShadow:"var(--oryon-shadow)" },
     historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: "var(--oryon-ink)", fontSize: '0.95rem' },
     historyInfo: { margin: 0, fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '500' },
     historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: "var(--oryon-muted)", fontWeight: '600' },

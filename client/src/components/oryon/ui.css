@@ -8,8 +8,8 @@
 .ds-whatsapp-userbar strong { font-weight: 600; }
 .ds-portal-order-heading { margin-bottom: 0; min-width: 0; }
 .ds-portal-order-heading h1 { color: white; }
-.ds-portal-order-heading p { color: #cbd5e1; }
-.ds-portal-order-heading .ds-portal-delivery { display: flex; align-items: center; gap: 4px; color: #6ee7b7; font-size: 12px; }
+.ds-portal-order-heading p { color: var(--dark-muted, #cbd5e1); }
+.ds-portal-order-heading .ds-portal-delivery { display: flex; align-items: center; gap: 4px; color: var(--dark-emerald-bg, #6ee7b7); font-size: 12px; }
 .ds-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; margin-bottom: 24px; }
 .ds-page-container h2, .ds-page-container h3 { font-size: var(--oryon-text-section); font-weight: 600; }
 .ds-page-container th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--oryon-muted, #64748b); }

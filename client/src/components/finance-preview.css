@@ -121,7 +121,7 @@
     box-shadow: inset 2px 0 var(--oryon-accent-border);
 }
 .finance-preview-sidebar a { min-height: var(--oryon-control); white-space: normal !important; }
-.finance-preview-sidebar a:focus-visible { outline: 2px solid #f8fafc; outline-offset: -2px; }
+.finance-preview-sidebar a:focus-visible { outline: 2px solid var(--dark-border, #f8fafc); outline-offset: -2px; }
 body:has(.finance-preview) .swal2-popup { border-radius: var(--oryon-radius-lg); }
 body:has(.finance-preview) :is(.swal2-confirm, .swal2-cancel) {
     min-height: var(--oryon-control);

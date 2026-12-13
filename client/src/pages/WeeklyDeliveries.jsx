@@ -57,17 +57,17 @@ const formatDateTime = (dateString) => {
 
 const getStatusStyle = (s) => { 
     const stylesMap = {
-        'Criação de Arte': {bg:'#fff7ed', color:'#c2410c', border:'1px solid #ffedd5'},
-        'Arte Aprovada/Liberada': {bg:'#e0f2fe', color:'#0369a1', border:'1px solid #bae6fd'},
-        'Corte Iniciado': {bg:'#fef3c7', color:'#b45309', border:'1px solid #fde68a'},
-        'Impressão/Estampa Iniciada': {bg:'#fce7f3', color:'#be185d', border:'1px solid #fbcfe8'},
-        'Costura Iniciada': {bg:'#f3e8ff', color:'#7e22ce', border:'1px solid #d8b4fe'},
-        'Controle de Qualidade': {bg:'#ccfbf1', color:'#0f766e', border:'1px solid #99f6e4'},
-        'Pronto para Envio': {bg:'#ecfccb', color:'#3f6212', border:'1px solid #d9f99d'},
-        'Entregue/Concluído': {bg:'#dcfce7', color:'#15803d', border:'1px solid #86efac'},
-        'Cancelado': {bg:'#fee2e2', color:'#991b1b', border:'1px solid #fca5a5'}
+        'Criação de Arte': {bg:'var(--dark-orange-bg, #fff7ed)', color:'var(--dark-orange, #c2410c)', border:'1px solid var(--dark-orange-bg, #ffedd5)'},
+        'Arte Aprovada/Liberada': {bg:'var(--dark-sky-bg, #e0f2fe)', color:'var(--dark-sky, #0369a1)', border:'1px solid var(--dark-sky-bg, #bae6fd)'},
+        'Corte Iniciado': {bg:'var(--dark-amber-bg, #fef3c7)', color:'var(--dark-amber, #b45309)', border:'1px solid var(--dark-amber-bg, #fde68a)'},
+        'Impressão/Estampa Iniciada': {bg:'var(--dark-pink-bg, #fce7f3)', color:'var(--dark-pink, #be185d)', border:'1px solid var(--dark-pink-bg, #fbcfe8)'},
+        'Costura Iniciada': {bg:'var(--dark-purple-bg, #f3e8ff)', color:'var(--dark-purple, #7e22ce)', border:'1px solid var(--dark-purple-bg, #d8b4fe)'},
+        'Controle de Qualidade': {bg:'var(--dark-teal-bg, #ccfbf1)', color:'var(--dark-teal, #0f766e)', border:'1px solid var(--dark-teal-bg, #99f6e4)'},
+        'Pronto para Envio': {bg:'var(--dark-lime-bg, #ecfccb)', color:'var(--dark-lime, #3f6212)', border:'1px solid var(--dark-lime-bg, #d9f99d)'},
+        'Entregue/Concluído': {bg:'var(--dark-green-bg, #dcfce7)', color:'var(--dark-green, #15803d)', border:'1px solid var(--dark-green-bg, #86efac)'},
+        'Cancelado': {bg:'var(--dark-red-bg, #fee2e2)', color:'var(--dark-red, #991b1b)', border:'1px solid var(--dark-red-bg, #fca5a5)'}
     };
-    return stylesMap[s] || {bg:'#f1f5f9',color:'#475569', border:'1px solid #e2e8f0'}; 
+    return stylesMap[s] || {bg:'var(--dark-subtle, #f1f5f9)',color:'var(--dark-muted, #475569)', border:'1px solid var(--dark-border, #e2e8f0)'};
 };
 
 // ============================================================================
@@ -270,16 +270,16 @@ const WeeklyDeliveries = () => {
                         <h4 style={{fontSize:'14px', fontWeight:600, marginBottom:'4px'}}>{selectedOrder.client_name} - {selectedOrder.tracking_code}</h4>
                         {selectedOrder.product_type && <p style={{ margin: '0 0 12px', color: 'var(--oryon-muted)', fontSize: 14 }}>{selectedOrder.product_type}</p>}
                         
-                        <div style={{marginBottom:'20px', padding:'16px', background:'#FFF7ED', borderRadius:'8px', border:'1px solid #FED7AA', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                            <span style={{color: '#B45309'}}>{Icons.Clock()}</span>
-                            <p style={{fontWeight:'700', color:'#B45309', margin:0}}>PRAZO OFICIAL: {formatDateSafe(selectedOrder.delivery_date)}</p>
+                        <div style={{marginBottom:'20px', padding:'16px', background:'var(--dark-orange-bg, #FFF7ED)', borderRadius:'8px', border:'1px solid var(--dark-orange-bg, #FED7AA)', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                            <span style={{color: 'var(--dark-amber, #B45309)'}}>{Icons.Clock()}</span>
+                            <p style={{fontWeight:'700', color:'var(--dark-amber, #B45309)', margin:0}}>PRAZO OFICIAL: {formatDateSafe(selectedOrder.delivery_date)}</p>
                         </div>
 
                         {selectedOrder.layout_path && (
                             <div style={{marginBottom:'20px', border:"1px solid var(--oryon-border)", borderRadius:'8px', padding:'10px'}}>
                                 <p style={{fontWeight:'600', color:"var(--oryon-muted)", marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT EM ANEXO:</p>
                                 <img src={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} alt="Layout" style={{maxWidth:'100%', borderRadius:'4px', maxHeight:'300px', objectFit:'contain'}} />
-                                <a href={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'#2563EB', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
+                                <a href={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'var(--dark-link, var(--brand-link, #2563EB))', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
                             </div>
                         )}
                         
@@ -297,11 +297,11 @@ const WeeklyDeliveries = () => {
                             </div>
                             <div style={styles.financialItem}>
                                 <span style={styles.financialLabel}>Valor pago</span>
-                                <strong style={{...styles.financialValue, color:'#047857'}}>{formatMoney(financialSummary.paid)}</strong>
+                                <strong style={{...styles.financialValue, color:'var(--dark-emerald, #047857)'}}>{formatMoney(financialSummary.paid)}</strong>
                             </div>
-                            <div style={{...styles.financialItem, backgroundColor: financialSummary.remaining > 0 ? '#FEF2F2' : '#ECFDF5'}}>
+                            <div style={{...styles.financialItem, backgroundColor: financialSummary.remaining > 0 ? 'var(--dark-red-bg, #FEF2F2)' : 'var(--dark-emerald-bg, #ECFDF5)'}}>
                                 <span style={styles.financialLabel}>Falta pagar</span>
-                                <strong style={{...styles.financialValue, color: financialSummary.remaining > 0 ? '#DC2626' : '#047857'}}>{formatMoney(financialSummary.remaining)}</strong>
+                                <strong style={{...styles.financialValue, color: financialSummary.remaining > 0 ? 'var(--dark-red, #DC2626)' : 'var(--dark-emerald, #047857)'}}>{formatMoney(financialSummary.remaining)}</strong>
                             </div>
                         </div>
                         
@@ -336,9 +336,9 @@ const styles = {
     financialLabel: { color: "var(--oryon-muted)", fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase' },
     financialValue: { color: "var(--oryon-ink)", fontSize: '1rem', fontWeight: '800' },
     actionsContainer: { backgroundColor: "var(--oryon-surface-subtle)", padding: 'clamp(14px, 4vw, 24px)', borderRadius: '12px', marginBottom: '24px', border: "1px solid var(--oryon-border)" },
-    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid #cbd5e1', marginLeft: '10px' },
+    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid var(--dark-border, #cbd5e1)', marginLeft: '10px' },
     historyItem: { marginBottom: '28px', position: 'relative' },
-    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: '#3b82f6', borderRadius: '50%', border: '2px solid white', boxShadow:"var(--oryon-shadow)" },
+    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: 'var(--brand, #3b82f6)', borderRadius: '50%', border: '2px solid white', boxShadow:"var(--oryon-shadow)" },
     historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: "var(--oryon-ink)", fontSize: '0.95rem' },
     historyInfo: { margin: 0, fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '500' },
     historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: "var(--oryon-muted)", fontWeight: '600' }

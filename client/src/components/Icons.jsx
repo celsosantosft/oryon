@@ -8,6 +8,8 @@ function Svg({ size = 16, children, ...props }) {
 }
 
 export const Icons = {
+    Moon: (props) => <Svg {...props}><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z" /></Svg>,
+    Sun: (props) => <Svg {...props}><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></Svg>,
     PanelCollapse: RoundedIcons.PanelCollapse,
     PanelExpand: RoundedIcons.PanelExpand,
     EyeOff: props => <Svg {...props}><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A11 11 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-3.2 4.3M6.2 6.2A17 17 0 0 0 2 12s3 7 10 7a11 11 0 0 0 5.2-1.2" /></Svg>,

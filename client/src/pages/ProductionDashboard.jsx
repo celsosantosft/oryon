@@ -80,7 +80,7 @@ const formatDateSimple = (dateObj) => {
 const ProductionCircle = ({ title, count, color }) => {
     const [hover, setHover] = useState(false);
     const isZero = count === 0;
-    const finalColor = isZero ? '#CBD5E1' : color;
+    const finalColor = isZero ? 'var(--dark-border, #CBD5E1)' : color;
     const textColor = isZero ? THEME.colors.text.disabled : color;
 
     return (
@@ -104,19 +104,19 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
     const [isHovered, setIsHovered] = useState(false);
     
     const isPriority = order.priority === 'high';
-    const statusColor = STATUS_CONFIG.find(s => s.id === order.status)?.color || '#CBD5E1';
+    const statusColor = STATUS_CONFIG.find(s => s.id === order.status)?.color || 'var(--dark-border, #CBD5E1)';
     const isDragTarget = dragTargetId === order.id;
     
     const dateObj = parseDateSafe(order.rawDate);
     const formattedDate = formatDateSimple(dateObj);
     const relativeLabel = getRelativeLabel(dateObj);
 
-    let relativeColor = '#64748B';
+    let relativeColor = 'var(--dark-muted, #64748B)';
     let relativeBg = 'transparent';
     
-    if (relativeLabel === 'HOJE') { relativeColor = '#16A34A'; relativeBg = '#DCFCE7'; }
-    else if (relativeLabel === 'AMANHÃ') { relativeColor = '#EA580C'; relativeBg = '#FFEDD5'; }
-    else if (relativeLabel === 'ONTEM' || isPriority) { relativeColor = '#DC2626'; relativeBg = '#FEE2E2'; }
+    if (relativeLabel === 'HOJE') { relativeColor = 'var(--dark-green, #16A34A)'; relativeBg = 'var(--dark-green-bg, #DCFCE7)'; }
+    else if (relativeLabel === 'AMANHÃ') { relativeColor = 'var(--dark-orange, #EA580C)'; relativeBg = 'var(--dark-orange-bg, #FFEDD5)'; }
+    else if (relativeLabel === 'ONTEM' || isPriority) { relativeColor = 'var(--dark-red, #DC2626)'; relativeBg = 'var(--dark-red-bg, #FEE2E2)'; }
 
     const handleDragStartLocal = (e) => {
         onDragStart(e, order.id, order.status);
@@ -153,12 +153,12 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
             
             style={{
                 // O MOLDE CINZA
-                backgroundColor: isDragging ? '#f1f5f9' : 'white',
+                backgroundColor: isDragging ? 'var(--dark-subtle, #f1f5f9)' : 'var(--dark-surface, white)',
                 padding: '10px 12px',
                 borderRadius: '6px',
                 
-                border: isDragging ? '2px dashed #cbd5e1' : `1px solid ${isDragTarget ? THEME.colors.brand.primary : THEME.colors.border}`,
-                borderLeft: isDragging ? '2px dashed #cbd5e1' : `4px solid ${statusColor}`, 
+                border: isDragging ? '2px dashed var(--dark-border, #cbd5e1)' : `1px solid ${isDragTarget ? THEME.colors.brand.primary : THEME.colors.border}`,
+                borderLeft: isDragging ? '2px dashed var(--dark-border, #cbd5e1)' : `4px solid ${statusColor}`,
                 
                 transform: (isHovered && !isDragging) ? 'translateY(-2px)' : 'none',
                 boxShadow: isDragging ? 'inset 0 2px 4px rgba(0,0,0,0.05)' : (isHovered ? '0 10px 15px -3px rgba(0,0,0,0.05)' : '0 1px 2px rgba(0,0,0,0.05)'),
@@ -188,7 +188,7 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
                         </span>
                     ) : (
                         isPriority && (
-                            <span style={{ fontSize: '0.6rem', fontWeight: '700', color: '#EF4444', backgroundColor: '#FEF2F2', padding: '1px 6px', borderRadius: '4px' }}>
+                            <span style={{ fontSize: '0.6rem', fontWeight: '700', color: '#EF4444', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', padding: '1px 6px', borderRadius: '4px' }}>
                                 URGENTE
                             </span>
                         )
@@ -209,7 +209,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
             onDragOver={onDragOver}
             onDrop={(e) => onDropOnShelf(e, stage.id)}
             style={{
-                backgroundColor: isEmpty ? '#f8fafc' : '#f1f5f9',
+                backgroundColor: isEmpty ? 'var(--dark-subtle, #f8fafc)' : 'var(--dark-subtle, #f1f5f9)',
                 borderRadius: '8px',
                 border: `1px solid ${THEME.colors.border}`,
                 padding: '12px', 
@@ -221,7 +221,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
                 <h4 style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
-                <span style={{ backgroundColor: isEmpty ? '#e2e8f0' : 'white', color: THEME.colors.text.secondary, borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: "var(--oryon-shadow)" }}>{count}</span>
+                <span style={{ backgroundColor: isEmpty ? 'var(--dark-border, #e2e8f0)' : 'var(--dark-surface, white)', color: THEME.colors.text.secondary, borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: "var(--oryon-shadow)" }}>{count}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '8px', alignContent: 'start', flex: 1 }}>
                 {stageOrders.map(order => (
@@ -277,7 +277,7 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
                     )}
                 </div>
                 <div style={{marginTop:'24px', display:'flex', gap:'10px', flexWrap: 'wrap'}}>
-                     {!isReadyToShip && <button onClick={() => onMoveStage(order)} style={{flex:1, padding:'12px', backgroundColor: THEME.colors.brand.primary, color:'white', border:'none', borderRadius:'6px', fontWeight:'600', cursor:'pointer'}}>Mover Próxima Etapa</button>}
+                     {!isReadyToShip && <button onClick={() => onMoveStage(order)} style={{flex:1, padding:'12px', backgroundColor: "var(--oryon-primary)", color:'var(--brand-ink, white)', border:'none', borderRadius:'6px', fontWeight:'600', cursor:'pointer'}}>Mover Próxima Etapa</button>}
                      {isReadyToShip && <button onClick={() => onDeliver(order.id)} style={{flex:1, padding:'12px', backgroundColor: '#16A34A', color:'white', border:'none', borderRadius:'6px', fontWeight:'600', cursor:'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'}}><Icons.Check /> Entregue</button>}
                 </div>
             </div>
@@ -478,7 +478,7 @@ const ProductionDashboard = () => {
                 <KpiCard
                     label="Eficiência"
                     value={`${efficiencyRate}%`} 
-                    icon={<Icons.Activity />} iconColor="#7C3AED"
+                    icon={<Icons.Activity />} iconColor="var(--dark-violet, #7C3AED)"
 
                     detail="Ver Objetivos (Clique aqui)"
                     onClick={() => navigate('/finance/goals')}

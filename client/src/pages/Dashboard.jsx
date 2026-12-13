@@ -96,7 +96,7 @@ const Dashboard = ({ preview = false }) => {
     return <div className={`overview-dashboard${preview ? ' dashboard-preview-content' : ''}`}>
         {header}
         <div className="overview-kpis">
-            <KpiCard label="Total dos Pedidos" value={money(data.totals.active_value || 0)} icon={<Icons.Money />} iconColor="#3B82F6" />
+            <KpiCard label="Total dos Pedidos" value={money(data.totals.active_value || 0)} icon={<Icons.Money />} iconColor="var(--dark-link, var(--brand-link, #3B82F6))" />
             <KpiCard label="Falta Receber" value={money(Math.max(0, (data.totals.active_value || 0) - (data.totals.active_paid || 0)))} icon={<Icons.Alert />} iconColor="var(--theme-danger, #EF4444)" />
             <KpiCard label="Em Produção" value={data.totals.active_count || 0} icon={<Icons.Box />} iconColor="var(--theme-warning, #F59E0B)" />
             <KpiCard label="Pedidos Concluídos" value={data.totals.completed_count || 0} icon={<Icons.Check />} iconColor="var(--theme-success, #10B981)" />

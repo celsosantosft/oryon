@@ -165,7 +165,7 @@ const FinanceTransactions = () => {
             title: transaction?.type === 'Receita' ? 'Registrar recebimento' : 'Registrar pagamento',
             html: `
                 <div style="text-align:left; display:flex; flex-direction:column; gap:12px;">
-                    <div style="font-size:0.9rem; color:#475569;">
+                    <div style="font-size:0.9rem; color:var(--dark-muted, #475569);">
                         Valor pendente: <strong>R$ ${pendingAmount.toFixed(2)}</strong>
                     </div>
                     <input id="swal-paid-amount" class="swal2-input" type="text" inputmode="decimal" value="${formatCurrencyValueInput(pendingAmount)}" placeholder="Valor da baixa">
@@ -390,11 +390,11 @@ const FinanceTransactions = () => {
             title: isReceivable ? 'Dar baixa nos recebimentos?' : 'Pagar contas selecionadas?',
             html: `
                 <div style="text-align:left; display:flex; flex-direction:column; gap:12px;">
-                    <div style="font-size:0.9rem; color:#475569;">
+                    <div style="font-size:0.9rem; color:var(--dark-muted, #475569);">
                         <strong>${selectedTransactions.length}</strong> conta(s) selecionada(s), total de
                         <strong> ${formatMoney(selectedTotal)}</strong>.
                     </div>
-                    <div style="font-size:0.82rem; color:#64748B;">A baixa em lote será integral. Para baixa parcial, use o botão individual da conta.</div>
+                    <div style="font-size:0.82rem; color:var(--dark-muted, #64748B);">A baixa em lote será integral. Para baixa parcial, use o botão individual da conta.</div>
                     <input id="swal-batch-payment-date" class="swal2-input" type="date" value="${today}">
                     <input id="swal-batch-payment-method" class="swal2-input" type="text" value="Dinheiro/PIX" placeholder="Forma de pagamento">
                 </div>
@@ -455,12 +455,12 @@ const FinanceTransactions = () => {
             <style>{`
                 .premium-input:focus { border-color: #6366F1 !important; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important; outline: none; }
                 .tab-btn { transition: all 0.3s ease; display: flex; alignItems: center; gap: 8px; }
-                .tab-btn:hover { background-color: #F8FAFC; border-radius: 8px; }
-                .tab-active { border-bottom: 3px solid #3B82F6; color: #3B82F6; font-weight: 800; border-radius: 0; }
+                .tab-btn:hover { background-color: var(--dark-subtle, #F8FAFC); border-radius: 8px; }
+                .tab-active { border-bottom: 3px solid var(--dark-link, var(--brand-link, #3B82F6)); color: var(--dark-link, var(--brand-link, #3B82F6)); font-weight: 800; border-radius: 0; }
                 .tab-active:hover { background-color: transparent; border-radius: 0; }
-                .tab-inactive { border-bottom: 3px solid transparent; color: #64748B; font-weight: 600; }
-                .row-hover:hover { background-color: #F8FAFC; cursor: pointer; }
-                .sub-row:hover { background-color: #F1F5F9; }
+                .tab-inactive { border-bottom: 3px solid transparent; color: var(--dark-muted, #64748B); font-weight: 600; }
+                .row-hover:hover { background-color: var(--dark-subtle, #F8FAFC); cursor: pointer; }
+                .sub-row:hover { background-color: var(--dark-subtle, #F1F5F9); }
             `}</style>
 
             <PageHeader title="Contas a Pagar/Receber" description="Gestão de receitas, despesas e baixas" icon={<Icons.Finance />} actions={<><MobileHeaderAction ariaLabel="Novo lançamento"><button onClick={openNewTransactionModal} style={styles.btnNovo}>
@@ -476,13 +476,13 @@ const FinanceTransactions = () => {
             <div className="mobile-flat-filters" style={styles.controlsCard}>
                 <div style={styles.tabsContainer}>
                     <button className={`tab-btn ${activeTab === 'A Receber' ? 'tab-active' : 'tab-inactive'}`} onClick={() => { setActiveTab('A Receber'); setSelectedTransactionIds([]); }} style={styles.tabButton}>
-                        <span style={{color: activeTab === 'A Receber' ? '#3B82F6' : '#94A3B8'}}>{Icons.ArrowUp()}</span> A Receber
+                        <span style={{color: activeTab === 'A Receber' ? 'var(--dark-link, var(--brand-link, #3B82F6))' : 'var(--dark-muted, #94A3B8)'}}>{Icons.ArrowUp()}</span> A Receber
                     </button>
                     <button className={`tab-btn ${activeTab === 'A Pagar' ? 'tab-active' : 'tab-inactive'}`} onClick={() => { setActiveTab('A Pagar'); setSelectedTransactionIds([]); }} style={styles.tabButton}>
-                        <span style={{color: activeTab === 'A Pagar' ? '#EF4444' : '#94A3B8'}}>{Icons.ArrowDown()}</span> A Pagar
+                        <span style={{color: activeTab === 'A Pagar' ? '#EF4444' : 'var(--dark-muted, #94A3B8)'}}>{Icons.ArrowDown()}</span> A Pagar
                     </button>
                     <button className={`tab-btn ${activeTab === 'Histórico' ? 'tab-active' : 'tab-inactive'}`} onClick={() => { setActiveTab('Histórico'); setHistoryType('Todas'); setSelectedTransactionIds([]); }} style={styles.tabButton}>
-                        <span style={{color: activeTab === 'Histórico' ? '#8B5CF6' : '#94A3B8'}}>{Icons.History()}</span> Histórico (Concluídos)
+                        <span style={{color: activeTab === 'Histórico' ? '#8B5CF6' : 'var(--dark-muted, #94A3B8)'}}>{Icons.History()}</span> Histórico (Concluídos)
                     </button>
                 </div>
                 
@@ -494,9 +494,9 @@ const FinanceTransactions = () => {
                     
                     {activeTab === 'Histórico' && (
                         <div style={styles.subTabsContainer}>
-                            <button onClick={() => setHistoryType('Todas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Todas' ? 'white' : 'transparent', color: historyType === 'Todas' ? '#0F172A' : '#64748B', boxShadow: historyType === 'Todas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Todas</button>
-                            <button onClick={() => setHistoryType('Receitas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Receitas' ? 'white' : 'transparent', color: historyType === 'Receitas' ? '#10B981' : '#64748B', boxShadow: historyType === 'Receitas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Receitas</button>
-                            <button onClick={() => setHistoryType('Despesas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Despesas' ? 'white' : 'transparent', color: historyType === 'Despesas' ? '#EF4444' : '#64748B', boxShadow: historyType === 'Despesas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Despesas</button>
+                            <button onClick={() => setHistoryType('Todas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Todas' ? 'var(--dark-active, white)' : 'transparent', color: historyType === 'Todas' ? 'var(--dark-ink, #0F172A)' : 'var(--dark-muted, #64748B)', boxShadow: historyType === 'Todas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Todas</button>
+                            <button onClick={() => setHistoryType('Receitas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Receitas' ? 'var(--dark-active, white)' : 'transparent', color: historyType === 'Receitas' ? '#10B981' : 'var(--dark-muted, #64748B)', boxShadow: historyType === 'Receitas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Receitas</button>
+                            <button onClick={() => setHistoryType('Despesas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Despesas' ? 'var(--dark-active, white)' : 'transparent', color: historyType === 'Despesas' ? '#EF4444' : 'var(--dark-muted, #64748B)', boxShadow: historyType === 'Despesas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Despesas</button>
                         </div>
                     )}
 
@@ -586,7 +586,7 @@ const FinanceTransactions = () => {
                                 && pendingIds.every((id) => selectedTransactionIds.includes(id));
                             return (
                                 <React.Fragment key={group.orderId}>
-                                    <tr className="row-hover" onClick={() => toggleAccordion(group.orderId)} style={{...styles.tr, backgroundColor: isExpanded ? '#F8FAFC' : 'white'}}>
+                                    <tr className="row-hover" onClick={() => toggleAccordion(group.orderId)} style={{...styles.tr, backgroundColor: isExpanded ? 'var(--dark-subtle, #F8FAFC)' : 'var(--dark-surface, white)'}}>
                                         <td style={{...styles.td, color: "var(--oryon-muted)"}}>
                                             <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
                                                 <input
@@ -603,11 +603,11 @@ const FinanceTransactions = () => {
                                         <td style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)", display:'flex', alignItems:'center', gap:'10px'}}>
                                             <span style={{color: "var(--oryon-muted)", display: 'flex'}}>{Icons.User()}</span> {group.clientName.toUpperCase()}
                                         </td>
-                                        <td style={{...styles.td, fontWeight: '700', color: '#3B82F6'}}>{group.orderId}</td>
+                                        <td style={{...styles.td, fontWeight: '700', color: 'var(--dark-link, var(--brand-link, #3B82F6))'}}>{group.orderId}</td>
                                         <td style={styles.td}><StatusBadge status={group.overallStatus} /></td>
                                         <td style={styles.td}>
                                             <div style={{width:'130px', backgroundColor:"var(--oryon-border)", height:'8px', borderRadius:'4px', overflow:'hidden', marginBottom: '4px'}}>
-                                                <div style={{width:`${percent}%`, backgroundColor: percent === 100 ? '#10B981' : '#3B82F6', height:'100%'}}></div>
+                                                <div style={{width:`${percent}%`, backgroundColor: percent === 100 ? '#10B981' : 'var(--dark-link, var(--brand-link, #3B82F6))', height:'100%'}}></div>
                                             </div>
                                             <span style={{fontSize:'0.75rem', color:"var(--oryon-muted)", fontWeight:'500'}}>{formatMoney(group.paid)} de {formatMoney(group.total)}</span>
                                         </td>
@@ -637,7 +637,7 @@ const FinanceTransactions = () => {
                                             <td style={{padding: '12px 24px', textAlign: 'right'}}>
                                                 <div style={{display:'flex', alignItems:'center', justifyContent:'flex-end', gap:'16px'}}>
                                                     <span style={{fontWeight: '600', color: "var(--oryon-ink)"}}>{formatMoney(t.amount)}</span>
-                                                    {t.status === 'Pendente' && <button onClick={(e) => { e.stopPropagation(); handlePay(t); }} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5', padding: '4px 10px'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
+                                                    {t.status === 'Pendente' && <button onClick={(e) => { e.stopPropagation(); handlePay(t); }} style={{...styles.iconButton, color: '#10B981', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)', padding: '4px 10px'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
                                                 </div>
                                             </td>
                                         </tr>
@@ -662,8 +662,8 @@ const FinanceTransactions = () => {
                                 <td style={styles.td}><StatusBadge status={t.status} /></td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'flex-end'}}>
-                                        {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}}><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
-                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)"}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
+                                        {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)'}}><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
+                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)"}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='var(--dark-muted, #94A3B8)'}>{Icons.Trash()}</button>
                                     </div>
                                 </td>
                                 <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#10B981'}}>{formatMoney(t.amount)}</td>
@@ -682,14 +682,14 @@ const FinanceTransactions = () => {
                                         style={styles.checkbox}
                                     />
                                 </td>
-                                <td style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)"}}>{t.description} <br/><span style={{fontSize:'0.75rem', color:'#DC2626', fontWeight:'600'}}>Vence: {formatDate(t.due_date)}</span></td>
+                                <td style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)"}}>{t.description} <br/><span style={{fontSize:'0.75rem', color:'var(--dark-red, #DC2626)', fontWeight:'600'}}>Vence: {formatDate(t.due_date)}</span></td>
                                 <td style={styles.td}><StatusBadge status={t.status} /></td>
                                 <td style={styles.td}><span style={{fontSize:'0.85rem', color:"var(--oryon-muted)"}}>{t.account_name || 'Geral'}</span></td>
                                 <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#EF4444'}}>- {formatMoney(t.amount)}</td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'center'}}>
-                                        {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Pagar</button>}
-                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)"}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
+                                        {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Pagar</button>}
+                                        <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)"}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='var(--dark-muted, #94A3B8)'}>{Icons.Trash()}</button>
                                     </div>
                                 </td>
                             </tr>
@@ -706,9 +706,9 @@ const FinanceTransactions = () => {
                                     </span>
                                 </td>
                                 <td style={styles.td}><span style={{fontSize:'0.85rem', color:"var(--oryon-muted)"}}>{t.account_name || 'Geral'}</span></td>
-                                <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: t.type === 'Receita' ? '#10B981' : '#0F172A'}}>{t.type === 'Despesa' ? '- ' : ''}{formatMoney(t.amount)}</td>
+                                <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: t.type === 'Receita' ? '#10B981' : 'var(--dark-ink, #0F172A)'}}>{t.type === 'Despesa' ? '- ' : ''}{formatMoney(t.amount)}</td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
-                                    <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)", margin: '0 auto'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='#94A3B8'}>{Icons.Trash()}</button>
+                                    <button onClick={() => handleDelete(t.id)} style={{...styles.iconButton, color: "var(--oryon-muted)", margin: '0 auto'}} onMouseEnter={e=>e.currentTarget.style.color='#EF4444'} onMouseLeave={e=>e.currentTarget.style.color='var(--dark-muted, #94A3B8)'}>{Icons.Trash()}</button>
                                 </td>
                             </tr>
                         ))}
@@ -723,7 +723,7 @@ const FinanceTransactions = () => {
 
             <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title="Novo Lançamento Avulso">
                 <form onSubmit={handleSubmit} style={styles.form}>
-                    <div style={{backgroundColor: '#EFF6FF', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.85rem', color: '#1E3A8A', border: '1px solid #BFDBFE'}}>
+                    <div style={{backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', padding: '12px', borderRadius: '8px', marginBottom: '16px', fontSize: '0.85rem', color: 'var(--dark-link, var(--brand-link, #1E3A8A))', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))'}}>
                         <strong>Aviso:</strong> Para receber de pedidos, use a aba "A Receber". Use este formulário para registrar Despesas operacionais ou Receitas avulsas fora do sistema.
                     </div>
                     <div style={styles.formGroup}>
@@ -820,10 +820,10 @@ const FinanceTransactions = () => {
 };
 
 const StatusBadge = ({ status }) => {
-    let bg = '#F1F5F9', color = '#64748B', text = status;
-    if (status === 'Pago') { bg = '#D1FAE5'; color = '#065F46'; text = 'PAGO'; }
-    if (status === 'Pendente') { bg = '#FEF2F2'; color = '#991B1B'; text = 'PENDENTE'; }
-    if (status === 'Parcial') { bg = '#FEF3C7'; color = '#92400E'; text = 'PAG. PARCIAL'; }
+    let bg = 'var(--dark-subtle, #F1F5F9)', color = 'var(--dark-muted, #64748B)', text = status;
+    if (status === 'Pago') { bg = 'var(--dark-emerald-bg, #D1FAE5)'; color = 'var(--dark-emerald, #065F46)'; text = 'PAGO'; }
+    if (status === 'Pendente') { bg = 'var(--dark-red-bg, #FEF2F2)'; color = 'var(--dark-red, #991B1B)'; text = 'PENDENTE'; }
+    if (status === 'Parcial') { bg = 'var(--dark-amber-bg, #FEF3C7)'; color = 'var(--dark-amber, #92400E)'; text = 'PAG. PARCIAL'; }
     return <span style={{ padding: '4px 10px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: '800', backgroundColor: bg, color: color, letterSpacing: '0.05em' }}>{text}</span>;
 };
 
@@ -832,7 +832,7 @@ const styles = {
     headerRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', gap: '16px', flexWrap: 'wrap' },
     pageTitle: { fontSize: 'clamp(1.35rem, 5vw, 1.8rem)', fontWeight: '800', color: "var(--oryon-ink)", margin: 0, letterSpacing: '0' },
     subtitle: { margin: 0, color: "var(--oryon-muted)", fontSize: '0.9rem', fontWeight: '500' },
-    iconBox: { padding: '14px', background: '#EFF6FF', borderRadius: '12px', color: '#2563EB', display: 'flex' },
+    iconBox: { padding: '14px', background: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderRadius: '12px', color: 'var(--dark-link, var(--brand-link, #2563EB))', display: 'flex' },
     btnNovo: { backgroundColor: '#6366F1', color: 'white', padding: '12px 20px', borderRadius: '30px', border: 'none', fontWeight: '700', fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: "var(--oryon-shadow)", minHeight: '44px' },
     
     cardsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '20px' },
@@ -854,11 +854,11 @@ const styles = {
     monthFilterBox: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: "var(--oryon-surface-subtle)", padding: '8px 12px', borderRadius: '8px', border: "1px solid var(--oryon-border)", maxWidth: '100%' },
 
     tableCard: { backgroundColor: "var(--oryon-surface)", borderRadius: '16px', boxShadow: "var(--oryon-shadow)", border: "1px solid var(--oryon-border)", overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
-    batchBar: { minWidth: '760px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 18px', backgroundColor: '#EFF6FF', borderBottom: '1px solid #BFDBFE', color: '#1E3A8A', fontSize: '0.9rem' },
+    batchBar: { minWidth: '760px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 18px', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderBottom: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))', color: 'var(--dark-link, var(--brand-link, #1E3A8A))', fontSize: '0.9rem' },
     batchTotal: { marginLeft: '12px', color: "var(--oryon-muted)", fontWeight: '600' },
     batchClearButton: { border: 'none', backgroundColor: 'transparent', color: "var(--oryon-muted)", fontWeight: '700', cursor: 'pointer', padding: '8px 10px' },
     batchPayButton: { display: 'flex', alignItems: 'center', gap: '6px', border: 'none', borderRadius: '8px', backgroundColor: '#10B981', color: 'white', fontWeight: '800', cursor: 'pointer', padding: '9px 14px' },
-    checkbox: { width: '18px', height: '18px', accentColor: '#2563EB', cursor: 'pointer' },
+    checkbox: { width: '18px', height: '18px', accentColor: 'var(--dark-link, var(--brand-link, #2563EB))', cursor: 'pointer' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '800px' },
     th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: '700', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },
     td: { padding: '16px 24px', borderBottom: "1px solid var(--oryon-surface-subtle)", color: "var(--oryon-ink)", fontSize: '0.95rem' , ...pageVisuals.tableCell },

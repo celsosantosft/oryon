@@ -4,6 +4,7 @@ import App from './App.jsx';
 import SuspendedAccess from './components/SuspendedAccess';
 import './index.css';
 import './styles/oryon-tokens.css';
+import './styles/theme.css';
 import { BrowserRouter } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext'; // Importação do Provedor de Auth
 import { appConfig, loadCompanyConfig } from './config/appConfig';

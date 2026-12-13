@@ -118,3 +118,8 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 
 - `Products.jsx` usa cartões abaixo de 768 px nas duas abas e exibe as tabelas a partir desse ponto. Os cartões usam os botões de ícone do Design System e reservam espaço após o último item.
 - A lista de Produtos separa os acabamentos em badges e evita informações repetidas nos cartões e na coluna Estrutura. Foram conferidos no Chrome de 320 a 1920 px os temas Atos e PD, a busca, as janelas de edição e a exibição com campos vazios. Falta validar em um iPhone físico.
+
+## 13/12/2026 — Aparência clara e escura
+
+- Preferência por navegador antes da montagem. `useTheme` e `ThemeToggle` integram a navegação existente, WhatsApp e plataforma. O editor mostra o contraste nos dois modos. A cor original e o tema da barra lateral permanecem salvos no perfil.
+- Build, 144 testes do cliente e Chrome local com respostas isoladas. Menu em 360, 390, 430, 768, 1280 e 1920 px, mudança do sistema, persistência, modal, painel e cores escuras e claras. Sem gravações externas ou validação exaustiva em aparelho físico.

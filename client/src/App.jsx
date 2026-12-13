@@ -43,8 +43,8 @@ const getRouteFallbackStyle = () => {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: useDarkShell ? 'linear-gradient(135deg, #091A2D 0%, #0D1F33 100%)' : '#f8fafc',
-        color: useDarkShell ? '#e2e8f0' : '#1e293b',
+        background: useDarkShell ? 'linear-gradient(135deg, #091A2D 0%, #0D1F33 100%)' : 'var(--dark-subtle, #f8fafc)',
+        color: useDarkShell ? 'var(--dark-muted, #e2e8f0)' : 'var(--dark-ink, #1e293b)',
         fontWeight: 700
     };
 };
@@ -151,7 +151,7 @@ function App() {
                                 
                                 <Route path="/finance" element={<Navigate to="/finance/dashboard" replace />} />
 
-                                <Route path="*" element={<h1 style={{ textAlign: 'center', marginTop: '50px', color: '#64748B' }}>404 | Módulo não encontrado</h1>} />
+                                <Route path="*" element={<h1 style={{ textAlign: 'center', marginTop: '50px', color: 'var(--dark-muted, #64748B)' }}>404 | Módulo não encontrado</h1>} />
                             </Routes>
                             </ModuleGate>
                         </Layout>

@@ -1,14 +1,14 @@
 .orders-preview--default {
     --orders-accent: #2563EB;
-    --orders-accent-strong: #1D4ED8;
-    --orders-accent-soft: #EFF6FF;
-    --orders-accent-ring: rgba(37, 99, 235, 0.18);
+    --orders-accent-strong: var(--dark-link, var(--brand-link, #1D4ED8));
+    --orders-accent-soft: var(--dark-active, var(--brand-soft, #EFF6FF));
+    --orders-accent-ring: color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 18%, transparent);
 }
 
 .orders-preview--monochrome {
     --orders-accent: #111827;
-    --orders-accent-strong: #030712;
-    --orders-accent-soft: #F3F4F6;
+    --orders-accent-strong: var(--dark-ink, #030712);
+    --orders-accent-soft: var(--dark-subtle, #F3F4F6);
     --orders-accent-ring: rgba(17, 24, 39, 0.18);
 }
 
@@ -26,9 +26,9 @@
     .oryon-shell .orders-page .orders-header :is(.ds-page-heading, .orders-create-button) { display: none; }
     .oryon-shell .orders-page .orders-controls {
         width: calc(100% + 32px); margin: 0 -16px 16px; padding: 0 !important; gap: 0 !important;
-        border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fff;
+        border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: var(--dark-surface, #fff);
     }
-    .orders-page .orders-tabs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 !important; padding-bottom: 0 !important; border-bottom: 1px solid #e5e7eb !important; }
+    .orders-page .orders-tabs { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 !important; padding-bottom: 0 !important; border-bottom: 1px solid var(--dark-border, #e5e7eb) !important; }
     .orders-page .orders-tabs > button { height: 44px; min-height: 44px; padding: 0 !important; }
     .orders-page .orders-filters { gap: 8px !important; padding: 12px 16px; }
     .orders-page .orders-filters > .orders-search-filter { flex: 1 1 0 !important; width: auto !important; min-width: 0; height: 44px; padding: 0 12px !important; }
@@ -134,8 +134,8 @@
 }
 
 .orders-preview .orders-card-deadline-note { font-weight: 700; }
-.orders-preview [data-tone="danger"] .orders-card-deadline-note { color: #B91C1C; }
-.orders-preview [data-tone="warning"] .orders-card-deadline-note { color: #92400E; }
+.orders-preview [data-tone="danger"] .orders-card-deadline-note { color: var(--dark-red, #B91C1C); }
+.orders-preview [data-tone="warning"] .orders-card-deadline-note { color: var(--dark-amber, #92400E); }
 
 .orders-preview .orders-card-financial dl {
     display: grid;
@@ -287,7 +287,7 @@
         margin-bottom: 8px;
         border: 1px solid var(--oryon-border);
         border-radius: 12px;
-        background: white;
+        background: var(--dark-surface, white);
     }
 
     .orders-preview .orders-preview-row td {
@@ -350,7 +350,7 @@
     padding-inline: 12px;
     border: 1px solid var(--oryon-border);
     border-radius: 8px;
-    background: white;
+    background: var(--dark-surface, white);
     color: var(--orders-accent);
 }
 
@@ -391,15 +391,15 @@
 }
 
 .quotes-preview .quotes-card-actions .quotes-card-convert {
-    border-color: #86EFAC;
-    background: #DCFCE7;
-    color: #15803D;
+    border-color: var(--dark-green-bg, #86EFAC);
+    background: var(--dark-green-bg, #DCFCE7);
+    color: var(--dark-green, #15803D);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .quotes-preview .quotes-card-actions .quotes-card-convert:hover:not(:disabled) {
         border-color: #16A34A;
-        box-shadow: inset 0 0 0 1px #16A34A;
+        box-shadow: inset 0 0 0 1px var(--dark-green, #16A34A);
     }
 }
 
@@ -506,14 +506,14 @@
 }
 
 .quote-details-portal-actions button:first-child {
-    border-color: #BFDBFE;
-    background: #EFF6FF;
-    color: #2563EB;
+    border-color: var(--dark-active, var(--brand-border, #BFDBFE));
+    background: var(--dark-active, var(--brand-soft, #EFF6FF));
+    color: var(--dark-link, var(--brand-link, #2563EB));
 }
 
 .quote-details-heading--monochrome .quote-details-portal-actions button:first-child {
-    border-color: #D1D5DB;
-    background: #F3F4F6;
+    border-color: var(--dark-muted, #D1D5DB);
+    background: var(--dark-subtle, #F3F4F6);
     color: var(--oryon-ink);
 }
 
@@ -553,7 +553,7 @@
         padding: 10px 16px;
         overflow-x: auto;
         border-bottom: 1px solid var(--oryon-border);
-        background: rgba(255, 255, 255, 0.96);
+        background: var(--dark-glass, rgba(255, 255, 255, 0.96));
         box-shadow: 0 6px 18px -16px rgba(15, 23, 42, 0.55);
         scrollbar-width: none;
         overscroll-behavior-inline: contain;
@@ -570,7 +570,7 @@
         padding: 8px 12px;
         border: 1px solid var(--oryon-border);
         border-radius: 999px;
-        background: #FFFFFF;
+        background: var(--dark-surface, #FFFFFF);
         color: var(--oryon-ink);
         font-size: 0.82rem;
         font-weight: 800;
@@ -586,14 +586,14 @@
         display: grid;
         gap: 8px;
         padding: 14px;
-        border: 1px solid #DBEAFE;
+        border: 1px solid var(--dark-active, var(--brand-border, #DBEAFE));
         border-radius: 14px;
-        background: #F8FBFF;
+        background: var(--dark-subtle, #F8FBFF);
     }
 
     .quotes-preview--monochrome .quote-form-progress {
-        border-color: #D1D5DB;
-        background: #F9FAFB;
+        border-color: var(--dark-muted, #D1D5DB);
+        background: var(--dark-subtle, #F9FAFB);
     }
 
     .quotes-preview .quote-form-progress > div:first-child {
@@ -733,7 +733,7 @@
         margin: 0 -16px calc(-16px - env(safe-area-inset-bottom, 0px));
         padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
         border-top: 1px solid var(--oryon-border);
-        background: rgba(255, 255, 255, 0.97);
+        background: var(--dark-glass, rgba(255, 255, 255, 0.97));
         box-shadow: 0 -10px 24px -20px rgba(15, 23, 42, 0.75);
     }
 
