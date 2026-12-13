@@ -1,0 +1,156 @@
+.design-toolbar, .design-section-tabs, .design-notification-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.design-notification-trigger { position: relative; }
+.design-notification-trigger > span {
+    position: absolute;
+    top: -5px;
+    inset-inline-end: -5px;
+    min-width: 19px;
+    padding: 1px 4px;
+    border-radius: 999px;
+    background: var(--oryon-danger);
+    color: white;
+    text-align: center;
+    font-size: .6875rem;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.design-section-tabs {
+    justify-content: space-between;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--oryon-border);
+}
+
+.design-board, .design-archive-grid { display: grid; gap: 20px; }
+.design-board { grid-template-columns: repeat(5, 1fr); overflow-x: auto; padding-bottom: 20px; }
+.design-archive-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.design-stage-picker, .design-mobile-label, .design-mobile-move { display: none; }
+.design-notifications .oryon-modal-card { max-width: 480px !important; }
+.design-notification-header { justify-content: space-between; color: var(--oryon-muted); font-size: .875rem; }
+.design-notification-list { list-style: none; }
+.design-notification-list li { border-top: 1px solid var(--oryon-border); }
+.design-notification-list button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--oryon-ink);
+    text-align: start;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.design-notification-list small { display: block; color: var(--oryon-muted); font-size: .75rem; }
+.design-notification-list svg { flex-shrink: 0; color: var(--oryon-muted); }
+.design-load-error { display: grid; justify-items: start; gap: 8px; margin-bottom: 12px; color: var(--oryon-danger); }
+.design-dashboard .card-actions-container:focus-within { opacity: 1 !important; }
+.design-dashboard :is(button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--oryon-focus);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .design-notification-list button:hover { background: var(--oryon-surface-subtle); }
+}
+
+@media (width < 1000px) {
+    .design-toolbar { width: 100%; }
+    .oryon-shell .design-page-header .ds-actions .ds-button,
+    .design-section-tabs .ds-button { min-height: 44px !important; }
+    .design-section-tabs .ds-tabs { flex: 1 1 100%; }
+    .design-section-tabs .ds-tabs > button { flex: 1 1 0; min-width: 0; padding-inline: 6px; }
+    .design-page-header { margin-bottom: 8px; }
+
+    .design-stage-picker {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 12px;
+    }
+    .design-stage-picker .ds-button {
+        min-height: 44px;
+        padding: 4px 8px;
+        gap: 5px;
+        font-size: .75rem;
+    }
+    .design-stage-picker .ds-button > span {
+        min-width: 18px;
+        padding: 2px 4px;
+        border-radius: 999px;
+        background: var(--oryon-surface-subtle);
+        color: var(--oryon-muted);
+        font-size: .6875rem;
+        font-variant-numeric: tabular-nums;
+    }
+    .design-stage-picker .ds-button[aria-pressed="true"] {
+        border-color: var(--oryon-primary);
+        background: var(--oryon-accent-bg);
+        color: var(--oryon-accent);
+    }
+
+    .design-board, .design-archive-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .design-board { overflow: visible; }
+    .design-board .design-shelf { min-height: 0 !important; height: auto !important; }
+    .design-board .design-shelf[data-selected="false"] { display: none !important; }
+    .design-card-client { white-space: normal !important; overflow-wrap: anywhere; }
+    .design-card-meta { flex-direction: column; align-items: stretch !important; gap: 4px; }
+    .design-dashboard .card-actions-container {
+        opacity: 1 !important;
+        padding: 0 !important;
+        background: transparent !important;
+    }
+    .design-dashboard .card-actions-container button {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+    }
+    .design-dashboard .card-actions-container button:first-child {
+        flex: 1;
+        justify-content: flex-start;
+        gap: 6px;
+        color: var(--oryon-primary) !important;
+        font-weight: 600;
+    }
+    .design-mobile-label { display: inline; font-size: .8125rem; }
+    .design-dashboard .draggable-card { opacity: 1 !important; }
+    .design-dashboard .draggable-card button { min-height: 44px; }
+    .design-archive-select { display: grid; width: 44px; min-height: 44px; place-items: center; }
+    .design-dashboard .draggable-card :is(button, a) svg { flex-shrink: 0; }
+
+    .design-detail-heading { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
+    .design-mobile-move {
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+        border: 1px solid var(--oryon-border);
+        border-radius: 12px;
+        background: var(--oryon-surface-subtle);
+    }
+    .design-mobile-move label { display: grid; gap: 4px; font-size: .8125rem; font-weight: 600; }
+    .design-mobile-move > div { display: flex; flex-wrap: wrap; gap: 8px; }
+    .design-dialog :is(input, select, textarea) { min-width: 0; max-width: 100%; min-height: 44px; font-size: 16px !important; }
+    .design-dialog button, .design-notifications button { min-height: 44px; }
+}
+
+@media (max-width: 480px) {
+    .design-form-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+    .design-dashboard .draggable-card { transform: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .design-dashboard :is(.draggable-card, .card-actions-container) { transition: none !important; }
+}

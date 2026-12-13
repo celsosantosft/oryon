@@ -99,3 +99,9 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 
 - Em `index.css`, a cor do documento acompanha a superfície que estiver aberta. Os módulos internos continuam com o fundo da empresa. WhatsApp, login, portal e painel do desenvolvedor mantêm suas próprias cores. O documento e os módulos de tela inteira usam a altura dinâmica da janela.
 - A rolagem do ERP fica contida na área principal. Foram conferidas 39 rotas e estados em cada tema no Chrome com dados simulados, incluindo mudanças de altura da janela. A validação da barra nativa do Safari permanece pendente em iPhone físico.
+
+## Criação no celular
+
+- `DesignDashboard.jsx` e `DesignDashboard.css` mostram uma etapa por vez no celular e mantêm o quadro de cinco colunas em telas amplas. O modal de notificações permanece dentro da área visível, e o formulário se ajusta a uma coluna em telas estreitas.
+- Os detalhes permitem mudar de etapa ou subir na fila por toque. Esses controles usam as mesmas permissões e operações do quadro de Criação.
+- Validação no Chrome entre 320 e 1920 px nos temas Atos e PD, com notificações, reordenação, mudança de etapa, formulário e histórico simulados. Falta conferir gestos no Safari em aparelho físico.

@@ -1,11 +1,12 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
-import { PageHeader } from '../components/oryon/ui';
+import { Button, EmptyState, IconButton, PageHeader, Select, Tabs } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import Swal from '../utils/swal.jsx';
 import Modal from '../components/Modal';
+import './DesignDashboard.css';
 
 // --- CONFIGURAÇÃO VISUAL PREMIUM SaaS ---
 const THEME = {
@@ -26,11 +27,11 @@ const THEME = {
 const DESIGN_FLOW_KEYS = ['Criação de Arte', 'Em Criação', 'Ajustes', 'Aguardando Aprovação', 'Arte Aprovada/Liberada'];
 
 const STATUS_CONFIG = [
-    { id: 'Criação de Arte', label: 'Novas Solicitações', color: '#0284C7' },
-    { id: 'Em Criação', label: 'Em Criação', color: '#3B82F6' },
-    { id: 'Ajustes', label: 'Ajustes', color: '#F59E0B' },
-    { id: 'Aguardando Aprovação', label: 'Aguardando Aprovação', color: '#8B5CF6' },
-    { id: 'Arte Aprovada/Liberada', label: 'Aprovadas', color: '#10B981' }
+    { id: 'Criação de Arte', label: 'Novas Solicitações', shortLabel: 'Novas', color: '#0284C7' },
+    { id: 'Em Criação', label: 'Em Criação', shortLabel: 'Em criação', color: '#3B82F6' },
+    { id: 'Ajustes', label: 'Ajustes', shortLabel: 'Ajustes', color: '#F59E0B' },
+    { id: 'Aguardando Aprovação', label: 'Aguardando Aprovação', shortLabel: 'Aprovação', color: '#8B5CF6' },
+    { id: 'Arte Aprovada/Liberada', label: 'Aprovadas', shortLabel: 'Aprovadas', color: '#10B981' }
 ];
 
 
@@ -264,7 +265,9 @@ const OrderCard = ({
                 <div style={{ visibility: isDragging ? 'hidden' : 'visible', opacity: isDragging ? 0 : 1, transition: 'opacity 0.15s ease', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
                         {isArchivedView && (
-                            <input type="checkbox" checked={selectedIds?.includes(order.id) || false} onChange={() => onCheckboxChange(order.id)} style={{ cursor: 'pointer', width: '14px', height: '14px', accentColor: THEME.colors.brand.primary }} />
+                            <label className="design-archive-select">
+                                <input type="checkbox" aria-label={`Selecionar ${order.tracking_code}`} checked={selectedIds?.includes(order.id) || false} onChange={() => onCheckboxChange(order.id)} style={{ cursor: 'pointer', width: '14px', height: '14px', accentColor: THEME.colors.brand.primary }} />
+                            </label>
                         )}
                         {!isArchivedView && (
                             <span style={{ backgroundColor: badgeBg, color: badgeColor, padding: '2px 6px', borderRadius: '4px', fontSize: '0.65rem', fontWeight: '800' }}>
@@ -276,11 +279,11 @@ const OrderCard = ({
                         </span>
                     </div>
 
-                    <h4 style={{ margin: 0, fontSize: '14px', color: THEME.colors.text.primary, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={order.client_name}>
+                    <h4 className="design-card-client" style={{ margin: 0, fontSize: '14px', color: THEME.colors.text.primary, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={order.client_name}>
                         {order.client_name}
                     </h4>
                     
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '24px' }}>
+                    <div className="design-card-meta" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', minHeight: '24px' }}>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', overflow: 'hidden' }}>
                             {order.product_type && <Pill colorClass="gray">{order.product_type}</Pill>}
                             {order.cor && <Pill colorClass="blue">{order.cor}</Pill>}
@@ -288,9 +291,9 @@ const OrderCard = ({
                         </div>
 
                         <div className="card-actions-container" style={{ display: 'flex', gap: '2px', opacity: (isHovered || isArchivedView) ? 1 : 0, transition: 'opacity 0.2s ease', paddingLeft: '4px', backgroundColor: 'rgba(255,255,255,0.8)' }}>
-                            <button onClick={() => onViewDetails(order)} style={styles.iconButton} title="Ver Detalhes"><Icons.Eye /></button>
-                            {!isArchivedView && <button onClick={() => onEdit(order)} style={styles.iconButton} title="Editar"><Icons.Edit /></button>}
-                            {!isApproved && !isArchivedView && <button onClick={() => onArchive(order)} style={{...styles.iconButton, color: '#EF4444'}} title="Arquivar Arte Abandonada"><Icons.Archive /></button>}
+                            <button type="button" onClick={() => onViewDetails(order)} style={styles.iconButton} aria-label="Ver detalhes" title="Ver detalhes"><Icons.Eye /><span className="design-mobile-label">Detalhes</span></button>
+                            {!isArchivedView && <button type="button" onClick={() => onEdit(order)} style={styles.iconButton} aria-label="Editar solicitação" title="Editar solicitação"><Icons.Edit /></button>}
+                            {!isApproved && !isArchivedView && <button type="button" onClick={() => onArchive(order)} style={{...styles.iconButton, color: 'var(--oryon-danger)'}} aria-label="Arquivar arte" title="Arquivar arte"><Icons.Archive /></button>}
                         </div>
                     </div>
 
@@ -321,12 +324,12 @@ const OrderCard = ({
     );
 };
 
-const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, onDragStart, onDragEndGlobal, draggedOrderId, onDragEnterCard, dragTargetId, actions, isAdmin }) => {
+const DesignShelf = ({ stage, isSelected, orders, onDragOver, onDropOnShelf, onDropOnCard, onDragStart, onDragEndGlobal, draggedOrderId, onDragEnterCard, dragTargetId, actions, isAdmin }) => {
     const stageOrders = orders.filter(o => o.status === stage.id);
     const isEmpty = stageOrders.length === 0;
 
     return (
-        <div 
+        <div className="design-shelf" data-selected={isSelected}
             onDragOver={onDragOver} 
             onDragEnter={(e) => {
                 if (e.target === e.currentTarget) {
@@ -380,21 +383,24 @@ const DesignDashboard = () => {
     const [orders, setOrders] = useState([]);
     const [clients, setClients] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     const [currentTab, setCurrentTab] = useState('active'); 
+    const [selectedStage, setSelectedStage] = useState(STATUS_CONFIG[0].id);
+    const [moveStage, setMoveStage] = useState('');
+    const [isMoving, setIsMoving] = useState(false);
     
     // DRAG AND DROP GLOBALS
     const [draggedOrderId, setDraggedOrderId] = useState(null);
-    const [draggedSourceStatus, setDraggedSourceStatus] = useState(null);
+    const activeDragRef = useRef(false);
     const [dragTargetId, setDragTargetId] = useState(null);
     
     // TRAVAS ANTI-QUEBRA
     const syncLockRef = useRef(false);
-    const prevOrdersRef = useRef([]);
+    const prevOrdersRef = useRef(null);
 
     // ESTADOS DA CENTRAL DE NOTIFICAÇÃO
     const [notifications, setNotifications] = useState([]);
     const [isNotifOpen, setIsNotifOpen] = useState(false);
-    const notifRef = useRef(null);
     
     const [selectedArchivedIds, setSelectedArchivedIds] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -410,18 +416,9 @@ const DesignDashboard = () => {
     const isAdmin = user?.role === 'admin';
     const canCreateRequest = user?.role === 'admin' || user?.role?.includes('gerente');
 
-    // Fechar notificação ao clicar fora
-    useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (notifRef.current && !notifRef.current.contains(e.target)) {
-                setIsNotifOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
     const fetchData = async (silent = false, isBackgroundCheck = false) => {
+        const previousOrders = prevOrdersRef.current;
+        if (isBackgroundCheck && (syncLockRef.current || activeDragRef.current)) return;
         try {
             if (!silent && !isBackgroundCheck) setLoading(true);
             const [ordersRes, clientsRes] = await Promise.all([
@@ -438,12 +435,12 @@ const DesignDashboard = () => {
                 return a.id - b.id; 
             });
 
-            if (isBackgroundCheck && prevOrdersRef.current.length > 0) {
-                const oldOrdersMap = prevOrdersRef.current;
+            if (isBackgroundCheck && (syncLockRef.current || activeDragRef.current || previousOrders !== prevOrdersRef.current)) return;
+            if (isBackgroundCheck && previousOrders) {
                 
                 const newlyArrived = fetchedOrders.filter(newOrder => {
                     if (newOrder.status !== 'Criação de Arte') return false;
-                    const oldOrder = oldOrdersMap.find(old => old.id === newOrder.id);
+                    const oldOrder = previousOrders.find(old => old.id === newOrder.id);
                     return !oldOrder || oldOrder.status !== 'Criação de Arte';
                 });
 
@@ -462,20 +459,18 @@ const DesignDashboard = () => {
                         orderData: newOrder 
                     }));
                     
-                    setNotifications(prev => [...newNotifs, ...prev].slice(0, 15));
+                    setNotifications(prev => [...newNotifs, ...prev.filter(item => !newNotifs.some(notice => notice.id === item.id))].slice(0, 15));
                 }
             }
 
             prevOrdersRef.current = fetchedOrders.map(o => ({ id: o.id, status: o.status }));
             
-            if (isBackgroundCheck && (draggedOrderId || syncLockRef.current)) {
-                return; 
-            }
-
             setOrders(fetchedOrders);
+            setLoadError(false);
             if (!isBackgroundCheck) setClients(clientsRes.data.clients || []);
 
         } catch (error) { 
+            if (!isBackgroundCheck) setLoadError(true);
             console.error("Erro no fetch:", error); 
         } finally { 
             if (!silent && !isBackgroundCheck) setLoading(false); 
@@ -491,22 +486,12 @@ const DesignDashboard = () => {
     const activeOrders = orders.filter(o => o.status !== 'Arte Arquivada');
     const archivedOrders = orders.filter(o => o.status === 'Arte Arquivada');
 
-    const toggleNotificationMenu = () => {
-        setIsNotifOpen(!isNotifOpen);
-    };
-
     const handleNotificationClick = (notif) => {
         setIsNotifOpen(false); 
         setNotifications(prev => prev.filter(n => n.id !== notif.id)); 
         
         const orderToOpen = orders.find(o => o.id === notif.id) || notif.orderData;
-        if (orderToOpen) {
-            const safeOrder = {
-                ...orderToOpen,
-                sizes_json: typeof orderToOpen.sizes_json === 'string' ? JSON.parse(orderToOpen.sizes_json || '{}') : orderToOpen.sizes_json
-            };
-            handleViewDetails(safeOrder);
-        }
+        if (orderToOpen) handleViewDetails(orderToOpen);
     };
 
     const handleFileChange = (e, setFile) => {
@@ -531,38 +516,35 @@ const DesignDashboard = () => {
         }
     };
     
-    const handleDragStart = (orderId, currentStatus) => {
+    const handleDragStart = (orderId) => {
+        activeDragRef.current = true;
         setDraggedOrderId(orderId);
-        setDraggedSourceStatus(currentStatus);
     };
     
     const handleDragEndGlobal = () => {
+        activeDragRef.current = false;
         setDraggedOrderId(null);
-        setDraggedSourceStatus(null);
         setDragTargetId(null);
     };
 
     const handleDragOver = (e) => e.preventDefault();
     const handleDragEnterCard = (targetOrderId) => { if (dragTargetId !== targetOrderId) setDragTargetId(targetOrderId); };
 
-    const moveCardToNewPosition = async (targetStatus, targetOrderId = null) => {
-        if (!draggedOrderId) return;
+    const moveCardToNewPosition = async (movingId, targetStatus, targetOrderId = null) => {
+        if (!movingId || syncLockRef.current) return false;
         
-        const orderToMove = orders.find(o => o.id === draggedOrderId);
-        if (!orderToMove) return;
-
-        syncLockRef.current = true;
-
-        const isChangingColumn = draggedSourceStatus !== targetStatus;
+        const orderToMove = orders.find(o => o.id === movingId);
+        if (!orderToMove || !DESIGN_FLOW_KEYS.includes(orderToMove.status) || !DESIGN_FLOW_KEYS.includes(targetStatus)
+            || (!isAdmin && orderToMove.status === 'Arte Aprovada/Liberada')) return false;
+        const isChangingColumn = orderToMove.status !== targetStatus;
 
         if (isChangingColumn && !isAdmin) {
-            const currentIndex = DESIGN_FLOW_KEYS.indexOf(draggedSourceStatus);
+            const currentIndex = DESIGN_FLOW_KEYS.indexOf(orderToMove.status);
             const newIndex = DESIGN_FLOW_KEYS.indexOf(targetStatus);
             if (newIndex !== currentIndex + 1) {
                 Swal.fire({ title: 'Bloqueado', text: 'Avance apenas uma etapa por vez.', icon: 'warning' });
                 handleDragEndGlobal();
-                syncLockRef.current = false;
-                return;
+                return false;
             }
         }
 
@@ -571,14 +553,13 @@ const DesignDashboard = () => {
 
         if (!isChangingColumn) {
             // ⭐ MATEMÁTICA PURA DA ARRAY PARA EMPURRAR (Sobe e Desce perfeitamente) ⭐
-            const oldIndex = targetColumn.findIndex(o => o.id === draggedOrderId);
+            const oldIndex = targetColumn.findIndex(o => o.id === movingId);
             let newIndex = targetOrderId ? targetColumn.findIndex(o => o.id === targetOrderId) : targetColumn.length;
             
             if (newIndex === -1) newIndex = targetColumn.length; 
             if (oldIndex === newIndex) {
                 handleDragEndGlobal();
-                syncLockRef.current = false;
-                return;
+                return false;
             }
 
             const [movedItem] = targetColumn.splice(oldIndex, 1);
@@ -590,7 +571,7 @@ const DesignDashboard = () => {
             targetColumn.splice(newIndex, 0, movedItem);
 
         } else {
-            currentOrders = currentOrders.filter(o => o.id !== draggedOrderId);
+            currentOrders = currentOrders.filter(o => o.id !== movingId);
             targetColumn = currentOrders.filter(o => o.status === targetStatus);
             
             let insertIndex = targetColumn.length; 
@@ -603,13 +584,10 @@ const DesignDashboard = () => {
             targetColumn.splice(insertIndex, 0, updatedOrder);
         }
 
-        targetColumn.forEach((item, index) => {
-            item.board_order = index;
-        });
+        const otherOrders = currentOrders.filter(o => o.id !== movingId && o.status !== targetStatus);
+        const finalOrders = [...otherOrders, ...targetColumn.map((item, index) => ({ ...item, board_order: index }))];
 
-        const otherOrders = currentOrders.filter(o => o.id !== draggedOrderId && o.status !== targetStatus);
-        const finalOrders = [...otherOrders, ...targetColumn];
-
+        syncLockRef.current = true;
         setOrders(finalOrders);
         prevOrdersRef.current = finalOrders.map(o => ({ id: o.id, status: o.status }));
         
@@ -621,21 +599,25 @@ const DesignDashboard = () => {
             }
             const orderedIds = targetColumn.map(o => o.id);
             await axios.put(`${API_BASE_URL}/api/orders/reorder`, { orderedIds }, { headers: { Authorization: `Bearer ${token}` } });
+            return true;
             
         } catch (error) {
             Swal.fire('Erro', 'Ocorreu um erro ao salvar a posição no banco.', 'error');
-            fetchData(true); 
+            setOrders(orders);
+            prevOrdersRef.current = orders.map(item => ({ id: item.id, status: item.status }));
+            await fetchData(true);
+            return false;
         } finally {
-            setTimeout(() => { syncLockRef.current = false; }, 3500);
+            syncLockRef.current = false;
         }
     };
 
     const handleDropOnCard = (targetOrderId, targetStatus) => {
-        moveCardToNewPosition(targetStatus, targetOrderId);
+        moveCardToNewPosition(draggedOrderId, targetStatus, targetOrderId);
     };
 
     const handleDropOnShelf = (targetStatus) => {
-        moveCardToNewPosition(targetStatus, null); 
+        moveCardToNewPosition(draggedOrderId, targetStatus);
     };
 
     const handleCheckboxChange = (id) => setSelectedArchivedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
@@ -653,7 +635,26 @@ const DesignDashboard = () => {
         }
     };
 
-    const handleViewDetails = (order) => { setSelectedOrderDetails(order); setIsDetailsModalOpen(true); };
+    const handleViewDetails = (order) => { setMoveStage(''); setSelectedOrderDetails(order); setIsDetailsModalOpen(true); };
+
+    const detailStatus = selectedOrderDetails?.status;
+    const detailStageIndex = DESIGN_FLOW_KEYS.indexOf(detailStatus);
+    const canMoveSelected = detailStageIndex >= 0 && (isAdmin || detailStatus !== 'Arte Aprovada/Liberada');
+    const availableStages = canMoveSelected ? STATUS_CONFIG.filter((stage, index) =>
+        stage.id !== detailStatus && (isAdmin || index === detailStageIndex + 1)) : [];
+    const detailColumn = canMoveSelected ? activeOrders.filter(order => order.status === detailStatus) : [];
+    const detailPosition = detailColumn.findIndex(order => order.id === selectedOrderDetails?.id);
+
+    const moveSelectedOrder = async (status, targetId) => {
+        setIsMoving(true);
+        try {
+            if (await moveCardToNewPosition(selectedOrderDetails.id, status, targetId)) {
+                setSelectedStage(status);
+                setCurrentTab('active');
+                setIsDetailsModalOpen(false);
+            }
+        } finally { setIsMoving(false); }
+    };
 
     const openEditModal = (order) => {
         setEditData({ id: order.id, tracking_code: order.tracking_code, client_name: order.client_name, product_type: order.product_type || '', cor: order.cor || '', tipo_estampa: order.tipo_estampa || '', data_entrega_arte: order.data_entrega_arte ? order.data_entrega_arte.split('T')[0] : '', url_referencia: order.url_referencia || '', observacao: order.observacao || '' });
@@ -743,94 +744,72 @@ const DesignDashboard = () => {
     if (loading) return <div style={{padding:'40px', textAlign:'center', color:"var(--oryon-muted)"}}>Carregando fila de arte...</div>;
 
     return (
-        <div style={{ fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
+        <div className="design-dashboard" style={{ maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
             
-            <PageHeader title="Criação" description="Gestão de layouts, prioridades e aprovações" icon={<Icons.Design />} actions={<><div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                    
-                    <div ref={notifRef} style={{ position: 'relative' }}>
-                        <button 
-                            onClick={toggleNotificationMenu}
-                            style={{ 
-                                backgroundColor: "var(--oryon-surface)", border: `1px solid ${THEME.colors.border}`, padding: '10px',
-                                borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', 
-                                justifyContent: 'center', color: notifications.length > 0 ? THEME.colors.brand.primary : THEME.colors.text.secondary, 
-                                transition: 'all 0.2s', boxShadow: THEME.shadows.sm, position: 'relative'
-                            }}
-                            title="Notificações"
-                        >
-                            <Icons.Bell />
-                            {notifications.length > 0 && (
-                                <span style={{ position: 'absolute', top: '-6px', right: '-6px', backgroundColor: '#EF4444', color: 'white', fontSize: '0.65rem', fontWeight: 'bold', width: '20px', height: '20px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px solid white' }}>
-                                    {notifications.length}
-                                </span>
-                            )}
-                        </button>
-
-                        {isNotifOpen && (
-                            <div style={{ position: 'absolute', top: 'calc(100% + 10px)', right: 0, width: '320px', backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: THEME.shadows.drag, border: `1px solid ${THEME.colors.border}`, zIndex: 1000, overflow: 'hidden' }}>
-                                <div style={{ padding: '16px', borderBottom: `1px solid ${THEME.colors.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: "var(--oryon-surface-subtle)" }}>
-                                    <span style={{ fontWeight: '700', fontSize: '0.9rem', color: THEME.colors.text.primary }}>Mensagens não lidas</span>
-                                    {notifications.length > 0 && (
-                                        <button onClick={() => setNotifications([])} style={{ background: 'none', border: 'none', color: THEME.colors.brand.primary, fontSize: '0.75rem', fontWeight: '600', cursor: 'pointer' }}>Limpar tudo</button>
-                                    )}
-                                </div>
-                                <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
-                                    {notifications.length === 0 ? (
-                                        <div style={{ padding: '32px 16px', textAlign: 'center', color: THEME.colors.text.disabled, fontSize: '0.85rem' }}>
-                                            Tudo tranquilo por aqui. <br/>Nenhuma arte nova perdeu a sua atenção.
-                                        </div>
-                                    ) : (
-                                        notifications.map(n => (
-                                            <div 
-                                                key={n.id} 
-                                                onClick={() => handleNotificationClick(n)} 
-                                                style={{ padding: '16px', borderBottom: `1px solid #F1F5F9`, display: 'flex', gap: '12px', alignItems: 'flex-start', cursor: 'pointer', transition: 'background-color 0.2s' }}
-                                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F8FAFC'}
-                                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                                            >
-                                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: THEME.colors.brand.primary, marginTop: '6px', flexShrink: 0 }}></div>
-                                                <div>
-                                                    <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: THEME.colors.text.primary, lineHeight: '1.3' }}>
-                                                        Nova solicitação do cliente <b style={{color: THEME.colors.brand.primary}}>{n.client}</b> chegou na fila.
-                                                    </p>
-                                                    <span style={{ fontSize: '0.7rem', color: THEME.colors.text.disabled, fontWeight: '600' }}>#{n.tracking} • Hoje às {n.time}</span>
-                                                    <span style={{ display: 'block', fontSize: '0.65rem', color: THEME.colors.brand.primary, marginTop: '4px', fontWeight: '600' }}>Clique para abrir</span>
-                                                </div>
-                                            </div>
-                                        ))
-                                    )}
-                                </div>
-                            </div>
-                        )}
+            <PageHeader title="Criação" description="Gestão de layouts, prioridades e aprovações" icon={<Icons.Design />}
+                className="design-page-header" actions={
+                    <div className="design-toolbar">
+                        <div className="design-notification-trigger">
+                            <IconButton variant="outline" label={notifications.length ? `Notificações (${notifications.length} não lidas)` : 'Notificações'}
+                                icon={<Icons.Bell />} aria-haspopup="dialog" onClick={() => setIsNotifOpen(true)} />
+                            {notifications.length > 0 && <span aria-hidden="true">{notifications.length}</span>}
+                        </div>
+                        {canCreateRequest && <Button icon={<Icons.Plus />} onClick={() => setIsModalOpen(true)}>Nova solicitação</Button>}
                     </div>
+                } />
 
-                    {canCreateRequest && (
-                        <button onClick={() => setIsModalOpen(true)} style={{ backgroundColor: THEME.colors.brand.primary, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', gap:'8px', transition: 'all 0.2s', boxShadow: "var(--oryon-shadow)" }}>
-                            <Icons.Plus /> Nova Solicitação
-                        </button>
-                    )}
-                </div></>} />
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: `1px solid ${THEME.colors.border}` }}>
-                <div style={{ display: 'flex', gap: '32px', paddingBottom: '10px' }}>
-                    <button onClick={() => setCurrentTab('active')} style={currentTab === 'active' ? styles.tabActive : styles.tabInactive}>Fila de Criação</button>
-                    <button onClick={() => setCurrentTab('archived')} style={currentTab === 'archived' ? styles.tabActive : styles.tabInactive}>Artes Arquivadas (Histórico)</button>
-                </div>
-                
-                {/* Botão de Exclusão em Massa */}
+            <div className="design-section-tabs">
+                <Tabs label="Área de criação" value={currentTab} onChange={setCurrentTab} items={[
+                    { value: 'active', label: 'Fila de criação' },
+                    { value: 'archived', label: 'Artes arquivadas' }
+                ]} />
                 {currentTab === 'archived' && selectedArchivedIds.length > 0 && (
-                    <button onClick={handleBulkDelete} style={{ marginBottom: '10px', backgroundColor: '#dc2626', color: 'white', border: 'none', padding: '8px 16px', borderRadius: '6px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', gap:'6px', transition: 'background 0.2s' }}>
-                        <Icons.Trash /> Excluir Selecionados ({selectedArchivedIds.length})
-                    </button>
+                    <Button variant="destructive" icon={<Icons.Trash />} onClick={handleBulkDelete}>
+                        Excluir selecionados ({selectedArchivedIds.length})
+                    </Button>
                 )}
             </div>
 
-            {currentTab === 'active' ? (
-                <section>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '20px', alignItems: 'stretch', overflowX: 'auto', paddingBottom: '20px' }}>
+            <Modal manageFocus className="design-notifications" isOpen={isNotifOpen} onClose={() => setIsNotifOpen(false)} title="Notificações">
+                {notifications.length > 0 ? <>
+                    <div className="design-notification-header">
+                        <span>{notifications.length} {notifications.length === 1 ? 'não lida' : 'não lidas'}</span>
+                        <Button variant="ghost" onClick={() => setNotifications([])}>Limpar tudo</Button>
+                    </div>
+                    <ul className="design-notification-list">
+                        {notifications.map(notification => (
+                            <li key={notification.id}>
+                                <button type="button" onClick={() => handleNotificationClick(notification)}>
+                                    <span><strong>{notification.client}</strong><small>{notification.tracking} · Hoje às {notification.time}</small></span>
+                                    <Icons.ChevronRight size={16} />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </> : <EmptyState title="Nenhuma notificação não lida" />}
+            </Modal>
+
+            {loadError && <div className="design-load-error">
+                <p role="alert">Não foi possível carregar a fila de criação.</p>
+                <Button variant="outline" onClick={() => fetchData()}>Tentar novamente</Button>
+            </div>}
+            {(!loadError || orders.length > 0) && (currentTab === 'active' ? (
+                <section aria-label="Fila de criação">
+                    <div className="design-stage-picker" role="group" aria-label="Etapas da criação">
+                        {STATUS_CONFIG.map(stage => {
+                            const count = activeOrders.filter(order => order.status === stage.id).length;
+                            return (
+                                <Button key={stage.id} variant="outline" aria-pressed={selectedStage === stage.id}
+                                    aria-label={`${stage.label}: ${count}`} onClick={() => setSelectedStage(stage.id)}>
+                                    {stage.shortLabel}<span aria-hidden="true">{count}</span>
+                                </Button>
+                            );
+                        })}
+                    </div>
+                    <div className="design-board">
                         {STATUS_CONFIG.map(stage => (
                             <DesignShelf 
-                                key={stage.id} stage={stage} orders={activeOrders} 
+                                key={stage.id} stage={stage} orders={activeOrders} isSelected={selectedStage === stage.id}
                                 onDragOver={handleDragOver} onDropOnShelf={handleDropOnShelf} onDropOnCard={handleDropOnCard} 
                                 onDragStart={handleDragStart} onDragEndGlobal={handleDragEndGlobal} draggedOrderId={draggedOrderId}
                                 onDragEnterCard={handleDragEnterCard} dragTargetId={dragTargetId}
@@ -842,7 +821,7 @@ const DesignDashboard = () => {
                 </section>
             ) : (
                 <section>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
+                    <div className="design-archive-grid">
                         {archivedOrders.length === 0 ? (
                             <div style={{ gridColumn: '1 / -1', padding: '60px', textAlign: 'center', backgroundColor: "var(--oryon-surface-subtle)", borderRadius: '12px', border: `1px dashed #CBD5E1`, color: THEME.colors.text.disabled, fontWeight: '500' }}>
                                 Nenhuma arte arquivada por aqui.
@@ -860,9 +839,9 @@ const DesignDashboard = () => {
                         )}
                     </div>
                 </section>
-            )}
+            ))}
 
-            <Modal isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setLayoutFile(null); }} title="Nova Solicitação de Arte">
+            <Modal manageFocus className="design-dialog" isOpen={isModalOpen} onClose={() => { setIsModalOpen(false); setLayoutFile(null); }} title="Nova Solicitação de Arte">
                 <form onSubmit={handleCreateRequest} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     
                     <div style={styles.formGroup}>
@@ -878,11 +857,11 @@ const DesignDashboard = () => {
                         />
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div className="design-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                         <div style={styles.formGroup}><label style={styles.label}>Produto / Peça</label><input type="text" placeholder="Ex: Camiseta, Caneca..." value={reqData.product_type} onChange={e => setReqData({...reqData, product_type: e.target.value})} style={styles.input} required /></div>
                         <div style={styles.formGroup}><label style={styles.label}>Cor Predominante</label><input type="text" placeholder="Ex: Preto..." value={reqData.cor} onChange={e => setReqData({...reqData, cor: e.target.value})} style={styles.input} /></div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div className="design-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                         <div style={styles.formGroup}><label style={styles.label}>Tipo de Estampa</label><select value={reqData.tipo_estampa} onChange={e => setReqData({...reqData, tipo_estampa: e.target.value})} style={styles.input}><option value="">Selecione...</option><option value="Sublimação Total">Sublimação Total</option><option value="Silk Screen">Silk Screen</option><option value="Bordado">Bordado</option><option value="DTF">DTF / DTG</option></select></div>
                         <div style={styles.formGroup}><label style={styles.label}>Prazo da Arte</label><input type="date" value={reqData.data_entrega_arte} onChange={e => setReqData({...reqData, data_entrega_arte: e.target.value})} style={styles.input} /></div>
                     </div>
@@ -898,7 +877,7 @@ const DesignDashboard = () => {
                 </form>
             </Modal>
 
-            <Modal isOpen={isEditModalOpen} onClose={() => { setIsEditModalOpen(false); setEditLayoutFile(null); }} title={`Editar: ${editData.tracking_code}`}>
+            <Modal manageFocus className="design-dialog" isOpen={isEditModalOpen} onClose={() => { setIsEditModalOpen(false); setEditLayoutFile(null); }} title={`Editar: ${editData.tracking_code}`}>
                 <form onSubmit={handleEditRequest} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     
                     <div style={styles.formGroup}>
@@ -914,11 +893,11 @@ const DesignDashboard = () => {
                         />
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div className="design-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                         <div style={styles.formGroup}><label style={styles.label}>Produto / Peça</label><input type="text" value={editData.product_type} onChange={e => setEditData({...editData, product_type: e.target.value})} style={styles.input} required /></div>
                         <div style={styles.formGroup}><label style={styles.label}>Cor Predominante</label><input type="text" value={editData.cor} onChange={e => setEditData({...editData, cor: e.target.value})} style={styles.input} /></div>
                     </div>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <div className="design-form-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                         <div style={styles.formGroup}><label style={styles.label}>Tipo de Estampa</label><select value={editData.tipo_estampa} onChange={e => setEditData({...editData, tipo_estampa: e.target.value})} style={styles.input}><option value="">Selecione...</option><option value="Sublimação Total">Sublimação Total</option><option value="Silk Screen">Silk Screen</option><option value="Bordado">Bordado</option><option value="DTF">DTF / DTG</option></select></div>
                         <div style={styles.formGroup}><label style={styles.label}>Prazo da Arte</label><input type="date" value={editData.data_entrega_arte} onChange={e => setEditData({...editData, data_entrega_arte: e.target.value})} style={styles.input} /></div>
                     </div>
@@ -934,16 +913,34 @@ const DesignDashboard = () => {
                 </form>
             </Modal>
 
-            <Modal isOpen={isDetailsModalOpen} onClose={() => setIsDetailsModalOpen(false)} title="Detalhes da Solicitação">
+            <Modal manageFocus className="design-dialog" isOpen={isDetailsModalOpen} closeDisabled={isMoving} onClose={() => setIsDetailsModalOpen(false)} title="Detalhes da Solicitação">
                 {selectedOrderDetails && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                        <div style={{ borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div className="design-detail-heading" style={{ borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                             <div>
                                 <h3 style={{ margin: '0 0 4px 0', color: THEME.colors.text.primary }}>{selectedOrderDetails.client_name}</h3>
                                 <span style={{ fontSize: '0.8rem', color: THEME.colors.text.secondary, fontWeight: '600' }}>{selectedOrderDetails.tracking_code}</span>
                             </div>
                             <span style={{ backgroundColor: THEME.colors.brand.light, color: THEME.colors.brand.primary, padding: '4px 8px', borderRadius: '4px', fontSize: '0.75rem', fontWeight: '700' }}>{selectedOrderDetails.status}</span>
                         </div>
+
+                        {availableStages.length > 0 && (
+                            <section className="design-mobile-move" aria-label="Mover solicitação">
+                                <label>
+                                    <span>Etapa de destino</span>
+                                    <Select value={moveStage} disabled={isMoving} onChange={event => setMoveStage(event.target.value)}>
+                                        <option value="">Selecione a etapa</option>
+                                        {availableStages.map(stage => <option key={stage.id} value={stage.id}>{stage.label}</option>)}
+                                    </Select>
+                                </label>
+                                <div>
+                                    <Button disabled={!moveStage || isMoving} onClick={() => moveSelectedOrder(moveStage)}>Mover solicitação</Button>
+                                    {detailPosition > 0 && <Button variant="outline" disabled={isMoving}
+                                        onClick={() => moveSelectedOrder(detailStatus, detailColumn[detailPosition - 1].id)}>Subir na fila</Button>}
+                                </div>
+                                {isMoving && <small role="status">Salvando posição…</small>}
+                            </section>
+                        )}
                         
                         {selectedOrderDetails.layout_path && (
                             <div style={{ marginBottom: '10px' }}>
@@ -985,9 +982,6 @@ const styles = {
     input: { padding: '10px', border: "1px solid var(--oryon-border)", borderRadius: '6px', fontSize: '0.9rem', outline: 'none', fontFamily: "'Inter', sans-serif" , ...pageVisuals.field },
     iconButton: { backgroundColor: 'transparent', border: 'none', color: "var(--oryon-muted)", cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', transition: 'color 0.2s', borderRadius: '4px' },
     actionBtn: { width: '100%', padding: '8px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: '700', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'opacity 0.2s' },
-    tabsContainer: { display: 'flex', gap: '24px', marginBottom: '24px', borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '10px' },
-    tabActive: { padding: '8px 0', border: 'none', borderBottom: `2px solid ${THEME.colors.brand.primary}`, backgroundColor: 'transparent', color: THEME.colors.brand.primary, fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
-    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: THEME.colors.text.disabled, fontWeight: 500, cursor: 'pointer', fontSize:'14px' }
 };
 
 export default DesignDashboard;
