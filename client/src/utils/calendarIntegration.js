@@ -15,6 +15,15 @@ export function getCalendarConnectionTone(integration) {
     return 'success';
 }
 
+export function getCalendarConnectionLabel(integration) {
+    if (!integration?.configured) return 'Desconectada';
+    if (integration.health === 'reconnect_required') return 'Reconectar';
+    const tone = getCalendarConnectionTone(integration);
+    if (tone === 'danger') return 'Com falhas';
+    if (tone === 'warning') return 'Sincronizando';
+    return 'Conectada';
+}
+
 export function isCalendarAdministrator(role) {
     return String(role || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, '_') === 'admin';
 }

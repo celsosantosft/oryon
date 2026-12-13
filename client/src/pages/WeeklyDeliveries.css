@@ -22,9 +22,19 @@
     min-height: 44px;
 }
 
+.weekly-delivery-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 1 auto;
+    min-width: 0;
+}
+
 .weekly-delivery-search {
     position: relative;
-    width: min(100%, 320px);
+    flex: 1;
+    min-width: 0;
+    width: 240px;
 }
 
 .weekly-delivery-search > span {
@@ -38,7 +48,7 @@
 }
 
 .weekly-delivery-search svg { width: 16px; height: 16px; }
-.weekly-delivery-search input { min-height: 44px; padding-inline-start: 36px; }
+.weekly-delivery-search input { width: 100%; min-width: 0; min-height: 44px; padding-inline-start: 36px; }
 .weekly-delivery-feedback { margin-bottom: 16px; color: var(--oryon-danger); }
 
 .weekly-delivery-results {
@@ -81,7 +91,7 @@
     cursor: pointer;
 }
 
-.weekly-delivery-results .weekly-client-link .weekly-mobile-code,
+.weekly-delivery-results .weekly-client-link .weekly-mobile-meta,
 .weekly-mobile-label { display: none; }
 
 .weekly-status {
@@ -100,40 +110,59 @@
 .weekly-delivery-results .orders-card-actions > div > button:first-child { color: var(--oryon-primary-text); }
 
 @container (max-width: 880px) {
-    .weekly-delivery-results .weekly-desktop-code { display: none; }
-    .weekly-delivery-results .weekly-client-link .weekly-mobile-code,
+    .weekly-delivery-results :is(.weekly-desktop-code, .weekly-product) { display: none; }
     .weekly-mobile-label { display: block; }
 
-    .weekly-delivery-results .orders-preview-row {
-        padding: 12px;
-        gap: 8px;
+    .weekly-deliveries .weekly-delivery-results .orders-preview-row {
+        grid-template-areas: "cliente saldo" "status prazo" "acoes acoes";
+        grid-template-columns: minmax(0, 1fr) minmax(104px, max-content);
+        padding: 8px 10px;
+        gap: 4px 8px;
         background: var(--oryon-surface);
     }
 
-    .weekly-delivery-results .orders-preview-row .orders-card-client { padding-inline-end: 0; }
-    .weekly-delivery-results .orders-card-client strong { display: block; }
-    .weekly-delivery-results .orders-card-deadline { text-align: end; }
-    .weekly-product { font-size: .8125rem; }
+    .weekly-delivery-results .orders-preview-row .orders-card-client { grid-area: cliente; padding-inline-end: 0; }
+    .weekly-delivery-results .weekly-client-link > strong {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        line-height: 1.2;
+    }
+    .weekly-delivery-results .weekly-balance { grid-area: saldo; text-align: end; }
+    .weekly-delivery-results .weekly-status-cell { grid-area: status; }
+    .weekly-delivery-results .orders-card-deadline { grid-area: prazo; text-align: end; }
+    .weekly-delivery-results .orders-card-actions { grid-area: acoes; }
 
-    .weekly-delivery-results .orders-preview-row .weekly-balance {
-        padding: 6px 8px;
-        border-radius: 8px;
-        background: var(--oryon-surface-subtle);
-        text-align: end;
+    .weekly-delivery-results .weekly-client-link .weekly-mobile-meta {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        column-gap: 6px;
+        margin-top: 2px;
+        line-height: 1.2;
     }
 
+    .weekly-mobile-product { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .weekly-mobile-label { color: var(--oryon-muted); font-size: .75rem; }
-    .weekly-delivery-results .orders-card-actions > div > button { flex: 1 1 0; }
+    .weekly-delivery-results .orders-card-actions > div {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .weekly-delivery-results .orders-card-actions > div > button { box-shadow: none; }
 }
 
 @media (max-width: 767px) {
     .weekly-delivery-controls { display: grid; gap: 0; padding: 0; }
     .weekly-delivery-controls .ds-tabs {
         display: grid;
+        width: 100%;
+        max-width: none;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0;
         border-bottom: 1px solid var(--oryon-border);
     }
-    .weekly-delivery-search { width: auto; margin: 12px; }
+    .weekly-delivery-toolbar { padding: 8px; }
+    .weekly-delivery-search { width: auto; }
     .weekly-delivery-search input { font-size: 16px; }
 }

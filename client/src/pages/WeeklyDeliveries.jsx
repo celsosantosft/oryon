@@ -88,11 +88,14 @@ const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails, pending
             <td role="cell" className="orders-card-client">
                 <button type="button" className="weekly-client-link" onClick={view} disabled={Boolean(pendingAction)}>
                     <strong>{order.client_name}</strong>
-                    <span className="weekly-mobile-code">{code}</span>
+                    <span className="weekly-mobile-meta">
+                        <span>{code}</span>
+                        {order.product_type && <span className="weekly-mobile-product">{order.product_type}</span>}
+                    </span>
                 </button>
             </td>
             <td role="cell" className="weekly-desktop-code">{code}</td>
-            <td role="cell">
+            <td role="cell" className="weekly-status-cell">
                 <span className="weekly-status" style={{ background: status.bg, color: status.color, border: status.border }}>
                     {order.status?.replaceAll('/', '/\u200b')}
                 </span>
@@ -209,19 +212,20 @@ const WeeklyDeliveries = () => {
 
     return (
         <div className="weekly-deliveries">
-            <PageHeader title="Entregas da Semana" icon={<Icons.Truck />}
-                actions={isCalendarAdmin && <GoogleCalendarIntegrationPanel token={token} apiBaseUrl={API_BASE_URL} label="Google Agenda" />}
-            />
+            <PageHeader title="Entregas da Semana" icon={<Icons.Truck />} />
 
             <div className="weekly-delivery-controls">
                 <Tabs label="Período das entregas" value={period} onChange={setPeriod} items={[
                     { value: 'week', label: 'Até 7 dias' },
                     { value: 'all', label: 'Todos os prazos' }
                 ]} />
-                <div className="weekly-delivery-search">
-                    <span aria-hidden="true"><Icons.Search /></span>
-                    <SearchInput label="Buscar entregas" placeholder="Buscar cliente ou código…" value={searchTerm}
-                        onChange={event => setSearchTerm(event.target.value)} />
+                <div className="weekly-delivery-toolbar">
+                    <div className="weekly-delivery-search">
+                        <span aria-hidden="true"><Icons.Search /></span>
+                        <SearchInput label="Buscar entregas por cliente ou código" placeholder="Cliente ou código" value={searchTerm}
+                            onChange={event => setSearchTerm(event.target.value)} />
+                    </div>
+                    {isCalendarAdmin && <GoogleCalendarIntegrationPanel token={token} apiBaseUrl={API_BASE_URL} label="Google Agenda" />}
                 </div>
             </div>
 
@@ -263,7 +267,8 @@ const WeeklyDeliveries = () => {
             <Modal manageFocus isOpen={Boolean(selectedOrder)} onClose={() => setSelectedOrder(null)} title="Detalhes da entrega">
                 {selectedOrder ? (
                     <div style={styles.detailsContainer}>
-                        <h4 style={{fontSize:'14px', fontWeight:600, marginBottom:'15px'}}>{selectedOrder.client_name} - {selectedOrder.tracking_code}</h4>
+                        <h4 style={{fontSize:'14px', fontWeight:600, marginBottom:'4px'}}>{selectedOrder.client_name} - {selectedOrder.tracking_code}</h4>
+                        {selectedOrder.product_type && <p style={{ margin: '0 0 12px', color: 'var(--oryon-muted)', fontSize: 14 }}>{selectedOrder.product_type}</p>}
                         
                         <div style={{marginBottom:'20px', padding:'16px', background:'#FFF7ED', borderRadius:'8px', border:'1px solid #FED7AA', display: 'flex', alignItems: 'center', gap: '8px'}}>
                             <span style={{color: '#B45309'}}>{Icons.Clock()}</span>
