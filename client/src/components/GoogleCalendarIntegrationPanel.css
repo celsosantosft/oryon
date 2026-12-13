@@ -1,0 +1,195 @@
+.calendar-trigger.ds-button {
+    --calendar-tone: var(--oryon-muted);
+    flex: none;
+    min-height: 44px;
+    padding: 4px 8px;
+    gap: 6px;
+    line-height: 1.15;
+}
+
+.calendar-trigger.ds-button.calendar-trigger--success { --calendar-tone: var(--oryon-success); }
+.calendar-trigger.ds-button.calendar-trigger--warning { --calendar-tone: var(--oryon-warning); }
+.calendar-trigger.ds-button.calendar-trigger--danger { --calendar-tone: var(--oryon-danger); }
+.calendar-trigger-text { display: grid; gap: 2px; text-align: start; font-size: .75rem; white-space: nowrap; }
+.calendar-trigger-text small { display: flex; align-items: center; gap: 4px; color: var(--calendar-tone); font-size: .6875rem; }
+.calendar-trigger-text i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.calendar-dialog .oryon-modal-card { max-width: 560px !important; }
+.calendar-dialog .oryon-modal-header,
+.calendar-dialog .oryon-modal-body { padding: 12px 20px !important; }
+.calendar-dialog .oryon-modal-body { overscroll-behavior: contain; }
+.calendar-dialog :is(button, summary, a, input):focus-visible {
+    outline: 2px solid var(--oryon-focus);
+    outline-offset: 2px;
+}
+
+.calendar-panel {
+    display: grid;
+    gap: 12px;
+    color: var(--oryon-ink);
+}
+
+.calendar-panel :is(h4, p, dl, dd) { margin: 0; }
+.calendar-panel h4 { font-size: .9375rem; line-height: 1.3; font-weight: 700; }
+.calendar-panel p { font-size: .8125rem; color: var(--oryon-muted); overflow-wrap: anywhere; }
+.calendar-panel .ds-button, .calendar-panel .ds-field { min-height: 44px; }
+
+.calendar-panel :is(.calendar-account, .calendar-sync, .calendar-disclosure, .calendar-credentials) {
+    min-width: 0;
+    border: 1px solid var(--oryon-border);
+    border-radius: 12px;
+    background: var(--oryon-surface);
+}
+
+.calendar-panel :is(.calendar-account, .calendar-sync, .calendar-credentials) {
+    display: grid;
+    gap: 10px;
+    padding: 12px;
+}
+
+.calendar-panel .calendar-account { background: var(--oryon-surface-subtle); }
+.calendar-account-heading {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.calendar-account-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid var(--oryon-border);
+    border-radius: 10px;
+    background: var(--oryon-surface);
+    color: var(--oryon-primary);
+}
+
+.calendar-account-heading .ds-badge { justify-self: start; }
+.calendar-account > .ds-button { justify-self: start; }
+
+.calendar-disclosure summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    list-style: none;
+    cursor: pointer;
+}
+
+.calendar-disclosure summary::-webkit-details-marker { display: none; }
+.calendar-disclosure[open] .calendar-disclosure-action svg { transform: rotate(180deg); }
+.calendar-disclosure-label,
+.calendar-disclosure-action,
+.calendar-sync h4 { display: flex; align-items: center; gap: 8px; }
+.calendar-disclosure-label { font-size: .9375rem; font-weight: 700; }
+.calendar-disclosure-action { font-size: .75rem; color: var(--oryon-muted); font-weight: 600; }
+.calendar-disclosure-label svg, .calendar-sync h4 svg { color: var(--oryon-primary); }
+
+.calendar-reminder-preview {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.calendar-reminder-preview > span {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--oryon-surface-subtle);
+    color: var(--oryon-muted);
+    font-size: .75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.calendar-disclosure-body {
+    display: grid;
+    gap: 10px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--oryon-border);
+}
+
+.calendar-reminders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+    gap: 6px;
+}
+
+.calendar-reminder-input {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    border: 1px solid var(--oryon-border);
+    border-radius: 8px;
+}
+
+.calendar-reminder-input .ds-field {
+    width: 100%;
+    min-width: 0;
+    padding: 0 0 0 6px;
+    border: 0;
+    background: transparent;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    appearance: textfield;
+}
+
+.calendar-reminder-input input::-webkit-inner-spin-button { appearance: none; }
+.calendar-reminder-input .ds-icon-button { width: 44px; min-width: 44px; padding: 0; color: var(--oryon-muted); }
+
+.calendar-health {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.calendar-health > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--oryon-surface-subtle);
+}
+
+.calendar-health dt { color: var(--oryon-muted); font-size: .75rem; }
+.calendar-health dd { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.calendar-health dd[data-error="true"] { color: var(--oryon-danger); }
+.calendar-last-sync { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.calendar-last-sync strong { color: var(--oryon-ink); font-weight: 600; }
+
+.calendar-panel .calendar-message, .calendar-panel .calendar-warning, .calendar-ready {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--oryon-surface-subtle);
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+}
+
+.calendar-panel .calendar-warning { background: var(--oryon-warning-bg); color: var(--oryon-warning); }
+.calendar-ready { display: grid; gap: 4px; }
+.calendar-empty { display: grid; gap: 10px; }
+.calendar-actions, .calendar-credential-actions, .calendar-connect-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.calendar-field { display: grid; gap: 4px; min-width: 0; font-size: .8125rem; font-weight: 600; }
+.calendar-field .ds-field { width: 100%; min-width: 0; font-size: 16px; }
+.calendar-field small { color: var(--oryon-muted); font-weight: 400; }
+.calendar-copy-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.calendar-credentials__heading strong { display: block; margin-bottom: 4px; }
+.calendar-credentials__heading a { color: var(--oryon-primary); font-size: .8125rem; }
+
+@media (max-width: 640px) {
+    .calendar-dialog .oryon-modal-card {
+        max-height: calc(100dvh - max(16px, env(safe-area-inset-top)) - env(safe-area-inset-bottom)) !important;
+    }
+    .calendar-dialog .oryon-modal-header,
+    .calendar-dialog .oryon-modal-body { padding-inline: 12px !important; }
+    .calendar-account-heading { grid-template-columns: 36px minmax(0, 1fr); }
+    .calendar-account-heading .ds-badge { grid-column: 2; }
+    .calendar-account > .ds-button { width: 100%; }
+    .calendar-actions > .ds-button { flex: 1 1 auto; }
+}
