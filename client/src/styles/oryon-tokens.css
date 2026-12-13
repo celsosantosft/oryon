@@ -101,6 +101,8 @@ html.dark, .dark [data-oryon-theme] {
     --dark-link: var(--oryon-accent);
     --dark-active: var(--oryon-accent-bg);
     --dark-glass: rgb(30 41 59 / .94);
+    --dark-success-solid: #047857;
+    --dark-danger-solid: #b91c1c;
     --dark-emerald: #6ee7b7;
     --dark-emerald-bg: color-mix(in srgb, #10b981 14%, transparent);
     --dark-yellow: #fde047;

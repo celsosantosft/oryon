@@ -1237,7 +1237,7 @@ const styles = {
     heroSubtitle: {
         margin: 0,
         fontSize: '1rem',
-        color: 'var(--dark-glass, rgba(255,255,255,0.82))',
+        color: 'var(--dark-ink, rgba(255,255,255,0.82))',
         lineHeight: 1.5
     },
     heroActions: {
@@ -1292,7 +1292,7 @@ const styles = {
         fontSize: '0.76rem',
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
-        color: 'var(--dark-glass, rgba(255,255,255,0.78))',
+        color: 'var(--dark-ink, rgba(255,255,255,0.78))',
         fontWeight: '800'
     },
     colorInput: {
@@ -1340,7 +1340,7 @@ const styles = {
         gap: '8px',
         backgroundColor: 'rgba(255,255,255,0.1)',
         border: '1px solid rgba(255,255,255,0.14)',
-        color: 'var(--dark-glass, rgba(255,255,255,0.88))',
+        color: 'var(--dark-ink, rgba(255,255,255,0.88))',
         padding: '10px 12px',
         borderRadius: '999px',
         fontSize: '0.84rem',

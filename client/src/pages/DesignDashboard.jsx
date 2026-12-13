@@ -16,7 +16,7 @@ const THEME = {
         card: "var(--oryon-surface)",
         border: "var(--oryon-border)",
         text: { primary: "var(--oryon-ink)", secondary: "var(--oryon-muted)", disabled: "var(--oryon-muted)" },
-        brand: { primary: "var(--oryon-primary)", light: 'var(--dark-active, var(--brand-soft, #EFF6FF))' }
+        brand: { primary: "var(--dark-link, var(--oryon-primary))", light: 'var(--dark-active, var(--brand-soft, #EFF6FF))' }
     },
     shadows: {
         sm: '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
@@ -340,7 +340,7 @@ const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, o
                 ))}
                 {isEmpty && (
                     <div className="design-stage-empty" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '80px', color: "var(--oryon-muted)", fontSize: '0.8rem', fontWeight: '500' }}>
-                        <span style={{ opacity: 0.6 }}>Nenhuma solicitação</span>
+                        <span style={{ opacity: 'var(--stage-opacity, .6)' }}>Nenhuma solicitação</span>
                     </div>
                 )}
             </div>

@@ -2105,7 +2105,7 @@ const styles = {
         margin: '0 0 4px 0',
         fontSize: '1.65rem',
         fontWeight: '800',
-        color: '#242424'
+        color: 'var(--dark-ink, #242424)'
     },
     modalSubtitle: {
         margin: 0,
@@ -2159,7 +2159,7 @@ const styles = {
         flexShrink: 0
     },
     templateLabel: {
-        color: '#242424',
+        color: 'var(--dark-ink, #242424)',
         fontWeight: '700',
         fontSize: '1rem'
     },

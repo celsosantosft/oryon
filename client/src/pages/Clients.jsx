@@ -244,11 +244,11 @@ const Clients = () => {
                 
                 /* NOVOS BOTÕES PADRÃO "APROVAR ORÇAMENTO" PARA O MODAL */
                 .premium-btn-solid-green {
-                    background-color: #10B981 !important; color: white !important; border: none !important;
+                    background-color: var(--oryon-primary) !important; color: var(--oryon-primary-text) !important; border: none !important;
                     border-radius: 8px !important; font-weight: 600 !important; font-size: 0.95rem !important;
                     transition: all 0.2s ease !important; cursor: pointer !important; outline: none !important;
                 }
-                .premium-btn-solid-green:hover { background-color: #059669 !important; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important; }
+                .premium-btn-solid-green:hover { background-color: var(--oryon-primary-hover) !important; transform: translateY(-1px); box-shadow: 0 4px 12px var(--oryon-accent-bg) !important; }
                 
                 .premium-btn-solid-blue { background-color: var(--brand, #3B82F6) !important; color: var(--brand-ink, white) !important; border: none !important; padding: 12px 24px !important; border-radius: 8px !important; cursor: pointer; font-weight: 600 !important; font-size: 0.95rem !important; }
                 
@@ -260,7 +260,7 @@ const Clients = () => {
                 .premium-swal-title { font-size: 1.6rem !important; color: var(--dark-ink, #0F172A) !important; font-weight: 800 !important; }
                 .premium-swal-actions { display: flex !important; flex-direction: row !important; gap: 16px !important; width: 100% !important; justify-content: center !important; margin-top: 36px !important; }
                 .premium-btn-danger-solid, .premium-btn-outline-gray { display: flex !important; align-items: center !important; justify-content: center !important; padding: 12px 28px !important; border-radius: 8px !important; font-weight: 600 !important; font-size: 0.95rem !important; transition: all 0.2s ease !important; cursor: pointer !important; outline: none !important; flex: 1 !important; }
-                .premium-btn-danger-solid { background-color: #EF4444 !important; color: white !important; border: none !important; }
+                .premium-btn-danger-solid { background-color: var(--dark-danger-solid, #EF4444) !important; color: white !important; border: none !important; }
                 .premium-btn-danger-solid:hover { background-color: #DC2626 !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important; transform: translateY(-1px); }
                 .premium-btn-outline-gray { background-color: transparent !important; border: 1.5px solid var(--dark-border, #CBD5E1) !important; color: var(--dark-muted, #64748B) !important; }
                 .premium-btn-outline-gray:hover { background-color: var(--dark-subtle, #F8FAFC) !important; color: var(--dark-ink, #0F172A) !important; border-color: #94A3B8 !important; }

@@ -125,7 +125,7 @@
         flex: 1;
         justify-content: flex-start;
         gap: 6px;
-        color: var(--oryon-primary) !important;
+        color: var(--dark-link, var(--oryon-primary)) !important;
         font-weight: 600;
     }
     .design-mobile-label { display: inline; font-size: .8125rem; }

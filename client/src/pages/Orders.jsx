@@ -490,8 +490,8 @@ const FinancialSummary = ({ subtotal, totalCost, discount, onDiscountChange, amo
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', border: '1px solid var(--dark-red-bg, #FCA5A5)', borderRadius: '6px', padding: '8px 12px', width: '110px', boxSizing: 'border-box' }}>
-                        <span style={{ color: '#EF4444', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
-                        <input type="number" className="no-spin premium-input" value={discount === 0 ? '' : discount} onChange={(e) => onDiscountChange(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#EF4444', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.01" placeholder="0.00" />
+                        <span style={{ color: 'var(--dark-red, #EF4444)', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
+                        <input type="number" className="no-spin premium-input" value={discount === 0 ? '' : discount} onChange={(e) => onDiscountChange(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', color: 'var(--dark-red, #EF4444)', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.01" placeholder="0.00" />
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', backgroundColor: "var(--oryon-surface-subtle)", border: "1px solid var(--oryon-border)", borderRadius: '6px', padding: '8px', width: '60px', boxSizing: 'border-box' }}>
                         <input type="number" aria-label="Porcentagem" className="no-spin premium-input" value={percentDisplay} onChange={(e) => onDiscountChange(((subtotal * (parseFloat(e.target.value)||0)) / 100).toFixed(2))} style={{ border: 'none', background: 'transparent', outline: 'none', color: "var(--oryon-muted)", fontWeight: '700', width: '100%', textAlign: 'center', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.1" placeholder="0" />
@@ -1661,7 +1661,7 @@ const styles = {
     dateBox: { display: 'flex', alignItems: 'center', gap: '8px', padding: 0, minHeight: '40px', maxWidth: '100%' },
     dateInput: { ...pageVisuals.field, width: '145px', height: '40px', fontFamily: 'inherit', fontWeight: 500, fontSize: '13px' },
     tabsContainer: { display: 'flex', gap: '24px', borderBottom: '1px solid var(--oryon-border)', paddingBottom: '4px' },
-    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid var(--oryon-primary)', backgroundColor: 'transparent', color: 'var(--oryon-primary)', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
+    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid var(--dark-link, var(--oryon-primary))', backgroundColor: 'transparent', color: 'var(--dark-link, var(--oryon-primary))', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
     tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: "var(--oryon-muted)", cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
     tableContainer: { backgroundColor: "var(--oryon-surface)", borderRadius: '12px', boxShadow: "var(--oryon-shadow)", overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: "1px solid var(--oryon-border)" , ...pageVisuals.surface },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '860px' },

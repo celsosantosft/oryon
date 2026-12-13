@@ -51,7 +51,7 @@
     }
     .clients-card-actions > div { justify-content: space-between; }
     .clients-card-actions .ds-button, .clients-feedback .ds-button { min-height: 44px; min-width: 44px; }
-    .clients-card-actions .ds-button:first-child { color: var(--oryon-primary); }
+    .clients-card-actions .ds-button:first-child { color: var(--dark-link, var(--oryon-primary)); }
     .clients-mobile-label { display: inline; }
 }
 
@@ -75,7 +75,7 @@
         display: inline-flex;
         min-width: 44px;
         min-height: 44px;
-        color: var(--oryon-primary);
+        color: var(--dark-link, var(--oryon-primary));
     }
     .clients-dialog :is(input, select) { min-height: 44px; font-size: 16px !important; }
     .clients-dialog .clients-form-actions { margin-top: 8px !important; padding-top: 12px !important; }

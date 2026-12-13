@@ -38,7 +38,7 @@
     .orders-page .orders-status-filter svg { width: 20px; height: 20px; }
     .orders-page .orders-status-filter select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0 !important; opacity: 0; cursor: pointer; font-size: 16px; }
     .orders-page .orders-status-filter:focus-within { outline: 2px solid var(--oryon-focus); outline-offset: 2px; }
-    .orders-page .orders-status-filter.is-active { border-color: var(--oryon-primary) !important; }
+    .orders-page .orders-status-filter.is-active { border-color: var(--dark-link, var(--oryon-primary)) !important; }
     .orders-page .orders-status-filter.is-active::after { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--oryon-primary); pointer-events: none; }
     .orders-page .orders-filters > button { flex-basis: 100%; min-height: 44px; justify-content: center; }
 }
@@ -64,8 +64,8 @@
 }
 
 .orders-preview .orders-primary-button {
-    background: var(--orders-accent) !important;
-    color: white !important;
+    background: var(--oryon-primary) !important;
+    color: var(--oryon-primary-text) !important;
 }
 
 .orders-preview .orders-tab[aria-pressed="true"] {
@@ -199,8 +199,8 @@
 .orders-preview .orders-card-actions button:first-child {
     flex: 1 0 auto;
     border-color: var(--orders-accent);
-    background: var(--orders-accent);
-    color: white;
+    background: var(--oryon-primary);
+    color: var(--oryon-primary-text);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -356,7 +356,7 @@
 
 @media (hover: hover) and (pointer: fine) {
     .orders-preview .orders-primary-button:hover:not(:disabled) {
-        background: var(--orders-accent-strong) !important;
+        background: var(--oryon-primary-hover) !important;
     }
 }
 
@@ -766,8 +766,8 @@
         border: 0;
         border-radius: 10px;
         padding: 10px 14px;
-        background: var(--orders-accent) !important;
-        color: #FFFFFF;
+        background: var(--oryon-primary) !important;
+        color: var(--oryon-primary-text);
         font-size: 0.88rem;
         font-weight: 800;
     }

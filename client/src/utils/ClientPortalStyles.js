@@ -52,7 +52,7 @@ export const styles = {
 
     cardTitle: { margin: '0 0 16px 0', fontSize: '1rem', fontWeight: '900', color: 'var(--dark-ink, #0F172A)', textTransform: 'uppercase', letterSpacing: '0.05em' },
     mockupImage: { width: '100%', height: 'auto', borderRadius: '12px', objectFit: 'contain', backgroundColor: 'rgba(0,0,0,0.02)' },
-    noMockup: { padding: '32px', textAlign: 'center', color: 'var(--dark-muted, #94A3B8)', backgroundColor: 'rgba(0,0,0,0.02)', borderRadius: '12px', fontSize: '0.9rem' },
+    noMockup: { padding: '32px', textAlign: 'center', color: 'var(--dark-ink, #94A3B8)', backgroundColor: 'rgba(0,0,0,0.02)', borderRadius: '12px', fontSize: '0.9rem' },
     receiptBox: { backgroundColor: 'rgba(16, 185, 129, 0.1)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(16, 185, 129, 0.3)', marginBottom: '24px', width: '100%', boxSizing: 'border-box' },
     receiptHeader: { display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--dark-emerald, #065F46)', marginBottom: '4px' },
     receiptText: { fontSize: '0.8rem', color: 'var(--dark-emerald, #065F46)', lineHeight: '1.5', margin: 0 },

@@ -6,8 +6,7 @@
       (() => {
         let theme
         try { theme = localStorage.getItem('theme') } catch {}
-        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
-        document.documentElement.classList.toggle('dark', dark)
+        document.documentElement.classList.toggle('dark', theme === 'dark')
       })()
     </script>
     <link rel="icon" type="image/png" href="__APP_LOGO_URL__" />

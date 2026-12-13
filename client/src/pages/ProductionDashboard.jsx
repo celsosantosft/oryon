@@ -87,7 +87,7 @@ const ProductionCircle = ({ title, count, color }) => {
         <div 
             onMouseEnter={() => setHover(true)} 
             onMouseLeave={() => setHover(false)}
-            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', transition: 'all 0.2s ease-out', transform: hover && !isZero ? 'translateY(-2px)' : 'translateY(0)', opacity: isZero ? 0.7 : 1, minWidth: '90px' }}
+            style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', transition: 'all 0.2s ease-out', transform: hover && !isZero ? 'translateY(-2px)' : 'translateY(0)', opacity: isZero ? 'var(--stage-opacity, .7)' : 1, minWidth: '90px' }}
         >
             <div style={{ width: '70px', height: '70px', borderRadius: '50%', border: `2px solid ${finalColor}`, backgroundColor: hover && !isZero ? `color-mix(in srgb, ${finalColor} 10%, transparent)` : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '8px', transition: 'all 0.2s ease-out', boxShadow: hover && !isZero ? `0 4px 12px color-mix(in srgb, ${finalColor} 20%, transparent)` : 'none' }}>
                 <span style={{ fontSize: '1.6rem', fontWeight: '700', color: textColor, letterSpacing: '-0.02em' }}>{count}</span>
@@ -188,7 +188,7 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
                         </span>
                     ) : (
                         isPriority && (
-                            <span style={{ fontSize: '0.6rem', fontWeight: '700', color: '#EF4444', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', padding: '1px 6px', borderRadius: '4px' }}>
+                            <span style={{ fontSize: '0.6rem', fontWeight: '700', color: 'var(--dark-red, #EF4444)', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', padding: '1px 6px', borderRadius: '4px' }}>
                                 URGENTE
                             </span>
                         )
@@ -221,7 +221,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
                 <h4 style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
-                <span style={{ backgroundColor: isEmpty ? 'var(--dark-border, #e2e8f0)' : 'var(--dark-surface, white)', color: THEME.colors.text.secondary, borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: "var(--oryon-shadow)" }}>{count}</span>
+                <span style={{ backgroundColor: isEmpty ? 'var(--dark-border, #e2e8f0)' : 'var(--dark-surface, white)', color: 'var(--dark-ink, ' + THEME.colors.text.secondary + ')', borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: "var(--oryon-shadow)" }}>{count}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '8px', alignContent: 'start', flex: 1 }}>
                 {stageOrders.map(order => (

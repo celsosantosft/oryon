@@ -21,7 +21,7 @@
 .pa-plan-card { min-width: 0; }
 .pa-plan-identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .pa-plan-identity h2, .pa-plan-identity p { overflow-wrap: anywhere; }
-.pa-plan-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; color: var(--oryon-primary); background: var(--oryon-primary-soft, #eff6ff); }
+.pa-plan-icon { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; color: var(--dark-link, var(--oryon-primary)); background: var(--oryon-primary-soft, #eff6ff); }
 .pa-plan-price { padding: 24px; }
 .pa-plan-price > span { font-size: 14px; color: var(--oryon-text-muted, #64748b); }
 .pa-plan-price > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin: 12px 0 8px; }

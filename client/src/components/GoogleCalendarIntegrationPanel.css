@@ -63,7 +63,7 @@
     border: 1px solid var(--oryon-border);
     border-radius: 10px;
     background: var(--oryon-surface);
-    color: var(--oryon-primary);
+    color: var(--dark-link, var(--oryon-primary));
 }
 
 .calendar-account-heading .ds-badge { justify-self: start; }
@@ -88,7 +88,7 @@
 .calendar-sync h4 { display: flex; align-items: center; gap: 8px; }
 .calendar-disclosure-label { font-size: .9375rem; font-weight: 700; }
 .calendar-disclosure-action { font-size: .75rem; color: var(--oryon-muted); font-weight: 600; }
-.calendar-disclosure-label svg, .calendar-sync h4 svg { color: var(--oryon-primary); }
+.calendar-disclosure-label svg, .calendar-sync h4 svg { color: var(--dark-link, var(--oryon-primary)); }
 
 .calendar-reminder-preview {
     grid-column: 1 / -1;
@@ -180,7 +180,7 @@
 .calendar-field small { color: var(--oryon-muted); font-weight: 400; }
 .calendar-copy-field { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .calendar-credentials__heading strong { display: block; margin-bottom: 4px; }
-.calendar-credentials__heading a { color: var(--oryon-primary); font-size: .8125rem; }
+.calendar-credentials__heading a { color: var(--dark-link, var(--oryon-primary)); font-size: .8125rem; }
 
 @media (max-width: 640px) {
     .calendar-dialog .oryon-modal-card {

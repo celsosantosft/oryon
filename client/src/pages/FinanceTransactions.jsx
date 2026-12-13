@@ -453,7 +453,7 @@ const FinanceTransactions = () => {
     return (
         <div style={styles.mainContainer}>
             <style>{`
-                .premium-input:focus { border-color: #6366F1 !important; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important; outline: none; }
+                .premium-input:focus { border-color: var(--oryon-focus) !important; box-shadow: 0 0 0 3px var(--oryon-accent-bg) !important; outline: none; }
                 .tab-btn { transition: all 0.3s ease; display: flex; alignItems: center; gap: 8px; }
                 .tab-btn:hover { background-color: var(--dark-subtle, #F8FAFC); border-radius: 8px; }
                 .tab-active { border-bottom: 3px solid var(--dark-link, var(--brand-link, #3B82F6)); color: var(--dark-link, var(--brand-link, #3B82F6)); font-weight: 800; border-radius: 0; }
@@ -685,7 +685,7 @@ const FinanceTransactions = () => {
                                 <td style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)"}}>{t.description} <br/><span style={{fontSize:'0.75rem', color:'var(--dark-red, #DC2626)', fontWeight:'600'}}>Vence: {formatDate(t.due_date)}</span></td>
                                 <td style={styles.td}><StatusBadge status={t.status} /></td>
                                 <td style={styles.td}><span style={{fontSize:'0.85rem', color:"var(--oryon-muted)"}}>{t.account_name || 'Geral'}</span></td>
-                                <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#EF4444'}}>- {formatMoney(t.amount)}</td>
+                                <td style={{...styles.td, textAlign: 'right', fontWeight: '700', color: 'var(--dark-red, #EF4444)'}}>- {formatMoney(t.amount)}</td>
                                 <td style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'center'}}>
                                         {t.status === 'Pendente' && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Pagar</button>}
@@ -701,7 +701,7 @@ const FinanceTransactions = () => {
                                 <td style={{...styles.td, fontWeight: '600', color: "var(--oryon-ink)"}}>{formatDate(t.payment_date || t.due_date)}</td>
                                 <td style={{...styles.td, fontWeight: '500', color: "var(--oryon-ink)"}}>{t.description}</td>
                                 <td style={styles.td}>
-                                    <span style={{ color: t.type === 'Receita' ? '#10B981' : '#EF4444', fontWeight: '700', fontSize: '0.85rem' }}>
+                                    <span style={{ color: t.type === 'Receita' ? 'var(--dark-emerald, #10B981)' : 'var(--dark-red, #EF4444)', fontWeight: '700', fontSize: '0.85rem' }}>
                                         {t.type === 'Receita' ? '↑ Receita' : '↓ Despesa'}
                                     </span>
                                 </td>
@@ -810,7 +810,7 @@ const FinanceTransactions = () => {
                         <span style={styles.formHint}>Use 10x para parcelas ou repita semanalmente quando for uma cobrança fixa.</span>
                     </div>
 
-                    <button type="submit" style={{ padding: '16px', backgroundColor: formData.type === 'Receita' ? '#10B981' : '#EF4444', color: 'white', border: 'none', borderRadius: '12px', fontWeight: '700', fontSize: '1rem', cursor: 'pointer', marginTop: '10px' }}>
+                    <button type="submit" style={{ padding: '16px', backgroundColor: formData.type === 'Receita' ? 'var(--dark-success-solid, #10B981)' : 'var(--dark-danger-solid, #EF4444)', color: 'white', border: 'none', borderRadius: '12px', fontWeight: '700', fontSize: '1rem', cursor: 'pointer', marginTop: '10px' }}>
                         {Number(formData.repeat_count || 1) > 1 ? 'Registrar lançamentos' : 'Registrar lançamento'}
                     </button>
                 </form>
@@ -833,7 +833,7 @@ const styles = {
     pageTitle: { fontSize: 'clamp(1.35rem, 5vw, 1.8rem)', fontWeight: '800', color: "var(--oryon-ink)", margin: 0, letterSpacing: '0' },
     subtitle: { margin: 0, color: "var(--oryon-muted)", fontSize: '0.9rem', fontWeight: '500' },
     iconBox: { padding: '14px', background: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderRadius: '12px', color: 'var(--dark-link, var(--brand-link, #2563EB))', display: 'flex' },
-    btnNovo: { backgroundColor: '#6366F1', color: 'white', padding: '12px 20px', borderRadius: '30px', border: 'none', fontWeight: '700', fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: "var(--oryon-shadow)", minHeight: '44px' },
+    btnNovo: { backgroundColor: 'var(--oryon-primary)', color: 'var(--oryon-primary-text)', padding: '12px 20px', borderRadius: '30px', border: 'none', fontWeight: '700', fontSize: '0.95rem', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', boxShadow: "var(--oryon-shadow)", minHeight: '44px' },
     
     cardsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '20px' },
     mobillsCard: { backgroundColor: "var(--oryon-surface)", borderRadius: '16px', padding: 'clamp(16px, 4vw, 24px)', display: 'flex', alignItems: 'center', gap: '16px', boxShadow: "var(--oryon-shadow)", border: "1px solid var(--oryon-border)", minWidth: 0 },
@@ -857,7 +857,7 @@ const styles = {
     batchBar: { minWidth: '760px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 18px', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderBottom: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))', color: 'var(--dark-link, var(--brand-link, #1E3A8A))', fontSize: '0.9rem' },
     batchTotal: { marginLeft: '12px', color: "var(--oryon-muted)", fontWeight: '600' },
     batchClearButton: { border: 'none', backgroundColor: 'transparent', color: "var(--oryon-muted)", fontWeight: '700', cursor: 'pointer', padding: '8px 10px' },
-    batchPayButton: { display: 'flex', alignItems: 'center', gap: '6px', border: 'none', borderRadius: '8px', backgroundColor: '#10B981', color: 'white', fontWeight: '800', cursor: 'pointer', padding: '9px 14px' },
+    batchPayButton: { display: 'flex', alignItems: 'center', gap: '6px', border: 'none', borderRadius: '8px', backgroundColor: 'var(--dark-success-solid, #10B981)', color: 'white', fontWeight: '800', cursor: 'pointer', padding: '9px 14px' },
     checkbox: { width: '18px', height: '18px', accentColor: 'var(--dark-link, var(--brand-link, #2563EB))', cursor: 'pointer' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '800px' },
     th: { backgroundColor: "var(--oryon-surface-subtle)", padding: '16px 24px', textAlign: 'left', borderBottom: "1px solid var(--oryon-border)", color: "var(--oryon-muted)", fontWeight: '700', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' , ...pageVisuals.tableHead },

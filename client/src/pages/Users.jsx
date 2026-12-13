@@ -203,7 +203,7 @@ const UsersTable = React.memo(({ users, onEditClick, onDeleteClick }) => {
                                 <span style={styles.roleTag}>{user.role}</span>
                             </td>
                             <td style={{ ...styles.td, fontWeight: '500' }}>
-                                {user.salary ? formatMoney(parseFloat(user.salary)) : <span style={{ color: "var(--oryon-border)" }}>-</span>}
+                                {user.salary ? formatMoney(parseFloat(user.salary)) : <span style={{ color: "var(--dark-muted, var(--oryon-border))" }}>-</span>}
                             </td>
                             <td style={{ ...styles.td, textAlign: 'right' }}>
                                 <button
@@ -352,7 +352,7 @@ const styles = {
     roleTag: { backgroundColor: 'var(--dark-sky-bg, #e0f2fe)', color: 'var(--dark-sky, #0369a1)', padding: '4px 10px', borderRadius: '20px', fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: '700', border: '1px solid var(--dark-sky-bg, #bae6fd)' , ...pageVisuals.pill },
     actionButton: { width: '36px', height: '36px', backgroundColor: "var(--oryon-surface)", color: "var(--oryon-muted)", border: "1px solid var(--oryon-border)", padding: 0, borderRadius: '8px', cursor: 'pointer', transition: 'all 0.2s ease', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' },
     deleteActionButton: { color: 'var(--dark-red, #dc2626)', borderColor: 'var(--dark-red-bg, #fecaca)', marginLeft: '8px' },
-    error: { color: '#ef4444', marginBottom: '15px', padding: '12px', backgroundColor: 'var(--dark-red-bg, #fee2e2)', borderRadius: '6px', fontWeight: '500', border: '1px solid var(--dark-red-bg, #fca5a5)' },
+    error: { color: 'var(--dark-red, #EF4444)', marginBottom: '15px', padding: '12px', backgroundColor: 'var(--dark-red-bg, #fee2e2)', borderRadius: '6px', fontWeight: '500', border: '1px solid var(--dark-red-bg, #fca5a5)' },
     form: { display: 'flex', flexDirection: 'column', gap: '20px' },
     formGroup: { display: 'flex', flexDirection: 'column', flex: 1, gap: '6px' },
     row: { display: 'flex', gap: '20px' },

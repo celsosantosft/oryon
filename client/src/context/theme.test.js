@@ -6,10 +6,10 @@ import { runInNewContext } from 'node:vm';
 const html = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
 const script = html.match(/<script>([\s\S]+?)<\/script>/)[1];
 
-test('tema antes da montagem respeita escolha local, sistema e armazenamento bloqueado', () => {
+test('tema antes da montagem inicia no claro mesmo com sistema escuro e só escurece por escolha explícita', () => {
     for (const [saved, system, expected] of [
-        ['light', true, false], ['dark', false, true], [null, true, true],
-        [null, false, false], ['invalid', true, true], ['blocked', true, true]
+        ['light', true, false], ['dark', false, true], [null, true, false],
+        [null, false, false], ['invalid', true, false], ['blocked', true, false]
     ]) {
         let result;
         runInNewContext(script, {

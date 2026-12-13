@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react';
 
-const system = window.matchMedia('(prefers-color-scheme: dark)');
 const root = document.documentElement;
 const snapshot = () => root.classList.contains('dark') ? 'dark' : 'light';
 const listeners = new Set();
@@ -16,12 +15,11 @@ function preference() {
 
 let saved = preference();
 function apply() {
-    root.classList.toggle('dark', saved === 'dark' || (saved !== 'light' && system.matches));
+    root.classList.toggle('dark', saved === 'dark');
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', snapshot() === 'dark' ? '#020617' : '#ffffff');
     listeners.forEach(listener => listener());
 }
 
-system.addEventListener('change', apply);
 window.addEventListener('storage', event => {
     if (event.key === 'theme' || event.key === null) {
         saved = preference();

@@ -192,8 +192,8 @@
 
 .cutter-preview .cutter-accent-button {
   border-color: var(--cut-accent) !important;
-  background-color: var(--cut-accent) !important;
-  color: #ffffff !important;
+  background-color: var(--oryon-primary) !important;
+  color: var(--oryon-primary-text) !important;
 }
 
 .cutter-preview .cutter-accent-soft {
@@ -244,7 +244,7 @@
 
   .cutter-preview .cutter-accent-button:hover:not(:disabled) {
     border-color: var(--cut-accent-strong) !important;
-    background-color: var(--cut-accent-strong) !important;
+    background-color: var(--oryon-primary-hover) !important;
   }
 
   .cutter-preview .cutter-settings-trigger:hover:not(:disabled) {

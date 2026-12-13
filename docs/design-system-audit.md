@@ -123,3 +123,9 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 
 - Preferência por navegador antes da montagem. `useTheme` e `ThemeToggle` integram a navegação existente, WhatsApp e plataforma. O editor mostra o contraste nos dois modos. A cor original e o tema da barra lateral permanecem salvos no perfil.
 - Build, 144 testes do cliente e Chrome local com respostas isoladas. Menu em 360, 390, 430, 768, 1280 e 1920 px, mudança do sistema, persistência, modal, painel e cores escuras e claras. Sem gravações externas ou validação exaustiva em aparelho físico.
+
+### Revisão de contraste e preferência inicial
+
+- Sem escolha válida, o sistema começa no claro. A troca de tema não anima a cor do botão, e o hover usa o texto da própria barra. Verificadas alternâncias sucessivas com ponteiro sobre o controle em 360, 390 e 1280 px.
+- Chrome em 1366 e 390 px, builds Atos e PD, 37 rotas por instalação com respostas isoladas, estados vazios e formulários. A revisão mede cores calculadas, inclusive fundos translúcidos e opacidade. Foram ajustados textos, links, abas, cartões, botões e modais no ERP, portal e financeiro. Prévia da marca e amostras de cor preservam as cores escolhidas.
+- A verificação não cobre todas as combinações de registros, fotos, degradês, interações nativas ou modelos de aparelho.

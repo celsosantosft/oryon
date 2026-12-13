@@ -52,7 +52,7 @@
 .weekly-delivery-feedback { margin-bottom: 16px; color: var(--oryon-danger); }
 
 .weekly-delivery-results {
-    --orders-accent: var(--oryon-primary);
+    --orders-accent: var(--dark-link, var(--oryon-primary));
 }
 
 .weekly-table-surface {
