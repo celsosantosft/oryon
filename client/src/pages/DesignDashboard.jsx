@@ -6,6 +6,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import Swal from '../utils/swal.jsx';
 import Modal from '../components/Modal';
+import { setBoardDragPreview } from '../utils/boardDragPreview';
 import './DesignDashboard.css';
 
 // --- CONFIGURAÇÃO VISUAL PREMIUM SaaS ---
@@ -19,8 +20,7 @@ const THEME = {
     },
     shadows: {
         sm: '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
-        md: '0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.03)',
-        drag: '0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 10px 10px -5px rgba(15, 23, 42, 0.05)'
+        md: '0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.03)'
     }
 };
 
@@ -164,46 +164,7 @@ const OrderCard = ({
         e.dataTransfer.setData("orderId", order.id.toString());
         e.dataTransfer.setData("currentStatus", order.status);
 
-        // Gera a foto fantasma (Clone 3D) do card que está sendo puxado
-        const cardNode = e.currentTarget; 
-        const rect = cardNode.getBoundingClientRect();
-        
-        const cloneWrapper = document.createElement('div');
-        cloneWrapper.style.position = 'absolute';
-        cloneWrapper.style.top = '-9999px';
-        cloneWrapper.style.left = '-9999px';
-        cloneWrapper.style.padding = '40px'; 
-        cloneWrapper.style.pointerEvents = 'none';
-
-        const clone = cardNode.cloneNode(true);
-        clone.style.width = `${rect.width}px`;
-        clone.style.height = `${rect.height}px`;
-        clone.style.transform = 'rotate(3deg) scale(1.02)'; 
-        clone.style.boxShadow = THEME.shadows.drag; 
-        clone.style.backgroundColor = THEME.colors.card;
-        clone.style.borderRadius = '6px';
-        clone.style.opacity = '1';
-        
-        clone.style.border = `1px solid ${THEME.colors.brand.primary}`; 
-        if (isTopPriority || isArchivedView) {
-            clone.style.borderLeft = `4px solid ${isArchivedView ? '#94A3B8' : statusColor}`;
-        }
-
-        clone.style.margin = '0';
-        clone.style.transition = 'none'; 
-        
-        const actionButtons = clone.querySelector('.card-actions-container');
-        if (actionButtons) actionButtons.style.opacity = '0';
-
-        cloneWrapper.appendChild(clone);
-        document.body.appendChild(cloneWrapper);
-        
-        e.dataTransfer.setDragImage(cloneWrapper, (e.clientX - rect.left) + 40, (e.clientY - rect.top) + 40);
-        e.dataTransfer.effectAllowed = 'move';
-
-        setTimeout(() => {
-            if(document.body.contains(cloneWrapper)) document.body.removeChild(cloneWrapper);
-        }, 0);
+        setBoardDragPreview(e);
     };
 
     return (

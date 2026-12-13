@@ -6,6 +6,7 @@ import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import Swal from '../utils/swal.jsx';
+import { setBoardDragPreview } from '../utils/boardDragPreview';
 
 // --- 1. CONFIGURAÇÃO VISUAL ---
 const THEME = {
@@ -120,39 +121,8 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
     const handleDragStartLocal = (e) => {
         onDragStart(e, order.id, order.status);
 
-        const cardNode = e.currentTarget;
-        const rect = cardNode.getBoundingClientRect();
-        
-        // Wrapper invisível gigante para a sombra não cortar
-        const cloneWrapper = document.createElement('div');
-        cloneWrapper.style.position = 'absolute';
-        cloneWrapper.style.top = '-9999px';
-        cloneWrapper.style.left = '-9999px';
-        cloneWrapper.style.padding = '40px'; 
-        cloneWrapper.style.pointerEvents = 'none';
-
-        // O Clone visual inclinado
-        const clone = cardNode.cloneNode(true);
-        clone.style.width = `${rect.width}px`;
-        clone.style.height = `${rect.height}px`;
-        clone.style.transform = 'rotate(4deg) scale(1.03)';
-        clone.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 10px 10px -5px rgba(0, 0, 0, 0.1)';
-        clone.style.backgroundColor = 'white';
-        clone.style.borderRadius = '6px';
-        clone.style.margin = '0';
-        clone.style.transition = 'none'; 
-        
-        cloneWrapper.appendChild(clone);
-        document.body.appendChild(cloneWrapper);
-        
-        // Define o clone como imagem de arrasto (com offset do padding)
-        e.dataTransfer.setDragImage(cloneWrapper, (e.clientX - rect.left) + 40, (e.clientY - rect.top) + 40);
-
-        // O original vira o slot vazio instantaneamente
-        setTimeout(() => {
-            if(document.body.contains(cloneWrapper)) document.body.removeChild(cloneWrapper);
-            setIsDragging(true); 
-        }, 0);
+        setBoardDragPreview(e);
+        setTimeout(() => setIsDragging(true), 0);
     };
 
     return (
