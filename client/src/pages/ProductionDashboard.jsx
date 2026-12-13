@@ -470,7 +470,7 @@ const ProductionDashboard = () => {
             
             <PageHeader title="Produção" description="Controle de fluxo operacional" icon={<Icons.Kanban />}  />
 
-            <div className="ds-kpi-grid" >
+            <div className="ds-kpi-grid max-md:pt-4">
                 <KpiCard label="Em Produção" value={pluralize(totalPieces, 'Peça')} icon={<Icons.Box />} iconColor="var(--theme-warning, #F59E0B)"  detail="No chão de fábrica" />
                 <KpiCard label="Atrasados" value={pluralize(totalLate, 'Pedido')} icon={<Icons.Alert />} iconColor="var(--theme-danger, #DC2626)"  detail="Requer prioridade" />
                 <KpiCard label="Prontos" value={pluralize(totalReady, 'Pedido')} icon={<Icons.Check />} iconColor="var(--theme-success, #10B981)"  detail="Aguardando entrega" />

@@ -106,3 +106,4 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 - Os detalhes permitem mudar de etapa ou subir na fila por toque. Esses controles usam as mesmas permissões e operações do quadro de Criação.
 - Validação no Chrome entre 320 e 1920 px nos temas Atos e PD, com notificações, reordenação, mudança de etapa, formulário e histórico simulados. Falta conferir gestos no Safari em aparelho físico.
 - Criação e Produção compartilham a prévia opaca de arraste em `boardDragPreview.js`. Movimentação e tamanho da prévia foram conferidos no Chrome em 390 e 1280 px. A composição do arraste nativo deve ser conferida no Safari físico.
+- Produção tem 16 px entre o cabeçalho mobile e a primeira linha de indicadores, conferidos no Chrome nos temas Atos e PD. A partir de 768 px, vale o espaçamento do cabeçalho desktop.
