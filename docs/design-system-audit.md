@@ -113,3 +113,8 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 
 - `Clients.jsx` e `Clients.css` reorganizam a tabela em cartões até 860 px, com nome, dados cadastrados e ações de toque. A busca aceita nomes sem acentos e telefones com ou sem pontuação. O filtro ativo indica o segmento e pode ser limpo com um toque.
 - Validação no Chrome de 320 a 1920 px, com os temas Atos e PD, busca, filtro, nova tentativa de consulta, edição e confirmação de exclusão simuladas. Falta validar em um iPhone físico.
+
+## Produtos e Malhas no celular
+
+- `Products.jsx` usa cartões abaixo de 768 px nas duas abas e exibe as tabelas a partir desse ponto. Os cartões usam os botões de ícone do Design System e reservam espaço após o último item.
+- A lista de Produtos separa os acabamentos em badges e evita informações repetidas nos cartões e na coluna Estrutura. Foram conferidos no Chrome de 320 a 1920 px os temas Atos e PD, a busca, as janelas de edição e a exibição com campos vazios. Falta validar em um iPhone físico.

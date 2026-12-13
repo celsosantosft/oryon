@@ -1,14 +1,30 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
 import { formatMoney } from '../utils/format';
-import { PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
+import { PageHeader, EmptyState, IconButton, MobileHeaderAction } from '../components/oryon/ui';
+import { productListDetails } from '../utils/productListDetails';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
 
-// --- ÍCONES (SVG) ---
-
+function CatalogCard({ name, metadata, onEdit, onDelete, children }) {
+    return (
+        <li className="catalog-mobile-card rounded-lg border border-[var(--oryon-border)] bg-[var(--oryon-surface)] p-3 shadow-[var(--oryon-shadow)]">
+            <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                    <h3 className="text-sm font-semibold leading-snug text-[var(--oryon-ink)]">{name}</h3>
+                    {metadata && <p className="mt-1 text-xs text-[var(--oryon-muted)]">{metadata}</p>}
+                </div>
+                <div className="flex shrink-0">
+                    <IconButton label={`Editar ${name}`} icon={<Icons.Edit />} onClick={onEdit} />
+                    <IconButton label={`Excluir ${name}`} icon={<Icons.Trash />} onClick={onDelete} style={{ color: 'var(--oryon-danger)' }} />
+                </div>
+            </div>
+            {children}
+        </li>
+    );
+}
 
 // =====================================================================================
 // 🧵 ABA 2: GESTÃO DE MALHAS
@@ -68,7 +84,7 @@ const FabricsManager = () => {
                     <span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Nova Malha
                 </button></MobileHeaderAction>
             </div>
-            <div style={styles.tableContainer}>
+            <div className="hidden md:block" style={styles.tableContainer}>
                 <table style={styles.table}>
                     <thead>
                         <tr>
@@ -100,6 +116,21 @@ const FabricsManager = () => {
                         )}
                     </tbody>
                 </table>
+            </div>
+            <div className="block md:hidden">
+                {fabrics.length ? (
+                    <ul className="space-y-3 pb-24" aria-label="Malhas">
+                        {fabrics.map(fabric => (
+                            <CatalogCard
+                                key={fabric.id}
+                                name={fabric.name}
+                                metadata={fabric.description?.trim()}
+                                onEdit={event => handleEditClick(event, fabric)}
+                                onDelete={event => handleDelete(event, fabric.id)}
+                            />
+                        ))}
+                    </ul>
+                ) : <EmptyState title={loading ? 'Carregando malhas…' : 'Nenhuma malha cadastrada'} />}
             </div>
             <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={fabricToEdit ? 'Editar Malha' : 'Nova Malha'}>
                 <form onSubmit={handleSubmit} style={styles.form}>
@@ -154,23 +185,6 @@ const normalizePrintingTypes = (value) => {
     }
 
     return [];
-};
-
-const buildProductTypeSummary = (product) => {
-    const parts = [product.type_peca || product.category || 'Produto'];
-    if (product.type_gola) parts.push(product.type_gola);
-    return parts.filter(Boolean).join(' • ');
-};
-
-const buildProductProductionSummary = (product, fabricName = '') => {
-    const parts = [];
-    if (product.name) parts.push(product.name);
-    if (product.type_gola && !String(product.name || '').toLowerCase().includes(String(product.type_gola).toLowerCase())) {
-        parts.push(product.type_gola);
-    }
-    if (fabricName) parts.push(`Malha ${fabricName}`);
-    normalizePrintingTypes(product.printing_types_json).forEach((item) => parts.push(item));
-    return parts.filter(Boolean).join(' • ');
 };
 
 const buildInitialProductFormState = (product = null) => {
@@ -426,13 +440,19 @@ const ProductsManager = () => {
         setIsModalOpen(true);
     };
 
+    const productRows = products.map(product => {
+        const fabricName = fabricsMap[product.tecido_principal_id];
+        const printingTypes = normalizePrintingTypes(product.printing_types_json);
+        return { product, fabricName, printingTypes, details: productListDetails(product, fabricName, printingTypes) };
+    });
+
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
                 <div style={styles.searchBox}><span style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span><input placeholder="Buscar produto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyUp={e => e.key === 'Enter' && fetchProducts(searchTerm)} style={styles.searchInput} /></div>
                 <MobileHeaderAction ariaLabel="Novo produto"><button onClick={() => { setProductToEdit(null); setIsModalOpen(true); }} style={styles.addButton}><span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Novo Produto</button></MobileHeaderAction>
             </div>
-            <div style={styles.tableContainer}>
+            <div className="hidden md:block" style={styles.tableContainer}>
                 <table style={styles.table}>
                     <thead>
                         <tr>
@@ -446,9 +466,7 @@ const ProductsManager = () => {
                     </thead>
                     <tbody>
                         {products.length === 0 ? <tr><td colSpan="6" style={{padding:'30px', textAlign:'center', color:"var(--oryon-muted)"}}><EmptyState title="Nenhum produto" /></td></tr> :
-                        products.map(p => {
-                            const printingTypes = normalizePrintingTypes(p.printing_types_json);
-                            return (
+                        productRows.map(({ product: p, fabricName, printingTypes, details }) => (
                                 <tr 
                                     key={p.id} 
                                     onClick={(e) => handleEditClick(e, p)} 
@@ -458,8 +476,7 @@ const ProductsManager = () => {
                                 >
                                     <td style={{...styles.td, fontWeight:600}}>{p.name}</td>
                                     <td style={styles.td}>
-                                        <div style={{ fontWeight: 600, color: "var(--oryon-ink)" }}>{buildProductTypeSummary(p)}</div>
-                                        <small style={{ color:"var(--oryon-muted)" }}>{buildProductProductionSummary(p, p.tecido_principal_id ? fabricsMap[p.tecido_principal_id] : '')}</small>
+                                        <div style={{ fontWeight: 600, color: "var(--oryon-ink)" }}>{details.structure || '—'}</div>
                                     </td>
                                     <td style={styles.td}>
                                         {printingTypes.length > 0 ? (
@@ -468,7 +485,7 @@ const ProductsManager = () => {
                                             </div>
                                         ) : <span style={{color:"var(--oryon-border)"}}>-</span>}
                                     </td>
-                                    <td style={styles.td}>{p.tecido_principal_id ? fabricsMap[p.tecido_principal_id] : <span style={{color:"var(--oryon-border)"}}>-</span>}</td>
+                                    <td style={styles.td}>{p.tecido_principal_id ? fabricName : <span style={{color:"var(--oryon-border)"}}>-</span>}</td>
                                     <td style={styles.td}>{formatMoney(Number(p.sale_price))}</td>
                                     <td style={{...styles.td, textAlign:'right'}}>
                                         <div style={styles.actionButtons}>
@@ -477,10 +494,42 @@ const ProductsManager = () => {
                                         </div>
                                     </td>
                                 </tr>
-                            );
-                        })}
+                        ))}
                     </tbody>
                 </table>
+            </div>
+            <div className="block md:hidden">
+                {productRows.length ? (
+                    <ul className="space-y-3 pb-24" aria-label="Produtos">
+                        {productRows.map(({ product, details }) => {
+                            const hasPrice = String(product.sale_price ?? '').trim() !== '' && Number.isFinite(Number(product.sale_price));
+                            return (
+                                <CatalogCard
+                                    key={product.id}
+                                    name={product.name}
+                                    metadata={details.metadata}
+                                    onEdit={event => handleEditClick(event, product)}
+                                    onDelete={event => handleDelete(event, product.id)}
+                                >
+                                    {hasPrice && (
+                                        <p className="mt-2 text-xs text-[var(--oryon-muted)]">
+                                            Preço base <strong className="whitespace-nowrap tabular-nums text-[var(--oryon-ink)]">{formatMoney(Number(product.sale_price))}</strong>
+                                        </p>
+                                    )}
+                                    {details.finishes.length > 0 && (
+                                        <div className="mt-2 flex flex-wrap gap-1.5">
+                                            {details.finishes.map(finish => (
+                                                <span key={finish} title={finish} className="inline-flex max-w-full items-center justify-center whitespace-nowrap rounded-full border border-[var(--oryon-accent-border)] bg-[var(--oryon-accent-bg)] px-2 py-0.5 text-xs font-medium text-[var(--oryon-accent)]">
+                                                    <span className="min-w-0 truncate">{finish}</span>
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                </CatalogCard>
+                            );
+                        })}
+                    </ul>
+                ) : <EmptyState title="Nenhum produto" />}
             </div>
             <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={productToEdit ? 'Editar Produto' : 'Novo Produto'}>
                 <ProductForm productToEdit={productToEdit} onClose={() => setIsModalOpen(false)} onSave={() => fetchProducts(searchTerm)} />
