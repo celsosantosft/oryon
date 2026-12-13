@@ -102,6 +102,6 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 
 ## Criação no celular
 
-- `DesignDashboard.jsx` e `DesignDashboard.css` mostram uma etapa por vez no celular e mantêm o quadro de cinco colunas em telas amplas. O modal de notificações permanece dentro da área visível, e o formulário se ajusta a uma coluna em telas estreitas.
+- `DesignDashboard.jsx` e `DesignDashboard.css` empilham as cinco etapas no celular. O menu permanece no topo da fila e leva à etapa tocada. Em telas amplas, o quadro mantém cinco colunas. O modal de notificações permanece dentro da área visível, e o formulário se ajusta a uma coluna em telas estreitas.
 - Os detalhes permitem mudar de etapa ou subir na fila por toque. Esses controles usam as mesmas permissões e operações do quadro de Criação.
 - Validação no Chrome entre 320 e 1920 px nos temas Atos e PD, com notificações, reordenação, mudança de etapa, formulário e histórico simulados. Falta conferir gestos no Safari em aparelho físico.

@@ -73,16 +73,23 @@
     .design-page-header { margin-bottom: 8px; }
 
     .design-stage-picker {
-        display: flex;
-        flex-wrap: wrap;
+        position: sticky;
+        z-index: 2;
+        inset-block-start: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: 6px;
-        margin-bottom: 12px;
+        margin-bottom: 8px;
+        padding: 8px 0;
+        background: var(--oryon-background);
     }
     .design-stage-picker .ds-button {
+        min-width: 0;
         min-height: 44px;
-        padding: 4px 8px;
+        padding: 4px 6px;
         gap: 5px;
         font-size: .75rem;
+        white-space: normal;
     }
     .design-stage-picker .ds-button > span {
         min-width: 18px;
@@ -93,16 +100,15 @@
         font-size: .6875rem;
         font-variant-numeric: tabular-nums;
     }
-    .design-stage-picker .ds-button[aria-pressed="true"] {
-        border-color: var(--oryon-primary);
-        background: var(--oryon-accent-bg);
-        color: var(--oryon-accent);
-    }
-
-    .design-board, .design-archive-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .design-board, .design-archive-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .design-board { overflow: visible; }
-    .design-board .design-shelf { min-height: 0 !important; height: auto !important; }
-    .design-board .design-shelf[data-selected="false"] { display: none !important; }
+    .design-board .design-shelf {
+        min-height: 0 !important;
+        height: auto !important;
+        scroll-margin-block-start: 68px;
+    }
+    .design-shelf:focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: -2px; }
+    .design-stage-empty { height: 36px !important; }
     .design-card-client { white-space: normal !important; overflow-wrap: anywhere; }
     .design-card-meta { flex-direction: column; align-items: stretch !important; gap: 4px; }
     .design-dashboard .card-actions-container {
@@ -144,6 +150,10 @@
 }
 
 @media (max-width: 480px) {
+    .design-stage-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .design-stage-picker .ds-button { grid-column: span 2; }
+    .design-stage-picker .ds-button:nth-child(n+4) { grid-column: span 3; }
+    .design-board .design-shelf { scroll-margin-block-start: 118px; }
     .design-form-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 10px !important; }
 }
 

@@ -34,7 +34,15 @@ const STATUS_CONFIG = [
     { id: 'Arte Aprovada/Liberada', label: 'Aprovadas', shortLabel: 'Aprovadas', color: '#10B981' }
 ];
 
+const designStageId = status => `design-stage-${DESIGN_FLOW_KEYS.indexOf(status) + 1}`;
 
+const goToDesignStage = (status) => {
+    const section = document.getElementById(designStageId(status));
+    if (!section) return;
+    section.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    section.scrollIntoView({ block: 'start', inline: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+};
 
 const formatDateSimple = (dateString) => {
     if (!dateString) return '';
@@ -324,12 +332,13 @@ const OrderCard = ({
     );
 };
 
-const DesignShelf = ({ stage, isSelected, orders, onDragOver, onDropOnShelf, onDropOnCard, onDragStart, onDragEndGlobal, draggedOrderId, onDragEnterCard, dragTargetId, actions, isAdmin }) => {
+const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, onDragStart, onDragEndGlobal, draggedOrderId, onDragEnterCard, dragTargetId, actions, isAdmin }) => {
     const stageOrders = orders.filter(o => o.status === stage.id);
     const isEmpty = stageOrders.length === 0;
+    const id = designStageId(stage.id);
 
     return (
-        <div className="design-shelf" data-selected={isSelected}
+        <section className="design-shelf" id={id} aria-labelledby={`${id}-title`} tabIndex={-1}
             onDragOver={onDragOver} 
             onDragEnter={(e) => {
                 if (e.target === e.currentTarget) {
@@ -354,7 +363,7 @@ const DesignShelf = ({ stage, isSelected, orders, onDragOver, onDropOnShelf, onD
         >
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px', paddingLeft: '4px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
-                <h4 style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
+                <h4 id={`${id}-title`} style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
                 <span style={{ backgroundColor: "var(--oryon-surface)", color: THEME.colors.text.secondary, borderRadius: '9999px', padding: '2px 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: THEME.shadows.sm }}>{stageOrders.length}</span>
             </div>
             
@@ -369,12 +378,12 @@ const DesignShelf = ({ stage, isSelected, orders, onDragOver, onDropOnShelf, onD
                     />
                 ))}
                 {isEmpty && (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '80px', color: "var(--oryon-muted)", fontSize: '0.8rem', fontWeight: '500' }}>
+                    <div className="design-stage-empty" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '80px', color: "var(--oryon-muted)", fontSize: '0.8rem', fontWeight: '500' }}>
                         <span style={{ opacity: 0.6 }}>Nenhuma solicitação</span>
                     </div>
                 )}
             </div>
-        </div>
+        </section>
     );
 };
 
@@ -385,7 +394,6 @@ const DesignDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
     const [currentTab, setCurrentTab] = useState('active'); 
-    const [selectedStage, setSelectedStage] = useState(STATUS_CONFIG[0].id);
     const [moveStage, setMoveStage] = useState('');
     const [isMoving, setIsMoving] = useState(false);
     
@@ -406,6 +414,7 @@ const DesignDashboard = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
+    const destinationStageRef = useRef(null);
     const [selectedOrderDetails, setSelectedOrderDetails] = useState(null);
     
     const [reqData, setReqData] = useState({ client_name: '', product_type: '', cor: '', tipo_estampa: '', data_entrega_arte: '', observacao: '', url_referencia: '' });
@@ -415,6 +424,13 @@ const DesignDashboard = () => {
 
     const isAdmin = user?.role === 'admin';
     const canCreateRequest = user?.role === 'admin' || user?.role?.includes('gerente');
+
+    useEffect(() => {
+        if (isDetailsModalOpen || !destinationStageRef.current) return;
+        const stage = destinationStageRef.current;
+        destinationStageRef.current = null;
+        goToDesignStage(stage);
+    }, [isDetailsModalOpen]);
 
     const fetchData = async (silent = false, isBackgroundCheck = false) => {
         const previousOrders = prevOrdersRef.current;
@@ -649,7 +665,7 @@ const DesignDashboard = () => {
         setIsMoving(true);
         try {
             if (await moveCardToNewPosition(selectedOrderDetails.id, status, targetId)) {
-                setSelectedStage(status);
+                destinationStageRef.current = status;
                 setCurrentTab('active');
                 setIsDetailsModalOpen(false);
             }
@@ -795,21 +811,24 @@ const DesignDashboard = () => {
             </div>}
             {(!loadError || orders.length > 0) && (currentTab === 'active' ? (
                 <section aria-label="Fila de criação">
-                    <div className="design-stage-picker" role="group" aria-label="Etapas da criação">
+                    <nav className="design-stage-picker" aria-label="Ir para uma etapa da criação">
                         {STATUS_CONFIG.map(stage => {
                             const count = activeOrders.filter(order => order.status === stage.id).length;
                             return (
-                                <Button key={stage.id} variant="outline" aria-pressed={selectedStage === stage.id}
-                                    aria-label={`${stage.label}: ${count}`} onClick={() => setSelectedStage(stage.id)}>
+                                <a key={stage.id} className="ds-button ds-button--outline" href={`#${designStageId(stage.id)}`}
+                                    aria-label={`${stage.label}: ${count}`} onClick={event => {
+                                        event.preventDefault();
+                                        goToDesignStage(stage.id);
+                                    }}>
                                     {stage.shortLabel}<span aria-hidden="true">{count}</span>
-                                </Button>
+                                </a>
                             );
                         })}
-                    </div>
+                    </nav>
                     <div className="design-board">
                         {STATUS_CONFIG.map(stage => (
                             <DesignShelf 
-                                key={stage.id} stage={stage} orders={activeOrders} isSelected={selectedStage === stage.id}
+                                key={stage.id} stage={stage} orders={activeOrders}
                                 onDragOver={handleDragOver} onDropOnShelf={handleDropOnShelf} onDropOnCard={handleDropOnCard} 
                                 onDragStart={handleDragStart} onDragEndGlobal={handleDragEndGlobal} draggedOrderId={draggedOrderId}
                                 onDragEnterCard={handleDragEnterCard} dragTargetId={dragTargetId}
