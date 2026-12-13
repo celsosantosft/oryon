@@ -94,3 +94,8 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 - Chrome com dados de teste cobriu Atos e PD em 360, 390, 430, 768, 1280 e 1920 px, incluindo busca, períodos, saldo, falha e nova tentativa, fechamento dos detalhes por Escape e confirmação. A validação em aparelho físico está pendente.
 - Os cartões no celular mostram o saldo ao lado do cliente e mantêm as duas ações com 44 px de altura. Produtos com descrição longa aparecem por extenso nos detalhes. O Google Agenda fica ao lado da busca e distingue falhas de sincronização de uma autorização que precisa ser renovada.
 - A janela do Google Agenda reúne estado e reconexão no bloco da conta. A edição de lembretes abre sob demanda, e o resumo de sincronização fica visível. O Chrome foi testado de 320 a 1920 px nos dois temas, com reconexão, lembretes, novas consultas e navegação por teclado simulados.
+
+## Fundo da tela no celular
+
+- Em `index.css`, a cor do documento acompanha a superfície que estiver aberta. Os módulos internos continuam com o fundo da empresa. WhatsApp, login, portal e painel do desenvolvedor mantêm suas próprias cores. O documento e os módulos de tela inteira usam a altura dinâmica da janela.
+- A rolagem do ERP fica contida na área principal. Foram conferidas 39 rotas e estados em cada tema no Chrome com dados simulados, incluindo mudanças de altura da janela. A validação da barra nativa do Safari permanece pendente em iPhone físico.

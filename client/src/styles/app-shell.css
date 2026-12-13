@@ -97,6 +97,10 @@
 }
 @media (max-width: 999px) {
     .oryon-shell { gap: 0; padding: 0; }
+    .shell-page-scroll {
+        background-color: var(--shell-bg);
+        overscroll-behavior-y: contain;
+    }
     .shell-sidebar-slot { position: fixed; z-index: 50; inset: 8px auto 8px 8px; width: min(86vw, 320px); transform: translateX(calc(-100% - 16px)); visibility: hidden; pointer-events: none; will-change: transform; transition: transform var(--shell-motion) var(--shell-ease), visibility 0s var(--shell-motion); }
     /* Keep page overlays below the drawer and prevent gestures from scrolling the page behind it. */
     .is-drawer-open .shell-main { isolation: isolate; pointer-events: none; }

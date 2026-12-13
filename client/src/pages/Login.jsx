@@ -104,7 +104,7 @@ const Login = () => {
     });
 
     return (
-        <div style={styles.container}>
+        <div className="app-login" style={styles.container}>
             <div style={styles.glowEffect}></div>
             <div style={styles.card}>
                 <div style={styles.logoHeader}>

@@ -1183,7 +1183,7 @@ const WhatsappDashboard = () => {
 
     return (
         <MobileHeaderSlotContext.Provider value={mobileHeaderSlot}>
-        <div className={`whatsapp-shell flex ${IS_ATOS ? 'h-dvh' : 'h-screen'} w-full flex-col overflow-hidden bg-slate-50 lg:w-screen lg:flex-row`}>
+        <div className="whatsapp-shell flex h-dvh w-full flex-col overflow-hidden bg-slate-50 lg:w-screen lg:flex-row">
             <div className="shell-mobile-bar">
                 <button type="button" className="shell-icon-button" onClick={() => navigate('/')} aria-label="Voltar ao ERP"><Icons.Back /></button>
                 <div className="shell-mobile-page-header" ref={setMobileHeaderSlot} />

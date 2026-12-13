@@ -2,7 +2,7 @@ import React from 'react';
 import { appConfig } from '../config/appConfig';
 
 export default function SuspendedAccess() {
-    return <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', background: '#f8fafc', padding: 24 }}>
+    return <main className="app-suspended" style={{ width: '100%', minHeight: '100dvh', display: 'grid', placeItems: 'center', background: '#f8fafc', padding: 24 }}>
         <section style={{ maxWidth: 480, padding: 32, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 16, color: '#0f172a' }}>
             {appConfig.logoUrl && <img src={appConfig.logoUrl} alt={appConfig.brandName} style={{ maxWidth: 160, maxHeight: 64, objectFit: 'contain', marginBottom: 24 }} />}
             <h1 style={{ fontSize: 24, marginBottom: 16 }}>Acesso temporariamente suspenso</h1>

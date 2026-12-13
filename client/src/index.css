@@ -78,8 +78,23 @@ button,
   background: linear-gradient(135deg, #091A2D 0%, #0D1F33 100%);
 }
 
-@media (max-width: 767px) {
-  html, body, #root, #root:empty { background: #fff; }
+@media (max-width: 999px) {
+  /* The outer canvas can be visible below the app when mobile browser controls move. */
+  html:has(#root > .oryon-shell) { --mobile-canvas: var(--color-background); }
+  html:has(#root > :is(.whatsapp-shell, .pa-shell, .app-suspended)) { --mobile-canvas: #f8fafc; }
+  html:has(#root > .app-login) { --mobile-canvas: #0d1f33; }
+  html:has(#root > .portal-preview-entry) { --mobile-canvas: #0f1f38; }
+  html:has(#root > :is(.portal-shell, .portal-state-screen)) { --mobile-canvas: #f4f7fb; }
+
+  html, body, #root {
+    background-color: var(--mobile-canvas, #fff);
+  }
+
+  body, #root, #root > :is(.pa-shell, .app-suspended) {
+    min-height: 100dvh;
+  }
+
+  #root:empty { background: #fff; }
 }
 
 /* --- ⭐ NOVA BARRA DE ROLAGEM PREMIUM GLOBAL ⭐ --- */
