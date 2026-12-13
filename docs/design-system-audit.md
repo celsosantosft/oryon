@@ -108,3 +108,8 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 - Criação e Produção compartilham a prévia opaca de arraste em `boardDragPreview.js`. Movimentação e tamanho da prévia foram conferidos no Chrome em 390 e 1280 px. A composição do arraste nativo deve ser conferida no Safari físico.
 - Produção tem 16 px entre o cabeçalho mobile e a primeira linha de indicadores, conferidos no Chrome nos temas Atos e PD. A partir de 768 px, vale o espaçamento do cabeçalho desktop.
 - Corte PCP usa 16 px de respiro acima dos indicadores em `/corte` e `/corte-preview` no celular. A regra foi conferida nos dois temas e termina no breakpoint desktop de 768 px.
+
+## Clientes no celular
+
+- `Clients.jsx` e `Clients.css` reorganizam a tabela em cartões até 860 px, com nome, dados cadastrados e ações de toque. A busca aceita nomes sem acentos e telefones com ou sem pontuação. O filtro ativo indica o segmento e pode ser limpo com um toque.
+- Validação no Chrome de 320 a 1920 px, com os temas Atos e PD, busca, filtro, nova tentativa de consulta, edição e confirmação de exclusão simuladas. Falta validar em um iPhone físico.

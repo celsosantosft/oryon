@@ -1,11 +1,12 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
-import { PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
+import { Button, EmptyState, IconButton, PageHeader, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
 import Swal from '../utils/swal.jsx';
+import './Clients.css';
 
 // --- Ícones SVG ---
 
@@ -67,6 +68,7 @@ const Clients = () => {
     
     const [clients, setClients] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterSegment, setFilterSegment] = useState('');
     const [hoveredRowId, setHoveredRowId] = useState(null);
@@ -81,6 +83,7 @@ const Clients = () => {
     // =======================
     const fetchClients = async () => {
         setLoading(true);
+        setLoadError(false);
         try {
             const res = await axios.get(`${API_BASE_URL}/api/clients`, { headers: { Authorization: `Bearer ${token}` } });
             
@@ -99,8 +102,8 @@ const Clients = () => {
             processedClients.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { sensitivity: 'base' }));
             
             setClients(processedClients);
-        } catch (error) {
-            Swal.fire({ title: 'Ops!', text: 'Erro ao carregar a lista de clientes.', icon: 'error', customClass: { popup: 'premium-swal-popup', title: 'premium-swal-title' } });
+        } catch {
+            setLoadError(true);
         } finally {
             setLoading(false);
         }
@@ -202,9 +205,9 @@ const Clients = () => {
     const handleDelete = async (id, name) => {
         const result = await Swal.fire({
             title: 'Excluir Cliente?',
-            html: `<p style="color: #64748B; font-size: 1.05rem; margin-top: 12px;">Remover <b>${name}</b> do sistema? Esta ação apagará o cadastro.</p>`,
+            text: `Remover ${name} do sistema? Esta ação apagará o cadastro.`,
             icon: 'warning',
-            width: '540px', padding: '32px', showCancelButton: true, reverseButtons: true, buttonsStyling: false,
+            width: '540px', padding: '32px', showCancelButton: true, reverseButtons: true, buttonsStyling: false, focusCancel: true,
             confirmButtonText: `Sim, Excluir`, cancelButtonText: `Cancelar`,
             customClass: { popup: 'premium-swal-popup', title: 'premium-swal-title', actions: 'premium-swal-actions', confirmButton: 'premium-btn-danger-solid', cancelButton: 'premium-btn-outline-gray' }
         });
@@ -220,19 +223,24 @@ const Clients = () => {
         }
     };
 
+    const normalizedName = value => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
+    const query = searchTerm.trim();
+    const nameQuery = normalizedName(query);
+    const phoneQuery = /^[+\d\s().-]+$/.test(query) ? query.replace(/\D/g, '') : '';
     const filteredClients = clients.filter(c => {
-        const matchesSearch = c.name.toLowerCase().includes(searchTerm.toLowerCase()) || (c.phone && c.phone.includes(searchTerm));
+        const matchesSearch = normalizedName(c.name).includes(nameQuery)
+            || (phoneQuery && String(c.phone ?? '').replace(/\D/g, '').includes(phoneQuery));
         const matchesSegment = filterSegment === '' || c.segment === filterSegment;
         return matchesSearch && matchesSegment;
     });
 
     return (
-        <div style={styles.mainContainer}>
+        <div className="clients-page" style={styles.mainContainer}>
             
             {/* INJEÇÃO DE MICROINTERAÇÕES E ESTILOS PREMIUM */}
             <style>{`
                 .premium-input { transition: all 0.2s ease-in-out; }
-                .premium-input:focus { outline: none !important; border-color: #3B82F6 !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important; background-color: #fff !important; }
+                .clients-page .premium-input:focus { outline: none !important; border-color: var(--oryon-focus) !important; box-shadow: 0 0 0 3px var(--oryon-accent-bg) !important; background-color: var(--oryon-surface) !important; }
                 
                 /* NOVOS BOTÕES PADRÃO "APROVAR ORÇAMENTO" PARA O MODAL */
                 .premium-btn-solid-green {
@@ -264,65 +272,84 @@ const Clients = () => {
                 </button></MobileHeaderAction></>} />
 
             {/* BARRA DE PESQUISA E FILTROS */}
-            <div className="mobile-list-filters" style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
+            <div className="mobile-list-filters clients-filters" style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
                 <div style={styles.searchBox}>
-                    <span style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span>
-                    <input className="premium-input" placeholder="Buscar por nome ou WhatsApp..." value={searchTerm} onChange={handleSearchChange} style={styles.searchInput} />
+                    <span aria-hidden="true" style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span>
+                    <input type="search" aria-label="Buscar por nome ou WhatsApp" className="premium-input" placeholder="Nome ou WhatsApp" value={searchTerm} onChange={handleSearchChange} style={styles.searchInput} />
                 </div>
                 <div className={`mobile-select-filter${filterSegment ? ' is-active' : ''}`} style={styles.filterBox}>
-                    <span className="mobile-select-filter-icon" aria-hidden="true"><Icons.Filter /></span>
+                    <span className="mobile-select-filter-icon" aria-hidden="true"><Icons.Filter /> Segmento</span>
                     <select aria-label="Filtrar por segmento" className="premium-input" value={filterSegment} onChange={(e) => setFilterSegment(e.target.value)} style={styles.filterSelect}>
                         <option value="">Todos os Segmentos</option>
                         {SEGMENTS.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
                 </div>
+                {filterSegment && (
+                    <Button className="clients-active-filter" variant="ghost" onClick={() => setFilterSegment('')} aria-label={`Limpar filtro ${filterSegment}`}>
+                        {filterSegment}<Icons.Close size={14} />
+                    </Button>
+                )}
             </div>
 
             {/* TABELA DE CLIENTES */}
-            <div style={styles.tableContainer}>
-                <table style={styles.table}>
-                    <thead>
-                        <tr>
-                            <th style={styles.th}>Nome / Empresa</th>
-                            <th style={styles.th}>Segmento</th>
-                            <th style={styles.th}>Contato</th>
-                            <th style={styles.th}>Localização</th>
-                            <th style={{...styles.th, textAlign:'right'}}>Ações</th>
+            <div className="clients-results" style={styles.tableContainer}>
+                <table role="table" aria-label="Clientes" style={styles.table}>
+                    <thead role="rowgroup">
+                        <tr role="row">
+                            <th scope="col" style={styles.th}>Nome / Empresa</th>
+                            <th scope="col" style={styles.th}>Segmento</th>
+                            <th scope="col" style={styles.th}>Contato</th>
+                            <th scope="col" style={styles.th}>Localização</th>
+                            <th scope="col" style={{...styles.th, textAlign:'right'}}>Ações</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody role="rowgroup">
                         {loading ? (
-                            <tr><td colSpan="5" style={styles.emptyMessage}>Carregando clientes...</td></tr>
+                            <tr className="clients-feedback"><td colSpan="5" style={styles.emptyMessage}><span role="status">Carregando clientes…</span></td></tr>
+                        ) : loadError ? (
+                            <tr className="clients-feedback"><td colSpan="5" style={styles.emptyMessage}>
+                                <p role="alert">Não foi possível carregar os clientes.</p>
+                                <Button variant="outline" onClick={fetchClients}>Tentar novamente</Button>
+                            </td></tr>
                         ) : filteredClients.length === 0 ? (
-                            <tr><td colSpan="5" style={styles.emptyMessage}><EmptyState title="Nenhum cliente encontrado" /></td></tr>
+                            <tr className="clients-feedback"><td colSpan="5" style={styles.emptyMessage}>
+                                <EmptyState title={query || filterSegment ? 'Nenhum cliente encontrado' : 'Nenhum cliente cadastrado'}
+                                    action={query || filterSegment ? <Button variant="outline" onClick={() => {
+                                        setSearchTerm('');
+                                        setFilterSegment('');
+                                    }}>Limpar filtros</Button> : undefined} />
+                            </td></tr>
                         ) : (
                             filteredClients.map(c => {
                                 const isHovered = hoveredRowId === c.id;
                                 const segStyle = getSegmentStyle(c.segment);
                                 return (
-                                    <tr key={c.id} style={{ ...styles.tr, ...(isHovered ? styles.trHover : {}) }} onMouseEnter={() => setHoveredRowId(c.id)} onMouseLeave={() => setHoveredRowId(null)}>
-                                        <td style={{...styles.td, fontWeight:600}}>
+                                    <tr role="row" className="clients-card" key={c.id} style={{ ...styles.tr, ...(isHovered ? styles.trHover : {}) }} onMouseEnter={() => setHoveredRowId(c.id)} onMouseLeave={() => setHoveredRowId(null)}>
+                                        <td role="cell" className="clients-card-name" style={{...styles.td, fontWeight:600}}>
                                             {c.name}
                                             {c.document && <span style={{display: 'block', fontSize: '0.75rem', color: "var(--oryon-muted)", fontWeight: '500'}}>{c.document}</span>}
                                         </td>
-                                        <td style={styles.td}>
+                                        <td role="cell" className="clients-card-segment" data-empty={!c.segment} style={styles.td}>
                                             <span style={{ padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', backgroundColor: segStyle.bg, color: segStyle.color, border: segStyle.border, ...pageVisuals.pill }}>
                                                 {c.segment || 'Geral'}
                                             </span>
                                         </td>
-                                        <td style={styles.td}>
-                                            {c.phone || '-'}
+                                        <td role="cell" className="clients-card-contact" data-empty={!c.phone && !c.email} style={styles.td}>
+                                            {c.phone || <span className="clients-desktop-placeholder">-</span>}
                                             {c.email && <span style={{display: 'block', fontSize: '0.75rem', color: "var(--oryon-muted)"}}>{c.email}</span>}
                                         </td>
-                                        <td style={styles.td}>
+                                        <td role="cell" className="clients-card-address" data-empty={!c.address} style={styles.td}>
                                             <div style={{ maxWidth: '250px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={c.address}>
                                                 {c.address || '-'}
                                             </div>
                                         </td>
-                                        <td style={{...styles.td, textAlign:'right'}}>
-                                            <div style={{display:'flex', gap:'8px', justifyContent:'flex-end'}}>
-                                                <button onClick={() => handleOpenModal(c)} style={styles.iconButton} title="Editar">{Icons.Edit()}</button>
-                                                <button onClick={() => handleDelete(c.id, c.name)} style={{...styles.iconButton, color:'#DC2626'}} title="Excluir">{Icons.Trash()}</button>
+                                        <td role="cell" className="clients-card-actions" style={{...styles.td, textAlign:'right'}}>
+                                            <div>
+                                                <Button variant="ghost" icon={<Icons.Edit />} onClick={() => handleOpenModal(c)} aria-label={`Editar ${c.name}`}>
+                                                    <span className="clients-mobile-label">Editar</span>
+                                                </Button>
+                                                <IconButton label={`Excluir ${c.name}`} icon={<Icons.Trash />} className="clients-delete"
+                                                    onClick={() => handleDelete(c.id, c.name)} />
                                             </div>
                                         </td>
                                     </tr>
@@ -334,19 +361,19 @@ const Clients = () => {
             </div>
 
             {/* ⭐ MODAL DE CADASTRO/EDIÇÃO (GRID COMPACTO SEM ROLAGEM) ⭐ */}
-            <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={clientToEdit ? 'Ficha do Cliente' : 'Novo Cadastro'}>
+            <Modal manageFocus className="clients-dialog" isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} title={clientToEdit ? 'Ficha do Cliente' : 'Novo Cadastro'}>
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     
                     <h4 style={styles.sectionTitle}>Dados Principais</h4>
                     
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px' }}>
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>Nome ou Razão Social *</label>
-                            <input className="premium-input" name="name" value={formData.name} onChange={handleFormChange} style={styles.input} required placeholder="Ex: Colégio Santa Maria" />
+                            <label htmlFor="client-form-name" style={styles.label}>Nome ou Razão Social *</label>
+                            <input id="client-form-name" className="premium-input" name="name" value={formData.name} onChange={handleFormChange} style={styles.input} required placeholder="Ex: Colégio Santa Maria" />
                         </div>
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>Segmento / Nicho *</label>
-                            <select className="premium-input" name="segment" value={formData.segment || ''} onChange={handleFormChange} style={styles.select} required>
+                            <label htmlFor="client-form-segment" style={styles.label}>Segmento / Nicho *</label>
+                            <select id="client-form-segment" className="premium-input" name="segment" value={formData.segment || ''} onChange={handleFormChange} style={styles.select} required>
                                 <option value="">Selecione...</option>
                                 {SEGMENTS.map(s => <option key={s} value={s}>{s}</option>)}
                             </select>
@@ -355,16 +382,16 @@ const Clients = () => {
 
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>CPF / CNPJ</label>
-                            <input className="premium-input" name="document" value={formData.document || ''} onChange={handleFormChange} style={styles.input} placeholder="000.000.000-00" />
+                            <label htmlFor="client-form-document" style={styles.label}>CPF / CNPJ</label>
+                            <input id="client-form-document" inputMode="numeric" className="premium-input" name="document" value={formData.document || ''} onChange={handleFormChange} style={styles.input} placeholder="000.000.000-00" />
                         </div>
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>Telefone / WhatsApp</label>
-                            <input className="premium-input" name="phone" value={formData.phone} onChange={handleFormChange} style={styles.input} placeholder="(00) 00000-0000" />
+                            <label htmlFor="client-form-phone" style={styles.label}>Telefone / WhatsApp</label>
+                            <input id="client-form-phone" type="tel" className="premium-input" name="phone" value={formData.phone} onChange={handleFormChange} style={styles.input} placeholder="(00) 00000-0000" />
                         </div>
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>Email</label>
-                            <input className="premium-input" name="email" value={formData.email} onChange={handleFormChange} style={styles.input} type="email" placeholder="contato@empresa.com" />
+                            <label htmlFor="client-form-email" style={styles.label}>E-mail</label>
+                            <input id="client-form-email" className="premium-input" name="email" value={formData.email} onChange={handleFormChange} style={styles.input} type="email" placeholder="contato@empresa.com" />
                         </div>
                     </div>
 
@@ -372,22 +399,22 @@ const Clients = () => {
                     
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>CEP <span style={{fontSize: '0.65rem', color: "var(--oryon-muted)", fontWeight: '400'}}>(Automático)</span></label>
+                            <label htmlFor="client-form-cep" style={styles.label}>CEP <span style={{fontSize: '0.65rem', color: "var(--oryon-muted)", fontWeight: '400'}}>(Automático)</span></label>
                             <div style={{ display: 'flex', width: '100%', border: "1px solid var(--oryon-border)", borderRadius: '8px', overflow: 'hidden', backgroundColor: "var(--oryon-surface-subtle)" }}>
-                                <input className="premium-input" name="cep" value={formData.cep || ''} onChange={handleFormChange} style={{...styles.input, border: 'none', borderRadius: '0', flex: 1, backgroundColor: 'transparent'}} placeholder="00000-000" />
+                                <input id="client-form-cep" inputMode="numeric" className="premium-input" name="cep" value={formData.cep || ''} onChange={handleFormChange} style={{...styles.input, border: 'none', borderRadius: '0', flex: 1, backgroundColor: 'transparent'}} placeholder="00000-000" />
                                 <div style={{ display: 'flex', alignItems: 'center', padding: '0 12px', color: isCepLoading ? '#2563EB' : '#94A3B8' }}>
                                     {isCepLoading ? '...' : Icons.MapPin()}
                                 </div>
                             </div>
                         </div>
                         <div style={styles.formGroup}>
-                            <label style={styles.label}>Endereço Completo</label>
-                            <input className="premium-input" name="address" value={formData.address} onChange={handleFormChange} style={styles.input} placeholder="Rua, Número, Bairro, Cidade - UF" />
+                            <label htmlFor="client-form-address" style={styles.label}>Endereço Completo</label>
+                            <input id="client-form-address" className="premium-input" name="address" value={formData.address} onChange={handleFormChange} style={styles.input} placeholder="Rua, Número, Bairro, Cidade - UF" />
                         </div>
                     </div>
 
                     {/* ⭐ BOTÕES LADO A LADO PADRÃO 'APROVAR ORÇAMENTO' COM ÍCONES SVG ⭐ */}
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: "1px solid var(--oryon-border)", marginTop: '16px', paddingTop: '20px', flexWrap: 'wrap' }}>
+                    <div className="clients-form-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: "1px solid var(--oryon-border)", marginTop: '16px', paddingTop: '20px', flexWrap: 'wrap' }}>
                         <button type="button" onClick={() => setIsModalOpen(false)} className="premium-btn-outline-gray" style={{ flex: 'none' }}>
                             Cancelar
                         </button>
@@ -421,7 +448,6 @@ const styles = {
     tr: { transition: 'background-color 0.15s ease' },
     trHover: { backgroundColor: "var(--oryon-surface-subtle)" },
     emptyMessage: { padding: '40px', textAlign: 'center', color: "var(--oryon-muted)", fontSize: '0.95rem' },
-    iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '8px', borderRadius: '6px', color: "var(--oryon-muted)", transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center' },
     
     // Form adjustments
     sectionTitle: { margin: '10px 0 0 0', fontSize: '16px', fontWeight: 600, color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: "1px solid var(--oryon-border)", paddingBottom: '6px' , ...pageVisuals.sectionTitle },

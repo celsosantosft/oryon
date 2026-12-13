@@ -1,0 +1,83 @@
+.clients-card-actions > div { display: flex; gap: 4px; justify-content: flex-end; }
+.clients-card-actions .clients-delete { color: var(--oryon-danger); }
+.clients-mobile-label, .clients-filters .clients-active-filter { display: none; }
+.clients-feedback [role="alert"] { margin-bottom: 12px; color: var(--oryon-danger); }
+
+@media (max-width: 860px) {
+    .clients-page .clients-results {
+        overflow: visible !important;
+        border: 0 !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    .clients-results :is(table, tbody) { display: block; min-width: 0 !important; }
+    .clients-results thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    .clients-results :is(.clients-card, .clients-feedback) {
+        display: grid;
+        min-width: 0;
+        gap: 6px;
+        padding: 12px;
+        margin-bottom: 8px;
+        border: 1px solid var(--oryon-border);
+        border-radius: 12px;
+        background: var(--oryon-surface);
+    }
+    .clients-results :is(.clients-card, .clients-feedback) td {
+        display: block;
+        min-width: 0;
+        padding: 0 !important;
+        border: 0 !important;
+        overflow-wrap: anywhere;
+    }
+    .clients-results .clients-card [data-empty="true"], .clients-desktop-placeholder { display: none; }
+    .clients-card-name { line-height: 1.3; }
+    .clients-card-name > span { margin-top: 2px; }
+    .clients-card-segment > span { display: inline-block; max-width: 100%; padding: 2px 8px !important; }
+    .clients-card-contact, .clients-card-address { color: var(--oryon-muted) !important; font-size: .8125rem !important; }
+    .clients-card-address > div {
+        max-width: none !important;
+        overflow: visible !important;
+        white-space: normal !important;
+    }
+    .clients-results .clients-card .clients-card-actions {
+        padding-top: 4px !important;
+        border-top: 1px solid var(--oryon-border) !important;
+    }
+    .clients-card-actions > div { justify-content: space-between; }
+    .clients-card-actions .ds-button, .clients-feedback .ds-button { min-height: 44px; min-width: 44px; }
+    .clients-card-actions .ds-button:first-child { color: var(--oryon-primary); }
+    .clients-mobile-label { display: inline; }
+}
+
+@media (max-width: 767px) {
+    .oryon-shell .clients-filters .mobile-select-filter {
+        flex-basis: 104px !important;
+        width: 104px !important;
+        min-width: 104px !important;
+    }
+    .oryon-shell .clients-filters .mobile-select-filter-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: var(--oryon-ink);
+        font-size: .75rem;
+        font-weight: 600;
+    }
+    .clients-filters .mobile-select-filter-icon svg { width: 16px; height: 16px; }
+    .clients-filters .clients-active-filter {
+        display: inline-flex;
+        min-width: 44px;
+        min-height: 44px;
+        color: var(--oryon-primary);
+    }
+    .clients-dialog :is(input, select) { min-height: 44px; font-size: 16px !important; }
+    .clients-dialog .clients-form-actions { margin-top: 8px !important; padding-top: 12px !important; }
+    .clients-dialog .clients-form-actions > button { flex: 1 1 120px !important; min-height: 44px; }
+}
