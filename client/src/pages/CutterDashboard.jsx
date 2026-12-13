@@ -666,7 +666,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
             <div className="cutter-workspace">
                 <PageHeader title="Corte PCP" description="Planejamento e acompanhamento da fila de corte" icon={<Icons.Cutter />} actions={<>{preview && <span className="cutter-preview-badge">Ambiente de teste</span>}</>} />
 
-                <section className="ds-kpi-grid">
+                <section className="ds-kpi-grid max-md:pt-4">
                     <KpiCard label="Pedidos" value={totalOrders} icon={<Icons.Orders />} />
                     <KpiCard label="Peças" value={totalPieces} icon={<Icons.Box />} />
                     <KpiCard label="Atenção" value={urgentOrders} icon={<Icons.Alert />} />
