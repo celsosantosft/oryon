@@ -27,7 +27,9 @@ test('vincula instalações reais sem modificar seus bancos, criar ambientes ou 
             fs.copyFileSync(path.join(__dirname, '../../client/src/utils/themeColors.js'), path.join(dir, 'client/src/utils/themeColors.js'));
             fs.copyFileSync(path.join(__dirname, '../../shared/theme-colors.json'), path.join(dir, 'shared/theme-colors.json'));
             fs.writeFileSync(path.join(dir, 'client/package.json'), '{"type":"module"}');
-            fs.copyFileSync(path.join(__dirname, '../../client/src/config/appConfig.js'), path.join(dir, 'client/src/config/appConfig.js'));
+            for (const file of ['appConfig.js', 'brandColors.js']) {
+                fs.copyFileSync(path.join(__dirname, '../../client/src/config', file), path.join(dir, 'client/src/config', file));
+            }
             for (const file of ['env.js', 'appConfig.js', 'paths.js']) fs.copyFileSync(path.join(__dirname, '../config', file), path.join(dir, 'server/config', file));
             fs.copyFileSync(path.join(__dirname, '../platform/profile.js'), path.join(dir, 'server/platform/profile.js'));
             fs.writeFileSync(path.join(dir, '.env'), `APP_BRAND_NAME=${brandName}\nPUBLIC_APP_URL=https://${slug}.example.com\nVITE_APP_THEME=${theme}\nAPP_SUPPORT_EMAIL=contato@${slug}.example.com\nJWT_SECRET=secret-that-must-not-be-imported\n`);
