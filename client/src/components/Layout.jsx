@@ -18,6 +18,7 @@ const Layout = ({ children }) => {
     const [isMobile, setIsMobile] = useState(window.innerWidth < 1000);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+    const [collapsed, setCollapsed] = useState(false);
     const preview = location.pathname === '/visao';
     const drawerOpen = isMobile && isMenuOpen;
     const drawer = useRef(null);
@@ -73,7 +74,7 @@ const Layout = ({ children }) => {
         top: 0,
         height: '100dvh',
         // Desktop routes share a stable sidebar width.
-        width: isMobile ? 'min(86vw, 320px)' : '280px',
+        width: isMobile ? 'min(86vw, 320px)' : collapsed ? '88px' : '280px',
         overflow: 'hidden',
         
         // Transformação apenas para mobile
@@ -95,7 +96,7 @@ const Layout = ({ children }) => {
 
             {/* 1. SIDEBAR */}
             <div style={sidebarStyle} ref={drawer} className={preview ? 'dashboard-preview-drawer' : undefined}
-                id="oryon-sidebar" inert={(isMobile && !drawerOpen) || undefined}
+                id="oryon-sidebar" data-collapsed={!isMobile && collapsed} inert={(isMobile && !drawerOpen) || undefined}
                 role={drawerOpen ? 'dialog' : undefined} aria-modal={drawerOpen || undefined}
                 aria-label={drawerOpen ? 'Menu lateral' : undefined} onKeyDown={drawerOpen ? handleDrawerKey : undefined}>
                 <Sidebar setIsMenuOpen={setIsMenuOpen} isMobile={isMobile} preview={preview} onClose={closeMenu} />
@@ -112,7 +113,11 @@ const Layout = ({ children }) => {
                 {/* Barra de Topo */}
                 <header className={preview ? 'dashboard-preview-topbar' : undefined} style={{ ...styles.topBar, ...(isMobile ? styles.topBarMobile : {}) }}>
                     
-                    {/* Mobile navigation drawer */}
+                    {!isMobile && (
+                        <button type="button" style={styles.menuButton} onClick={() => setCollapsed(!collapsed)}
+                            aria-label={collapsed ? 'Expandir menu lateral' : 'Recolher menu lateral'}
+                            aria-expanded={!collapsed} aria-controls="oryon-sidebar">{MenuIcon}</button>
+                    )}
                     {isMobile && (
                         <button onClick={() => setIsMenuOpen(!isMenuOpen)} style={{ ...styles.menuButton, ...(isMobile ? styles.menuButtonMobile : {}) }} ref={menuTrigger}
                             className={preview ? 'dashboard-preview-toggle' : undefined}
@@ -184,7 +189,7 @@ const styles = {
     menuButton: {
         background: 'none',
         border: 'none',
-        color: '#0f172a',
+        color: 'var(--dark-ink, #0f172a)',
         cursor: 'pointer',
         padding: '8px',
         marginRight: '16px', // Espaço entre botão e o resto
@@ -214,7 +219,7 @@ const styles = {
     userName: {
         fontSize: '0.9rem',
         fontWeight: '600',
-        color: '#0f172a'
+        color: 'var(--dark-ink, #0f172a)'
     },
 
     userNameMobile: {
@@ -228,7 +233,7 @@ const styles = {
     userRole: {
         fontSize: '0.7rem',
         fontWeight: '700',
-        color: '#64748b',
+        color: 'var(--dark-muted, #64748b)',
         letterSpacing: '0.5px'
     },
 

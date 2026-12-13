@@ -76,13 +76,13 @@ export const isStatusActive = (btn, curr) => {
 
 export const getStatusStyle = (s) => { 
     const stylesMap = {
-        'Em Análise': {bg:'#fff7ed', color:'#c2410c', border:'1px solid #ffedd5'},
-        'Enviado ao Cliente': {bg:'#e0f2fe', color:'#0369a1', border:'1px solid #bae6fd'},
-        'Aprovado': {bg:'#dcfce7', color:'#15803d', border:'1px solid #86efac'},
-        'Recusado': {bg:'#fee2e2', color:'#991b1b', border:'1px solid #fca5a5'},
-        'Cancelado': {bg:'#f3f4f6', color:'#4b5563', border:'1px solid #e5e7eb'}
+        'Em Análise': {bg:'var(--dark-orange-bg, #fff7ed)', color:'var(--dark-orange, #c2410c)', border:'1px solid var(--dark-orange-bg, #ffedd5)'},
+        'Enviado ao Cliente': {bg:'var(--dark-sky-bg, #e0f2fe)', color:'var(--dark-sky, #0369a1)', border:'1px solid var(--dark-sky-bg, #bae6fd)'},
+        'Aprovado': {bg:'var(--dark-green-bg, #dcfce7)', color:'var(--dark-green, #15803d)', border:'1px solid var(--dark-green-bg, #86efac)'},
+        'Recusado': {bg:'var(--dark-red-bg, #fee2e2)', color:'var(--dark-red, #991b1b)', border:'1px solid var(--dark-red-bg, #fca5a5)'},
+        'Cancelado': {bg:'var(--dark-subtle, #f3f4f6)', color:'var(--dark-muted, #4b5563)', border:'1px solid var(--dark-border, #e5e7eb)'}
     };
-    return stylesMap[s] || {bg:'#f1f5f9',color:'#475569', border:'1px solid #e2e8f0'}; 
+    return stylesMap[s] || {bg:'var(--dark-subtle, #f1f5f9)',color:'var(--dark-muted, #475569)', border:'1px solid var(--dark-border, #e2e8f0)'};
 };
 
 export const buildQuoteFormData = (data, sizes, layoutFile) => {
@@ -246,21 +246,21 @@ const ClientAutocomplete = ({ value, onChange, onAddNew, clients }) => {
                     onChange={handleChange} 
                     onFocus={() => value && setShowSuggestions(true)} 
                     placeholder="Busque ou digite o nome do cliente..." 
-                    style={{ ...styles.input, borderColor: isSuccess ? '#10B981' : '#CBD5E1', paddingRight: '35px', width: '100%', boxSizing: 'border-box' }} 
+                    style={{ ...styles.input, borderColor: isSuccess ? '#10B981' : 'var(--dark-border, #CBD5E1)', paddingRight: '35px', width: '100%', boxSizing: 'border-box' }}
                     autoComplete="off" 
                     required 
                 />
-                <div style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: isSuccess ? '#10B981' : '#94A3B8', pointerEvents: 'none' }}>{isSuccess ? Icons.Check() : Icons.Search()}</div>
+                <div style={{ position: 'absolute', right: '12px', top: '50%', transform: 'translateY(-50%)', color: isSuccess ? '#10B981' : 'var(--dark-muted, #94A3B8)', pointerEvents: 'none' }}>{isSuccess ? Icons.Check() : Icons.Search()}</div>
             </div>
             {showSuggestions && (
                 <ul style={styles.autocompleteList} role="listbox">
                     {suggestions.map((s) => (
-                        <li key={s.id} onClick={() => handleSelect(s.name)} style={styles.autocompleteItem} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F8FAFC'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'} role="option" aria-selected="false">
-                            <span style={{ color: '#94a3b8', marginRight: '8px' }}>{Icons.User()}</span>{s.name}
+                        <li key={s.id} onClick={() => handleSelect(s.name)} style={styles.autocompleteItem} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-subtle, #F8FAFC)'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'} role="option" aria-selected="false">
+                            <span style={{ color: 'var(--dark-muted, #94a3b8)', marginRight: '8px' }}>{Icons.User()}</span>{s.name}
                         </li>
                     ))}
                     {!exactMatch && value?.trim() && (
-                        <li onClick={handleCreate} style={{ ...styles.autocompleteItem, color: '#2563EB', fontWeight: '600', backgroundColor: '#EFF6FF', borderTop: '1px solid #DBEAFE' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#DBEAFE'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#EFF6FF'} role="option" aria-selected="false">
+                        <li onClick={handleCreate} style={{ ...styles.autocompleteItem, color: 'var(--dark-link, var(--brand-link, #2563EB))', fontWeight: '600', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderTop: '1px solid var(--dark-active, var(--brand-border, #DBEAFE))' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-active, var(--brand-soft, #DBEAFE))'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-active, var(--brand-soft, #EFF6FF))'} role="option" aria-selected="false">
                             <span style={{ marginRight: '8px' }}>{Icons.Plus()}</span>Cadastrar novo: "{value}"
                         </li>
                     )}
@@ -275,29 +275,29 @@ const QuoteSizeInputs = React.memo(({ sizes, onChange, inputIdPrefix = 'quote' }
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <div>
-                <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '12px' }}>Infantil (Anos)</span>
+                <span style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--dark-muted, #64748B)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '12px' }}>Infantil (Anos)</span>
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {['2', '4', '6', '8', '10', '12', '14'].map(s => (
                         <div key={s} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                            <label htmlFor={`${inputIdPrefix}-size-${s}`} style={{ fontSize: '0.75rem', fontWeight: '600', color: '#475569', marginBottom: '4px' }}>{s}</label>
+                            <label htmlFor={`${inputIdPrefix}-size-${s}`} style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--dark-muted, #475569)', marginBottom: '4px' }}>{s}</label>
                             <input id={`${inputIdPrefix}-size-${s}`} type="number" inputMode="numeric" className="premium-input no-spin" name={s} value={sizes[s] > 0 ? sizes[s] : ''} onChange={onChange} style={{ ...styles.input, width: '64px', textAlign: 'center', padding: '10px', fontSize: '1rem', fontWeight: '600' }} min="0" />
                         </div>
                     ))}
                 </div>
             </div>
             <div>
-                <span style={{ fontSize: '0.8rem', fontWeight: '700', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '12px' }}>Adulto</span>
+                <span style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--dark-muted, #64748B)', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'block', marginBottom: '12px' }}>Adulto</span>
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                     {['PP', 'P', 'M', 'G', 'GG', 'XG', 'XXG', 'XXXG', 'ESP'].map(s => (
                         <div key={s} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                            <label htmlFor={`${inputIdPrefix}-size-${s}`} style={{ fontSize: '0.75rem', fontWeight: '600', color: '#475569', marginBottom: '4px' }}>{s}</label>
+                            <label htmlFor={`${inputIdPrefix}-size-${s}`} style={{ fontSize: '0.75rem', fontWeight: '600', color: 'var(--dark-muted, #475569)', marginBottom: '4px' }}>{s}</label>
                             <input id={`${inputIdPrefix}-size-${s}`} type="number" inputMode="numeric" className="premium-input no-spin" name={s} value={sizes[s] > 0 ? sizes[s] : ''} onChange={onChange} style={{ ...styles.input, width: '64px', textAlign: 'center', padding: '10px', fontSize: '1rem', fontWeight: '600' }} min="0" />
                         </div>
                     ))}
                 </div>
             </div>
-            <div style={{ borderTop: '1px solid #E2E8F0', paddingTop: '16px', marginTop: '8px', textAlign: 'right' }}>
-                <span style={{ fontSize: '0.95rem', fontWeight: '600', color: '#475569' }}>Total de Peças: <span style={{ color: '#2563EB', fontSize: '1.2rem', fontWeight: '800', marginLeft: '6px' }}>{totalQty}</span></span>
+            <div style={{ borderTop: '1px solid var(--dark-border, #E2E8F0)', paddingTop: '16px', marginTop: '8px', textAlign: 'right' }}>
+                <span style={{ fontSize: '0.95rem', fontWeight: '600', color: 'var(--dark-muted, #475569)' }}>Total de Peças: <span style={{ color: 'var(--dark-link, var(--brand-link, #2563EB))', fontSize: '1.2rem', fontWeight: '800', marginLeft: '6px' }}>{totalQty}</span></span>
             </div>
         </div>
     );
@@ -314,44 +314,44 @@ const FinancialSummary = ({ subtotal, totalCost, discount, onDiscountChange }) =
     }
 
     return (
-        <div style={{ backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '380px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px', alignSelf: 'flex-start' }}>
+        <div style={{ backgroundColor: 'var(--dark-subtle, #F8FAFC)', border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '12px', padding: '24px', width: '100%', maxWidth: '380px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: '20px', alignSelf: 'flex-start' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Subtotal</span>
-                    <span style={{ fontSize: '0.85rem', color: '#94A3B8', fontWeight: '500' }}>Soma de todos os produtos</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--dark-muted, #64748B)', fontWeight: '600' }}>Subtotal</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--dark-muted, #94A3B8)', fontWeight: '500' }}>Soma de todos os produtos</span>
                 </div>
-                <span style={{ fontSize: '1.1rem', color: '#0F172A', fontWeight: '800' }}>{formatMoney(subtotal)}</span>
+                <span style={{ fontSize: '1.1rem', color: 'var(--dark-ink, #0F172A)', fontWeight: '800' }}>{formatMoney(subtotal)}</span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Custo estimado</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--dark-muted, #64748B)', fontWeight: '600' }}>Custo estimado</span>
                 </div>
-                <span style={{ fontSize: '1rem', color: '#475569', fontWeight: '700' }}>{formatMoney(totalCost)}</span>
+                <span style={{ fontSize: '1rem', color: 'var(--dark-muted, #475569)', fontWeight: '700' }}>{formatMoney(totalCost)}</span>
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: '600' }}>Desconto</span>
+                    <span style={{ fontSize: '0.85rem', color: 'var(--dark-muted, #64748B)', fontWeight: '600' }}>Desconto</span>
                 </div>
 
                 <div style={{ display: 'flex', gap: '8px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#FEF2F2', border: '1px solid #FCA5A5', borderRadius: '6px', padding: '8px 12px', width: '110px', boxSizing: 'border-box' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', border: '1px solid var(--dark-red-bg, #FCA5A5)', borderRadius: '6px', padding: '8px 12px', width: '110px', boxSizing: 'border-box' }}>
                         <span style={{ color: '#EF4444', fontWeight: '700', fontSize: '0.85rem', marginRight: '4px' }}>R$</span>
                         <input type="number" inputMode="decimal" className="no-spin premium-input" value={discount === 0 ? '' : discount} onChange={(e) => onDiscountChange(e.target.value)} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#EF4444', fontWeight: '700', width: '100%', textAlign: 'right', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.01" placeholder="0.00" />
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: '#F1F5F9', border: '1px solid #E2E8F0', borderRadius: '6px', padding: '8px', width: '60px', boxSizing: 'border-box' }}>
-                        <input type="number" inputMode="decimal" aria-label="Porcentagem de desconto" className="no-spin premium-input" value={percentDisplay} onChange={(e) => onDiscountChange(((subtotal * (parseFloat(e.target.value) || 0)) / 100).toFixed(2))} style={{ border: 'none', background: 'transparent', outline: 'none', color: '#475569', fontWeight: '700', width: '100%', textAlign: 'center', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.1" placeholder="0" />
-                        <span style={{ color: '#94A3B8', fontWeight: '700', fontSize: '0.8rem', marginLeft: '2px' }}>%</span>
+                    <div style={{ display: 'flex', alignItems: 'center', backgroundColor: 'var(--dark-subtle, #F1F5F9)', border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '6px', padding: '8px', width: '60px', boxSizing: 'border-box' }}>
+                        <input type="number" inputMode="decimal" aria-label="Porcentagem de desconto" className="no-spin premium-input" value={percentDisplay} onChange={(e) => onDiscountChange(((subtotal * (parseFloat(e.target.value) || 0)) / 100).toFixed(2))} style={{ border: 'none', background: 'transparent', outline: 'none', color: 'var(--dark-muted, #475569)', fontWeight: '700', width: '100%', textAlign: 'center', fontSize: '0.95rem', minWidth: '0', padding: 0 }} min="0" step="0.1" placeholder="0" />
+                        <span style={{ color: 'var(--dark-muted, #94A3B8)', fontWeight: '700', fontSize: '0.8rem', marginLeft: '2px' }}>%</span>
                     </div>
                 </div>
             </div>
 
-            <div style={{ borderTop: '1px solid #E2E8F0' }} />
+            <div style={{ borderTop: '1px solid var(--dark-border, #E2E8F0)' }} />
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontSize: '1rem', color: '#0F172A', fontWeight: '800' }}>Total Final</span>
-                <span style={{ fontSize: '1.5rem', color: '#16A34A', fontWeight: '800', letterSpacing: '-0.5px' }}>{formatMoney(finalTotal)}</span>
+                <span style={{ fontSize: '1rem', color: 'var(--dark-ink, #0F172A)', fontWeight: '800' }}>Total Final</span>
+                <span style={{ fontSize: '1.5rem', color: 'var(--dark-green, #16A34A)', fontWeight: '800', letterSpacing: '-0.5px' }}>{formatMoney(finalTotal)}</span>
             </div>
         </div>
     );
@@ -512,7 +512,7 @@ const ProductLineEditor = ({
                 <div style={styles.productLineLayoutWrap}>
                     <h5 style={styles.productLineSectionTitle}>Layouts e anexos</h5>
                     <div style={styles.productLineLayoutCard}>
-                        <div style={{ border: '1px dashed #CBD5E1', padding: '10px', borderRadius: '10px', backgroundColor: '#FFFFFF' }}>
+                        <div style={{ border: '1px dashed var(--dark-border, #CBD5E1)', padding: '10px', borderRadius: '10px', backgroundColor: 'var(--dark-surface, #FFFFFF)' }}>
                             <input type="file" accept="image/*" onChange={(event) => onFileChange(line.line_key, event)} style={{ fontSize: '0.9rem', width: '100%' }} />
                         </div>
 
@@ -787,7 +787,7 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                 </div>
 
                 <section ref={basicSectionRef} className="quote-form-section quote-form-basic" aria-labelledby="quote-basic-title" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    <h4 id="quote-basic-title" style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid #E2E8F0', paddingBottom: '8px' }}>Informações Básicas</h4>
+                    <h4 id="quote-basic-title" style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--dark-muted, #64748B)', textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: '1px solid var(--dark-border, #E2E8F0)', paddingBottom: '8px' }}>Informações Básicas</h4>
                     <div style={styles.row}>
                         <div style={styles.formGroup}>
                             <label htmlFor="client_name" style={styles.label}>Cliente</label>
@@ -801,7 +801,7 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                         </div>
                         <div style={styles.formGroup}>
                             <label htmlFor="delivery_date" style={styles.label}>Data de Entrega / Validade</label>
-                            <input id="delivery_date" type="date" name="delivery_date" className="premium-input" value={quoteData.delivery_date} onChange={handleInputChange} onClick={(event) => { if (typeof event.currentTarget.showPicker === 'function') event.currentTarget.showPicker(); }} style={{ ...styles.input, cursor: 'pointer', backgroundColor: '#fff' }} required />
+                            <input id="delivery_date" type="date" name="delivery_date" className="premium-input" value={quoteData.delivery_date} onChange={handleInputChange} onClick={(event) => { if (typeof event.currentTarget.showPicker === 'function') event.currentTarget.showPicker(); }} style={{ ...styles.input, cursor: 'pointer', backgroundColor: 'var(--dark-surface, #fff)' }} required />
                         </div>
                     </div>
                     <div style={styles.row}>
@@ -827,8 +827,8 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                 <section ref={productsSectionRef} className="quote-form-section quote-form-products" aria-labelledby="quote-products-title">
                 <div style={styles.multiProductSectionHeader}>
                     <div>
-                        <h4 id="quote-products-title" style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Produtos do orçamento</h4>
-                        <p style={{ margin: '6px 0 0 0', color: '#64748B', fontSize: '0.92rem' }}>Monte o orçamento com vários produtos, grades, subtotais e layouts separados.</p>
+                        <h4 id="quote-products-title" style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--dark-muted, #64748B)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Produtos do orçamento</h4>
+                        <p style={{ margin: '6px 0 0 0', color: 'var(--dark-muted, #64748B)', fontSize: '0.92rem' }}>Monte o orçamento com vários produtos, grades, subtotais e layouts separados.</p>
                     </div>
                     <button type="button" className="premium-btn" onClick={handleAddProductLine} style={styles.addLineButton}>
                         {Icons.Plus()} Adicionar produto
@@ -855,7 +855,7 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                 </div>
                 </section>
 
-                <div style={{ borderTop: '2px dashed #E2E8F0', margin: '4px 0' }}></div>
+                <div style={{ borderTop: '2px dashed var(--dark-border, #E2E8F0)', margin: '4px 0' }}></div>
 
                 <section ref={summarySectionRef} className="quote-form-section quote-form-summary" aria-labelledby="quote-summary-title">
                     <h4 id="quote-summary-title" className="quote-form-summary-title">Resumo do orçamento</h4>
@@ -865,7 +865,7 @@ const QuoteFormModal = ({ isOpen, onClose, quoteToEdit, API_BASE_URL, token, aux
                     </div>
 
                     <div className="quote-form-desktop-submit" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', minHeight: '175px', flex: 1, minWidth: '250px', maxWidth: '350px' }}>
-                        <button type="submit" className="premium-btn" disabled={isSubmitting} style={{ ...styles.submitButton, width: '100%', padding: '16px', fontSize: '1.05rem', boxShadow: '0 4px 6px -1px rgba(37, 99, 235, 0.2)', opacity: isSubmitting ? 0.75 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>
+                        <button type="submit" className="premium-btn" disabled={isSubmitting} style={{ ...styles.submitButton, width: '100%', padding: '16px', fontSize: '1.05rem', boxShadow: '0 4px 6px -1px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 20%, transparent)', opacity: isSubmitting ? 0.75 : 1, cursor: isSubmitting ? 'not-allowed' : 'pointer' }}>
                             {isSubmitting ? 'Salvando...' : (isEditMode ? 'Salvar Alterações' : 'Salvar Orçamento')}
                         </button>
                     </div>
@@ -908,13 +908,13 @@ const QuoteItemsSummary = ({ items = [] }) => {
 
     return (
         <div style={{ marginBottom: '20px' }}>
-            <p style={{fontWeight:'600', marginBottom:'10px', color: '#475569', fontSize: '0.85rem', textTransform: 'uppercase'}}>Lista preenchida pela cliente:</p>
+            <p style={{fontWeight:'600', marginBottom:'10px', color: 'var(--dark-muted, #475569)', fontSize: '0.85rem', textTransform: 'uppercase'}}>Lista preenchida pela cliente:</p>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '8px' }}>
                 {validItems.map((item, index) => (
-                    <div key={`${item.id || index}-${item.size || ''}`} style={{ border: '1px solid #E2E8F0', borderRadius: '8px', padding: '10px', backgroundColor: '#F8FAFC' }}>
-                        <div style={{ fontSize: '0.78rem', color: '#64748B', fontWeight: '700', marginBottom: '4px' }}>Camisa {index + 1}</div>
-                        <div style={{ fontWeight: '800', color: '#0F172A', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.player_name || 'S/ Nome'}</div>
-                        <div style={{ display: 'flex', gap: '10px', marginTop: '6px', fontSize: '0.82rem', color: '#475569', fontWeight: '700' }}>
+                    <div key={`${item.id || index}-${item.size || ''}`} style={{ border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '8px', padding: '10px', backgroundColor: 'var(--dark-subtle, #F8FAFC)' }}>
+                        <div style={{ fontSize: '0.78rem', color: 'var(--dark-muted, #64748B)', fontWeight: '700', marginBottom: '4px' }}>Camisa {index + 1}</div>
+                        <div style={{ fontWeight: '800', color: 'var(--dark-ink, #0F172A)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{item.player_name || 'S/ Nome'}</div>
+                        <div style={{ display: 'flex', gap: '10px', marginTop: '6px', fontSize: '0.82rem', color: 'var(--dark-muted, #475569)', fontWeight: '700' }}>
                             <span>N: {item.player_number || '-'}</span>
                             <span>Tam: {item.size || '-'}</span>
                         </div>
@@ -943,10 +943,10 @@ const QuoteSizeGroups = ({ sizes, itemIndex }) => {
         <div style={{ display: 'grid', gap: '10px', marginBottom: '12px' }}>
             {groups.map(({ label, items }) => (
                 <div key={label}>
-                    <span style={{ display: 'block', marginBottom: '6px', color: '#64748B', fontSize: '0.72rem', fontWeight: '800', textTransform: 'uppercase' }}>{label}</span>
+                    <span style={{ display: 'block', marginBottom: '6px', color: 'var(--dark-muted, #64748B)', fontSize: '0.72rem', fontWeight: '800', textTransform: 'uppercase' }}>{label}</span>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                         {items.map(({ tamanho, quantidade }) => (
-                            <span key={`${itemIndex}-${tamanho}`} style={{ padding: '6px 12px', backgroundColor: '#f1f5f9', borderRadius: '6px', fontSize: '0.85rem', border: '1px solid #e2e8f0', color: '#0F172A' }}>
+                            <span key={`${itemIndex}-${tamanho}`} style={{ padding: '6px 12px', backgroundColor: 'var(--dark-subtle, #f1f5f9)', borderRadius: '6px', fontSize: '0.85rem', border: '1px solid var(--dark-border, #e2e8f0)', color: 'var(--dark-ink, #0F172A)' }}>
                                 <b>{tamanho}:</b> {quantidade}
                             </span>
                         ))}
@@ -975,22 +975,22 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
 
                 {Array.isArray(quote.product_lines) && quote.product_lines.length > 0 ? (
                     <div style={{ marginBottom: '20px', display: 'grid', gap: '14px' }}>
-                        <p style={{fontWeight:'600', marginBottom:'0', color: '#475569', fontSize: '0.85rem', textTransform: 'uppercase'}}>Produtos do orçamento:</p>
+                        <p style={{fontWeight:'600', marginBottom:'0', color: 'var(--dark-muted, #475569)', fontSize: '0.85rem', textTransform: 'uppercase'}}>Produtos do orçamento:</p>
                         {quote.product_lines.map((line, index) => (
                             <div key={line.id || line.line_key || index} style={styles.detailProductCard}>
                                 <div style={styles.detailProductHeader}>
                                     <div>
-                                        <strong style={{ display: 'block', color: '#0F172A', fontSize: '1rem' }}>{line.product_type}</strong>
-                                        <span style={{ color: '#64748B', fontSize: '0.85rem' }}>{line.fabric_type || 'Sem tecido informado'}</span>
+                                        <strong style={{ display: 'block', color: 'var(--dark-ink, #0F172A)', fontSize: '1rem' }}>{line.product_type}</strong>
+                                        <span style={{ color: 'var(--dark-muted, #64748B)', fontSize: '0.85rem' }}>{line.fabric_type || 'Sem tecido informado'}</span>
                                         {line.production_label ? (
-                                            <div style={{ marginTop: '8px', color: '#1D4ED8', fontSize: '0.85rem', fontWeight: '700', lineHeight: 1.5 }}>
+                                            <div style={{ marginTop: '8px', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontSize: '0.85rem', fontWeight: '700', lineHeight: 1.5 }}>
                                                 ITEM {index + 1} - {line.production_label}
                                             </div>
                                         ) : null}
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                        <strong style={{ display: 'block', color: '#0F172A', fontSize: '0.95rem' }}>{formatMoney(line.total_price)}</strong>
-                                        <span style={{ color: '#64748B', fontSize: '0.8rem' }}>
+                                        <strong style={{ display: 'block', color: 'var(--dark-ink, #0F172A)', fontSize: '0.95rem' }}>{formatMoney(line.total_price)}</strong>
+                                        <span style={{ color: 'var(--dark-muted, #64748B)', fontSize: '0.8rem' }}>
                                             {Object.values(line.sizes_json || {}).reduce((sum, qty) => sum + (Number(qty) || 0), 0)} peça(s)
                                         </span>
                                     </div>
@@ -1016,17 +1016,17 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                                 {line.layout_path ? (
                                     <div style={styles.detailLayoutBox}>
                                         <img src={`${API_BASE_URL}/uploads/${line.layout_path}`} alt={`Layout ${index + 1}`} style={styles.detailLayoutImage} />
-                                        <a href={`${API_BASE_URL}/uploads/${line.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'8px', color:'#2563EB', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
+                                        <a href={`${API_BASE_URL}/uploads/${line.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'8px', color:'var(--dark-link, var(--brand-link, #2563EB))', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
                                     </div>
                                 ) : null}
                             </div>
                         ))}
                     </div>
                 ) : quote.layout_path ? (
-                    <div style={{marginBottom:'20px', border:'1px solid #e2e8f0', borderRadius:'8px', padding:'10px'}}>
-                        <p style={{fontWeight:'600', color:'#475569', marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT EM ANEXO:</p>
+                    <div style={{marginBottom:'20px', border:'1px solid var(--dark-border, #e2e8f0)', borderRadius:'8px', padding:'10px'}}>
+                        <p style={{fontWeight:'600', color:'var(--dark-muted, #475569)', marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT EM ANEXO:</p>
                         <img src={`${API_BASE_URL}/uploads/${quote.layout_path}`} alt="Layout" style={{maxWidth:'100%', borderRadius:'4px', maxHeight:'300px', objectFit:'contain'}} />
-                        <a href={`${API_BASE_URL}/uploads/${quote.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'#2563EB', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
+                        <a href={`${API_BASE_URL}/uploads/${quote.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'var(--dark-link, var(--brand-link, #2563EB))', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
                     </div>
                 ) : null}
 
@@ -1039,14 +1039,14 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
 
                 {!Array.isArray(quote.product_lines) || quote.product_lines.length === 0 ? (
                     <div style={{marginBottom:'20px'}}>
-                        <p style={{fontWeight:'600', marginBottom:'5px', color: '#475569', fontSize: '0.85rem', textTransform: 'uppercase'}}>Grade de Tamanhos:</p>
+                        <p style={{fontWeight:'600', marginBottom:'5px', color: 'var(--dark-muted, #475569)', fontSize: '0.85rem', textTransform: 'uppercase'}}>Grade de Tamanhos:</p>
                         <QuoteSizeGroups sizes={quote.sizes_json} itemIndex="quote" />
                     </div>
                 ) : null}
 
                 <QuoteItemsSummary items={quote.items || []} />
                 
-                <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:'#64748B', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:'1px solid #E2E8F0', paddingBottom:'10px'}}>Histórico de Status</h5>
+                <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:'var(--dark-muted, #64748B)', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:'1px solid var(--dark-border, #E2E8F0)', paddingBottom:'10px'}}>Histórico de Status</h5>
                 
                 <div style={styles.actionsContainer}>
                     <div style={styles.historyTimeline}>
@@ -1064,7 +1064,7 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                 </div>
 
                 {(userRole === 'admin' || userRole === 'gerente') && (
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap', marginTop: '24px', borderTop: '1px solid #E2E8F0', paddingTop: '16px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap', marginTop: '24px', borderTop: '1px solid var(--dark-border, #E2E8F0)', paddingTop: '16px' }}>
                         {canConvertQuoteToOrder(quote) && (
                             <button onClick={() => onApproveToOrder(quote)} style={styles.convertToOrderButton}>
                                 {Icons.Check()}
@@ -1074,8 +1074,8 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                         {quote.is_locked_by_client === 1 && (
                             <button onClick={() => onUnlockClient(quote.id)} style={{ 
                                 display: 'flex', alignItems: 'center', gap: '8px',
-                                backgroundColor: '#FEF3C7', color: '#D97706', 
-                                border: '1px solid #FCD34D', borderRadius: '8px', 
+                                backgroundColor: 'var(--dark-amber-bg, #FEF3C7)', color: 'var(--dark-amber, #D97706)',
+                                border: '1px solid var(--dark-amber-bg, #FCD34D)', borderRadius: '8px',
                                 padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600',
                                 cursor: 'pointer'
                             }}>
@@ -1086,8 +1086,8 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                         {userRole === 'admin' && (
                         <button onClick={onReset} className="premium-btn-danger" style={{ 
                             display: 'flex', alignItems: 'center', gap: '8px',
-                            backgroundColor: '#FEF2F2', color: '#DC2626', 
-                            border: '1px solid #FCA5A5', borderRadius: '8px', 
+                            backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #DC2626)',
+                            border: '1px solid var(--dark-red-bg, #FCA5A5)', borderRadius: '8px',
                             padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600',
                             cursor: 'pointer'
                         }}>
@@ -1196,9 +1196,9 @@ const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEd
             <td style={styles.td} onClick={(e) => e.stopPropagation()}>{selection}</td>
             <td style={{ ...styles.td, fontWeight: '600' }}>{quote.client_name}</td>
             <td style={styles.td}>{quote.tracking_code}</td>
-            <td style={styles.td}>{quote.layout_path ? <span style={{color:'#2563EB', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:'#94A3B8'}}>-</span>}</td>
+            <td style={styles.td}>{quote.layout_path ? <span style={{color:'var(--dark-link, var(--brand-link, #2563EB))', display:'flex', alignItems:'center', gap:'4px', fontWeight:'600', fontSize:'0.8rem'}}>{Icons.Image()} Anexado</span> : <span style={{color:'var(--dark-muted, #94A3B8)'}}>-</span>}</td>
             <td style={styles.td}><span onClick={(e) => { e.stopPropagation(); onStatusClick(quote); }} style={{ ...styles.statusBadge, ...getStatusStyle(quote.status), cursor: 'pointer' }}>{quote.status}</span></td>
-            <td style={{...styles.td, fontWeight:'600', color:'#4B5563'}}>{formatDateSafe(quote.delivery_date)}</td>
+            <td style={{...styles.td, fontWeight:'600', color:'var(--dark-muted, #4B5563)'}}>{formatDateSafe(quote.delivery_date)}</td>
             <td style={{...styles.td, fontWeight:'600'}}>{formatMoney(quote.total_price)}</td>
             <td style={{...styles.td, textAlign:'right'}} onClick={(e) => e.stopPropagation()}>
                 <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
@@ -1223,7 +1223,7 @@ const QuoteRow = React.memo(({ quote, isSelected, onCheckboxChange, onView, onEd
 });
 
 const QuotesTable = React.memo(({ quotes, selectedIds, onCheckboxChange, onView, onEdit, onPrint, onExportJpg, onStatusClick, onApproveToOrder, userRole, preview, editDisabled }) => {
-    if (quotes.length === 0) return <div style={{ padding: '40px', textAlign: 'center', color: '#94a3b8', border: '1px solid #e2e8f0', borderRadius: '12px', backgroundColor: 'white' }}>Nenhum orçamento encontrado.</div>;
+    if (quotes.length === 0) return <div style={{ padding: '40px', textAlign: 'center', color: 'var(--dark-muted, #94a3b8)', border: '1px solid var(--dark-border, #e2e8f0)', borderRadius: '12px', backgroundColor: 'var(--dark-surface, white)' }}>Nenhum orçamento encontrado.</div>;
 
     return (
         <div className={preview ? 'orders-results' : undefined} style={styles.tableContainer}>
@@ -1499,7 +1499,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
         const quoteAlreadyApproved = quote.status === 'Aprovado';
         const result = await Swal.fire({
             title: quoteAlreadyApproved ? 'Gerar Pedido?' : 'Aprovar Orçamento?',
-            html: `<p style="color: #64748B; font-size: 1.05rem; margin-top: 12px;">${quoteAlreadyApproved ? 'O orçamento já está aprovado.' : `O orçamento de <b>${quote.client_name}</b> será aprovado.`} O pedido precisa criar a arte ou a arte já está pronta?</p>`,
+            html: `<p style="color: var(--dark-muted, #64748B); font-size: 1.05rem; margin-top: 12px;">${quoteAlreadyApproved ? 'O orçamento já está aprovado.' : `O orçamento de <b>${quote.client_name}</b> será aprovado.`} O pedido precisa criar a arte ou a arte já está pronta?</p>`,
             icon: 'question',
             width: '640px', // ⭐ A MÁGICA AQUI: Quebra o limite padrão e deixa o card largo e imponente
             padding: '32px', // ⭐ Mais respiro interno
@@ -1551,10 +1551,10 @@ const handleApproveToOrder = useCallback(async (quote) => {
         }
     }, [API_BASE_URL, token, refreshQuotes]);
 
-    if (loading && !preview) return <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>Carregando painel de orçamentos...</div>;
+    if (loading && !preview) return <div style={{ padding: '40px', textAlign: 'center', color: 'var(--dark-muted, #64748b)' }}>Carregando painel de orçamentos...</div>;
 
     return (
-        <div className={preview ? `orders-preview quotes-preview ${previewTheme}` : undefined} style={{ fontFamily: "'Inter', sans-serif", color: '#0f172a', maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
+        <div className={preview ? `orders-preview quotes-preview ${previewTheme}` : undefined} style={{ fontFamily: "'Inter', sans-serif", color: 'var(--dark-ink, #0f172a)', maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
             
  {/* INJEÇÃO DE MICROINTERAÇÕES E ESTILOS PREMIUM */}
             <style>{`
@@ -1563,7 +1563,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
                 .no-spin { -moz-appearance: textfield; }
                 
                 .premium-input { transition: border-color 150ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 150ms cubic-bezier(0.23, 1, 0.32, 1); }
-                .premium-input:focus { outline: none !important; border-color: #3B82F6 !important; box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15) !important; }
+                .premium-input:focus { outline: none !important; border-color: var(--dark-link, var(--brand-link, #3B82F6)) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dark-link, var(--brand, rgb(59, 130, 246))) 15%, transparent) !important; }
                 
                 .premium-btn { transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, box-shadow 150ms ease; }
                 .premium-btn:active { transform: scale(0.97); box-shadow: none; }
@@ -1572,13 +1572,13 @@ const handleApproveToOrder = useCallback(async (quote) => {
                 .premium-btn-danger:active { transform: scale(0.97); box-shadow: none; }
 
                 @media (hover: hover) and (pointer: fine) {
-                    .premium-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 12px -2px rgba(37, 99, 235, 0.25); background-color: #1D4ED8 !important; }
+                    .premium-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 12px -2px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 25%, transparent); background-color: var(--brand, #1D4ED8) !important; }
                     .premium-btn-danger:hover {
                         transform: translateY(-1px);
                         box-shadow: 0 4px 15px rgba(239, 68, 68, 0.28) !important;
-                        background-color: #FEE2E2 !important;
+                        background-color: var(--dark-red-bg, #FEE2E2) !important;
                         border-color: #EF4444 !important;
-                        color: #B91C1C !important;
+                        color: var(--dark-red, #B91C1C) !important;
                     }
                 }
 
@@ -1610,13 +1610,13 @@ const handleApproveToOrder = useCallback(async (quote) => {
                 }
 
                 .premium-btn-outline-green { border: 1px solid #10B981 !important; color: #10B981 !important; }
-                .premium-btn-outline-blue { border: 1px solid #3B82F6 !important; color: #3B82F6 !important; }
-                .premium-btn-outline-gray { border: 1px solid #CBD5E1 !important; color: #64748B !important; }
+                .premium-btn-outline-blue { border: 1px solid var(--dark-link, var(--brand-link, #3B82F6)) !important; color: var(--dark-link, var(--brand-link, #3B82F6)) !important; }
+                .premium-btn-outline-gray { border: 1px solid var(--dark-border, #CBD5E1) !important; color: var(--dark-muted, #64748B) !important; }
 
                 @media (hover: hover) and (pointer: fine) {
-                    .premium-btn-outline-green:hover { background-color: #ECFDF5 !important; }
-                    .premium-btn-outline-blue:hover { background-color: #EFF6FF !important; }
-                    .premium-btn-outline-gray:hover { background-color: #F8FAFC !important; color: #0F172A !important; border-color: #94A3B8 !important; }
+                    .premium-btn-outline-green:hover { background-color: var(--dark-emerald-bg, #ECFDF5) !important; }
+                    .premium-btn-outline-blue:hover { background-color: var(--dark-link, var(--brand-soft, #EFF6FF)) !important; }
+                    .premium-btn-outline-gray:hover { background-color: var(--dark-subtle, #F8FAFC) !important; color: var(--dark-ink, #0F172A) !important; border-color: #94A3B8 !important; }
                 }
 
                 @media (max-width: 960px) {
@@ -1637,17 +1637,17 @@ const handleApproveToOrder = useCallback(async (quote) => {
                 </div>
                 <div className="orders-filters" style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <div style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
-                        <span style={{ color: '#94a3b8' }}>{Icons.Search()}</span>
+                        <span style={{ color: 'var(--dark-muted, #94a3b8)' }}>{Icons.Search()}</span>
                         <input aria-label="Buscar orçamentos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
                     </div>
                     <div className="quotes-status-filter" style={styles.selectBox}>
-                        <span style={{ color: '#94a3b8' }}>{Icons.Filter()}</span>
+                        <span style={{ color: 'var(--dark-muted, #94a3b8)' }}>{Icons.Filter()}</span>
                         <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => { const status = e.target.value || null; setFilterStatus(status); if (status) setCurrentTab(status); }} style={styles.selectInput}><option value="">Todos os Status</option>{statusTabs.map(s => <option key={s} value={s}>{s}</option>)}</select>
                     </div>
                     {!isMobile && <div style={styles.dateBox}>
-                        <span style={{ color: '#64748b', fontSize: '0.8rem', marginRight: '5px', fontWeight: '500' }}>Previsão:</span>
+                        <span style={{ color: 'var(--dark-muted, #64748b)', fontSize: '0.8rem', marginRight: '5px', fontWeight: '500' }}>Previsão:</span>
                         <input aria-label="Data inicial" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} onClick={(e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
-                        <span style={{ color: '#94a3b8' }}>-</span>
+                        <span style={{ color: 'var(--dark-muted, #94a3b8)' }}>-</span>
                         <input aria-label="Data final" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={(e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
                     </div>}
                     {(filterStatus || searchTerm || (!isMobile && (startDate || endDate))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
@@ -1673,92 +1673,92 @@ const handleApproveToOrder = useCallback(async (quote) => {
 // --- Estilos Globais Refatorados ---
 const styles = {
 
-    addButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' },
-    deleteButton: { backgroundColor: '#fff', color: '#dc2626', border: '1px solid #fee2e2', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease' },
-    clearFilterButton: { backgroundColor: '#fff', color: '#475569', border: '1px solid #cbd5e1', padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' },
-    controlsContainer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid #e2e8f0', paddingBottom: '16px', gap: '14px', flexWrap: 'wrap' },
-    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 260px)' },
-    searchInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: '#334155' },
-    selectBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 220px)' },
-    selectInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: '#334155', backgroundColor: 'transparent' },
-    dateBox: { display: 'flex', alignItems: 'center', backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', padding: '10px 14px', maxWidth: '100%', overflowX: 'auto' },
-    dateInput: { border: 'none', outline: 'none', fontSize: '0.85rem', color: '#334155', fontFamily: 'inherit', fontWeight: '500' },
+    addButton: { backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, white)', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem' },
+    deleteButton: { backgroundColor: 'var(--dark-surface, #fff)', color: 'var(--dark-red, #dc2626)', border: '1px solid var(--dark-red-bg, #fee2e2)', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', fontSize: '0.9rem', transition: 'transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease' },
+    clearFilterButton: { backgroundColor: 'var(--dark-surface, #fff)', color: 'var(--dark-muted, #475569)', border: '1px solid var(--dark-border, #cbd5e1)', padding: '8px 16px', borderRadius: '20px', cursor: 'pointer', fontWeight: '600', fontSize: '0.8rem', display: 'flex', alignItems: 'center', whiteSpace: 'nowrap' },
+    controlsContainer: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', borderBottom: '1px solid var(--dark-border, #e2e8f0)', paddingBottom: '16px', gap: '14px', flexWrap: 'wrap' },
+    searchBox: { display: 'flex', alignItems: 'center', backgroundColor: 'var(--dark-surface, #fff)', border: '1px solid var(--dark-border, #cbd5e1)', borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 260px)' },
+    searchInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: 'var(--dark-ink, #334155)' },
+    selectBox: { display: 'flex', alignItems: 'center', backgroundColor: 'var(--dark-surface, #fff)', border: '1px solid var(--dark-border, #cbd5e1)', borderRadius: '8px', padding: '10px 14px', width: 'min(100%, 220px)' },
+    selectInput: { border: 'none', outline: 'none', marginLeft: '8px', width: '100%', fontSize: '0.9rem', color: 'var(--dark-ink, #334155)', backgroundColor: 'transparent' },
+    dateBox: { display: 'flex', alignItems: 'center', backgroundColor: 'var(--dark-surface, #fff)', border: '1px solid var(--dark-border, #cbd5e1)', borderRadius: '8px', padding: '10px 14px', maxWidth: '100%', overflowX: 'auto' },
+    dateInput: { border: 'none', outline: 'none', fontSize: '0.85rem', color: 'var(--dark-ink, #334155)', fontFamily: 'inherit', fontWeight: '500' },
     tabsContainer: { display: 'flex', gap: '32px' },
-    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid #2563eb', backgroundColor: 'transparent', color: '#2563eb', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
-    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: '#64748b', cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
-    tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid #e2e8f0' },
+    tabActive: { padding: '8px 0', border: 'none', borderBottom: '2px solid var(--dark-link, var(--brand-link, #2563eb))', backgroundColor: 'transparent', color: 'var(--dark-link, var(--brand-link, #2563eb))', fontWeight: 500, cursor: 'pointer', fontSize:'14px' },
+    tabInactive: { padding: '8px 0', border: 'none', borderBottom: '2px solid transparent', backgroundColor: 'transparent', color: 'var(--dark-muted, #64748b)', cursor: 'pointer', fontSize:'14px', fontWeight: 500 },
+    tableContainer: { backgroundColor: 'var(--dark-surface, white)', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflowX: 'auto', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', border: '1px solid var(--dark-border, #e2e8f0)' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '860px' },
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
+    th: { backgroundColor: 'var(--dark-subtle, #f8fafc)', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid var(--dark-border, #e2e8f0)', color: 'var(--dark-muted, #475569)', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    td: { padding: '16px 24px', borderBottom: '1px solid var(--dark-border, #e2e8f0)', color: 'var(--dark-ink, #334155)', fontSize: '0.95rem' },
     tr: { transition: 'background-color 120ms cubic-bezier(0.23, 1, 0.32, 1)' },
-    trHover: { backgroundColor: '#F8FAFC' },
+    trHover: { backgroundColor: 'var(--dark-subtle, #F8FAFC)' },
     statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' },
-    iconButton: { backgroundColor: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
-    iconButtonApprove: { backgroundColor: '#dcfce7', border: 'none', color: '#15803d', cursor: 'pointer', padding: '6px 12px', borderRadius: '6px', transition: 'background 0.2s', display: 'flex', alignItems: 'center' },
-    convertToOrderButton: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#DCFCE7', color: '#15803D', border: '1px solid #86EFAC', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '700', cursor: 'pointer' },
-    checkbox: { width:'16px', height:'16px', cursor: 'pointer', accentColor: '#2563eb' },
-    error: { color: '#dc2626', marginBottom: '15px', backgroundColor: '#fef2f2', padding: '12px', borderRadius: '8px', border: '1px solid #fecaca' },
+    iconButton: { backgroundColor: 'transparent', border: 'none', color: 'var(--dark-muted, #64748b)', cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
+    iconButtonApprove: { backgroundColor: 'var(--dark-green-bg, #dcfce7)', border: 'none', color: 'var(--dark-green, #15803d)', cursor: 'pointer', padding: '6px 12px', borderRadius: '6px', transition: 'background 0.2s', display: 'flex', alignItems: 'center' },
+    convertToOrderButton: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--dark-green-bg, #DCFCE7)', color: 'var(--dark-green, #15803D)', border: '1px solid var(--dark-green-bg, #86EFAC)', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '700', cursor: 'pointer' },
+    checkbox: { width:'16px', height:'16px', cursor: 'pointer', accentColor: 'var(--dark-link, var(--brand-link, #2563eb))' },
+    error: { color: 'var(--dark-red, #dc2626)', marginBottom: '15px', backgroundColor: 'var(--dark-red-bg, #fef2f2)', padding: '12px', borderRadius: '8px', border: '1px solid var(--dark-red-bg, #fecaca)' },
     formGroup: { display: 'flex', flexDirection: 'column', gap: '6px', flex: 1 },
     row: { display: 'flex', gap: '20px', flexWrap: 'wrap' },
-    label: { fontSize: '0.85rem', fontWeight: '700', color: '#334155', marginBottom: '2px' },
-    input: { padding: '12px 14px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: '#fff', color: '#0f172a' },
-    select: { padding: '12px 14px', border: '1px solid #CBD5E1', borderRadius: '8px', fontSize: '0.95rem', backgroundColor: '#fff', color: '#0f172a', outline: 'none' },
-    submitButton: { backgroundColor: '#2563eb', color: 'white', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' },
+    label: { fontSize: '0.85rem', fontWeight: '700', color: 'var(--dark-ink, #334155)', marginBottom: '2px' },
+    input: { padding: '12px 14px', border: '1px solid var(--dark-border, #CBD5E1)', borderRadius: '8px', fontSize: '0.95rem', outline: 'none', backgroundColor: 'var(--dark-surface, #fff)', color: 'var(--dark-ink, #0f172a)' },
+    select: { padding: '12px 14px', border: '1px solid var(--dark-border, #CBD5E1)', borderRadius: '8px', fontSize: '0.95rem', backgroundColor: 'var(--dark-surface, #fff)', color: 'var(--dark-ink, #0f172a)', outline: 'none' },
+    submitButton: { backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, white)', border: 'none', borderRadius: '8px', cursor: 'pointer', fontWeight: '700' },
     multiProductSectionHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' },
-    addLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#2563eb', color: '#fff', border: 'none', borderRadius: '10px', padding: '10px 16px', fontWeight: '700', cursor: 'pointer' },
+    addLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--brand, #2563eb)', color: 'var(--brand-ink, #fff)', border: 'none', borderRadius: '10px', padding: '10px 16px', fontWeight: '700', cursor: 'pointer' },
     productLinesStack: { display: 'grid', gap: '18px' },
-    productLineCard: { border: '1px solid #DBEAFE', backgroundColor: '#F8FBFF', borderRadius: '18px', padding: '20px', display: 'grid', gap: '18px' },
+    productLineCard: { border: '1px solid var(--dark-active, var(--brand-border, #DBEAFE))', backgroundColor: 'var(--dark-subtle, #F8FBFF)', borderRadius: '18px', padding: '20px', display: 'grid', gap: '18px' },
     productLineHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '12px', flexWrap: 'wrap' },
-    productLineTitle: { margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0F172A' },
-    productLineSubtitle: { margin: '4px 0 0 0', fontSize: '0.88rem', color: '#64748B' },
-    productLinePreviewText: { margin: '8px 0 0 0', fontSize: '0.82rem', color: '#1D4ED8', fontWeight: '700', lineHeight: 1.5 },
-    removeLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', border: '1px solid #FECACA', borderRadius: '10px', padding: '9px 14px', fontWeight: '700', cursor: 'pointer' },
+    productLineTitle: { margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--dark-ink, #0F172A)' },
+    productLineSubtitle: { margin: '4px 0 0 0', fontSize: '0.88rem', color: 'var(--dark-muted, #64748B)' },
+    productLinePreviewText: { margin: '8px 0 0 0', fontSize: '0.82rem', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontWeight: '700', lineHeight: 1.5 },
+    removeLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #DC2626)', border: '1px solid var(--dark-red-bg, #FECACA)', borderRadius: '10px', padding: '9px 14px', fontWeight: '700', cursor: 'pointer' },
     productLineFields: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '18px' },
     productLineContent: { display: 'grid', gridTemplateColumns: '1.3fr 0.9fr', gap: '20px', alignItems: 'start' },
-    productLineEnhancementsCard: { border: '1px solid #E2E8F0', borderRadius: '16px', backgroundColor: '#FFFFFF', padding: '16px', display: 'grid', gap: '12px' },
+    productLineEnhancementsCard: { border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '16px', backgroundColor: 'var(--dark-surface, #FFFFFF)', padding: '16px', display: 'grid', gap: '12px' },
     productLineEnhancementsHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' },
-    productLineEnhancementsHint: { color: '#64748B', fontSize: '0.82rem', lineHeight: 1.5 },
+    productLineEnhancementsHint: { color: 'var(--dark-muted, #64748B)', fontSize: '0.82rem', lineHeight: 1.5 },
     productLinePrintingWrap: { display: 'flex', flexWrap: 'wrap', gap: '10px' },
-    orderPrintingTag: { border: '1px solid #CBD5E1', backgroundColor: '#FFFFFF', color: '#475569', borderRadius: '999px', padding: '9px 14px', fontWeight: '700', fontSize: '0.82rem', cursor: 'pointer' },
-    orderPrintingTagActive: { borderColor: '#2563EB', backgroundColor: '#EFF6FF', color: '#1D4ED8', boxShadow: '0 0 0 1px #BFDBFE inset' },
+    orderPrintingTag: { border: '1px solid var(--dark-border, #CBD5E1)', backgroundColor: 'var(--dark-surface, #FFFFFF)', color: 'var(--dark-muted, #475569)', borderRadius: '999px', padding: '9px 14px', fontWeight: '700', fontSize: '0.82rem', cursor: 'pointer' },
+    orderPrintingTagActive: { borderColor: 'var(--dark-link, var(--brand-link, #2563EB))', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', boxShadow: '0 0 0 1px var(--dark-active, var(--brand-soft, #BFDBFE)) inset' },
     customPrintingRow: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto', gap: '10px', alignItems: 'center' },
     addPrintingTypeButton: { border: 'none', backgroundColor: '#0F172A', color: '#FFFFFF', borderRadius: '10px', padding: '10px 16px', fontWeight: '700', cursor: 'pointer' },
     selectedPrintingWrap: { display: 'flex', flexWrap: 'wrap', gap: '8px', minHeight: '28px', alignItems: 'center' },
     selectedPrintingTag: { display: 'inline-flex', alignItems: 'center', gap: '8px', background: '#0F172A', color: '#FFFFFF', borderRadius: '999px', padding: '8px 12px', fontSize: '0.82rem', fontWeight: '700' },
     selectedPrintingRemove: { border: 'none', background: 'transparent', color: '#FFFFFF', cursor: 'pointer', fontSize: '1rem', lineHeight: 1, padding: 0 },
-    productLineSizesWrap: { border: '1px solid #E2E8F0', borderRadius: '16px', backgroundColor: '#FFFFFF', padding: '16px' },
-    productLineLayoutWrap: { border: '1px solid #E2E8F0', borderRadius: '16px', backgroundColor: '#FFFFFF', padding: '16px' },
-    productLineSectionTitle: { margin: '0 0 14px 0', fontSize: '0.84rem', color: '#64748B', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    productLineSizesWrap: { border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '16px', backgroundColor: 'var(--dark-surface, #FFFFFF)', padding: '16px' },
+    productLineLayoutWrap: { border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '16px', backgroundColor: 'var(--dark-surface, #FFFFFF)', padding: '16px' },
+    productLineSectionTitle: { margin: '0 0 14px 0', fontSize: '0.84rem', color: 'var(--dark-muted, #64748B)', textTransform: 'uppercase', letterSpacing: '0.05em' },
     productLineLayoutCard: { display: 'grid', gap: '14px' },
-    layoutStatusCard: { border: '1px dashed #CBD5E1', borderRadius: '12px', padding: '14px', backgroundColor: '#F8FAFC' },
-    layoutStatusTitle: { display: 'block', color: '#0F172A', fontSize: '0.9rem', marginBottom: '4px' },
-    layoutStatusText: { color: '#64748B', fontSize: '0.84rem', lineHeight: 1.5 },
-    layoutPreviewCard: { border: '1px solid #E2E8F0', borderRadius: '12px', overflow: 'hidden', backgroundColor: '#FFFFFF', padding: '10px' },
-    layoutPreviewImage: { width: '100%', maxHeight: '220px', objectFit: 'contain', borderRadius: '8px', backgroundColor: '#F8FAFC' },
-    productLineTotals: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', backgroundColor: '#F8FAFC', borderRadius: '12px', padding: '12px 14px', border: '1px solid #E2E8F0' },
-    productLineMetricLabel: { display: 'block', color: '#64748B', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' },
-    productLineMetricValue: { display: 'block', color: '#0F172A', fontSize: '1rem', fontWeight: '800' },
+    layoutStatusCard: { border: '1px dashed var(--dark-border, #CBD5E1)', borderRadius: '12px', padding: '14px', backgroundColor: 'var(--dark-subtle, #F8FAFC)' },
+    layoutStatusTitle: { display: 'block', color: 'var(--dark-ink, #0F172A)', fontSize: '0.9rem', marginBottom: '4px' },
+    layoutStatusText: { color: 'var(--dark-muted, #64748B)', fontSize: '0.84rem', lineHeight: 1.5 },
+    layoutPreviewCard: { border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '12px', overflow: 'hidden', backgroundColor: 'var(--dark-surface, #FFFFFF)', padding: '10px' },
+    layoutPreviewImage: { width: '100%', maxHeight: '220px', objectFit: 'contain', borderRadius: '8px', backgroundColor: 'var(--dark-subtle, #F8FAFC)' },
+    productLineTotals: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '12px', backgroundColor: 'var(--dark-subtle, #F8FAFC)', borderRadius: '12px', padding: '12px 14px', border: '1px solid var(--dark-border, #E2E8F0)' },
+    productLineMetricLabel: { display: 'block', color: 'var(--dark-muted, #64748B)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '4px' },
+    productLineMetricValue: { display: 'block', color: 'var(--dark-ink, #0F172A)', fontSize: '1rem', fontWeight: '800' },
     detailsContainer: { padding: '10px 0' },
-    actionsContainer: { backgroundColor: '#f8fafc', padding: '24px', borderRadius: '12px', marginBottom: '24px', border: '1px solid #e2e8f0' },
+    actionsContainer: { backgroundColor: 'var(--dark-subtle, #f8fafc)', padding: '24px', borderRadius: '12px', marginBottom: '24px', border: '1px solid var(--dark-border, #e2e8f0)' },
     buttonsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '12px' },
-    statusButton: { padding: '12px', border: '1px solid #cbd5e1', borderRadius: '8px', backgroundColor: 'white', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', color: '#475569', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-    statusButtonCompleted: { padding: '10px', border: '1px solid #16a34a', borderRadius: '8px', backgroundColor: '#dcfce7', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '700', color: '#166534', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' },
-    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid #cbd5e1', marginLeft: '10px' },
+    statusButton: { padding: '12px', border: '1px solid var(--dark-border, #cbd5e1)', borderRadius: '8px', backgroundColor: 'var(--dark-surface, white)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '600', color: 'var(--dark-muted, #475569)', transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
+    statusButtonCompleted: { padding: '10px', border: '1px solid #16a34a', borderRadius: '8px', backgroundColor: 'var(--dark-green-bg, #dcfce7)', cursor: 'pointer', fontSize: '0.85rem', fontWeight: '700', color: 'var(--dark-green, #166534)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' },
+    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid var(--dark-border, #cbd5e1)', marginLeft: '10px' },
     historyItem: { marginBottom: '28px', position: 'relative' },
-    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: '#3b82f6', borderRadius: '50%', border: '2px solid white', boxShadow:'0 0 0 3px #bfdbfe' },
-    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: '#0f172a', fontSize: '0.95rem' },
-    historyInfo: { margin: 0, fontSize: '0.85rem', color: '#475569', fontWeight: '500' },
-    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: '#94a3b8', fontWeight: '600' },
-    detailProductCard: { border: '1px solid #E2E8F0', borderRadius: '12px', padding: '14px', backgroundColor: '#F8FAFC' },
+    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: 'var(--brand, #3b82f6)', borderRadius: '50%', border: '2px solid white', boxShadow:'0 0 0 3px var(--dark-active, var(--brand-soft, #bfdbfe))' },
+    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: 'var(--dark-ink, #0f172a)', fontSize: '0.95rem' },
+    historyInfo: { margin: 0, fontSize: '0.85rem', color: 'var(--dark-muted, #475569)', fontWeight: '500' },
+    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: 'var(--dark-muted, #94a3b8)', fontWeight: '600' },
+    detailProductCard: { border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '12px', padding: '14px', backgroundColor: 'var(--dark-subtle, #F8FAFC)' },
     detailProductHeader: { display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'flex-start', marginBottom: '12px', flexWrap: 'wrap' },
-    tableTagLikeChip: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: '#EFF6FF', color: '#1D4ED8', fontSize: '0.75rem', fontWeight: '700', border: '1px solid #BFDBFE' },
-    detailNoteBox: { border: '1px solid #DBEAFE', backgroundColor: '#EFF6FF', borderRadius: '10px', padding: '10px 12px', marginBottom: '12px' },
-    detailNoteTitle: { display: 'block', color: '#1D4ED8', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' },
-    detailNoteText: { color: '#334155', fontSize: '0.86rem', lineHeight: 1.6, whiteSpace: 'pre-wrap' },
-    detailLayoutBox: { border: '1px solid #E2E8F0', borderRadius: '10px', backgroundColor: '#FFFFFF', padding: '10px' },
+    tableTagLikeChip: { display: 'inline-flex', alignItems: 'center', padding: '4px 8px', borderRadius: '999px', background: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontSize: '0.75rem', fontWeight: '700', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))' },
+    detailNoteBox: { border: '1px solid var(--dark-active, var(--brand-border, #DBEAFE))', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderRadius: '10px', padding: '10px 12px', marginBottom: '12px' },
+    detailNoteTitle: { display: 'block', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: '4px' },
+    detailNoteText: { color: 'var(--dark-ink, #334155)', fontSize: '0.86rem', lineHeight: 1.6, whiteSpace: 'pre-wrap' },
+    detailLayoutBox: { border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '10px', backgroundColor: 'var(--dark-surface, #FFFFFF)', padding: '10px' },
     detailLayoutImage: { maxWidth: '100%', borderRadius: '8px', maxHeight: '260px', objectFit: 'contain' },
-    autocompleteList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '8px', marginTop: '4px', maxHeight: '220px', overflowY: 'auto', zIndex: 1000, boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)', listStyle: 'none', padding: 0 },
-    autocompleteItem: { padding: '12px 16px', cursor: 'pointer', fontSize: '0.95rem', color: '#334155', display: 'flex', alignItems: 'center', borderBottom: '1px solid #f1f5f9', transition: 'background 0.1s', fontWeight: '500' }
+    autocompleteList: { position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: 'var(--dark-surface, #fff)', border: '1px solid var(--dark-border, #cbd5e1)', borderRadius: '8px', marginTop: '4px', maxHeight: '220px', overflowY: 'auto', zIndex: 1000, boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)', listStyle: 'none', padding: 0 },
+    autocompleteItem: { padding: '12px 16px', cursor: 'pointer', fontSize: '0.95rem', color: 'var(--dark-ink, #334155)', display: 'flex', alignItems: 'center', borderBottom: '1px solid var(--dark-border, #f1f5f9)', transition: 'background 0.1s', fontWeight: '500' }
 };
 
 export default Quotes;

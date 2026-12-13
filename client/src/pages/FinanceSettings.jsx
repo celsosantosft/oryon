@@ -96,9 +96,9 @@ const FinanceSettings = () => {
             <style>{`
                 .premium-input:focus { border-color: #6366F1 !important; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important; outline: none; }
                 .list-item { transition: background-color 0.2s; }
-                .list-item:hover { background-color: #F8FAFC; }
-                .icon-btn { color: #94A3B8; transition: all 0.2s; }
-                .icon-btn.edit:hover { color: #3B82F6; transform: scale(1.1); }
+                .list-item:hover { background-color: var(--dark-subtle, #F8FAFC); }
+                .icon-btn { color: var(--dark-muted, #94A3B8); transition: all 0.2s; }
+                .icon-btn.edit:hover { color: var(--dark-link, var(--brand-link, #3B82F6)); transform: scale(1.1); }
                 .icon-btn.trash:hover { color: #EF4444; transform: scale(1.1); }
             `}</style>
 
@@ -139,7 +139,7 @@ const FinanceSettings = () => {
                     {/* LISTA DE CATEGORIAS CADASTRADAS */}
                     <div style={styles.listContainer}>
                         {accounts.length === 0 ? (
-                            <div style={{ padding: '40px', textAlign: 'center', color: '#94A3B8', fontStyle: 'italic' }}>
+                            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--dark-muted, #94A3B8)', fontStyle: 'italic' }}>
                                 Nenhuma categoria cadastrada ainda.
                             </div>
                         ) : (
@@ -154,8 +154,8 @@ const FinanceSettings = () => {
                                             padding: '4px 8px',
                                             borderRadius: '6px',
                                             letterSpacing: '0.05em',
-                                            backgroundColor: acc.type === 'Receita' ? '#D1FAE5' : '#FEE2E2',
-                                            color: acc.type === 'Receita' ? '#059669' : '#DC2626'
+                                            backgroundColor: acc.type === 'Receita' ? 'var(--dark-emerald-bg, #D1FAE5)' : 'var(--dark-red-bg, #FEE2E2)',
+                                            color: acc.type === 'Receita' ? 'var(--dark-emerald, #059669)' : 'var(--dark-red, #DC2626)'
                                         }}>
                                             {acc.type.toUpperCase()}
                                         </span>
@@ -183,7 +183,7 @@ const FinanceSettings = () => {
                 <form onSubmit={handleUpdateAccount} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#334155' }}>Tipo da Conta</label>
+                        <label style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--dark-ink, #334155)' }}>Tipo da Conta</label>
                         <select
                             className="premium-input" aria-label="Tipo da categoria"
                             value={accountToEdit.type}
@@ -196,7 +196,7 @@ const FinanceSettings = () => {
                     </div>
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                        <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#334155' }}>Nome da Categoria</label>
+                        <label style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--dark-ink, #334155)' }}>Nome da Categoria</label>
                         <input
                             type="text"
                             className="premium-input"
@@ -207,7 +207,7 @@ const FinanceSettings = () => {
                         />
                     </div>
 
-                    {preview ? <Button type="submit">Salvar alterações</Button> : <button type="submit" style={{ padding: '14px', backgroundColor: '#3B82F6', color: 'white', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '1rem', cursor: 'pointer', marginTop: '10px' }}>
+                    {preview ? <Button type="submit">Salvar alterações</Button> : <button type="submit" style={{ padding: '14px', backgroundColor: 'var(--brand, #3B82F6)', color: 'var(--brand-ink, white)', border: 'none', borderRadius: '10px', fontWeight: '700', fontSize: '1rem', cursor: 'pointer', marginTop: '10px' }}>
                         Salvar Alterações
                     </button>}
                 </form>
@@ -232,11 +232,11 @@ const styles = {
 
     // Deixei o Card com max-width para ficar elegante e centralizado no meio da tela
 
-    addFormContainer: { padding: '20px 24px', backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' },
+    addFormContainer: { padding: '20px 24px', backgroundColor: 'var(--dark-subtle, #F8FAFC)', borderBottom: '1px solid var(--dark-border, #E2E8F0)' },
 
     listContainer: { display: 'flex', flexDirection: 'column' },
-    listItem: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderBottom: '1px solid #F1F5F9' },
-    itemName: { fontSize: '0.95rem', fontWeight: '600', color: '#334155' },
+    listItem: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 24px', borderBottom: '1px solid var(--dark-border, #F1F5F9)' },
+    itemName: { fontSize: '0.95rem', fontWeight: '600', color: 'var(--dark-ink, #334155)' },
 
     actionBtn: { background: 'none', border: 'none', cursor: 'pointer', padding: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center' }
 };

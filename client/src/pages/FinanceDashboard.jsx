@@ -42,10 +42,10 @@ import {
 const DONUT_COLORS = ['#3B82F6', '#FDBA74', '#CBD5E1'];
 const CHART_COLORS = {
     income: '#3B82F6',
-    incomeFill: '#60A5FA',
+    incomeFill: 'var(--dark-link, var(--brand-link, #60A5FA))',
     expense: '#FB923C',
-    result: '#1E3A8A',
-    goal: '#334155',
+    result: 'var(--dark-link, #1E3A8A)',
+    goal: 'var(--dark-muted, #334155)',
     annual: '#0F766E'
 };
 
@@ -57,7 +57,7 @@ const GlassStatCard = ({ icon, label, value, helper, accent }) => (
     </MetricCard>
 );
 
-const MetricRow = ({ label, value, tone = '#0F172A' }) => (
+const MetricRow = ({ label, value, tone = 'var(--dark-ink, #0F172A)' }) => (
     <div style={styles.metricRow}>
         <span style={styles.metricLabel}>{label}</span>
         <strong style={{ ...styles.metricValue, color: tone }}>{value}</strong>
@@ -71,7 +71,7 @@ const MovementItem = ({ item }) => {
         <div className="movement-row">
             <div style={{
                 ...styles.movementIcon,
-                backgroundColor: isIncome ? 'rgba(59, 130, 246, 0.14)' : 'rgba(251, 146, 60, 0.14)',
+                backgroundColor: isIncome ? 'color-mix(in srgb, var(--dark-link, var(--brand, rgb(59, 130, 246))) 14%, transparent)' : 'rgba(251, 146, 60, 0.14)',
                 color: isIncome ? CHART_COLORS.income : CHART_COLORS.expense
             }}>
                 {isIncome ? Icons.TrendUp() : Icons.TrendDown()}
@@ -361,7 +361,7 @@ const FinanceDashboard = () => {
         <div className="finance-page" style={styles.mainContainer}>
             <style>{`
                 .liquid-card {
-                    background: linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.58) 100%);
+                    background: linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.78)) 0%, var(--dark-glass, rgba(255,255,255,0.58)) 100%);
                     border: 1px solid rgba(255,255,255,0.42);
                     backdrop-filter: blur(18px);
                     -webkit-backdrop-filter: blur(18px);
@@ -371,7 +371,7 @@ const FinanceDashboard = () => {
 
                 .liquid-card:hover {
                     box-shadow: 0 20px 38px rgba(15, 23, 42, 0.1);
-                    border-color: rgba(255,255,255,0.7);
+                    border-color: var(--dark-glass, rgba(255,255,255,0.7));
                 }
 
                 .preset-button {
@@ -380,13 +380,13 @@ const FinanceDashboard = () => {
 
                 .preset-button:hover {
                     transform: translateY(-1px);
-                    background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(239,246,255,0.82));
+                    background: linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.98)), var(--dark-glass, rgba(239,246,255,0.82)));
                     border-color: rgba(96,165,250,0.32) !important;
                 }
 
                 .preset-button.active {
-                    color: #1D4ED8 !important;
-                    box-shadow: 0 10px 24px rgba(59, 130, 246, 0.14), inset 0 1px 0 rgba(255,255,255,0.9);
+                    color: var(--dark-link, var(--brand-link, #1D4ED8)) !important;
+                    box-shadow: 0 10px 24px color-mix(in srgb, var(--dark-link, var(--brand, rgb(59, 130, 246))) 14%, transparent), inset 0 1px 0 var(--dark-glass, rgba(255,255,255,0.9));
                 }
 
                 .movement-row {
@@ -395,8 +395,8 @@ const FinanceDashboard = () => {
                     align-items: flex-start;
                     padding: 14px;
                     border-radius: 18px;
-                    background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(248,250,252,0.76) 100%);
-                    border: 1px solid rgba(226,232,240,0.9);
+                    background: linear-gradient(180deg, var(--dark-glass, rgba(255,255,255,0.72)) 0%, var(--dark-glass, rgba(248,250,252,0.76)) 100%);
+                    border: 1px solid var(--dark-glass, rgba(226,232,240,0.9));
                     transition: transform 0.22s ease, box-shadow 0.22s ease;
                 }
 
@@ -494,9 +494,9 @@ const FinanceDashboard = () => {
                                             <stop offset="95%" stopColor={CHART_COLORS.expense} stopOpacity={0.02} />
                                             </linearGradient>
                                         </defs>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                                        <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
-                                        <YAxis tickFormatter={formatCompactMoney} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dark-border, #E2E8F0)" />
+                                        <XAxis dataKey="label" tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                        <YAxis tickFormatter={formatCompactMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
                                         <Tooltip
                                             formatter={(value) => formatMoney(value)}
                                             labelFormatter={(label, payload) => payload?.[0]?.payload?.fullLabel || label}
@@ -509,9 +509,9 @@ const FinanceDashboard = () => {
                             ) : (
                                 <ResponsiveContainer width="100%" height="100%">
                                     <BarChart data={rangeInsights.trendData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
-                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                                        <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
-                                        <YAxis tickFormatter={formatCompactMoney} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dark-border, #E2E8F0)" />
+                                        <XAxis dataKey="label" tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                        <YAxis tickFormatter={formatCompactMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
                                         <Tooltip
                                             formatter={(value) => formatMoney(value)}
                                             labelFormatter={(label, payload) => payload?.[0]?.payload?.fullLabel || label}
@@ -570,9 +570,9 @@ const FinanceDashboard = () => {
                         {rangeInsights.expenseCategoryData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={rangeInsights.expenseCategoryData} layout="vertical" margin={{ top: 10, right: 16, left: 8, bottom: 4 }}>
-                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
-                                    <XAxis type="number" tickFormatter={formatCompactMoney} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
-                                    <YAxis dataKey="name" type="category" tick={{ fill: '#334155', fontSize: 12 }} axisLine={false} tickLine={false} width={150} />
+                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--dark-border, #E2E8F0)" />
+                                    <XAxis type="number" tickFormatter={formatCompactMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                                    <YAxis dataKey="name" type="category" tick={{ fill: 'var(--dark-ink, #334155)', fontSize: 12 }} axisLine={false} tickLine={false} width={150} />
                                     <Tooltip formatter={(value) => formatMoney(value)} contentStyle={styles.tooltipCard} />
                                     <Bar isAnimationActive={preview ? false : undefined} dataKey="total" fill={CHART_COLORS.expense} radius={[0, 10, 10, 0]} barSize={22} />
                                 </BarChart>
@@ -619,11 +619,11 @@ const FinanceDashboard = () => {
                 <div style={{ width: '100%', height: 360 }}>
                     <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={annualChartData} margin={{ top: 16, right: 20, left: 0, bottom: 0 }}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                            <XAxis dataKey="name" tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
-                            <YAxis tickFormatter={formatCompactMoney} tick={{ fill: '#64748B', fontSize: 12 }} axisLine={false} tickLine={false} />
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dark-border, #E2E8F0)" />
+                            <XAxis dataKey="name" tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
+                            <YAxis tickFormatter={formatCompactMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 12 }} axisLine={false} tickLine={false} />
                             <Tooltip formatter={(value) => formatMoney(value)} contentStyle={styles.tooltipCard} />
-                            <ReferenceLine y={0} stroke="#CBD5E1" strokeDasharray="4 4" />
+                            <ReferenceLine y={0} stroke="var(--dark-border, #CBD5E1)" strokeDasharray="4 4" />
                             <Line isAnimationActive={preview ? false : undefined} type="monotone" dataKey="Meta" className="finance-chart-reference" stroke={CHART_COLORS.goal} strokeWidth={2} strokeDasharray="6 6" dot={false} />
                             <Line isAnimationActive={preview ? false : undefined} type="monotone" dataKey="Receitas" className="finance-chart-brand" stroke={CHART_COLORS.income} strokeWidth={3} dot={{ r: 4, fill: CHART_COLORS.income }} />
                             <Line isAnimationActive={preview ? false : undefined} type="monotone" dataKey="Despesas" className="finance-chart-expense" stroke={CHART_COLORS.expense} strokeWidth={3} dot={{ r: 4, fill: CHART_COLORS.expense }} />
@@ -641,12 +641,12 @@ const FinanceDashboard = () => {
                                     {formatMoney(rangeInsights.receitas)} <span style={styles.goalMuted}>de {formatMoney(targetForPeriod)}</span>
                                 </strong>
                             </div>
-                            <span style={{ ...styles.goalPercent, color: progressPeriod >= 100 ? '#16A34A' : CHART_COLORS.result }}>
+                            <span style={{ ...styles.goalPercent, color: progressPeriod >= 100 ? 'var(--dark-green, #16A34A)' : CHART_COLORS.result }}>
                                 {displayPercent(progressPeriod)}
                             </span>
                         </div>
                         <div style={styles.goalTrack}>
-                            <div style={{ ...styles.goalFill, width: `${clampPercentage(progressPeriod)}%`, background: 'linear-gradient(90deg, #1D4ED8 0%, #38BDF8 100%)' }} />
+                            <div style={{ ...styles.goalFill, width: `${clampPercentage(progressPeriod)}%`, background: 'linear-gradient(90deg, var(--brand, #1D4ED8) 0%, #38BDF8 100%)' }} />
                         </div>
                         <p style={styles.goalHelper}>
                             {progressPeriod >= 100 ? 'Meta do período alcançada.' : `Faltam ${formatMoney(remainingPeriod)} para atingir a referência.`}
@@ -661,12 +661,12 @@ const FinanceDashboard = () => {
                                     {formatMoney(annualRevenue)} <span style={styles.goalMuted}>de {formatMoney(metaAnual)}</span>
                                 </strong>
                             </div>
-                            <span style={{ ...styles.goalPercent, color: annualProgress >= 100 ? '#16A34A' : '#1D4ED8' }}>
+                            <span style={{ ...styles.goalPercent, color: annualProgress >= 100 ? 'var(--dark-green, #16A34A)' : 'var(--dark-link, var(--brand-link, #1D4ED8))' }}>
                                 {displayPercent(annualProgress)}
                             </span>
                         </div>
                         <div style={styles.goalTrack}>
-                            <div style={{ ...styles.goalFill, width: `${clampPercentage(annualProgress)}%`, background: 'linear-gradient(90deg, #1D4ED8 0%, #38BDF8 100%)' }} />
+                            <div style={{ ...styles.goalFill, width: `${clampPercentage(annualProgress)}%`, background: 'linear-gradient(90deg, var(--brand, #1D4ED8) 0%, #38BDF8 100%)' }} />
                         </div>
                         <p style={styles.goalHelper}>
                             {annualProgress >= 100 ? `Meta anual atingida. Variação de caixa acumulada: ${formatMoney(annualResult)}.` : `Faltam ${formatMoney(remainingAnnual)} para a meta anual.`}
@@ -684,21 +684,21 @@ const styles = {
         maxWidth: '100%',
         margin: '0 auto',
         paddingBottom: '40px',
-        color: '#0F172A'
+        color: 'var(--dark-ink, #0F172A)'
     },
     loadingState: {
         padding: '60px',
         textAlign: 'center',
-        color: '#64748B'
+        color: 'var(--dark-muted, #64748B)'
     },
     reconciliationBanner: {
-        background: '#FFFBEB', border: '1px solid #FDE68A', color: '#78350F',
+        background: 'var(--dark-amber-bg, #FFFBEB)', border: '1px solid var(--dark-amber-bg, #FDE68A)', color: 'var(--dark-amber, #78350F)',
         borderRadius: 16, padding: '14px 18px', marginBottom: 24, lineHeight: 1.6
     },
     errorBanner: {
-        backgroundColor: '#FEF2F2',
-        border: '1px solid #FECACA',
-        color: '#B91C1C',
+        backgroundColor: 'var(--dark-red-bg, #FEF2F2)',
+        border: '1px solid var(--dark-red-bg, #FECACA)',
+        color: 'var(--dark-red, #B91C1C)',
         borderRadius: '16px',
         padding: '14px 18px',
         marginBottom: '24px',
@@ -710,8 +710,8 @@ const styles = {
         gap: '8px',
         borderRadius: '12px',
         border: '1px solid rgba(148,163,184,0.22)',
-        backgroundColor: 'rgba(255,255,255,0.58)',
-        color: '#0F172A',
+        backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.58))',
+        color: 'var(--dark-ink, #0F172A)',
         padding: '10px 12px',
         fontWeight: '700',
         cursor: 'pointer'
@@ -732,11 +732,11 @@ const styles = {
         margin: 0,
         fontSize: '16px',
         fontWeight: 600,
-        color: '#0F172A'
+        color: 'var(--dark-ink, #0F172A)'
     },
     tooltipCard: {
         borderRadius: '14px',
-        border: '1px solid #E2E8F0',
+        border: '1px solid var(--dark-border, #E2E8F0)',
         boxShadow: '0 16px 30px rgba(15, 23, 42, 0.08)'
     },
     emptyState: {
@@ -745,7 +745,7 @@ const styles = {
         alignItems: 'center',
         justifyContent: 'center',
         textAlign: 'center',
-        color: '#94A3B8',
+        color: 'var(--dark-muted, #94A3B8)',
         fontStyle: 'italic',
         padding: '12px'
     },
@@ -768,14 +768,14 @@ const styles = {
         fontSize: '0.78rem',
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         marginBottom: '4px'
     },
     donutValue: {
         display: 'block',
         fontWeight: '800',
         fontSize: '1.3rem',
-        color: '#0F172A'
+        color: 'var(--dark-ink, #0F172A)'
     },
     metricsStack: {
         flex: 1,
@@ -787,10 +787,10 @@ const styles = {
         alignItems: 'center',
         gap: '14px',
         padding: '10px 0',
-        borderBottom: '1px solid rgba(241,245,249,0.8)'
+        borderBottom: '1px solid var(--dark-glass, rgba(241,245,249,0.8))'
     },
     metricLabel: {
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontSize: '0.88rem',
         fontWeight: '600'
     },
@@ -823,7 +823,7 @@ const styles = {
         marginBottom: '6px'
     },
     movementTitle: {
-        color: '#0F172A',
+        color: 'var(--dark-ink, #0F172A)',
         fontWeight: '700',
         lineHeight: 1.5
     },
@@ -836,7 +836,7 @@ const styles = {
         justifyContent: 'space-between',
         gap: '12px',
         flexWrap: 'wrap',
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontSize: '0.84rem'
     },
     yearSelectWrap: {
@@ -845,18 +845,18 @@ const styles = {
         gap: '8px',
         borderRadius: '12px',
         padding: '10px 12px',
-        border: '1px solid rgba(226,232,240,0.86)',
-        backgroundColor: 'rgba(255,255,255,0.58)'
+        border: '1px solid var(--dark-glass, rgba(226,232,240,0.86))',
+        backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.58))'
     },
     yearLabel: {
         fontSize: '0.84rem',
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontWeight: '700'
     },
     yearSelect: {
         border: 'none',
         backgroundColor: 'transparent',
-        color: '#0F172A',
+        color: 'var(--dark-ink, #0F172A)',
         fontWeight: '800',
         outline: 'none',
         cursor: 'pointer'
@@ -864,14 +864,14 @@ const styles = {
     goalCard: {
         borderRadius: '20px',
         padding: '18px',
-        border: '1px solid rgba(255,255,255,0.52)',
+        border: '1px solid var(--dark-glass, rgba(255,255,255,0.52))',
         boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px rgba(15, 23, 42, 0.04)'
     },
     goalCardPeriod: {
-        background: 'linear-gradient(180deg, rgba(239,246,255,0.98), rgba(219,234,254,0.82))'
+        background: 'linear-gradient(180deg, var(--dark-glass, rgba(239,246,255,0.98)), var(--dark-glass, rgba(219,234,254,0.82)))'
     },
     goalCardAnnual: {
-        background: 'linear-gradient(180deg, rgba(240,253,250,0.98), rgba(204,251,241,0.82))'
+        background: 'linear-gradient(180deg, var(--dark-glass, rgba(240,253,250,0.98)), var(--dark-glass, rgba(204,251,241,0.82)))'
     },
     goalHeader: {
         display: 'flex',
@@ -885,18 +885,18 @@ const styles = {
         textTransform: 'uppercase',
         letterSpacing: '0.06em',
         fontSize: '0.78rem',
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         marginBottom: '6px',
         fontWeight: '800'
     },
     goalValue: {
         display: 'block',
-        color: '#0F172A',
+        color: 'var(--dark-ink, #0F172A)',
         fontSize: '1.1rem',
         fontWeight: '800'
     },
     goalMuted: {
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontWeight: '600',
         fontSize: '0.88rem'
     },
@@ -909,7 +909,7 @@ const styles = {
         height: '10px',
         borderRadius: '999px',
         overflow: 'hidden',
-        backgroundColor: 'rgba(226,232,240,0.92)',
+        backgroundColor: 'var(--dark-glass, rgba(226,232,240,0.92))',
         marginBottom: '12px'
     },
     goalFill: {
@@ -919,7 +919,7 @@ const styles = {
     },
     goalHelper: {
         margin: 0,
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         lineHeight: 1.55,
         fontSize: '0.9rem'
     }

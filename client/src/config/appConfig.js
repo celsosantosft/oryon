@@ -1,3 +1,5 @@
+import { darkAccent, luminance } from './brandColors.js';
+
 const DEFAULT_BRAND_NAME = 'Atos Fardamentos';
 const DEFAULT_SYSTEM_NAME = 'Atos System';
 const DEFAULT_ORDER_PREFIX = 'ATOS';
@@ -90,15 +92,20 @@ export async function loadCompanyConfig() {
     }
     document.title = appConfig.brandName;
     document.documentElement.dataset.oryonTheme = appConfig.theme === 'monochrome' ? 'pd' : 'atos';
-    if (/^#[a-f0-9]{6}$/i.test(appConfig.primaryColor)) {
-        const rgb = appConfig.primaryColor.slice(1).match(/../g).map(hex => parseInt(hex, 16) / 255)
-            .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
-        const luminance = rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-        const style = document.documentElement.style;
-        for (const name of ['primary', 'primary-hover']) style.setProperty(`--oryon-${name}`, appConfig.primaryColor);
-        for (const name of ['accent', 'focus']) style.setProperty(`--oryon-${name}`, luminance > 0.179 ? '#0f172a' : appConfig.primaryColor);
-        style.setProperty('--oryon-primary-text', luminance > 0.179 ? '#000' : '#fff');
-        style.setProperty('--color-primary', appConfig.primaryColor);
-        style.setProperty('--color-secondary', appConfig.primaryColor);
+    const custom = /^#[a-f0-9]{6}$/i.test(appConfig.primaryColor);
+    const style = document.documentElement.style;
+    const primary = custom ? appConfig.primaryColor :
+        getComputedStyle(document.documentElement).getPropertyValue('--oryon-primary').trim();
+    if (/^#[a-f0-9]{6}$/i.test(primary)) style.setProperty('--brand-dark', darkAccent(primary));
+    if (custom) {
+        document.documentElement.dataset.customBrand = 'true';
+        const bright = luminance(primary) > 0.179;
+        style.setProperty('--brand', primary);
+        style.setProperty('--brand-soft', 'color-mix(in srgb, var(--brand) 9%, white)');
+        style.setProperty('--brand-border', 'color-mix(in srgb, var(--brand) 28%, white)');
+        style.setProperty('--brand-ink', bright ? '#000' : '#fff');
+        style.setProperty('--brand-link', bright ? '#0f172a' : primary);
+        style.setProperty('--color-primary', primary);
+        style.setProperty('--color-secondary', primary);
     }
 }

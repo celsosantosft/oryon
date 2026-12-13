@@ -83,7 +83,7 @@ const PortalHome = ({ preview = false, modern = false }) => {
                 .login-card {
                     width: 100%;
                     max-width: 420px;
-                    background-color: #FFFFFF;
+                    background-color: var(--dark-surface, #FFFFFF);
                     padding: 40px 32px;
                     border-radius: 24px;
                     text-align: center;
@@ -100,24 +100,24 @@ const PortalHome = ({ preview = false, modern = false }) => {
                     width: 100%;
                     padding: 18px 16px 18px 52px;
                     border-radius: 14px;
-                    border: 2px solid #E2E8F0;
+                    border: 2px solid var(--dark-border, #E2E8F0);
                     font-size: 1.05rem;
                     font-weight: 700;
-                    color: #0F172A;
+                    color: var(--dark-ink, #0F172A);
                     outline: none;
                     transition: all 0.2s;
                     text-transform: uppercase;
-                    background-color: #F8FAFC;
+                    background-color: var(--dark-subtle, #F8FAFC);
                 }
                 
                 .premium-input-login:focus {
-                    border-color: #3B82F6;
-                    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
-                    background-color: #FFFFFF;
+                    border-color: var(--dark-link, var(--brand-link, #3B82F6));
+                    box-shadow: 0 0 0 4px color-mix(in srgb, var(--dark-link, var(--brand, rgb(59, 130, 246))) 15%, transparent);
+                    background-color: var(--dark-surface, #FFFFFF);
                 }
                 
                 .premium-input-login::placeholder { 
-                    color: #94A3B8; 
+                    color: var(--dark-muted, #94A3B8);
                     font-weight: 500; 
                     text-transform: none; 
                 }
@@ -125,26 +125,26 @@ const PortalHome = ({ preview = false, modern = false }) => {
                 .btn-acessar {
                     width: 100%;
                     padding: 18px;
-                    background-color: #2563EB;
-                    color: #FFFFFF;
+                    background-color: var(--brand, #2563EB);
+                    color: var(--brand-ink, #FFFFFF);
                     border: none;
                     border-radius: 14px;
                     font-size: 1.1rem;
                     font-weight: 800;
                     cursor: pointer;
                     transition: all 0.2s ease;
-                    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+                    box-shadow: 0 4px 12px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 30%, transparent);
                     margin-top: 8px;
                 }
                 
                 .btn-acessar:hover:not(:disabled) {
-                    background-color: #1D4ED8;
+                    background-color: var(--brand, #1D4ED8);
                     transform: translateY(-2px);
-                    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+                    box-shadow: 0 6px 16px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 40%, transparent);
                 }
                 
                 .btn-acessar:active:not(:disabled) { transform: translateY(0); box-shadow: none; }
-                .btn-acessar:disabled { background-color: #94A3B8; cursor: not-allowed; box-shadow: none; opacity: 0.8; }
+                .btn-acessar:disabled { background-color: var(--dark-muted, #94A3B8); cursor: not-allowed; box-shadow: none; opacity: 0.8; }
                 
                 @media (max-width: 480px) {
                     .login-card { padding: 32px 24px; border-radius: 20px; }
@@ -168,8 +168,8 @@ const PortalHome = ({ preview = false, modern = false }) => {
                             e.target.onerror = null; 
                             e.target.style.display = 'none'; 
                             const logoContainer = e.target.parentNode;
-                            logoContainer.innerHTML = `<span style="color:#2563EB; font-weight:900; font-size:2rem; letter-spacing:1px;">${appConfig.orderPrefix}</span>`;
-                            logoContainer.style.backgroundColor = '#EFF6FF';
+                            logoContainer.innerHTML = `<span style="color:var(--dark-link, var(--brand-link, #2563EB)); font-weight:900; font-size:2rem; letter-spacing:1px;">${appConfig.orderPrefix}</span>`;
+                            logoContainer.style.backgroundColor = 'var(--dark-active, var(--brand-soft, #EFF6FF))';
                             logoContainer.style.borderRadius = '50%';
                         }}
                     />
@@ -202,7 +202,7 @@ const PortalHome = ({ preview = false, modern = false }) => {
             </div>
 
             <div className="portal-preview-footer" style={styles.footer}>
-                Tecnologia <strong style={{color: '#94A3B8'}}>{appConfig.systemName}</strong>
+                Tecnologia <strong style={{color: 'var(--dark-muted, #94A3B8)'}}>{appConfig.systemName}</strong>
             </div>
         </div>
     );
@@ -245,13 +245,13 @@ const styles = {
         margin: '0 0 10px 0', 
         fontSize: '1.8rem', 
         fontWeight: '800', 
-        color: '#0F172A', 
+        color: 'var(--dark-ink, #0F172A)',
         letterSpacing: '-0.03em' 
     },
     subtitle: { 
         margin: '0 0 32px 0', 
         fontSize: '0.95rem', 
-        color: '#64748B', 
+        color: 'var(--dark-muted, #64748B)',
         lineHeight: '1.5',
         fontWeight: '500'
     },
@@ -266,14 +266,14 @@ const styles = {
         left: '20px', 
         top: '50%', 
         transform: 'translateY(-50%)', 
-        color: '#94A3B8', 
+        color: 'var(--dark-muted, #94A3B8)',
         display: 'flex', 
         alignItems: 'center',
         zIndex: 2
     },
     footer: { 
         marginTop: '40px', 
-        color: '#475569', 
+        color: 'var(--dark-muted, #475569)',
         fontSize: '0.85rem',
         fontWeight: '500',
         zIndex: 10

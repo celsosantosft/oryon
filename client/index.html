@@ -2,6 +2,14 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      (() => {
+        let theme
+        try { theme = localStorage.getItem('theme') } catch {}
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        document.documentElement.classList.toggle('dark', dark)
+      })()
+    </script>
     <link rel="icon" type="image/png" href="__APP_LOGO_URL__" />
     
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -24,6 +32,10 @@
       #root:empty {
         min-height: 100vh;
         background: linear-gradient(135deg, __APP_THEME_DARK__ 0%, __APP_THEME_DARK_ALT__ 100%);
+      }
+      html.dark, html.dark body, html.dark #root:empty {
+        color-scheme: dark;
+        background: #020617;
       }
     </style>
     

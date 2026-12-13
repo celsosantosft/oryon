@@ -1,3 +1,4 @@
+import ThemeToggle from '../components/ThemeToggle';
 import { PageContainer, PageHeader } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -17,21 +18,21 @@ const IS_ATOS = appConfig.orderPrefix === 'ATOS';
 const STATUS_META = {
     open: {
         label: 'Conectado',
-        badge: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+        badge: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-emerald-200 dark:ring-emerald-500/30',
         dot: 'bg-emerald-500',
-        panel: 'border-emerald-200 bg-emerald-50 text-emerald-700'
+        panel: 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
     },
     connecting: {
         label: 'Aguardando Leitura',
-        badge: 'bg-amber-50 text-amber-700 ring-amber-200',
+        badge: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-200 dark:ring-amber-500/30',
         dot: 'bg-amber-500',
-        panel: 'border-amber-200 bg-amber-50 text-amber-700'
+        panel: 'border-amber-200 dark:border-amber-500/30 bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300'
     },
     close: {
         label: 'Desconectado',
-        badge: 'bg-red-50 text-red-700 ring-red-200',
+        badge: 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 ring-red-200 dark:ring-red-500/30',
         dot: 'bg-red-500',
-        panel: 'border-red-200 bg-red-50 text-red-700'
+        panel: 'border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300'
     }
 };
 
@@ -84,30 +85,30 @@ function formatDateTime(value) {
 }
 
 function getLeadHistoryStatus(status) {
-    if (status === 'skipped') return { label: 'Não enviado', className: 'bg-amber-50 text-amber-700 ring-amber-100' };
+    if (status === 'skipped') return { label: 'Não enviado', className: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-100 dark:ring-amber-500/30' };
     if (status === 'review') {
         return {
             label: 'Recebimento incerto — revisar',
-            className: 'bg-amber-50 text-amber-700 ring-amber-100'
+            className: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-100 dark:ring-amber-500/30'
         };
     }
     if (status === 'sent') {
         return {
             label: 'Enviado',
-            className: 'bg-emerald-50 text-emerald-700 ring-emerald-100'
+            className: 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ring-emerald-100 dark:ring-emerald-500/30'
         };
     }
 
     if (status === 'failed') {
         return {
             label: 'Falhou',
-            className: 'bg-red-50 text-red-700 ring-red-100'
+            className: 'bg-red-50 dark:bg-red-500/10 text-red-700 dark:text-red-300 ring-red-100 dark:ring-red-500/30'
         };
     }
 
     return {
         label: 'Processando',
-        className: 'bg-amber-50 text-amber-700 ring-amber-100'
+        className: 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 ring-amber-100 dark:ring-amber-500/30'
     };
 }
 
@@ -494,10 +495,10 @@ const WhatsappDashboard = () => {
 
     const renderAutoReplyView = () => (
         <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto">
-            <section className="shrink-0 rounded-lg border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-100 p-5">
-                    <h2 className="text-xl font-semibold text-slate-950">Robô Híbrido de Respostas</h2>
-                    <p className="mt-1 text-sm font-bold text-slate-500">
+            <section className="shrink-0 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm">
+                <div className="border-b border-slate-100 dark:border-slate-700/80 p-5">
+                    <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-100">Robô Híbrido de Respostas</h2>
+                    <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">
                         Responda automaticamente com áudios, textos ou imagens simulando que você está no celular.
                     </p>
                 </div>
@@ -512,7 +513,7 @@ const WhatsappDashboard = () => {
                                 type="text"
                                 defaultValue={editingRule?.keyword || ''}
                                 placeholder="Ex: preço, valor, qt custa"
-                                className="mt-2 block w-full rounded-lg border border-slate-200 px-3 h-12 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition"
+                                className="mt-2 block w-full rounded-lg border border-slate-200 dark:border-slate-700/80 px-3 h-12 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:border-brandLink focus:ring-4 focus:ring-brandSoft outline-none transition"
                             />
                         </label>
 
@@ -524,7 +525,7 @@ const WhatsappDashboard = () => {
                                 defaultValue={editingRule?.delay_seconds ?? 3}
                                 min="0"
                                 max="60"
-                                className="mt-2 block w-full rounded-lg border border-slate-200 px-3 h-12 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition"
+                                className="mt-2 block w-full rounded-lg border border-slate-200 dark:border-slate-700/80 px-3 h-12 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:border-brandLink focus:ring-4 focus:ring-brandSoft outline-none transition"
                             />
                         </label>
                     </div>
@@ -535,7 +536,7 @@ const WhatsappDashboard = () => {
                             name="reply_text"
                             defaultValue={editingRule?.reply_text || ''}
                             placeholder="Sua mensagem de texto que será enviada. (Pode ser usada sozinha ou como legenda para a imagem)"
-                            className="mt-2 block w-full rounded-lg border border-slate-200 p-3 h-24 text-sm font-semibold text-slate-900 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 outline-none transition resize-y"
+                            className="mt-2 block w-full rounded-lg border border-slate-200 dark:border-slate-700/80 p-3 h-24 text-sm font-semibold text-slate-900 dark:text-slate-100 focus:border-brandLink focus:ring-4 focus:ring-brandSoft outline-none transition resize-y"
                         />
                     </label>
 
@@ -548,7 +549,7 @@ const WhatsappDashboard = () => {
                                 name="audio"
                                 type="file"
                                 accept=".ogg,audio/ogg"
-                                className="mt-2 block w-full rounded-lg border border-slate-200 px-3 h-12 text-sm font-semibold text-slate-500 file:mr-4 file:h-full file:border-0 file:bg-slate-50 file:px-4 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-slate-100 focus:outline-none"
+                                className="mt-2 block w-full rounded-lg border border-slate-200 dark:border-slate-700/80 px-3 h-12 text-sm font-semibold text-slate-500 dark:text-slate-400 file:mr-4 file:h-full file:border-0 file:bg-slate-50 dark:file:bg-slate-800 file:px-4 file:text-sm file:font-semibold file:text-brandLink hover:file:bg-slate-100 dark:hover:file:bg-slate-800 focus:outline-none"
                             />
                         </label>
 
@@ -560,7 +561,7 @@ const WhatsappDashboard = () => {
                                 name="image"
                                 type="file"
                                 accept="image/jpeg,image/png,image/jpg"
-                                className="mt-2 block w-full rounded-lg border border-slate-200 px-3 h-12 text-sm font-semibold text-slate-500 file:mr-4 file:h-full file:border-0 file:bg-slate-50 file:px-4 file:text-sm file:font-semibold file:text-blue-700 hover:file:bg-slate-100 focus:outline-none"
+                                className="mt-2 block w-full rounded-lg border border-slate-200 dark:border-slate-700/80 px-3 h-12 text-sm font-semibold text-slate-500 dark:text-slate-400 file:mr-4 file:h-full file:border-0 file:bg-slate-50 dark:file:bg-slate-800 file:px-4 file:text-sm file:font-semibold file:text-brandLink hover:file:bg-slate-100 dark:hover:file:bg-slate-800 focus:outline-none"
                             />
                         </label>
                     </div>
@@ -571,7 +572,7 @@ const WhatsappDashboard = () => {
                                 type="button"
                                 onClick={handleCancelEditAutoReply}
                                 disabled={actionLoading === 'save_auto_reply'}
-                                className="h-12 w-full md:w-32 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-100 px-4 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-60"
+                                className="h-12 w-full md:w-32 inline-flex items-center justify-center gap-2 rounded-lg bg-slate-100 dark:bg-slate-800 px-4 text-sm font-semibold text-slate-700 dark:text-slate-300 shadow-sm transition hover:bg-slate-200 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                                 Cancelar
                             </button>
@@ -579,7 +580,7 @@ const WhatsappDashboard = () => {
                         <button
                             type="submit"
                             disabled={actionLoading === 'save_auto_reply'}
-                            className="h-12 w-full md:w-64 inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="h-12 w-full md:w-64 inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 text-sm font-semibold text-brandInk shadow-sm transition hover:bg-brand disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {actionLoading === 'save_auto_reply' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : Icons.Check()}
                             {editingRule ? 'Atualizar Regra' : 'Salvar Regra'}
@@ -588,15 +589,15 @@ const WhatsappDashboard = () => {
                 </form>
             </section>
 
-            <section className="flex flex-col flex-1 min-h-0 overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-                <div className="shrink-0 border-b border-slate-100 p-5">
-                    <h2 className="text-lg font-semibold text-slate-950">Regras Ativas</h2>
+            <section className="flex flex-col flex-1 min-h-0 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm">
+                <div className="shrink-0 border-b border-slate-100 dark:border-slate-700/80 p-5">
+                    <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">Regras Ativas</h2>
                 </div>
                 <div className="flex-1 overflow-y-auto">
                     {loadingAutoReplies ? (
-                        <div className="flex h-32 items-center justify-center text-sm font-bold text-slate-500">Carregando...</div>
+                        <div className="flex h-32 items-center justify-center text-sm font-bold text-slate-500 dark:text-slate-400">Carregando...</div>
                     ) : autoReplies.length > 0 ? (
-                        <div className="divide-y divide-slate-100">
+                        <div className="divide-y divide-slate-100 dark:divide-slate-700/80">
                             {autoReplies.map((reply) => {
                                 const badges = [];
                                 if (reply.audio_filename) badges.push('Áudio');
@@ -604,19 +605,19 @@ const WhatsappDashboard = () => {
                                 if (reply.reply_text) badges.push('Texto');
                                 
                                 return (
-                                    <div key={reply.id} className="grid sm:grid-cols-[1fr_auto_auto] gap-4 p-5 items-center hover:bg-slate-50 transition">
+                                    <div key={reply.id} className="grid sm:grid-cols-[1fr_auto_auto] gap-4 p-5 items-center hover:bg-slate-50 dark:hover:bg-slate-800 transition">
                                         <div>
                                             <p className="text-xs font-semibold uppercase text-slate-400">Palavras-chave</p>
-                                            <p className="mt-1 text-base font-semibold text-slate-950">"{reply.keyword}"</p>
+                                            <p className="mt-1 text-base font-semibold text-slate-950 dark:text-slate-100">"{reply.keyword}"</p>
                                             <div className="mt-2 flex gap-2 flex-wrap">
                                                 {badges.map(b => (
-                                                    <span key={b} className="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold uppercase">{b}</span>
+                                                    <span key={b} className="px-2 py-0.5 rounded bg-brandSoft text-brandLink border border-brandLink text-xs font-bold uppercase">{b}</span>
                                                 ))}
                                             </div>
                                         </div>
                                         <div>
                                             <p className="text-xs font-semibold uppercase text-slate-400">Comportamento</p>
-                                            <p className="mt-1 text-sm font-bold text-slate-500">
+                                            <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">
                                                 Delay de {reply.delay_seconds}s
                                             </p>
                                         </div>
@@ -624,7 +625,7 @@ const WhatsappDashboard = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => handleEditAutoReply(reply)}
-                                                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100"
+                                                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition hover:bg-slate-100 dark:hover:bg-slate-800"
                                                 title="Editar"
                                             >
                                                 {Icons.Edit()}
@@ -633,10 +634,10 @@ const WhatsappDashboard = () => {
                                                 type="button"
                                                 onClick={() => handleDeleteAutoReply(reply.id)}
                                                 disabled={actionLoading === `delete_auto_reply_${reply.id}`}
-                                                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 text-red-600 dark:text-red-300 transition hover:bg-red-100 dark:hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-50"
                                                 title="Excluir"
                                             >
-                                                {actionLoading === `delete_auto_reply_${reply.id}` ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-600" /> : Icons.Trash()}
+                                                {actionLoading === `delete_auto_reply_${reply.id}` ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 dark:border-red-500/30 border-t-red-600" /> : Icons.Trash()}
                                             </button>
                                         </div>
                                     </div>
@@ -644,7 +645,7 @@ const WhatsappDashboard = () => {
                             })}
                         </div>
                     ) : (
-                        <div className="p-10 text-center text-sm font-semibold text-slate-500">Nenhuma regra cadastrada.</div>
+                        <div className="p-10 text-center text-sm font-semibold text-slate-500 dark:text-slate-400">Nenhuma regra cadastrada.</div>
                     )}
                 </div>
             </section>
@@ -652,41 +653,41 @@ const WhatsappDashboard = () => {
     );
 
     const renderTypebotView = () => (
-        <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="shrink-0 flex flex-col gap-2 border-b border-slate-100 p-5">
-                <h2 className="text-xl font-semibold text-slate-950">Integração Typebot</h2>
-                <p className="mt-1 text-sm font-bold text-slate-500">
+        <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm">
+            <div className="shrink-0 flex flex-col gap-2 border-b border-slate-100 dark:border-slate-700/80 p-5">
+                <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-100">Integração Typebot</h2>
+                <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">
                     Crie fluxos de conversa complexos arrastando blocos e conecte-os aqui.
                 </p>
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto p-5">
                 {loadingTypebot ? (
-                    <div className="flex h-40 items-center justify-center text-sm font-bold text-slate-500">Carregando configurações...</div>
+                    <div className="flex h-40 items-center justify-center text-sm font-bold text-slate-500 dark:text-slate-400">Carregando configurações...</div>
                 ) : (
                     <form onSubmit={handleSaveTypebotConfig} className="grid max-w-2xl gap-5">
                         {error && (
-                            <div className="rounded-lg bg-red-50 p-4 text-sm font-semibold text-red-700">
+                            <div className="rounded-lg bg-red-50 dark:bg-red-500/10 p-4 text-sm font-semibold text-red-700 dark:text-red-300">
                                 {error}
                             </div>
                         )}
                         {success && (
-                            <div className="rounded-lg bg-emerald-50 p-4 text-sm font-semibold text-emerald-700">
+                            <div className="rounded-lg bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm font-semibold text-emerald-700 dark:text-emerald-300">
                                 {success}
                             </div>
                         )}
 
-                        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 bg-slate-50 p-4">
+                        <div className="flex flex-col gap-2 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800 p-4">
                             <label className="flex cursor-pointer items-center gap-3">
                                 <input
                                     type="checkbox"
                                     name="enabled"
                                     defaultChecked={typebotConfig?.enabled === true}
-                                    className="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                                    className="h-5 w-5 rounded border-slate-300 dark:border-slate-700/80 text-brandLink focus:ring-brandSoft"
                                 />
-                                <span className="font-semibold text-slate-900">Ativar Integração Typebot</span>
+                                <span className="font-semibold text-slate-900 dark:text-slate-100">Ativar Integração Typebot</span>
                             </label>
-                            <p className="pl-8 text-sm font-medium text-slate-500">
+                            <p className="pl-8 text-sm font-medium text-slate-500 dark:text-slate-400">
                                 Quando ativado, a Evolution API irá rotear as conversas para o seu Typebot.
                             </p>
                             <label className="flex cursor-pointer items-center gap-3">
@@ -694,34 +695,34 @@ const WhatsappDashboard = () => {
                                     type="checkbox"
                                     name="oncePerContact"
                                     defaultChecked={typebotConfig?.keepOpen === true}
-                                    className="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
+                                    className="h-5 w-5 rounded border-slate-300 dark:border-slate-700/80 text-brandLink focus:ring-brandSoft"
                                 />
-                                <span className="font-semibold text-slate-900">Iniciar apenas uma vez por contato</span>
+                                <span className="font-semibold text-slate-900 dark:text-slate-100">Iniciar apenas uma vez por contato</span>
                             </label>
-                            <p className="pl-8 text-sm font-medium text-slate-500">
+                            <p className="pl-8 text-sm font-medium text-slate-500 dark:text-slate-400">
                                 Ao terminar o fluxo, novas mensagens não reiniciam o bot. O histórico é mantido ao salvar esta configuração.
                             </p>
                         </div>
 
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div className="space-y-1.5">
-                                <label className="text-sm font-semibold text-slate-950">URL do Typebot</label>
+                                <label className="text-sm font-semibold text-slate-950 dark:text-slate-100">URL do Typebot</label>
                                 <input
                                     type="url"
                                     name="url"
                                     defaultValue={typebotConfig?.url || 'https://viewer.typebot.io'}
                                     placeholder="https://viewer.typebot.io"
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-medium transition focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+                                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700/80 px-3 py-2.5 font-medium transition focus:border-brandLink focus:outline-none focus:ring-1 focus:ring-brandSoft"
                                 />
                             </div>
                             <div className="space-y-1.5">
-                                <label className="text-sm font-semibold text-slate-950">Nome do Fluxo (Typebot ID)</label>
+                                <label className="text-sm font-semibold text-slate-950 dark:text-slate-100">Nome do Fluxo (Typebot ID)</label>
                                 <input
                                     type="text"
                                     name="typebot"
                                     defaultValue={typebotConfig?.typebot || ''}
                                     placeholder="meu-fluxo-123"
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 font-medium transition focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600"
+                                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700/80 px-3 py-2.5 font-medium transition focus:border-brandLink focus:outline-none focus:ring-1 focus:ring-brandSoft"
                                 />
                             </div>
                         </div>
@@ -730,7 +731,7 @@ const WhatsappDashboard = () => {
                             <button
                                 type="submit"
                                 disabled={actionLoading === 'save_typebot'}
-                                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
+                                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-brandInk shadow-sm transition hover:bg-brand disabled:opacity-60 sm:w-auto"
                             >
                                 {actionLoading === 'save_typebot' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" /> : Icons.Check()}
                                 Salvar Configuração Typebot
@@ -745,11 +746,11 @@ const WhatsappDashboard = () => {
     const renderHistoryView = () => {
         const visible = IS_ATOS ? filterMetaLeads(leadHistory, historyQuery, historyFilter) : leadHistory;
         return (
-        <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-            <div className="shrink-0 flex flex-col gap-2 border-b border-slate-100 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <section className="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm">
+            <div className="shrink-0 flex flex-col gap-2 border-b border-slate-100 dark:border-slate-700/80 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 className="text-xl font-semibold text-slate-950">{IS_ATOS ? 'Histórico de leads' : 'Histórico de envios Meta'}</h2>
-                    <p className="mt-1 text-sm font-bold text-slate-500">
+                    <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-100">{IS_ATOS ? 'Histórico de leads' : 'Histórico de envios Meta'}</h2>
+                    <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">
                         {IS_ATOS ? 'Últimos 50 registros de envio da ATOS.' : `${leadHistorySummary.sent || 0} lead(s) processado(s)`}
                     </p>
                 </div>
@@ -758,45 +759,45 @@ const WhatsappDashboard = () => {
                         type="button"
                         onClick={handleClearHistory}
                         disabled={actionLoading === 'clear_history'}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-4 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-4 text-sm font-semibold text-red-700 dark:text-red-300 transition hover:bg-red-100 dark:hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {actionLoading === 'clear_history' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-700" /> : Icons.Trash()}
+                        {actionLoading === 'clear_history' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 dark:border-red-500/30 border-t-red-700" /> : Icons.Trash()}
                         Limpar Histórico
                     </button>}
                     <button
                         type="button"
                         onClick={() => fetchLeadHistory()}
                         disabled={loadingLeadHistory}
-                        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700/80 px-4 text-sm font-semibold text-slate-600 dark:text-slate-300 transition hover:bg-slate-50 dark:hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                        {loadingLeadHistory ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-slate-700" /> : Icons.Refresh()}
+                        {loadingLeadHistory ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 dark:border-slate-700/80 border-t-slate-700" /> : Icons.Refresh()}
                         Atualizar
                     </button>
                 </div>
             </div>
 
-            {IS_ATOS && <div className="grid shrink-0 gap-3 border-b border-slate-100 p-4 sm:grid-cols-[1fr_200px]">
-                <label className="flex h-11 items-center gap-2 rounded-lg border border-slate-200 px-3 text-slate-500 focus-within:ring-2 focus-within:ring-blue-200">
-                    {Icons.Search()}<input type="search" aria-label="Buscar lead por nome ou telefone" value={historyQuery} onChange={event => setHistoryQuery(event.target.value)} placeholder="Buscar por nome ou telefone" className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none" />
+            {IS_ATOS && <div className="grid shrink-0 gap-3 border-b border-slate-100 dark:border-slate-700/80 p-4 sm:grid-cols-[1fr_200px]">
+                <label className="flex h-11 items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700/80 px-3 text-slate-500 dark:text-slate-400 focus-within:ring-2 focus-within:ring-brandSoft">
+                    {Icons.Search()}<input type="search" aria-label="Buscar lead por nome ou telefone" value={historyQuery} onChange={event => setHistoryQuery(event.target.value)} placeholder="Buscar por nome ou telefone" className="min-w-0 flex-1 bg-transparent text-sm text-slate-900 dark:text-slate-100 outline-none" />
                 </label>
-                <select aria-label="Filtrar status dos leads" value={historyFilter} onChange={event => setHistoryFilter(event.target.value)} className="h-11 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700">
+                <select aria-label="Filtrar status dos leads" value={historyFilter} onChange={event => setHistoryFilter(event.target.value)} className="h-11 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3 text-sm text-slate-700 dark:text-slate-300">
                     <option value="all">Todos os status</option><option value="sent">Recebidos pela Meta</option><option value="attention">Precisam de atenção</option><option value="pending">Aguardando envio</option>
                 </select>
             </div>}
-            {historyError && <p role="alert" className="m-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{historyError}</p>}
+            {historyError && <p role="alert" className="m-4 rounded-lg bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">{historyError}</p>}
             <div className="min-h-0 flex-1 overflow-y-auto">
                 {loadingLeadHistory ? (
-                    <div className="flex h-40 items-center justify-center text-sm font-bold text-slate-500">Carregando histórico...</div>
+                    <div className="flex h-40 items-center justify-center text-sm font-bold text-slate-500 dark:text-slate-400">Carregando histórico...</div>
                 ) : visible.length ? (
-                    <div className="divide-y divide-slate-100 p-2">
+                    <div className="divide-y divide-slate-100 dark:divide-slate-700/80 p-2">
                         {visible.map(item => {
                             const statusMeta = getLeadHistoryStatus(item.status);
 
                             return (
-                                <div key={item.id} className="grid gap-3 p-4 hover:bg-slate-50 rounded-lg transition sm:grid-cols-[1fr_auto] sm:items-center">
+                                <div key={item.id} className="grid gap-3 p-4 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition sm:grid-cols-[1fr_auto] sm:items-center">
                                     <div className="min-w-0">
-                                        <p className="truncate text-base font-semibold text-slate-950">{item.display_name || formatPhone(item.phone)}</p>
-                                        <p className="mt-1 text-sm font-bold text-slate-500">
+                                        <p className="truncate text-base font-semibold text-slate-950 dark:text-slate-100">{item.display_name || formatPhone(item.phone)}</p>
+                                        <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">
                                             {formatPhone(item.phone)}{item.updated_at ? ` · ${IS_ATOS ? formatMetaDate(item.updated_at) : formatDateTime(item.updated_at)}` : ''}
                                         </p>
                                     </div>
@@ -808,7 +809,7 @@ const WhatsappDashboard = () => {
                         })}
                     </div>
                 ) : !historyError ? (
-                    <div className="p-10 text-center text-base font-semibold text-slate-500">
+                    <div className="p-10 text-center text-base font-semibold text-slate-500 dark:text-slate-400">
                         {IS_ATOS && leadHistory.length ? 'Nenhum registro corresponde aos filtros.' : 'Nenhum lead enviado para a Meta ainda.'}
                     </div>
                 ) : null}
@@ -821,45 +822,45 @@ const WhatsappDashboard = () => {
         const lastLead = leadHistory.length > 0 ? leadHistory[0] : null;
 
         if (IS_ATOS) return <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-                <h2 className="text-xl font-semibold text-slate-950">Enviar lead qualificado</h2>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Use para contatos que vieram dos anúncios da ATOS e demonstraram interesse. O envio registra um lead, não uma venda.</p>
+            <section className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-5 shadow-sm sm:p-7">
+                <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-100">Enviar lead qualificado</h2>
+                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 dark:text-slate-300">Use para contatos que vieram dos anúncios da ATOS e demonstraram interesse. O envio registra um lead, não uma venda.</p>
                 <form className="mt-7 max-w-xl space-y-5" onSubmit={event => { event.preventDefault(); handleSendSearchQualifiedLead(); }}>
-                    <label className="block text-sm font-semibold text-slate-800" htmlFor="atos-meta-phone">WhatsApp do contato
-                        <input id="atos-meta-phone" type="tel" autoComplete="tel" inputMode="tel" disabled={Boolean(conversationLeadLoading)} value={conversationSearch} onChange={event => { setConversationSearch(event.target.value); setError(''); setSuccess(''); }} placeholder="DDD e número, por exemplo 81 99999-9999" className="mt-2 block h-12 w-full rounded-lg border border-slate-300 px-4 text-base font-normal outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                    <label className="block text-sm font-semibold text-slate-800 dark:text-slate-100" htmlFor="atos-meta-phone">WhatsApp do contato
+                        <input id="atos-meta-phone" type="tel" autoComplete="tel" inputMode="tel" disabled={Boolean(conversationLeadLoading)} value={conversationSearch} onChange={event => { setConversationSearch(event.target.value); setError(''); setSuccess(''); }} placeholder="DDD e número, por exemplo 81 99999-9999" className="mt-2 block h-12 w-full rounded-lg border border-slate-300 dark:border-slate-700/80 px-4 text-base font-normal outline-none focus:border-brandLink focus:ring-2 focus:ring-brandSoft" />
                     </label>
-                    {manualLeadPhone && <p className="text-sm text-slate-600">Contato: <strong className="text-slate-950">{formatPhone(manualLeadPhone)}</strong></p>}
-                    <button type="submit" disabled={!manualLeadPhone || manualLeadSent || Boolean(conversationLeadLoading) || !metaInfo?.hasAccessToken || !(metaInfo?.hasPixelId || metaInfo?.hasMessagingDatasetId)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+                    {manualLeadPhone && <p className="text-sm text-slate-600 dark:text-slate-300">Contato: <strong className="text-slate-950 dark:text-slate-100">{formatPhone(manualLeadPhone)}</strong></p>}
+                    <button type="submit" disabled={!manualLeadPhone || manualLeadSent || Boolean(conversationLeadLoading) || !metaInfo?.hasAccessToken || !(metaInfo?.hasPixelId || metaInfo?.hasMessagingDatasetId)} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-brandInk hover:bg-brand disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
                         {manualLeadSent ? Icons.Check() : Icons.Tag()}{manualLeadSent ? 'Lead já recebido pela Meta' : conversationLeadLoading ? 'Enviando…' : 'Enviar lead à Meta'}
                     </button>
-                    <p className="text-xs leading-5 text-slate-500">O resultado do envio aparece no Histórico de leads.</p>
+                    <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">O resultado do envio aparece no Histórico de leads.</p>
                 </form>
             </section>
-            <aside className="self-start rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                <h3 className="font-semibold text-slate-950">Fechou uma venda?</h3>
-                <p className="mt-3 text-sm leading-6 text-slate-600">No pedido, escolha a origem “Anúncio Facebook/Instagram” e registre o sinal pago. O sistema cuida do envio da compra.</p>
-                <button type="button" onClick={() => navigate('/orders')} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline">Abrir pedidos <Icons.ArrowRight /></button>
-                <button type="button" onClick={() => setActiveView('purchases')} className="block min-h-11 text-sm font-semibold text-blue-700 hover:underline">Acompanhar compras <Icons.ArrowRight /></button>
+            <aside className="self-start rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-5 shadow-sm">
+                <h3 className="font-semibold text-slate-950 dark:text-slate-100">Fechou uma venda?</h3>
+                <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">No pedido, escolha a origem “Anúncio Facebook/Instagram” e registre o sinal pago. O sistema cuida do envio da compra.</p>
+                <button type="button" onClick={() => navigate('/orders')} className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-brandLink hover:underline">Abrir pedidos <Icons.ArrowRight /></button>
+                <button type="button" onClick={() => setActiveView('purchases')} className="block min-h-11 text-sm font-semibold text-brandLink hover:underline">Acompanhar compras <Icons.ArrowRight /></button>
             </aside>
         </div>;
 
         return (
         <div className="flex h-full min-h-0 flex-col gap-4">
             <MetaPurchasesPanel apiBaseUrl={API_BASE_URL} authConfig={authConfig} />
-            <section className="shrink-0 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
+            <section className="shrink-0 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-4 shadow-sm">
                 <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
                     <div className="grid gap-3 sm:grid-cols-3">
                         <div>
                             <p className="text-xs font-semibold uppercase text-slate-400">Modo</p>
-                            <strong className="mt-1 block text-lg text-slate-950">Manual</strong>
+                            <strong className="mt-1 block text-lg text-slate-950 dark:text-slate-100">Manual</strong>
                         </div>
                         <div>
                             <p className="text-xs font-semibold uppercase text-slate-400">Leads Meta</p>
-                            <strong className="mt-1 block text-2xl text-slate-950">{sentLeadsTotal}</strong>
+                            <strong className="mt-1 block text-2xl text-slate-950 dark:text-slate-100">{sentLeadsTotal}</strong>
                         </div>
                         <div>
                             <p className="text-xs font-semibold uppercase text-slate-400">WhatsApp</p>
-                            <strong className={`mt-1 block text-lg ${isConnected ? 'text-emerald-700' : 'text-red-700'}`}>
+                            <strong className={`mt-1 block text-lg ${isConnected ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
                                 {currentStatus.label}
                             </strong>
                         </div>
@@ -868,43 +869,43 @@ const WhatsappDashboard = () => {
             </section>
 
             <div className="grid min-h-0 flex-1 gap-4 xl:grid-cols-[1fr_360px]">
-                <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-                    <div className="shrink-0 border-b border-slate-100 p-5">
-                        <h2 className="text-xl font-semibold text-slate-950">Enviar lead para Meta</h2>
-                        <p className="mt-1 text-sm font-bold text-slate-500">Use para qualificar um contato. Para registrar uma compra, lance o sinal pago no pedido.</p>
+                <section className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 shadow-sm">
+                    <div className="shrink-0 border-b border-slate-100 dark:border-slate-700/80 p-5">
+                        <h2 className="text-xl font-semibold text-slate-950 dark:text-slate-100">Enviar lead para Meta</h2>
+                        <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">Use para qualificar um contato. Para registrar uma compra, lance o sinal pago no pedido.</p>
                     </div>
 
                     <div className="min-h-0 flex-1 overflow-y-auto p-5">
                         <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
-                            <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
+                            <div className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800 p-5">
                                 <label className="block">
                                     <span className="text-xs font-semibold uppercase text-slate-400">Telefone</span>
-                                    <div className="mt-2 flex h-12 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 text-slate-400 focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100">
+                                    <div className="mt-2 flex h-12 items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3 text-slate-400 focus-within:border-brandLink focus-within:ring-4 focus-within:ring-brandSoft">
                                         {Icons.Phone()}
                                         <input
                                             value={conversationSearch}
                                             onChange={(event) => setConversationSearch(event.target.value)}
                                             placeholder="Ex: 81999999999"
                                             inputMode="tel"
-                                            className="h-full min-w-0 flex-1 border-0 bg-transparent text-base font-semibold text-slate-800 outline-none placeholder:text-slate-400"
+                                            className="h-full min-w-0 flex-1 border-0 bg-transparent text-base font-semibold text-slate-800 dark:text-slate-100 outline-none placeholder:text-slate-400"
                                         />
                                     </div>
                                 </label>
 
-                                <div className="mt-5 rounded-lg border border-dashed border-slate-200 bg-white p-4">
+                                <div className="mt-5 rounded-lg border border-dashed border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-4">
                                     <p className="text-xs font-semibold uppercase text-slate-400">Número que será enviado</p>
-                                    <h3 className="mt-2 text-2xl font-semibold text-slate-950">
+                                    <h3 className="mt-2 text-2xl font-semibold text-slate-950 dark:text-slate-100">
                                         {manualLeadPhone ? formatPhone(manualLeadPhone) : 'Digite DDD e número'}
                                     </h3>
-                                    <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">
+                                    <p className="mt-2 text-sm font-semibold leading-6 text-slate-500 dark:text-slate-400">
                                         O envio é manual. Nenhuma conversa será importada para escolher o lead.
                                     </p>
                                 </div>
                             </div>
 
-                            <div className={`rounded-lg border p-5 ${manualLeadSent ? 'border-emerald-200 bg-emerald-50' : 'border-blue-200 bg-blue-50'}`}>
-                                <p className={`text-xs font-semibold uppercase ${manualLeadSent ? 'text-emerald-700' : 'text-blue-700'}`}>Meta CAPI</p>
-                                <p className={`mt-2 text-sm font-semibold leading-6 ${manualLeadSent ? 'text-emerald-900' : 'text-blue-900'}`}>
+                            <div className={`rounded-lg border p-5 ${manualLeadSent ? 'border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10' : 'border-brandLink bg-brandSoft'}`}>
+                                <p className={`text-xs font-semibold uppercase ${manualLeadSent ? 'text-emerald-700 dark:text-emerald-300' : 'text-brandLink'}`}>Meta CAPI</p>
+                                <p className={`mt-2 text-sm font-semibold leading-6 ${manualLeadSent ? 'text-emerald-900 dark:text-emerald-300' : 'text-brandLink'}`}>
                                     {manualLeadSent
                                         ? 'Este telefone já foi enviado para o Pixel da Meta.'
                                         : 'O telefone será normalizado, hasheado e enviado como evento padrão Lead.'}
@@ -913,7 +914,7 @@ const WhatsappDashboard = () => {
                                     type="button"
                                     onClick={handleSendSearchQualifiedLead}
                                     disabled={!manualLeadPhone || manualLeadSent || conversationLeadLoading === `manual-${manualLeadPhone}`}
-                                    className={`mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-70 ${manualLeadSent ? 'bg-emerald-600' : 'bg-blue-600 hover:bg-blue-700'}`}
+                                    className={`mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-70 ${manualLeadSent ? 'bg-emerald-600' : 'bg-brand hover:bg-brand'}`}
                                 >
                                     {manualLeadSent
                                         ? Icons.Check()
@@ -928,28 +929,28 @@ const WhatsappDashboard = () => {
                 </section>
 
                 <aside className="flex flex-col gap-4">
-                    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                        <h2 className="text-lg font-semibold text-slate-950">Último envio</h2>
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-5 shadow-sm">
+                        <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">Último envio</h2>
                         {lastLead ? (
-                            <div className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-4">
+                            <div className="mt-4 rounded-lg border border-slate-100 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800 p-4">
                                 <p className="text-xs font-semibold uppercase text-slate-400">Telefone</p>
-                                <strong className="mt-1 block text-lg text-slate-950">{formatPhone(lastLead.phone)}</strong>
+                                <strong className="mt-1 block text-lg text-slate-950 dark:text-slate-100">{formatPhone(lastLead.phone)}</strong>
                                 <p className="mt-3 text-xs font-semibold uppercase text-slate-400">Status</p>
                                 <span className={`mt-2 inline-flex w-fit items-center rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${getLeadHistoryStatus(lastLead.status).className}`}>
                                     {getLeadHistoryStatus(lastLead.status).label}
                                 </span>
-                                <p className="mt-4 text-xs font-bold text-slate-500">
+                                <p className="mt-4 text-xs font-bold text-slate-500 dark:text-slate-400">
                                     Enviado em: {formatDateTime(lastLead.updated_at || lastLead.created_at)}
                                 </p>
                             </div>
                         ) : (
-                            <p className="mt-4 text-sm font-semibold text-slate-500">Nenhum envio recente.</p>
+                            <p className="mt-4 text-sm font-semibold text-slate-500 dark:text-slate-400">Nenhum envio recente.</p>
                         )}
                     </div>
 
-                    <div className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                        <h2 className="text-lg font-semibold text-slate-950">Fluxo atual</h2>
-                        <div className="mt-4 space-y-3 text-sm font-semibold leading-6 text-slate-600">
+                    <div className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-5 shadow-sm">
+                        <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">Fluxo atual</h2>
+                        <div className="mt-4 space-y-3 text-sm font-semibold leading-6 text-slate-600 dark:text-slate-300">
                             <p>1. Digite o telefone do cliente.</p>
                             <p>2. Clique em Enviar Meta.</p>
                             <p>3. Veja o status acima ou no Histórico.</p>
@@ -963,11 +964,11 @@ const WhatsappDashboard = () => {
 
     const renderSettingsView = () => (
         <div className="grid gap-5 xl:grid-cols-[0.9fr_1.1fr]">
-            <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <section className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-5 shadow-sm">
                 <div className="mb-5 flex items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-lg font-semibold text-slate-950">Conexão WhatsApp</h2>
-                        <p className="mt-1 text-sm font-bold text-slate-500">Instância {evolutionInfo?.instance || 'configurada'}</p>
+                        <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">Conexão WhatsApp</h2>
+                        <p className="mt-1 text-sm font-bold text-slate-500 dark:text-slate-400">Instância {evolutionInfo?.instance || 'configurada'}</p>
                     </div>
                     <div className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ring-1 ${currentStatus.badge}`}>
                         <span className={`h-2 w-2 rounded-full ${currentStatus.dot}`} />
@@ -980,31 +981,31 @@ const WhatsappDashboard = () => {
                     <strong className="mt-1 block text-xl">{currentStatus.label}</strong>
                 </div>
 
-                <div className="flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+                <div className="flex min-h-[320px] flex-col items-center justify-center rounded-lg border border-dashed border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800 p-6 text-center">
                     {qrcode && !isConnected ? (
                         <>
-                            <img src={qrcode} alt="QR Code WhatsApp" className="h-64 w-64 rounded-lg border border-slate-200 bg-white p-3 shadow-sm" />
-                            <p className="mt-4 max-w-sm text-sm font-semibold leading-6 text-slate-500">
+                            <img src={qrcode} alt="QR Code WhatsApp" className="h-64 w-64 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-3 shadow-sm" />
+                            <p className="mt-4 max-w-sm text-sm font-semibold leading-6 text-slate-500 dark:text-slate-400">
                                 Leia o QR Code no WhatsApp Business.
                             </p>
                         </>
                     ) : isConnected ? (
                         <div className="max-w-sm">
-                            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+                            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
                                 {Icons.Power()}
                             </div>
-                            <h3 className="text-xl font-semibold text-slate-950">Sessão ativa</h3>
-                            <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">
+                            <h3 className="text-xl font-semibold text-slate-950 dark:text-slate-100">Sessão ativa</h3>
+                            <p className="mt-2 text-sm font-semibold leading-6 text-slate-500 dark:text-slate-400">
                                 Leads manuais e compras automáticas após o sinal.
                             </p>
                         </div>
                     ) : (
                         <div className="max-w-sm">
-                            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+                            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brandSoft text-brandLink">
                                 {Icons.Qr()}
                             </div>
-                            <h3 className="text-xl font-semibold text-slate-950">Aguardando conexão</h3>
-                            <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">
+                            <h3 className="text-xl font-semibold text-slate-950 dark:text-slate-100">Aguardando conexão</h3>
+                            <p className="mt-2 text-sm font-semibold leading-6 text-slate-500 dark:text-slate-400">
                                 Gere um QR Code somente se a instância precisar conectar.
                             </p>
                         </div>
@@ -1017,9 +1018,9 @@ const WhatsappDashboard = () => {
                             type="button"
                             onClick={handleLogout}
                             disabled={actionLoading === 'logout'}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-700 dark:text-red-300 transition hover:bg-red-100 dark:hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {actionLoading === 'logout' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-700" /> : Icons.Power()}
+                            {actionLoading === 'logout' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 dark:border-red-500/30 border-t-red-700" /> : Icons.Power()}
                             Desconectar
                         </button>
                     ) : (
@@ -1027,7 +1028,7 @@ const WhatsappDashboard = () => {
                             type="button"
                             onClick={handleConnect}
                             disabled={actionLoading === 'connect'}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-brandInk shadow-sm transition hover:bg-brand disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {actionLoading === 'connect' ? <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> : Icons.Qr()}
                             Gerar QR Code
@@ -1036,58 +1037,58 @@ const WhatsappDashboard = () => {
                 </div>
             </section>
 
-            <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                <h2 className="text-lg font-semibold text-slate-950">Configuração</h2>
+            <section className="rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-5 shadow-sm">
+                <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">Configuração</h2>
 
                 {evolutionInfo ? (
                     <div className="mt-5 grid gap-3">
-                        <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+                        <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 ring-1 ring-slate-200 dark:ring-slate-700/80">
                             <p className="text-xs font-semibold uppercase text-slate-400">Base</p>
-                            <p className="mt-1 break-all text-sm font-bold text-slate-700">{evolutionInfo.baseUrl || 'Não definida'}</p>
+                            <p className="mt-1 break-all text-sm font-bold text-slate-700 dark:text-slate-300">{evolutionInfo.baseUrl || 'Não definida'}</p>
                         </div>
-                        <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+                        <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 ring-1 ring-slate-200 dark:ring-slate-700/80">
                             <p className="text-xs font-semibold uppercase text-slate-400">Instância</p>
-                            <p className="mt-1 break-all text-sm font-bold text-slate-700">{evolutionInfo.instance || 'Não definida'}</p>
+                            <p className="mt-1 break-all text-sm font-bold text-slate-700 dark:text-slate-300">{evolutionInfo.instance || 'Não definida'}</p>
                         </div>
-                        <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+                        <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 ring-1 ring-slate-200 dark:ring-slate-700/80">
                             <p className="text-xs font-semibold uppercase text-slate-400">Webhook</p>
-                            <p className="mt-1 break-all text-sm font-bold text-slate-700">{evolutionInfo.webhookUrl || 'Não definido'}</p>
+                            <p className="mt-1 break-all text-sm font-bold text-slate-700 dark:text-slate-300">{evolutionInfo.webhookUrl || 'Não definido'}</p>
                         </div>
-                        <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+                        <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 ring-1 ring-slate-200 dark:ring-slate-700/80">
                             <p className="text-xs font-semibold uppercase text-slate-400">Chave</p>
-                            <p className={`mt-1 text-sm font-bold ${evolutionInfo.hasApiKey ? 'text-emerald-700' : 'text-red-700'}`}>
+                            <p className={`mt-1 text-sm font-bold ${evolutionInfo.hasApiKey ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
                                 {evolutionInfo.hasApiKey ? `Carregada (${evolutionInfo.apiKeySource || 'ambiente'})` : 'Não encontrada'}
                             </p>
                         </div>
-                        <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+                        <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 ring-1 ring-slate-200 dark:ring-slate-700/80">
                             <p className="text-xs font-semibold uppercase text-slate-400">Webhook ativo</p>
-                            <p className="mt-1 text-sm font-bold text-slate-700">
+                            <p className="mt-1 text-sm font-bold text-slate-700 dark:text-slate-300">
                                 {webhookInfo?.lastConfiguredAt || webhookInfo?.configured_at || 'Aguardando confirmação'}
                             </p>
-                            <p className="mt-2 text-xs font-semibold text-slate-500">
+                            <p className="mt-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
                                 {(webhookInfo?.events || []).join(', ') || 'CHATS_UPDATE, LABELS_EDIT, LABELS_ASSOCIATION'}
                             </p>
                         </div>
-                        <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+                        <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 ring-1 ring-slate-200 dark:ring-slate-700/80">
                             <p className="text-xs font-semibold uppercase text-slate-400">Evento Meta</p>
-                            <p className="mt-1 text-sm font-bold text-slate-700">
+                            <p className="mt-1 text-sm font-bold text-slate-700 dark:text-slate-300">
                                 {(metaInfo?.qualifiedLeadLabels || []).join(', ') || 'Não carregadas'}
                             </p>
                             {metaInfo?.qualifiedLeadLabelIds?.length ? (
-                                <p className="mt-1 text-xs font-semibold text-slate-500">
+                                <p className="mt-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
                                     IDs: {metaInfo.qualifiedLeadLabelIds.join(', ')}
                                 </p>
                             ) : null}
-                            <p className={`mt-2 text-xs font-bold ${metaInfo?.hasPixelId && metaInfo?.hasAccessToken ? 'text-emerald-700' : 'text-red-700'}`}>
+                            <p className={`mt-2 text-xs font-bold ${metaInfo?.hasPixelId && metaInfo?.hasAccessToken ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
                                 {metaInfo?.hasPixelId && metaInfo?.hasAccessToken ? 'Pixel e token carregados' : 'Pixel ID ou token ausente'}
                             </p>
-                            <p className="mt-2 text-xs text-slate-600">
+                            <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
                                 {metaInfo?.messagingConfigured
                                     ? 'Configuração de conversões do WhatsApp carregada. Valide o recebimento no Gerenciador de Eventos.'
                                     : 'Conversões específicas do WhatsApp ainda não configuradas. O envio atual não comprova atribuição ao anúncio.'}
                             </p>
                         </div>
-                        <div className="rounded-lg bg-slate-50 p-4 ring-1 ring-slate-200">
+                        <div className="rounded-lg bg-slate-50 dark:bg-slate-800 p-4 ring-1 ring-slate-200 dark:ring-slate-700/80">
                             <p className="text-xs font-semibold uppercase text-slate-400">Banco da Evolution</p>
                             <div className="mt-2 flex flex-wrap gap-2">
                                 {[
@@ -1101,7 +1102,7 @@ const WhatsappDashboard = () => {
                                     return (
                                         <span
                                             key={key}
-                                            className={`rounded-md px-2 py-1 text-xs font-semibold ${enabled ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`}
+                                            className={`rounded-md px-2 py-1 text-xs font-semibold ${enabled ? 'bg-emerald-100 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-red-100 dark:bg-red-500/10 text-red-700 dark:text-red-300'}`}
                                         >
                                             {label}: {configured ? (enabled ? 'ON' : 'OFF') : 'N/D'}
                                         </span>
@@ -1111,12 +1112,12 @@ const WhatsappDashboard = () => {
                         </div>
                     </div>
                 ) : (
-                    <p className="mt-5 rounded-lg border border-dashed border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-500">
+                    <p className="mt-5 rounded-lg border border-dashed border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-800 p-4 text-sm font-semibold text-slate-500 dark:text-slate-400">
                         Configuração ainda não carregada.
                     </p>
                 )}
 
-                <div className="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold leading-6 text-emerald-800">
+                <div className="mt-5 rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-4 text-sm font-semibold leading-6 text-emerald-800 dark:text-emerald-300">
                     Qualifique leads em Novo Envio. Pedidos com WhatsApp são vinculados automaticamente ao contato; somente a origem “Anúncio Facebook/Instagram” com sinal pago envia a compra à Meta. O rastreamento guarda apenas metadados de contato e anúncio, sem importar o conteúdo completo das conversas.
                 </div>
             </section>
@@ -1124,20 +1125,20 @@ const WhatsappDashboard = () => {
     );
 
     const renderAtosSettings = () => <div className="grid gap-5 xl:grid-cols-2">
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-950">WhatsApp da ATOS</h2>
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-6 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">WhatsApp da ATOS</h2>
             <span className={`mt-4 inline-flex rounded-full px-3 py-1.5 text-sm font-semibold ring-1 ${currentStatus.badge}`}>{statusLoading ? 'Consultando…' : currentStatus.label}</span>
-            <p className="mt-4 text-sm leading-6 text-slate-600">{isConnected ? 'A conexão está ativa. Os sinais de contato e de anúncio podem ser recebidos pelo sistema.' : 'Conecte o WhatsApp para receber os sinais de contato e anúncio.'}</p>
-            <button type="button" onClick={isConnected ? fetchStatus : handleConnect} disabled={statusLoading || Boolean(actionLoading)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">{Icons.Refresh()}{isConnected ? 'Atualizar conexão' : actionLoading ? 'Conectando…' : 'Conectar WhatsApp'}</button>
+            <p className="mt-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{isConnected ? 'A conexão está ativa. Os sinais de contato e de anúncio podem ser recebidos pelo sistema.' : 'Conecte o WhatsApp para receber os sinais de contato e anúncio.'}</p>
+            <button type="button" onClick={isConnected ? fetchStatus : handleConnect} disabled={statusLoading || Boolean(actionLoading)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700/80 px-4 text-sm font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-50">{Icons.Refresh()}{isConnected ? 'Atualizar conexão' : actionLoading ? 'Conectando…' : 'Conectar WhatsApp'}</button>
             {qrcode && !isConnected && <img src={qrcode} alt="QR Code para conectar o WhatsApp da ATOS" className="mt-5 h-56 w-56 max-w-full" />}
-            {isConnected && <details className="mt-6 border-t border-slate-100 pt-4 text-sm text-slate-500"><summary className="cursor-pointer py-2">Opções da conexão</summary><button type="button" onClick={handleLogout} disabled={Boolean(actionLoading)} className="mt-2 min-h-11 rounded-lg border border-red-200 px-4 text-red-700 disabled:opacity-50">Desconectar WhatsApp</button></details>}
+            {isConnected && <details className="mt-6 border-t border-slate-100 dark:border-slate-700/80 pt-4 text-sm text-slate-500 dark:text-slate-400"><summary className="cursor-pointer py-2">Opções da conexão</summary><button type="button" onClick={handleLogout} disabled={Boolean(actionLoading)} className="mt-2 min-h-11 rounded-lg border border-red-200 dark:border-red-500/30 px-4 text-red-700 dark:text-red-300 disabled:opacity-50">Desconectar WhatsApp</button></details>}
         </section>
-        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-slate-950">Envio para a Meta</h2>
-            <p className="mt-4 text-sm font-semibold text-slate-800">{!metaInfo ? 'Consultando configuração…' : metaInfo.hasAccessToken && (metaInfo.hasPixelId || metaInfo.hasMessagingDatasetId) ? 'Credenciais de envio carregadas' : 'Configuração de envio pendente'}</p>
-            <p className="mt-3 text-sm leading-6 text-slate-600">{metaInfo?.messagingConfigured ? 'Configuração de conversões do WhatsApp carregada. Confira o recebimento dos eventos na Meta.' : 'A conexão específica de conversões do WhatsApp ainda precisa ser concluída na Meta.'}</p>
-            <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-blue-700 hover:underline">Abrir Gerenciador de Eventos <Icons.ExternalLink /></a>
-            <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">Credenciais carregadas não comprovam recebimento ou atribuição. Consulte os resultados em Histórico de leads e Compras automáticas.</p>
+        <section className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-6 shadow-sm">
+            <h2 className="text-lg font-semibold text-slate-950 dark:text-slate-100">Envio para a Meta</h2>
+            <p className="mt-4 text-sm font-semibold text-slate-800 dark:text-slate-100">{!metaInfo ? 'Consultando configuração…' : metaInfo.hasAccessToken && (metaInfo.hasPixelId || metaInfo.hasMessagingDatasetId) ? 'Credenciais de envio carregadas' : 'Configuração de envio pendente'}</p>
+            <p className="mt-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{metaInfo?.messagingConfigured ? 'Configuração de conversões do WhatsApp carregada. Confira o recebimento dos eventos na Meta.' : 'A conexão específica de conversões do WhatsApp ainda precisa ser concluída na Meta.'}</p>
+            <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-brandLink hover:underline">Abrir Gerenciador de Eventos <Icons.ExternalLink /></a>
+            <p className="mt-4 border-t border-slate-100 dark:border-slate-700/80 pt-4 text-xs leading-5 text-slate-500 dark:text-slate-400">Credenciais carregadas não comprovam recebimento ou atribuição. Consulte os resultados em Histórico de leads e Compras automáticas.</p>
         </section>
     </div>;
 
@@ -1179,13 +1180,13 @@ const WhatsappDashboard = () => {
     };
 
     return (
-        <div className={`flex ${IS_ATOS ? 'h-dvh' : 'h-screen'} w-full flex-col overflow-hidden bg-slate-50 lg:w-screen lg:flex-row`}>
+        <div className={`flex ${IS_ATOS ? 'h-dvh' : 'h-screen'} w-full flex-col overflow-hidden bg-slate-50 dark:bg-slate-800 lg:w-screen lg:flex-row`}>
             <aside className="ds-sidebar flex shrink-0 flex-col bg-[#091A2D] px-3 py-3 text-slate-100 lg:h-full lg:w-[280px] lg:px-5 lg:py-6">
                 <div className="hidden shrink-0 border-b border-slate-800 pb-5 text-center lg:block">
                     <img
                         src={appConfig.logoWhiteUrl}
                         alt={appConfig.brandName}
-                        className="mx-auto h-12 max-w-[180px] object-contain"
+                        className={`mx-auto h-12 max-w-[180px] object-contain ${appConfig.logoWhiteUrl === appConfig.logoUrl ? "tenant-logo" : ""}`}
                         onError={(event) => {
                             event.currentTarget.style.display = 'none';
                             const fallback = document.getElementById('whatsapp-sidebar-logo-text');
@@ -1212,20 +1213,21 @@ const WhatsappDashboard = () => {
                                 type="button"
                                 onClick={() => setActiveView(item.id)}
                                 aria-current={active ? 'page' : undefined}
-                                className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition lg:w-full lg:gap-3 lg:px-4 lg:py-3 lg:text-sm ${active ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
+                                className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-semibold transition lg:w-full lg:gap-3 lg:px-4 lg:py-3 lg:text-sm ${active ? 'bg-brand text-brandInk shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white'}`}
                             >
                                 {item.icon}
                                 <span>{item.label}</span>
                             </button>
                         );
                     })}
+                    <ThemeToggle className="shrink-0 text-slate-300 lg:w-full" />
                 </nav>
 
                 <div className="hidden shrink-0 border-t border-slate-800 pt-5 lg:block">
                     <button
                         type="button"
                         onClick={() => navigate('/')}
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-blue-500 hover:bg-slate-800 hover:text-white"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-brandLink hover:bg-slate-800 hover:text-white"
                     >
                         {Icons.Back()}
                         <span>Voltar ao ERP Principal</span>
@@ -1233,12 +1235,12 @@ const WhatsappDashboard = () => {
                 </div>
             </aside>
 
-            <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-slate-50 lg:h-screen">
+            <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-slate-50 dark:bg-slate-800 lg:h-screen">
                 <div className="ds-whatsapp-userbar"><span>{user?.role === 'admin' ? 'ADMINISTRADOR' : 'COLABORADOR'}</span><strong>{user?.name}</strong></div>
                 <PageContainer className="ds-whatsapp-heading"><PageHeader title="WhatsApp" description="Gestão de conversas, leads e integrações" icon={<Icons.Whatsapp />}
-    actions={<div className="ds-actions">{IS_ATOS && <span className="text-sm text-slate-600"><strong>{loadingLeadHistory ? '…' : sentLeadsTotal}</strong> leads recebidos pela Meta</span>}<button type="button" onClick={() => navigate('/')} aria-label="Voltar ao ERP" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden"><Icons.Back /></button></div>} /></PageContainer>
-                {IS_ATOS && error && <p role="alert" className="mx-4 mt-3 shrink-0 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
-                {IS_ATOS && success && <p role="status" className="mx-4 mt-3 shrink-0 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{success}</p>}
+    actions={<div className="ds-actions">{IS_ATOS && <span className="text-sm text-slate-600 dark:text-slate-300"><strong>{loadingLeadHistory ? '…' : sentLeadsTotal}</strong> leads recebidos pela Meta</span>}<button type="button" onClick={() => navigate('/')} aria-label="Voltar ao ERP" className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700/80 text-slate-600 dark:text-slate-300 lg:hidden"><Icons.Back /></button></div>} /></PageContainer>
+                {IS_ATOS && error && <p role="alert" className="mx-4 mt-3 shrink-0 rounded-lg border border-red-200 dark:border-red-500/30 bg-red-50 dark:bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-300">{error}</p>}
+                {IS_ATOS && success && <p role="status" className="mx-4 mt-3 shrink-0 rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50 dark:bg-emerald-500/10 p-3 text-sm text-emerald-800 dark:text-emerald-300">{success}</p>}
                 <div className="ds-whatsapp-content min-h-0 flex-1 overflow-hidden">
                     {renderMainContent()}
                 </div>

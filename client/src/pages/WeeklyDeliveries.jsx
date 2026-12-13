@@ -26,10 +26,10 @@ const parseDateSafe = (dateString) => {
 };
 
 const getRelativeDateText = (dateString) => {
-    if (!dateString) return { text: 'N/A', color: '#64748B' };
+    if (!dateString) return { text: 'N/A', color: 'var(--dark-muted, #64748B)' };
 
     const targetDate = parseDateSafe(dateString);
-    if (!targetDate || isNaN(targetDate)) return { text: 'Data Inválida', color: '#DC2626' };
+    if (!targetDate || isNaN(targetDate)) return { text: 'Data Inválida', color: 'var(--dark-red, #DC2626)' };
 
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
@@ -41,10 +41,10 @@ const getRelativeDateText = (dateString) => {
 
     if (dayDiff < 0) {
         relativeText = "Atrasado";
-        color = '#DC2626';
+        color = 'var(--dark-red, #DC2626)';
     } else if (dayDiff === 0) {
         relativeText = "Hoje";
-        color = '#DC2626';
+        color = 'var(--dark-red, #DC2626)';
     } else if (dayDiff === 1) {
         relativeText = "Amanhã";
         color = '#F59E0B';
@@ -57,7 +57,7 @@ const getRelativeDateText = (dateString) => {
         const m = (targetDate.getMonth() + 1).toString().padStart(2, '0');
         const y = targetDate.getFullYear();
         relativeText = `${d}/${m}/${y}`;
-        color = '#64748B'; 
+        color = 'var(--dark-muted, #64748B)';
     }
     
     return { text: relativeText, color: color }; 
@@ -80,17 +80,17 @@ const formatDateTime = (dateString) => {
 
 const getStatusStyle = (s) => { 
     const stylesMap = {
-        'Criação de Arte': {bg:'#fff7ed', color:'#c2410c', border:'1px solid #ffedd5'},
-        'Arte Aprovada/Liberada': {bg:'#e0f2fe', color:'#0369a1', border:'1px solid #bae6fd'},
-        'Corte Iniciado': {bg:'#fef3c7', color:'#b45309', border:'1px solid #fde68a'},
-        'Impressão/Estampa Iniciada': {bg:'#fce7f3', color:'#be185d', border:'1px solid #fbcfe8'},
-        'Costura Iniciada': {bg:'#f3e8ff', color:'#7e22ce', border:'1px solid #d8b4fe'},
-        'Controle de Qualidade': {bg:'#ccfbf1', color:'#0f766e', border:'1px solid #99f6e4'},
-        'Pronto para Envio': {bg:'#ecfccb', color:'#3f6212', border:'1px solid #d9f99d'},
-        'Entregue/Concluído': {bg:'#dcfce7', color:'#15803d', border:'1px solid #86efac'},
-        'Cancelado': {bg:'#fee2e2', color:'#991b1b', border:'1px solid #fca5a5'}
+        'Criação de Arte': {bg:'var(--dark-orange-bg, #fff7ed)', color:'var(--dark-orange, #c2410c)', border:'1px solid var(--dark-orange-bg, #ffedd5)'},
+        'Arte Aprovada/Liberada': {bg:'var(--dark-sky-bg, #e0f2fe)', color:'var(--dark-sky, #0369a1)', border:'1px solid var(--dark-sky-bg, #bae6fd)'},
+        'Corte Iniciado': {bg:'var(--dark-amber-bg, #fef3c7)', color:'var(--dark-amber, #b45309)', border:'1px solid var(--dark-amber-bg, #fde68a)'},
+        'Impressão/Estampa Iniciada': {bg:'var(--dark-pink-bg, #fce7f3)', color:'var(--dark-pink, #be185d)', border:'1px solid var(--dark-pink-bg, #fbcfe8)'},
+        'Costura Iniciada': {bg:'var(--dark-purple-bg, #f3e8ff)', color:'var(--dark-purple, #7e22ce)', border:'1px solid var(--dark-purple-bg, #d8b4fe)'},
+        'Controle de Qualidade': {bg:'var(--dark-teal-bg, #ccfbf1)', color:'var(--dark-teal, #0f766e)', border:'1px solid var(--dark-teal-bg, #99f6e4)'},
+        'Pronto para Envio': {bg:'var(--dark-lime-bg, #ecfccb)', color:'var(--dark-lime, #3f6212)', border:'1px solid var(--dark-lime-bg, #d9f99d)'},
+        'Entregue/Concluído': {bg:'var(--dark-green-bg, #dcfce7)', color:'var(--dark-green, #15803d)', border:'1px solid var(--dark-green-bg, #86efac)'},
+        'Cancelado': {bg:'var(--dark-red-bg, #fee2e2)', color:'var(--dark-red, #991b1b)', border:'1px solid var(--dark-red-bg, #fca5a5)'}
     };
-    return stylesMap[s] || {bg:'#f1f5f9',color:'#475569', border:'1px solid #e2e8f0'}; 
+    return stylesMap[s] || {bg:'var(--dark-subtle, #f1f5f9)',color:'var(--dark-muted, #475569)', border:'1px solid var(--dark-border, #e2e8f0)'};
 };
 
 // ============================================================================
@@ -122,7 +122,7 @@ const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails }) => {
             
             <td style={{...styles.td, fontWeight:'700', color: relativeDate.color, fontSize:'0.95rem', padding: styles.reducedPadding}}>
                 {relativeDate.text}
-                <span style={{display:'block', fontSize:'0.8rem', textTransform:'uppercase', color: '#64748B', fontWeight:'600', marginTop: '2px'}}>
+                <span style={{display:'block', fontSize:'0.8rem', textTransform:'uppercase', color: 'var(--dark-muted, #64748B)', fontWeight:'600', marginTop: '2px'}}>
                     {formatDateSafe(order.delivery_date)}
                 </span>
             </td>
@@ -175,7 +175,7 @@ const WeeklyDeliveries = () => {
         
         const result = await Swal.fire({
             title: 'Confirmar Entrega?',
-            html: `<p style="color: #64748B; font-size: 1.05rem; margin-top: 12px;">Marcar o pedido <b>${trackingCode}</b> como Entregue/Concluído?</p>`,
+            html: `<p style="color: var(--dark-muted, #64748B); font-size: 1.05rem; margin-top: 12px;">Marcar o pedido <b>${trackingCode}</b> como Entregue/Concluído?</p>`,
             icon: 'question',
             width: '540px', // Largura ideal para 2 botões
             padding: '32px', // Espaço interno luxuoso
@@ -242,15 +242,15 @@ const WeeklyDeliveries = () => {
         } 
     };
 
-    if (loading && !detailsModalOpen) return <div style={{padding:'40px', textAlign:'center', color:'#64748b', fontFamily:"'Inter', sans-serif"}}>Buscando entregas urgentes...</div>;
+    if (loading && !detailsModalOpen) return <div style={{padding:'40px', textAlign:'center', color:'var(--dark-muted, #64748b)', fontFamily:"'Inter', sans-serif"}}>Buscando entregas urgentes...</div>;
 
     return (
-        <div style={{ ...styles.mainContainer, fontFamily: "'Inter', sans-serif", color: '#0f172a', maxWidth: '1600px', margin: '0 auto' }}>
+        <div style={{ ...styles.mainContainer, fontFamily: "'Inter', sans-serif", color: 'var(--dark-ink, #0f172a)', maxWidth: '1600px', margin: '0 auto' }}>
             
             {/* INJEÇÃO DE MICROINTERAÇÕES E ESTILOS PREMIUM */}
             <style>{`
                 .premium-swal-popup { border-radius: 24px !important; font-family: 'Inter', sans-serif !important; }
-                .premium-swal-title { font-size: 1.6rem !important; color: #0F172A !important; font-weight: 800 !important; }
+                .premium-swal-title { font-size: 1.6rem !important; color: var(--dark-ink, #0F172A) !important; font-weight: 800 !important; }
                 
                 .premium-swal-actions {
                     display: flex !important; 
@@ -278,15 +278,15 @@ const WeeklyDeliveries = () => {
                 }
 
                 .premium-btn-outline-green { border: 1.5px solid #10B981 !important; color: #10B981 !important; }
-                .premium-btn-outline-green:hover { background-color: #ECFDF5 !important; }
+                .premium-btn-outline-green:hover { background-color: var(--dark-emerald-bg, #ECFDF5) !important; }
                 
-                .premium-btn-outline-gray { border: 1.5px solid #CBD5E1 !important; color: #64748B !important; }
-                .premium-btn-outline-gray:hover { background-color: #F8FAFC !important; color: #0F172A !important; border-color: #94A3B8 !important; }
+                .premium-btn-outline-gray { border: 1.5px solid var(--dark-border, #CBD5E1) !important; color: var(--dark-muted, #64748B) !important; }
+                .premium-btn-outline-gray:hover { background-color: var(--dark-subtle, #F8FAFC) !important; color: var(--dark-ink, #0F172A) !important; border-color: #94A3B8 !important; }
                 
                 .markDeliveredButton { transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1); }
                 .markDeliveredButton:hover { background: #10B981 !important; color: #FFFFFF !important; border-color: #059669 !important; transform: scale(1.05); }
                 .showMoreDeliveriesButton { transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
-                .showMoreDeliveriesButton:hover { background-color: #EFF6FF !important; border-color: #93C5FD !important; transform: translateY(-1px); }
+                .showMoreDeliveriesButton:hover { background-color: var(--dark-link, var(--brand-soft, #EFF6FF)) !important; border-color: var(--dark-link, var(--brand-border, #93C5FD)) !important; transform: translateY(-1px); }
                 .showMoreDeliveriesButton:active { transform: translateY(0); }
                 .statusBadge { padding: 6px 12px !important; font-size: 0.75rem !important; white-space: nowrap; letter-spacing: 0.02em !important; }
                 @media (max-width: 1000px) { .th, .td { padding: 10px 12px !important; } }
@@ -340,23 +340,23 @@ const WeeklyDeliveries = () => {
                     <div style={styles.detailsContainer}>
                         <h4 style={{fontSize:'14px', fontWeight:600, marginBottom:'15px'}}>{selectedOrder.client_name} - {selectedOrder.tracking_code}</h4>
                         
-                        <div style={{marginBottom:'20px', padding:'16px', background:'#FFF7ED', borderRadius:'8px', border:'1px solid #FED7AA', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                            <span style={{color: '#B45309'}}>{Icons.Clock()}</span>
-                            <p style={{fontWeight:'700', color:'#B45309', margin:0}}>PRAZO OFICIAL: {formatDateSafe(selectedOrder.delivery_date)}</p>
+                        <div style={{marginBottom:'20px', padding:'16px', background:'var(--dark-orange-bg, #FFF7ED)', borderRadius:'8px', border:'1px solid var(--dark-orange-bg, #FED7AA)', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                            <span style={{color: 'var(--dark-amber, #B45309)'}}>{Icons.Clock()}</span>
+                            <p style={{fontWeight:'700', color:'var(--dark-amber, #B45309)', margin:0}}>PRAZO OFICIAL: {formatDateSafe(selectedOrder.delivery_date)}</p>
                         </div>
 
                         {selectedOrder.layout_path && (
-                            <div style={{marginBottom:'20px', border:'1px solid #e2e8f0', borderRadius:'8px', padding:'10px'}}>
-                                <p style={{fontWeight:'600', color:'#475569', marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT EM ANEXO:</p>
+                            <div style={{marginBottom:'20px', border:'1px solid var(--dark-border, #e2e8f0)', borderRadius:'8px', padding:'10px'}}>
+                                <p style={{fontWeight:'600', color:'var(--dark-muted, #475569)', marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT EM ANEXO:</p>
                                 <img src={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} alt="Layout" style={{maxWidth:'100%', borderRadius:'4px', maxHeight:'300px', objectFit:'contain'}} />
-                                <a href={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'#2563EB', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
+                                <a href={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'var(--dark-link, var(--brand-link, #2563EB))', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
                             </div>
                         )}
                         
                         <div style={{marginBottom:'20px'}}>
-                            <p style={{fontWeight:'600', marginBottom:'5px', color: '#475569', fontSize: '0.85rem', textTransform: 'uppercase'}}>Grade Solicitada:</p>
+                            <p style={{fontWeight:'600', marginBottom:'5px', color: 'var(--dark-muted, #475569)', fontSize: '0.85rem', textTransform: 'uppercase'}}>Grade Solicitada:</p>
                             <div style={{display:'flex', flexWrap:'wrap', gap:'6px'}}>
-                                {Object.entries(selectedOrder.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'6px 12px', backgroundColor:'#f1f5f9', borderRadius:'6px', fontSize:'0.85rem', border:'1px solid #e2e8f0', color: '#0F172A'}}><b>{key}:</b> {val}</span>))}
+                                {Object.entries(selectedOrder.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'6px 12px', backgroundColor:'var(--dark-subtle, #f1f5f9)', borderRadius:'6px', fontSize:'0.85rem', border:'1px solid var(--dark-border, #e2e8f0)', color: 'var(--dark-ink, #0F172A)'}}><b>{key}:</b> {val}</span>))}
                             </div>
                         </div>
 
@@ -367,15 +367,15 @@ const WeeklyDeliveries = () => {
                             </div>
                             <div style={styles.financialItem}>
                                 <span style={styles.financialLabel}>Valor pago</span>
-                                <strong style={{...styles.financialValue, color:'#047857'}}>{formatMoney(financialSummary.paid)}</strong>
+                                <strong style={{...styles.financialValue, color:'var(--dark-emerald, #047857)'}}>{formatMoney(financialSummary.paid)}</strong>
                             </div>
-                            <div style={{...styles.financialItem, backgroundColor: financialSummary.remaining > 0 ? '#FEF2F2' : '#ECFDF5'}}>
+                            <div style={{...styles.financialItem, backgroundColor: financialSummary.remaining > 0 ? 'var(--dark-red-bg, #FEF2F2)' : 'var(--dark-emerald-bg, #ECFDF5)'}}>
                                 <span style={styles.financialLabel}>Falta pagar</span>
-                                <strong style={{...styles.financialValue, color: financialSummary.remaining > 0 ? '#DC2626' : '#047857'}}>{formatMoney(financialSummary.remaining)}</strong>
+                                <strong style={{...styles.financialValue, color: financialSummary.remaining > 0 ? 'var(--dark-red, #DC2626)' : 'var(--dark-emerald, #047857)'}}>{formatMoney(financialSummary.remaining)}</strong>
                             </div>
                         </div>
                         
-                        <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:'#64748B', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:'1px solid #E2E8F0', paddingBottom:'10px'}}>Histórico de Status</h5>
+                        <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:'var(--dark-muted, #64748B)', textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:'1px solid var(--dark-border, #E2E8F0)', paddingBottom:'10px'}}>Histórico de Status</h5>
                         
                         <div style={styles.actionsContainer}>
                             <div style={styles.historyTimeline}>
@@ -404,30 +404,30 @@ const styles = {
     mainContainer: { fontFamily: "'Inter', sans-serif", paddingBottom: '40px' },
 
 
-    tableContainer: { backgroundColor: 'white', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflow: 'hidden', border: '1px solid #e2e8f0', maxWidth: '100%' },
+    tableContainer: { backgroundColor: 'var(--dark-surface, white)', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.1)', overflow: 'hidden', border: '1px solid var(--dark-border, #e2e8f0)', maxWidth: '100%' },
     responsiveTableWrapper: { overflowX: 'auto', WebkitOverflowScrolling: 'touch' }, 
-    showMoreFooter: { padding: '16px', display: 'flex', justifyContent: 'center', borderTop: '1px solid #e2e8f0', backgroundColor: '#F8FAFC' },
-    showMoreButton: { width: '100%', maxWidth: '360px', minHeight: '44px', border: '1px solid #CBD5E1', borderRadius: '8px', backgroundColor: '#FFFFFF', color: '#1D4ED8', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' },
+    showMoreFooter: { padding: '16px', display: 'flex', justifyContent: 'center', borderTop: '1px solid var(--dark-border, #e2e8f0)', backgroundColor: 'var(--dark-subtle, #F8FAFC)' },
+    showMoreButton: { width: '100%', maxWidth: '360px', minHeight: '44px', border: '1px solid var(--dark-border, #CBD5E1)', borderRadius: '8px', backgroundColor: 'var(--dark-surface, #FFFFFF)', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontWeight: '700', fontSize: '0.9rem', cursor: 'pointer' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '700px' }, 
-    th: { backgroundColor: '#f8fafc', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    td: { padding: '16px 24px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: '0.95rem' },
+    th: { backgroundColor: 'var(--dark-subtle, #f8fafc)', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid var(--dark-border, #e2e8f0)', color: 'var(--dark-muted, #475569)', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    td: { padding: '16px 24px', borderBottom: '1px solid var(--dark-border, #e2e8f0)', color: 'var(--dark-ink, #334155)', fontSize: '0.95rem' },
     tr: { transition: 'all 0.15s ease-out' },
-    trHover: { backgroundColor: '#F8FAFC' },
+    trHover: { backgroundColor: 'var(--dark-subtle, #F8FAFC)' },
     statusBadge: { padding: '6px 12px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: '700', display: 'inline-block', cursor: 'pointer', letterSpacing: '0.02em' },
-    iconButton: { backgroundColor: 'transparent', border: 'none', color: '#64748b', cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
-    markDeliveredButton: { background: '#F3F4F6', color: '#64748B', border: '1px solid #E5E7EB', borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' },
+    iconButton: { backgroundColor: 'transparent', border: 'none', color: 'var(--dark-muted, #64748b)', cursor: 'pointer', padding: '6px', borderRadius: '6px', transition: 'background 0.2s' },
+    markDeliveredButton: { background: 'var(--dark-subtle, #F3F4F6)', color: 'var(--dark-muted, #64748B)', border: '1px solid var(--dark-border, #E5E7EB)', borderRadius: '50%', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' },
     detailsContainer: { padding: '10px 0' },
     financialGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', marginBottom: '24px' },
-    financialItem: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '14px', borderRadius: '8px', border: '1px solid #E2E8F0', backgroundColor: '#F8FAFC' },
-    financialLabel: { color: '#64748B', fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase' },
-    financialValue: { color: '#0F172A', fontSize: '1rem', fontWeight: '800' },
-    actionsContainer: { backgroundColor: '#f8fafc', padding: 'clamp(14px, 4vw, 24px)', borderRadius: '12px', marginBottom: '24px', border: '1px solid #e2e8f0' },
-    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid #cbd5e1', marginLeft: '10px' },
+    financialItem: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '14px', borderRadius: '8px', border: '1px solid var(--dark-border, #E2E8F0)', backgroundColor: 'var(--dark-subtle, #F8FAFC)' },
+    financialLabel: { color: 'var(--dark-muted, #64748B)', fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase' },
+    financialValue: { color: 'var(--dark-ink, #0F172A)', fontSize: '1rem', fontWeight: '800' },
+    actionsContainer: { backgroundColor: 'var(--dark-subtle, #f8fafc)', padding: 'clamp(14px, 4vw, 24px)', borderRadius: '12px', marginBottom: '24px', border: '1px solid var(--dark-border, #e2e8f0)' },
+    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid var(--dark-border, #cbd5e1)', marginLeft: '10px' },
     historyItem: { marginBottom: '28px', position: 'relative' },
-    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: '#3b82f6', borderRadius: '50%', border: '2px solid white', boxShadow:'0 0 0 3px #bfdbfe' },
-    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: '#0f172a', fontSize: '0.95rem' },
-    historyInfo: { margin: 0, fontSize: '0.85rem', color: '#475569', fontWeight: '500' },
-    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: '#94a3b8', fontWeight: '600' }
+    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: 'var(--brand, #3b82f6)', borderRadius: '50%', border: '2px solid white', boxShadow:'0 0 0 3px var(--dark-active, var(--brand-soft, #bfdbfe))' },
+    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: 'var(--dark-ink, #0f172a)', fontSize: '0.95rem' },
+    historyInfo: { margin: 0, fontSize: '0.85rem', color: 'var(--dark-muted, #475569)', fontWeight: '500' },
+    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: 'var(--dark-muted, #94a3b8)', fontWeight: '600' }
 };
 
 export default WeeklyDeliveries;

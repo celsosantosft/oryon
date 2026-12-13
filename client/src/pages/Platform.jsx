@@ -1,3 +1,5 @@
+import ThemeToggle from '../components/ThemeToggle';
+import { darkAccent, luminance } from '../config/brandColors.js';
 import React, { useCallback, useState } from 'react';
 import { appConfig } from '../config/appConfig';
 import { Icons } from '../components/Icons';
@@ -54,7 +56,7 @@ export default function Platform() {
         <FormField label="Senha inicial (12 a 72 caracteres)"><Input required type="password" minLength={12} maxLength={72} autoComplete="new-password" value={admin.password} onChange={e => setAdmin({ ...admin, password: e.target.value })} /></FormField>
     </>;
     return <PageContainer as="main" className="platform-page">
-        <PageHeader icon={<Icons.Settings />} title="Painel do desenvolvedor" description="Empresas, identidade visual e mensalidades do Oryon." actions={token && <><Button variant="outline" onClick={() => setChangingPassword(true)}>Alterar senha</Button><Button variant="outline" onClick={() => { setToken(''); setForm(null); setAdmin({ name: '', email: '', password: '' }); setPasswordForm({ currentPassword: '', newPassword: '', confirmation: '' }); setCompanies([]); setInvoices([]); }}>Sair do painel</Button></>} />
+        <PageHeader icon={<Icons.Settings />} title="Painel do desenvolvedor" description="Empresas, identidade visual e mensalidades do Oryon." actions={<><ThemeToggle />{token && <><Button variant="outline" onClick={() => setChangingPassword(true)}>Alterar senha</Button><Button variant="outline" onClick={() => { setToken(''); setForm(null); setAdmin({ name: '', email: '', password: '' }); setPasswordForm({ currentPassword: '', newPassword: '', confirmation: '' }); setCompanies([]); setInvoices([]); }}>Sair do painel</Button></>}</>} />
         {error && <div role="alert" className="platform-error">{error}</div>}
         {notice && <div role="status" className="platform-notice">{notice}</div>}
         {!token ? <Card as="form" className="platform-login" onSubmit={event => { event.preventDefault(); action(async () => {
@@ -100,7 +102,7 @@ export default function Platform() {
                         <div><strong>{company.profile.brandName}</strong><p>{company.hostname}</p><p>{company.billing_configured ? `${money(company.monthly_cents)}/mês · dia ${company.due_day}` : 'Mensalidade não configurada'}</p>{company.installation_mode === 'external' && <p>Instalação existente</p>}</div>
                         <StatusBadge tone={!company.provisioned ? 'warning' : company.status === 'active' ? 'success' : 'danger'}>{!company.provisioned ? 'Criação pendente' : company.status === 'active' ? 'Ativa' : 'Suspensa'}</StatusBadge>
                         <div className="platform-actions">
-                            <Button variant="outline" disabled={busy} onClick={() => { setForm({ ...company.profile, ...company, ...(!company.billing_configured ? { monthly_amount: '', due_day: '', monthly_cents: '' } : {}) }); setEditing(company.slug); setAdmin({ name: '', email: '', password: '' }); }}>{company.installation_mode === 'external' ? 'Configurar mensalidade' : 'Configurar'}</Button>
+                            <Button variant="outline" disabled={busy} onClick={() => { setForm({ ...company.profile, ...company, primaryColor: company.profile.primaryColor || blank.primaryColor, ...(!company.billing_configured ? { monthly_amount: '', due_day: '', monthly_cents: '' } : {}) }); setEditing(company.slug); setAdmin({ name: '', email: '', password: '' }); }}>{company.installation_mode === 'external' ? 'Configurar mensalidade' : 'Configurar'}</Button>
                             {company.provisioned === 1 && <a className="ds-button ds-button--outline" href={`https://${company.hostname}/login`} target="_blank" rel="noreferrer">Abrir sistema</a>}
                             {company.installation_mode !== 'external' && <Button variant="outline" disabled={busy} onClick={() => {
                                 if (!window.confirm(company.status === 'active' ? `Suspender o acesso de ${company.profile.brandName}? Os dados serão preservados.` : `Reativar ${company.profile.brandName}?`)) return;
@@ -122,7 +124,11 @@ export default function Platform() {
                         {!editing && <><FormField label="Identificador (ex.: minha-empresa)"><Input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={48} value={form.slug} onChange={update} /></FormField><FormField label="Domínio do sistema (sem https)"><Input name="hostname" required placeholder="empresa.seudominio.com.br" value={form.hostname} onChange={update} /></FormField></>}
                         {!existingInstallation && <>{[['brandName', 'Nome fantasia', true], ['legalName', 'Razão social', true], ['systemName', 'Nome do sistema'], ['companyDocument', 'CNPJ'], ['companyAddress', 'Endereço completo'], ['companyPhone', 'Telefone / WhatsApp'], ['supportEmail', 'E-mail comercial']].map(([key, label, required]) => <FormField key={key} label={label}><Input name={key} required={required} type={key === 'supportEmail' ? 'email' : 'text'} maxLength={key === 'companyAddress' ? 500 : 200} value={form[key]} onChange={update} /></FormField>)}
                         <FormField label="Cor principal"><Input name="primaryColor" type="color" value={form.primaryColor} onChange={update} /></FormField>
-                        <FormField label="Tema"><Select name="theme" value={form.theme} onChange={update}><option value="default">Colorido</option><option value="monochrome">Monocromático</option></Select></FormField></>}
+                        <FormField label="Tema"><Select name="theme" value={form.theme} onChange={update}><option value="default">Colorido</option><option value="monochrome">Monocromático</option></Select></FormField>
+                        <div className="platform-color-preview" aria-label="Prévia da cor principal">
+                            <span style={{ background: '#fff', color: luminance(form.primaryColor) > 0.179 ? '#0f172a' : form.primaryColor }}>Modo Claro</span>
+                            <span style={{ background: '#0f172a', color: darkAccent(form.primaryColor) }}>Modo Escuro</span>
+                        </div></>}
                         <FormField label="Mensalidade (R$)"><Input type="number" min="0" max="1000000" step="0.01" required value={form.monthly_amount ?? (form.monthly_cents / 100).toFixed(2)} onChange={e => setForm({ ...form, monthly_amount: e.target.value, monthly_cents: Math.round(Number(e.target.value) * 100) })} /></FormField>
                         <FormField label="Dia do vencimento (1 a 28)"><Input name="due_day" type="number" min="1" max="28" required value={form.due_day} onChange={update} /></FormField>
                         {!editing && adminFields}

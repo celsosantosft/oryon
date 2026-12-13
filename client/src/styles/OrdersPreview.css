@@ -2,7 +2,7 @@
     --orders-accent: #2563EB;
     --orders-accent-strong: #1D4ED8;
     --orders-accent-soft: #EFF6FF;
-    --orders-accent-ring: rgba(37, 99, 235, 0.18);
+    --orders-accent-ring: color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 18%, transparent);
 }
 
 .orders-preview--monochrome {
@@ -40,8 +40,8 @@
 }
 
 .orders-preview .orders-primary-button {
-    background: var(--orders-accent) !important;
-    color: white !important;
+    background: var(--brand, var(--orders-accent)) !important;
+    color: var(--brand-ink, white) !important;
 }
 
 .orders-preview .orders-tab[aria-pressed="true"] {
@@ -57,7 +57,7 @@
 
 .orders-preview .orders-preview-row td {
     padding: 10px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--dark-border, #e2e8f0);
     vertical-align: middle;
 }
 
@@ -72,7 +72,7 @@
 .orders-preview .orders-card-financial dt,
 .orders-preview .orders-card-art {
     font-size: 0.75rem;
-    color: #475569;
+    color: var(--dark-muted, #475569);
 }
 
 .orders-preview :is(.orders-status, .orders-card-actions button) {
@@ -110,8 +110,8 @@
 }
 
 .orders-preview .orders-card-deadline-note { font-weight: 700; }
-.orders-preview [data-tone="danger"] .orders-card-deadline-note { color: #B91C1C; }
-.orders-preview [data-tone="warning"] .orders-card-deadline-note { color: #92400E; }
+.orders-preview [data-tone="danger"] .orders-card-deadline-note { color: var(--dark-red, #B91C1C); }
+.orders-preview [data-tone="warning"] .orders-card-deadline-note { color: var(--dark-amber, #92400E); }
 
 .orders-preview .orders-card-financial dl {
     display: grid;
@@ -134,8 +134,8 @@
 }
 
 .orders-preview .orders-card-balance {
-    color: #0f172a;
-    background: #f1f5f9;
+    color: var(--dark-ink, #0f172a);
+    background: var(--dark-subtle, #f1f5f9);
     border-radius: 8px;
 }
 
@@ -165,8 +165,8 @@
     gap: 4px;
     padding: 4px 6px;
     border: 1px solid transparent;
-    background: #f1f5f9;
-    color: #334155;
+    background: var(--dark-subtle, #f1f5f9);
+    color: var(--dark-ink, #334155);
 }
 
 .orders-preview .orders-card-actions button > span { display: inline-flex; }
@@ -175,8 +175,8 @@
 .orders-preview .orders-card-actions button:first-child {
     flex: 1 0 auto;
     border-color: var(--orders-accent);
-    background: var(--orders-accent);
-    color: white;
+    background: var(--brand, var(--orders-accent));
+    color: var(--brand-ink, white);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -261,9 +261,9 @@
         position: relative;
         padding: 8px 10px;
         margin-bottom: 8px;
-        border: 1px solid #CBD5E1;
+        border: 1px solid var(--dark-border, #CBD5E1);
         border-radius: 12px;
-        background: white;
+        background: var(--dark-surface, white);
     }
 
     .orders-preview .orders-preview-row td {
@@ -324,15 +324,15 @@
 .orders-preview .orders-retry {
     margin-bottom: 12px;
     padding-inline: 12px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--dark-border, #CBD5E1);
     border-radius: 8px;
-    background: white;
+    background: var(--dark-surface, white);
     color: var(--orders-accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .orders-preview .orders-primary-button:hover:not(:disabled) {
-        background: var(--orders-accent-strong) !important;
+        background: var(--brand, var(--orders-accent-strong)) !important;
     }
 }
 
@@ -367,15 +367,15 @@
 }
 
 .quotes-preview .quotes-card-actions .quotes-card-convert {
-    border-color: #86EFAC;
-    background: #DCFCE7;
-    color: #15803D;
+    border-color: var(--dark-green-bg, #86EFAC);
+    background: var(--dark-green-bg, #DCFCE7);
+    color: var(--dark-green, #15803D);
 }
 
 @media (hover: hover) and (pointer: fine) {
     .quotes-preview .quotes-card-actions .quotes-card-convert:hover:not(:disabled) {
         border-color: #16A34A;
-        box-shadow: inset 0 0 0 1px #16A34A;
+        box-shadow: inset 0 0 0 1px var(--dark-green, #16A34A);
     }
 }
 
@@ -425,7 +425,7 @@
 
 .quote-form-summary-title {
     margin: 0 0 14px;
-    color: #64748B;
+    color: var(--dark-muted, #64748B);
     font-size: 0.85rem;
     font-weight: 700;
     letter-spacing: 0.05em;
@@ -453,7 +453,7 @@
 .quote-details-heading h4 {
     flex: 1 1 220px;
     margin: 0;
-    color: #0F172A;
+    color: var(--dark-ink, #0F172A);
     font-size: 1.1rem;
     font-weight: 700;
 }
@@ -469,10 +469,10 @@
     gap: 5px;
     min-height: 32px;
     padding: 5px 10px;
-    border: 1px solid #CBD5E1;
+    border: 1px solid var(--dark-border, #CBD5E1);
     border-radius: 7px;
-    background: #F8FAFC;
-    color: #334155;
+    background: var(--dark-subtle, #F8FAFC);
+    color: var(--dark-ink, #334155);
     cursor: pointer;
     font-size: 0.75rem;
     font-weight: 800;
@@ -482,15 +482,15 @@
 }
 
 .quote-details-portal-actions button:first-child {
-    border-color: #BFDBFE;
-    background: #EFF6FF;
-    color: #2563EB;
+    border-color: var(--dark-link, var(--brand-border, #BFDBFE));
+    background: var(--dark-active, var(--brand-soft, #EFF6FF));
+    color: var(--dark-link, var(--brand-link, #2563EB));
 }
 
 .quote-details-heading--monochrome .quote-details-portal-actions button:first-child {
-    border-color: #D1D5DB;
-    background: #F3F4F6;
-    color: #111827;
+    border-color: var(--dark-muted, #D1D5DB);
+    background: var(--dark-subtle, #F3F4F6);
+    color: var(--dark-ink, #111827);
 }
 
 .quote-details-portal-actions button span {
@@ -528,8 +528,8 @@
         margin: -16px -16px 0;
         padding: 10px 16px;
         overflow-x: auto;
-        border-bottom: 1px solid #E2E8F0;
-        background: rgba(255, 255, 255, 0.96);
+        border-bottom: 1px solid var(--dark-border, #E2E8F0);
+        background: var(--dark-glass, rgba(255, 255, 255, 0.96));
         box-shadow: 0 6px 18px -16px rgba(15, 23, 42, 0.55);
         scrollbar-width: none;
         overscroll-behavior-inline: contain;
@@ -544,10 +544,10 @@
         flex: 0 0 auto;
         min-height: 44px;
         padding: 8px 12px;
-        border: 1px solid #CBD5E1;
+        border: 1px solid var(--dark-border, #CBD5E1);
         border-radius: 999px;
-        background: #FFFFFF;
-        color: #334155;
+        background: var(--dark-surface, #FFFFFF);
+        color: var(--dark-ink, #334155);
         font-size: 0.82rem;
         font-weight: 800;
     }
@@ -562,14 +562,14 @@
         display: grid;
         gap: 8px;
         padding: 14px;
-        border: 1px solid #DBEAFE;
+        border: 1px solid var(--dark-active, var(--brand-border, #DBEAFE));
         border-radius: 14px;
-        background: #F8FBFF;
+        background: var(--dark-subtle, #F8FBFF);
     }
 
     .quotes-preview--monochrome .quote-form-progress {
-        border-color: #D1D5DB;
-        background: #F9FAFB;
+        border-color: var(--dark-muted, #D1D5DB);
+        background: var(--dark-subtle, #F9FAFB);
     }
 
     .quotes-preview .quote-form-progress > div:first-child {
@@ -577,7 +577,7 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        color: #475569;
+        color: var(--dark-muted, #475569);
         font-size: 0.82rem;
         font-weight: 700;
     }
@@ -591,19 +591,19 @@
         height: 6px;
         overflow: hidden;
         border-radius: 999px;
-        background: #E2E8F0;
+        background: var(--dark-border, #E2E8F0);
     }
 
     .quotes-preview .quote-form-progress-track span {
         display: block;
         height: 100%;
         border-radius: inherit;
-        background: var(--orders-accent);
+        background: var(--dark-link, var(--brand, var(--orders-accent)));
         transition: width 180ms cubic-bezier(0.23, 1, 0.32, 1);
     }
 
     .quotes-preview .quote-form-progress small {
-        color: #64748B;
+        color: var(--dark-muted, #64748B);
         font-size: 0.76rem;
     }
 
@@ -640,7 +640,7 @@
         justify-content: space-between;
         gap: 12px;
         padding: 12px 14px;
-        color: #334155;
+        color: var(--dark-ink, #334155);
         cursor: pointer;
         font-size: 0.84rem;
         font-weight: 800;
@@ -667,7 +667,7 @@
 
     .quotes-preview .quote-product-options > summary small {
         margin-inline-start: auto;
-        color: #64748B;
+        color: var(--dark-muted, #64748B);
         font-size: 0.72rem;
         font-weight: 700;
     }
@@ -708,8 +708,8 @@
         gap: 12px;
         margin: 0 -16px calc(-16px - env(safe-area-inset-bottom, 0px));
         padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid #E2E8F0;
-        background: rgba(255, 255, 255, 0.97);
+        border-top: 1px solid var(--dark-border, #E2E8F0);
+        background: var(--dark-glass, rgba(255, 255, 255, 0.97));
         box-shadow: 0 -10px 24px -20px rgba(15, 23, 42, 0.75);
     }
 
@@ -723,14 +723,14 @@
     }
 
     .quotes-preview .quote-form-mobile-submit span {
-        color: #64748B;
+        color: var(--dark-muted, #64748B);
         font-size: 0.72rem;
         font-weight: 700;
     }
 
     .quotes-preview .quote-form-mobile-submit strong {
         overflow: hidden;
-        color: #0F172A;
+        color: var(--dark-ink, #0F172A);
         font-size: 1rem;
         font-variant-numeric: tabular-nums;
         text-overflow: ellipsis;
@@ -742,8 +742,8 @@
         border: 0;
         border-radius: 10px;
         padding: 10px 14px;
-        background: var(--orders-accent) !important;
-        color: #FFFFFF;
+        background: var(--brand, var(--orders-accent)) !important;
+        color: var(--brand-ink, #FFFFFF);
         font-size: 0.88rem;
         font-weight: 800;
     }

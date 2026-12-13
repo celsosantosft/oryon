@@ -51,3 +51,9 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 - Seleção de arquivo com nome visível, limite de 48 KB informado e foco no controle nativo; opção de mostrar/ocultar senha. Estados de instalação e validade usam a resposta da API. Backend, payloads, validações e permissões preservados; ações e dados simulados da referência não foram incorporados.
 - Verificados 126 testes, lint da página, build e detector sem ocorrências. Repetidas as 24 verificações de layout; conferidos também os campos móveis em largura completa, grupos de numeração e certificado em ambos os temas, foco dos atalhos, formulário obrigatório, produção indisponível quando bloqueada pela API, seletor de arquivo por teclado, nome longo, alternância de senha, status pendente durante edição e certificado lateral durante rolagem.
 - Os testes de navegador bloquearam gravações e tráfego externo. Instalação real de certificado e estados fiscais persistidos continuam fora desta validação visual.
+
+## 13/12/2026 — Aparência clara e escura
+
+- Alternância compartilhada na navegação do ERP, WhatsApp e painel da plataforma. Preferência no navegador, com aplicação antes da montagem. Tokens em `oryon-tokens.css`, regras de navegação e sobreposições em `theme.css`, contraste em `brandColors.js`.
+- Build e 128 testes passaram. ESLint dos arquivos alterados manteve os mesmos 110 diagnósticos anteriores. Chrome local com respostas isoladas e estados vazios, sem gravações externas. Verificados menu e alternância em 360, 390, 430, 768, 1280 e 1920 px, persistência, mudança do sistema, modal, prévia do painel e cores claras e escuras.
+- Sem conferência em aparelho físico, com dados de produção ou comparação visual exaustiva de todos os estados.

@@ -10,17 +10,17 @@ import Swal from '../utils/swal.jsx';
 // --- 1. CONFIGURAÇÃO VISUAL ---
 const THEME = {
     colors: {
-        background: '#F8FAFC',
-        card: '#FFFFFF',
-        border: '#E2E8F0',
+        background: 'var(--dark-subtle, #F8FAFC)',
+        card: 'var(--dark-surface, #FFFFFF)',
+        border: 'var(--dark-border, #E2E8F0)',
         text: {
-            primary: '#0F172A',
-            secondary: '#64748B',
-            disabled: '#94A3B8'
+            primary: 'var(--dark-ink, #0F172A)',
+            secondary: 'var(--dark-muted, #64748B)',
+            disabled: 'var(--dark-muted, #94A3B8)'
         },
         brand: {
-            primary: '#2563EB',
-            primaryHover: '#1D4ED8'
+            primary: 'var(--dark-link, var(--brand-link, #2563EB))',
+            primaryHover: 'var(--dark-link, var(--brand-link, #1D4ED8))'
         },
     }
 };
@@ -79,7 +79,7 @@ const formatDateSimple = (dateObj) => {
 const ProductionCircle = ({ title, count, color }) => {
     const [hover, setHover] = useState(false);
     const isZero = count === 0;
-    const finalColor = isZero ? '#CBD5E1' : color;
+    const finalColor = isZero ? 'var(--dark-border, #CBD5E1)' : color;
     const textColor = isZero ? THEME.colors.text.disabled : color;
 
     return (
@@ -88,8 +88,9 @@ const ProductionCircle = ({ title, count, color }) => {
             onMouseLeave={() => setHover(false)}
             style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', transition: 'all 0.2s ease-out', transform: hover && !isZero ? 'translateY(-2px)' : 'translateY(0)', opacity: isZero ? 0.7 : 1, minWidth: '90px' }}
         >
-            <div style={{ width: '70px', height: '70px', borderRadius: '50%', border: `2px solid ${finalColor}`, backgroundColor: hover && !isZero ? `${finalColor}1A` : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '8px', transition: 'all 0.2s ease-out', boxShadow: hover && !isZero ? `0 4px 12px ${finalColor}33` : 'none' }}>
-                <span style={{ fontSize: '1.6rem', fontWeight: '700', color: textColor, letterSpacing: '-0.02em' }}>{count}</span>
+            <div className={isZero ? undefined : "production-stage"} style={{ width: '70px', height: '70px', borderRadius: '50%', border: `2px solid ${finalColor}`,
+                ...(isZero ? {} : { "--stage": finalColor }), backgroundColor: hover && !isZero ? `${finalColor}1A` : "var(--stage-bg, transparent)", display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '8px', transition: 'all 0.2s ease-out', boxShadow: hover && !isZero ? `0 4px 12px ${finalColor}33` : 'none' }}>
+                <span style={{ fontSize: '1.6rem', fontWeight: '700', color: "var(--stage-ink, " + textColor + ")", letterSpacing: '-0.02em' }}>{count}</span>
             </div>
             <span style={{ fontSize: '0.7rem', fontWeight: '600', color: isZero ? THEME.colors.text.disabled : THEME.colors.text.secondary, textAlign: 'center', maxWidth: '90px', lineHeight: '1.1' }}>{title}</span>
         </div>
@@ -103,19 +104,19 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
     const [isHovered, setIsHovered] = useState(false);
     
     const isPriority = order.priority === 'high';
-    const statusColor = STATUS_CONFIG.find(s => s.id === order.status)?.color || '#CBD5E1';
+    const statusColor = STATUS_CONFIG.find(s => s.id === order.status)?.color || 'var(--dark-border, #CBD5E1)';
     const isDragTarget = dragTargetId === order.id;
     
     const dateObj = parseDateSafe(order.rawDate);
     const formattedDate = formatDateSimple(dateObj);
     const relativeLabel = getRelativeLabel(dateObj);
 
-    let relativeColor = '#64748B';
+    let relativeColor = 'var(--dark-muted, #64748B)';
     let relativeBg = 'transparent';
     
-    if (relativeLabel === 'HOJE') { relativeColor = '#16A34A'; relativeBg = '#DCFCE7'; }
-    else if (relativeLabel === 'AMANHÃ') { relativeColor = '#EA580C'; relativeBg = '#FFEDD5'; }
-    else if (relativeLabel === 'ONTEM' || isPriority) { relativeColor = '#DC2626'; relativeBg = '#FEE2E2'; }
+    if (relativeLabel === 'HOJE') { relativeColor = 'var(--dark-green, #16A34A)'; relativeBg = 'var(--dark-green-bg, #DCFCE7)'; }
+    else if (relativeLabel === 'AMANHÃ') { relativeColor = 'var(--dark-orange, #EA580C)'; relativeBg = 'var(--dark-orange-bg, #FFEDD5)'; }
+    else if (relativeLabel === 'ONTEM' || isPriority) { relativeColor = 'var(--dark-red, #DC2626)'; relativeBg = 'var(--dark-red-bg, #FEE2E2)'; }
 
     const handleDragStartLocal = (e) => {
         onDragStart(e, order.id, order.status);
@@ -137,7 +138,7 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
         clone.style.height = `${rect.height}px`;
         clone.style.transform = 'rotate(4deg) scale(1.03)';
         clone.style.boxShadow = '0 20px 25px -5px rgba(0, 0, 0, 0.25), 0 10px 10px -5px rgba(0, 0, 0, 0.1)';
-        clone.style.backgroundColor = 'white';
+        clone.style.backgroundColor = 'var(--dark-surface, white)';
         clone.style.borderRadius = '6px';
         clone.style.margin = '0';
         clone.style.transition = 'none'; 
@@ -183,12 +184,12 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
             
             style={{
                 // O MOLDE CINZA
-                backgroundColor: isDragging ? '#f1f5f9' : 'white',
+                backgroundColor: isDragging ? 'var(--dark-subtle, #f1f5f9)' : 'var(--dark-surface, white)',
                 padding: '10px 12px',
                 borderRadius: '6px',
                 
-                border: isDragging ? '2px dashed #cbd5e1' : `1px solid ${isDragTarget ? THEME.colors.brand.primary : THEME.colors.border}`,
-                borderLeft: isDragging ? '2px dashed #cbd5e1' : `4px solid ${statusColor}`, 
+                border: isDragging ? '2px dashed var(--dark-border, #cbd5e1)' : `1px solid ${isDragTarget ? THEME.colors.brand.primary : THEME.colors.border}`,
+                borderLeft: isDragging ? '2px dashed var(--dark-border, #cbd5e1)' : `4px solid ${statusColor}`,
                 
                 transform: (isHovered && !isDragging) ? 'translateY(-2px)' : 'none',
                 boxShadow: isDragging ? 'inset 0 2px 4px rgba(0,0,0,0.05)' : (isHovered ? '0 10px 15px -3px rgba(0,0,0,0.05)' : '0 1px 2px rgba(0,0,0,0.05)'),
@@ -202,13 +203,13 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
             {/* O ENVELOPE SOME DURANTE O ARRASTO */}
             <div style={{ visibility: isDragging ? 'hidden' : 'visible', opacity: isDragging ? 0 : 1, transition: 'opacity 0.15s ease', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                    <span style={{ fontSize: '0.7rem', fontWeight: '700', color: '#94A3B8' }}>{order.tracking_code}</span>
-                    <h4 style={{ margin: 0, fontSize: '14px', color: '#0F172A', fontWeight: 600, lineHeight: '1.2' }}>{order.client}</h4>
-                    <p style={{ margin: 0, fontSize: '0.75rem', color: '#64748B', lineHeight: '1.2' }}>{order.items}</p>
+                    <span style={{ fontSize: '0.7rem', fontWeight: '700', color: 'var(--dark-muted, #94A3B8)' }}>{order.tracking_code}</span>
+                    <h4 style={{ margin: 0, fontSize: '14px', color: 'var(--dark-ink, #0F172A)', fontWeight: 600, lineHeight: '1.2' }}>{order.client}</h4>
+                    <p style={{ margin: 0, fontSize: '0.75rem', color: 'var(--dark-muted, #64748B)', lineHeight: '1.2' }}>{order.items}</p>
                 </div>
                 
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#64748B', fontSize: '0.7rem', fontWeight: '600', marginTop: '2px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--dark-muted, #64748B)', fontSize: '0.7rem', fontWeight: '600', marginTop: '2px' }}>
                         <Icons.Calendar />
                         <span>{formattedDate}</span>
                     </div>
@@ -218,7 +219,7 @@ const OrderCard = ({ order, onClick, onDragStart, onDropOnCard, onDragEnterCard,
                         </span>
                     ) : (
                         isPriority && (
-                            <span style={{ fontSize: '0.6rem', fontWeight: '700', color: '#EF4444', backgroundColor: '#FEF2F2', padding: '1px 6px', borderRadius: '4px' }}>
+                            <span style={{ fontSize: '0.6rem', fontWeight: '700', color: '#EF4444', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', padding: '1px 6px', borderRadius: '4px' }}>
                                 URGENTE
                             </span>
                         )
@@ -239,7 +240,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
             onDragOver={onDragOver}
             onDrop={(e) => onDropOnShelf(e, stage.id)}
             style={{
-                backgroundColor: isEmpty ? '#f8fafc' : '#f1f5f9',
+                backgroundColor: isEmpty ? 'var(--dark-subtle, #f8fafc)' : 'var(--dark-subtle, #f1f5f9)',
                 borderRadius: '8px',
                 border: `1px solid ${THEME.colors.border}`,
                 padding: '12px', 
@@ -251,7 +252,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
                 <h4 style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
-                <span style={{ backgroundColor: isEmpty ? '#e2e8f0' : 'white', color: THEME.colors.text.secondary, borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>{count}</span>
+                <span style={{ backgroundColor: isEmpty ? 'var(--dark-border, #e2e8f0)' : 'var(--dark-surface, white)', color: THEME.colors.text.secondary, borderRadius: '10px', padding: '0 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>{count}</span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(210px, 1fr))', gap: '8px', alignContent: 'start', flex: 1 }}>
                 {stageOrders.map(order => (
@@ -267,7 +268,7 @@ const ProductionShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCar
                     />
                 ))}
                 {isEmpty && (
-                    <div style={{ gridColumn: '1 / -1', border: '1px dashed #cbd5e1', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '0.75rem', height: '40px', textAlign: 'center', backgroundColor: '#f8fafc' }}>
+                    <div style={{ gridColumn: '1 / -1', border: '1px dashed var(--dark-border, #cbd5e1)', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--dark-muted, #94a3b8)', fontSize: '0.75rem', height: '40px', textAlign: 'center', backgroundColor: 'var(--dark-subtle, #f8fafc)' }}>
                         Solte o card aqui
                     </div>
                 )}
@@ -282,7 +283,7 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
 
     return (
         <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 999 }} onClick={onClose}>
-            <div style={{ backgroundColor: 'white', padding: '24px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }} onClick={e => e.stopPropagation()}>
+            <div style={{ backgroundColor: 'var(--dark-surface, white)', padding: '24px', borderRadius: '12px', width: '500px', maxWidth: '90%', maxHeight: '90vh', overflowY: 'auto', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)' }} onClick={e => e.stopPropagation()}>
                 <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '20px', borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '12px'}}>
                     <div><span style={{fontSize:'0.8rem', color: THEME.colors.text.disabled, fontWeight:'700'}}>ORDEM #{order.id}</span><h2 style={{margin: '4px 0 0 0', fontSize: '16px', color: THEME.colors.text.primary}}>{order.client}</h2></div>
                     <button onClick={onClose} style={{background:'none', border:'none', fontSize:'24px', color: THEME.colors.text.secondary, cursor:'pointer'}} aria-label="Fechar detalhes"><Icons.Close /></button>
@@ -290,9 +291,9 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
                 <div style={{display:'grid', gap:'16px'}}>
                     <div><strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary}}>ITENS</strong><span style={{fontSize:'1.1rem', color: THEME.colors.text.primary}}>{order.items}</span></div>
                     {order.layout_path && (
-                        <div style={{border:`1px solid ${THEME.colors.border}`, borderRadius:'8px', padding:'10px', backgroundColor:'#F8FAFC'}}>
+                        <div style={{border:`1px solid ${THEME.colors.border}`, borderRadius:'8px', padding:'10px', backgroundColor:'var(--dark-subtle, #F8FAFC)'}}>
                             <strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary, marginBottom:'8px'}}>LAYOUT DO PEDIDO</strong>
-                            <img src={`${apiBaseUrl}/uploads/${order.layout_path}`} alt={`Layout do pedido ${order.tracking_code}`} style={{display:'block', width:'100%', maxHeight:'320px', objectFit:'contain', borderRadius:'6px', backgroundColor:'white'}} />
+                            <img src={`${apiBaseUrl}/uploads/${order.layout_path}`} alt={`Layout do pedido ${order.tracking_code}`} style={{display:'block', width:'100%', maxHeight:'320px', objectFit:'contain', borderRadius:'6px', backgroundColor:'var(--dark-surface, white)'}} />
                             <a href={`${apiBaseUrl}/uploads/${order.layout_path}`} target="_blank" rel="noreferrer" style={{display:'inline-block', marginTop:'8px', color:THEME.colors.brand.primary, fontSize:'0.8rem', fontWeight:'600'}}>Ver imagem original</a>
                         </div>
                     )}
@@ -301,13 +302,13 @@ const OrderDetailsModal = ({ order, apiBaseUrl, onClose, onDeliver, onMoveStage 
                         <div>
                             <strong style={{display:'block', fontSize:'0.85rem', color: THEME.colors.text.secondary, marginBottom:'4px'}}>GRADE</strong>
                             <div style={{display:'flex', flexWrap:'wrap', gap:'5px'}}>
-                                {Object.entries(order.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'4px 8px', backgroundColor:'#f1f5f9', borderRadius:'4px', fontSize:'0.8rem', border:'1px solid #e2e8f0'}}><b>{key}:</b> {val}</span>))}
+                                {Object.entries(order.sizes_json).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'4px 8px', backgroundColor:'var(--dark-subtle, #f1f5f9)', borderRadius:'4px', fontSize:'0.8rem', border:'1px solid var(--dark-border, #e2e8f0)'}}><b>{key}:</b> {val}</span>))}
                             </div>
                         </div>
                     )}
                 </div>
                 <div style={{marginTop:'24px', display:'flex', gap:'10px', flexWrap: 'wrap'}}>
-                     {!isReadyToShip && <button onClick={() => onMoveStage(order)} style={{flex:1, padding:'12px', backgroundColor: THEME.colors.brand.primary, color:'white', border:'none', borderRadius:'6px', fontWeight:'600', cursor:'pointer'}}>Mover Próxima Etapa</button>}
+                     {!isReadyToShip && <button onClick={() => onMoveStage(order)} style={{flex:1, padding:'12px', backgroundColor: "var(--oryon-primary)", color:'var(--brand-ink, white)', border:'none', borderRadius:'6px', fontWeight:'600', cursor:'pointer'}}>Mover Próxima Etapa</button>}
                      {isReadyToShip && <button onClick={() => onDeliver(order.id)} style={{flex:1, padding:'12px', backgroundColor: '#16A34A', color:'white', border:'none', borderRadius:'6px', fontWeight:'600', cursor:'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px'}}><Icons.Check /> Entregue</button>}
                 </div>
             </div>
@@ -493,7 +494,7 @@ const ProductionDashboard = () => {
     const totalOrdersCount = orders.length;
     const efficiencyRate = totalOrdersCount > 0 ? Math.round(((totalOrdersCount - totalLate) / totalOrdersCount) * 100) : 100;
 
-    if (loading) return <div style={{padding:'40px', textAlign:'center', color:'#64748B'}}>Carregando Produção...</div>;
+    if (loading) return <div style={{padding:'40px', textAlign:'center', color:'var(--dark-muted, #64748B)'}}>Carregando Produção...</div>;
 
     return (
         <div style={{ fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', color: THEME.colors.text.primary, paddingBottom: '40px' }}>

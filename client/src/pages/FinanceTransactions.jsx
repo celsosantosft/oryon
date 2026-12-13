@@ -173,7 +173,7 @@ const FinanceTransactions = () => {
             customClass: { popup: 'finance-settlement-popup' },
             html: `
                 <div style="text-align:left; display:flex; flex-direction:column; gap:12px;">
-                    <div style="font-size:0.9rem; color:#475569;">
+                    <div style="font-size:0.9rem; color:var(--dark-muted, #475569);">
                         Valor pendente: <strong>${formatMoney(pendingAmount)}</strong>
                     </div>
                     <label for="swal-paid-amount">Valor da baixa</label>
@@ -423,11 +423,11 @@ const FinanceTransactions = () => {
             customClass: { popup: 'finance-settlement-popup' },
             html: `
                 <div style="text-align:left; display:flex; flex-direction:column; gap:12px;">
-                    <div style="font-size:0.9rem; color:#475569;">
+                    <div style="font-size:0.9rem; color:var(--dark-muted, #475569);">
                         <strong>${selectedTransactions.length}</strong> conta(s) selecionada(s), total de
                         <strong> ${formatMoney(selectedTotal)}</strong>.
                     </div>
-                    <div style="font-size:0.82rem; color:#64748B;">A baixa em lote será integral. Para baixa parcial, use o botão individual da conta.</div>
+                    <div style="font-size:0.82rem; color:var(--dark-muted, #64748B);">A baixa em lote será integral. Para baixa parcial, use o botão individual da conta.</div>
                     <label for="swal-batch-payment-date">Data da baixa</label>
                     <input id="swal-batch-payment-date" class="swal2-input" type="date" value="${today}">
                     <label for="swal-batch-payment-method">Forma de pagamento</label>
@@ -513,16 +513,16 @@ const FinanceTransactions = () => {
 
                     {activeTab === 'Histórico' && (
                         <div style={styles.subTabsContainer}>
-                            <button onClick={() => setHistoryType('Todas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Todas' ? 'white' : 'transparent', color: historyType === 'Todas' ? '#0F172A' : '#64748B', boxShadow: historyType === 'Todas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Todas</button>
-                            <button onClick={() => setHistoryType('Receitas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Receitas' ? 'white' : 'transparent', color: historyType === 'Receitas' ? '#10B981' : '#64748B', boxShadow: historyType === 'Receitas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Receitas</button>
-                            <button onClick={() => setHistoryType('Despesas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Despesas' ? 'white' : 'transparent', color: historyType === 'Despesas' ? '#EF4444' : '#64748B', boxShadow: historyType === 'Despesas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Despesas</button>
+                            <button onClick={() => setHistoryType('Todas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Todas' ? 'var(--dark-active, white)' : 'transparent', color: historyType === 'Todas' ? 'var(--dark-ink, #0F172A)' : 'var(--dark-muted, #64748B)', boxShadow: historyType === 'Todas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Todas</button>
+                            <button onClick={() => setHistoryType('Receitas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Receitas' ? 'var(--dark-active, white)' : 'transparent', color: historyType === 'Receitas' ? '#10B981' : 'var(--dark-muted, #64748B)', boxShadow: historyType === 'Receitas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Receitas</button>
+                            <button onClick={() => setHistoryType('Despesas')} style={{...styles.subTabBtn, backgroundColor: historyType === 'Despesas' ? 'var(--dark-active, white)' : 'transparent', color: historyType === 'Despesas' ? '#EF4444' : 'var(--dark-muted, #64748B)', boxShadow: historyType === 'Despesas' ? '0 1px 2px rgba(0,0,0,0.05)' : 'none'}}>Despesas</button>
                         </div>
                     )}
 
                     {activeTab === 'Histórico' && (
                         <div style={styles.monthFilterBox}>
-                            <span style={{ fontSize: '0.85rem', fontWeight: '600', color: '#64748B' }}>Mês:</span>
-                            <input type="month" aria-label="Mês da baixa" disabled={onlyUndated} value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} style={{ border: 'none', outline: 'none', backgroundColor: 'transparent', fontWeight: '700', color: '#0F172A', cursor: 'pointer' }} />
+                            <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--dark-muted, #64748B)' }}>Mês:</span>
+                            <input type="month" aria-label="Mês da baixa" disabled={onlyUndated} value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} style={{ border: 'none', outline: 'none', backgroundColor: 'transparent', fontWeight: '700', color: 'var(--dark-ink, #0F172A)', cursor: 'pointer' }} />
                         </div>
                     )}
                     {activeTab === 'Histórico' && (onlyUndated || transactions.some(t => t.status === 'Pago' && !t.movement_date)) && (
@@ -608,8 +608,8 @@ const FinanceTransactions = () => {
                                 && pendingIds.every((id) => selectedTransactionIds.includes(id));
                             return (
                                 <React.Fragment key={group.orderId}>
-                                    <tr role="row" className="finance-entry-order row-hover" onClick={() => toggleAccordion(group.orderId)} style={{backgroundColor: isExpanded ? '#F8FAFC' : 'white'}}>
-                                        <td role="cell" style={{...styles.td, color: '#94A3B8'}}>
+                                    <tr role="row" className="finance-entry-order row-hover" onClick={() => toggleAccordion(group.orderId)} style={{backgroundColor: isExpanded ? 'var(--dark-subtle, #F8FAFC)' : 'var(--dark-surface, white)'}}>
+                                        <td role="cell" style={{...styles.td, color: 'var(--dark-muted, #94A3B8)'}}>
                                             <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
                                                 <input
                                                     type="checkbox"
@@ -624,22 +624,22 @@ const FinanceTransactions = () => {
                                                 </button>
                                             </div>
                                         </td>
-                                        <td role="cell" style={{...styles.td, fontWeight: '600', color: '#334155', display:'flex', alignItems:'center', gap:'10px'}}>
-                                            <span className="finance-entry-client-icon" style={{color: '#94A3B8', display: 'flex'}}>{Icons.User()}</span> {group.clientName}
+                                        <td role="cell" style={{...styles.td, fontWeight: '600', color: 'var(--dark-ink, #334155)', display:'flex', alignItems:'center', gap:'10px'}}>
+                                            <span className="finance-entry-client-icon" style={{color: 'var(--dark-muted, #94A3B8)', display: 'flex'}}>{Icons.User()}</span> {group.clientName}
                                         </td>
-                                        <td role="cell" style={{...styles.td, fontWeight: '700', color: '#3B82F6'}}>{group.orderId}</td>
+                                        <td role="cell" style={{...styles.td, fontWeight: '700', color: 'var(--dark-link, var(--brand-link, #3B82F6))'}}>{group.orderId}</td>
                                         <td role="cell" style={styles.td}><FinanceStatus status={group.overallStatus} /></td>
                                         <td role="cell" style={styles.td}>
-                                            <div style={{width:'130px', backgroundColor:'#E2E8F0', height:'8px', borderRadius:'4px', overflow:'hidden', marginBottom: '4px'}}>
-                                                <div style={{width:`${percent}%`, backgroundColor: percent === 100 ? '#10B981' : '#3B82F6', height:'100%'}}></div>
+                                            <div style={{width:'130px', backgroundColor:'var(--dark-border, #E2E8F0)', height:'8px', borderRadius:'4px', overflow:'hidden', marginBottom: '4px'}}>
+                                                <div style={{width:`${percent}%`, backgroundColor: percent === 100 ? '#10B981' : 'var(--dark-link, var(--brand-link, #3B82F6))', height:'100%'}}></div>
                                             </div>
-                                            <span style={{fontSize:'0.75rem', color:'#64748B', fontWeight:'500'}}>{formatMoney(group.paid)} de {formatMoney(group.total)}</span>
+                                            <span style={{fontSize:'0.75rem', color:'var(--dark-muted, #64748B)', fontWeight:'500'}}>{formatMoney(group.paid)} de {formatMoney(group.total)}</span>
                                         </td>
-                                        <td role="cell" style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#0F172A'}}><span className="finance-entry-desktop">{formatMoney(group.total)}</span><span className="finance-entry-mobile">Em aberto <strong>{formatMoney(group.pending)}</strong></span></td>
+                                        <td role="cell" style={{...styles.td, textAlign: 'right', fontWeight: '700', color: 'var(--dark-ink, #0F172A)'}}><span className="finance-entry-desktop">{formatMoney(group.total)}</span><span className="finance-entry-mobile">Em aberto <strong>{formatMoney(group.pending)}</strong></span></td>
                                     </tr>
 
                                     {isExpanded && group.transactions.map(t => (
-                                        <tr role="row" key={t.id} className="finance-entry-installment sub-row" style={{ backgroundColor: '#F8FAFC', borderBottom: '1px solid #E2E8F0' }}>
+                                        <tr role="row" key={t.id} className="finance-entry-installment sub-row" style={{ backgroundColor: 'var(--dark-subtle, #F8FAFC)', borderBottom: '1px solid var(--dark-border, #E2E8F0)' }}>
                                             <td role="cell" style={{...styles.td, textAlign: 'center'}}>
                                                 {isOpenAccount(t) && (
                                                     <input
@@ -651,17 +651,17 @@ const FinanceTransactions = () => {
                                                     />
                                                 )}
                                             </td>
-                                            <td role="cell" colSpan="2" style={{padding: '12px 24px', fontSize: '0.85rem', color: '#475569', display:'flex', alignItems:'center'}}>
-                                                <div style={{width:'2px', height:'20px', backgroundColor:'#CBD5E1', marginRight:'12px'}}></div>
+                                            <td role="cell" colSpan="2" style={{padding: '12px 24px', fontSize: '0.85rem', color: 'var(--dark-muted, #475569)', display:'flex', alignItems:'center'}}>
+                                                <div style={{width:'2px', height:'20px', backgroundColor:'var(--dark-border, #CBD5E1)', marginRight:'12px'}}></div>
                                                 {t.description.split('- Pedido')[0].trim()}
-                                                <span style={{marginLeft:'10px', color:'#94A3B8', fontWeight: '500'}}>Venc: {formatDate(t.due_date)}</span>
+                                                <span style={{marginLeft:'10px', color:'var(--dark-muted, #94A3B8)', fontWeight: '500'}}>Venc: {formatDate(t.due_date)}</span>
                                             </td>
                                             <td role="cell" style={{padding: '12px 24px'}}><span style={{fontSize: '0.75rem', fontWeight:'700', color: t.status === 'Pago' ? '#10B981' : '#F59E0B'}}>{t.status.toUpperCase()}</span></td>
                                             <td role="cell" style={{padding: '12px 24px'}}></td>
                                             <td role="cell" style={{padding: '12px 24px', textAlign: 'right'}}>
                                                 <div style={{display:'flex', alignItems:'center', justifyContent:'flex-end', gap:'16px'}}>
-                                                    <span style={{fontWeight: '600', color: '#334155'}}>{formatMoney(t.amount)}</span>
-                                                    {isOpenAccount(t) && <button onClick={(e) => { e.stopPropagation(); handlePay(t); }} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5', padding: '4px 10px'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
+                                                    <span style={{fontWeight: '600', color: 'var(--dark-ink, #334155)'}}>{formatMoney(t.amount)}</span>
+                                                    {isOpenAccount(t) && <button onClick={(e) => { e.stopPropagation(); handlePay(t); }} style={{...styles.iconButton, color: '#10B981', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)', padding: '4px 10px'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
                                                 </div>
                                             </td>
                                         </tr>
@@ -682,11 +682,11 @@ const FinanceTransactions = () => {
                                         style={styles.checkbox}
                                     />
                                 </td>
-                                <td role="cell" colSpan="2" style={{...styles.td, fontWeight: '600', color: '#334155'}}>{t.description} <span style={{fontSize:'0.75rem', color:'#64748B', fontWeight:'500', marginLeft:'8px'}}>{formatDate(t.due_date)}</span></td>
+                                <td role="cell" colSpan="2" style={{...styles.td, fontWeight: '600', color: 'var(--dark-ink, #334155)'}}>{t.description} <span style={{fontSize:'0.75rem', color:'var(--dark-muted, #64748B)', fontWeight:'500', marginLeft:'8px'}}>{formatDate(t.due_date)}</span></td>
                                 <td role="cell" style={styles.td}><FinanceStatus status={t.status} /></td>
                                 <td role="cell" style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'flex-end'}}>
-                                        {isOpenAccount(t) && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}}><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
+                                        {isOpenAccount(t) && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)'}}><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Baixar</button>}
                                         <IconButton label={`Excluir ${t.description}`} icon={Icons.Trash()} onClick={() => handleDelete(t.id)} />
                                     </div>
                                 </td>
@@ -706,13 +706,13 @@ const FinanceTransactions = () => {
                                         style={styles.checkbox}
                                     />
                                 </td>
-                                <td role="cell" style={{...styles.td, fontWeight: '600', color: '#334155'}}>{t.description} <br/><span style={{fontSize:'0.75rem', color:'#DC2626', fontWeight:'600'}}>Vence: {formatDate(t.due_date)}</span></td>
+                                <td role="cell" style={{...styles.td, fontWeight: '600', color: 'var(--dark-ink, #334155)'}}>{t.description} <br/><span style={{fontSize:'0.75rem', color:'var(--dark-red, #DC2626)', fontWeight:'600'}}>Vence: {formatDate(t.due_date)}</span></td>
                                 <td role="cell" style={styles.td}><FinanceStatus status={t.status} /></td>
-                                <td role="cell" style={styles.td}><span style={{fontSize:'0.85rem', color:'#64748B'}}>{t.account_name || 'Geral'}</span></td>
+                                <td role="cell" style={styles.td}><span style={{fontSize:'0.85rem', color:'var(--dark-muted, #64748B)'}}>{t.account_name || 'Geral'}</span></td>
                                 <td role="cell" style={{...styles.td, textAlign: 'right', fontWeight: '700', color: '#EF4444'}}>- {formatMoney(t.amount)}</td>
                                 <td role="cell" style={{...styles.td, textAlign: 'center'}}>
                                     <div style={{display:'flex', gap:'8px', justifyContent:'center'}}>
-                                        {isOpenAccount(t) && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: '#ECFDF5'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Pagar</button>}
+                                        {isOpenAccount(t) && <button onClick={() => handlePay(t)} style={{...styles.iconButton, color: '#10B981', backgroundColor: 'var(--dark-emerald-bg, #ECFDF5)'}} title="Dar Baixa"><span style={{marginRight: '4px', display: 'flex'}}>{Icons.Check()}</span> Pagar</button>}
                                         <IconButton label={`Excluir ${t.description}`} icon={Icons.Trash()} onClick={() => handleDelete(t.id)} />
                                     </div>
                                 </td>
@@ -722,15 +722,15 @@ const FinanceTransactions = () => {
                         {/* ================= ABA 3: HISTÓRICO ================= */}
                         {activeTab === 'Histórico' && processedData.items.map(t => (
                             <tr role="row" key={t.id} className="finance-entry-history">
-                                <td role="cell" style={{...styles.td, fontWeight: '600', color: '#0F172A'}}>{t.movement_date ? formatDate(t.movement_date) : 'Sem data de baixa válida'}</td>
-                                <td role="cell" style={{...styles.td, fontWeight: '500', color: '#334155'}}>{t.description}</td>
+                                <td role="cell" style={{...styles.td, fontWeight: '600', color: 'var(--dark-ink, #0F172A)'}}>{t.movement_date ? formatDate(t.movement_date) : 'Sem data de baixa válida'}</td>
+                                <td role="cell" style={{...styles.td, fontWeight: '500', color: 'var(--dark-ink, #334155)'}}>{t.description}</td>
                                 <td role="cell" style={styles.td}>
                                     <span style={{ color: t.type === 'Receita' ? '#10B981' : '#EF4444', fontWeight: '700', fontSize: '0.85rem' }}>
                                         {t.type === 'Receita' ? <><Icons.ArrowUp /> Receita</> : <><Icons.ArrowDown /> Despesa</>}
                                     </span>
                                 </td>
-                                <td role="cell" style={styles.td}><span style={{fontSize:'0.85rem', color:'#64748B'}}>{t.account_name || 'Geral'}</span></td>
-                                <td role="cell" style={{...styles.td, textAlign: 'right', fontWeight: '700', color: t.type === 'Receita' ? '#10B981' : '#0F172A'}}>{t.type === 'Despesa' ? '- ' : ''}{formatMoney(t.amount)}</td>
+                                <td role="cell" style={styles.td}><span style={{fontSize:'0.85rem', color:'var(--dark-muted, #64748B)'}}>{t.account_name || 'Geral'}</span></td>
+                                <td role="cell" style={{...styles.td, textAlign: 'right', fontWeight: '700', color: t.type === 'Receita' ? '#10B981' : 'var(--dark-ink, #0F172A)'}}>{t.type === 'Despesa' ? '- ' : ''}{formatMoney(t.amount)}</td>
                                 <td role="cell" style={{...styles.td, textAlign: 'center'}}>
                                     {!t.movement_date && <button onClick={() => reconcilePaymentDate(t.id)} style={styles.iconButton}>Informar data</button>}
                                     <IconButton label={`Excluir ${t.description}`} icon={Icons.Trash()} onClick={() => handleDelete(t.id)} />
@@ -860,29 +860,29 @@ const styles = {
 
     cardsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))', gap: '16px', marginBottom: '20px' },
 
-    controlsCard: { backgroundColor: 'white', borderRadius: '16px', padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', border: '1px solid #E2E8F0', boxShadow: '0 1px 2px rgba(0,0,0,0.05)', flexWrap: 'wrap', gap: '16px' },
+    controlsCard: { backgroundColor: 'var(--dark-surface, white)', borderRadius: '16px', padding: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px', border: '1px solid var(--dark-border, #E2E8F0)', boxShadow: '0 1px 2px rgba(0,0,0,0.05)', flexWrap: 'wrap', gap: '16px' },
 
-    subTabsContainer: { display: 'flex', gap: '4px', backgroundColor: '#F8FAFC', padding: '4px', borderRadius: '8px', border: '1px solid #E2E8F0', overflowX: 'auto', maxWidth: '100%' },
+    subTabsContainer: { display: 'flex', gap: '4px', backgroundColor: 'var(--dark-subtle, #F8FAFC)', padding: '4px', borderRadius: '8px', border: '1px solid var(--dark-border, #E2E8F0)', overflowX: 'auto', maxWidth: '100%' },
     subTabBtn: { padding: '8px 12px', border: 'none', borderRadius: '6px', fontSize: '0.85rem', fontWeight: '700', cursor: 'pointer', whiteSpace: 'nowrap' },
-    monthFilterBox: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: '#F8FAFC', padding: '8px 12px', borderRadius: '8px', border: '1px solid #E2E8F0', maxWidth: '100%' },
+    monthFilterBox: { display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--dark-subtle, #F8FAFC)', padding: '8px 12px', borderRadius: '8px', border: '1px solid var(--dark-border, #E2E8F0)', maxWidth: '100%' },
 
-    tableCard: { backgroundColor: 'white', borderRadius: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid #E2E8F0', overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
-    batchBar: { minWidth: '760px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 18px', backgroundColor: '#EFF6FF', borderBottom: '1px solid #BFDBFE', color: '#1E3A8A', fontSize: '0.9rem' },
-    batchTotal: { marginLeft: '12px', color: '#475569', fontWeight: '600' },
-    batchClearButton: { border: 'none', backgroundColor: 'transparent', color: '#64748B', fontWeight: '700', cursor: 'pointer', padding: '8px 10px' },
+    tableCard: { backgroundColor: 'var(--dark-surface, white)', borderRadius: '16px', boxShadow: '0 1px 3px rgba(0,0,0,0.05)', border: '1px solid var(--dark-border, #E2E8F0)', overflowX: 'auto', WebkitOverflowScrolling: 'touch' },
+    batchBar: { minWidth: '760px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '12px 18px', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', borderBottom: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))', color: 'var(--dark-link, var(--brand-link, #1E3A8A))', fontSize: '0.9rem' },
+    batchTotal: { marginLeft: '12px', color: 'var(--dark-muted, #475569)', fontWeight: '600' },
+    batchClearButton: { border: 'none', backgroundColor: 'transparent', color: 'var(--dark-muted, #64748B)', fontWeight: '700', cursor: 'pointer', padding: '8px 10px' },
     batchPayButton: { display: 'flex', alignItems: 'center', gap: '6px', border: 'none', borderRadius: '8px', backgroundColor: '#10B981', color: 'white', fontWeight: '800', cursor: 'pointer', padding: '9px 14px' },
-    checkbox: { width: '18px', height: '18px', accentColor: '#2563EB', cursor: 'pointer' },
+    checkbox: { width: '18px', height: '18px', accentColor: 'var(--dark-link, var(--brand-link, #2563EB))', cursor: 'pointer' },
     table: { width: '100%', borderCollapse: 'collapse', minWidth: '800px' },
-    th: { backgroundColor: '#F8FAFC', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid #E2E8F0', color: '#64748B', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    td: { padding: '16px 24px', borderBottom: '1px solid #F1F5F9', color: '#334155', fontSize: '0.95rem' },
+    th: { backgroundColor: 'var(--dark-subtle, #F8FAFC)', padding: '16px 24px', textAlign: 'left', borderBottom: '1px solid var(--dark-border, #E2E8F0)', color: 'var(--dark-muted, #64748B)', fontWeight: 600, fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.05em' },
+    td: { padding: '16px 24px', borderBottom: '1px solid var(--dark-border, #F1F5F9)', color: 'var(--dark-ink, #334155)', fontSize: '0.95rem' },
     recurrenceGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '16px' },
-    formHint: { display: 'block', marginTop: '10px', color: '#64748B', fontSize: '0.8rem', lineHeight: 1.5 },
+    formHint: { display: 'block', marginTop: '10px', color: 'var(--dark-muted, #64748B)', fontSize: '0.8rem', lineHeight: 1.5 },
     iconButton: { backgroundColor: 'transparent', border: 'none', cursor: 'pointer', padding: '6px 12px', borderRadius: '6px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '600', fontSize: '0.85rem' },
 
     form: { display: 'flex', flexDirection: 'column', gap: '16px' },
     formGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' },
     formGroup: { display: 'flex', flexDirection: 'column' },
-    label: { marginBottom: '6px', fontWeight: '700', fontSize: '0.85rem', color: '#334155' },
+    label: { marginBottom: '6px', fontWeight: '700', fontSize: '0.85rem', color: 'var(--dark-ink, #334155)' },
 };
 
 export default FinanceTransactions;

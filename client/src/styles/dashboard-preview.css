@@ -1,5 +1,5 @@
 .dashboard-preview {
-    --dashboard-preview-accent: #2563eb;
+    --dashboard-preview-accent: var(--dark-link, var(--brand-link, #2563eb));
 }
 
 .dashboard-preview :is(button, a):focus-visible {
@@ -76,9 +76,9 @@
 }
 
 .dashboard-preview-feedback button {
-    background: var(--dashboard-preview-accent);
+    background: var(--brand, var(--dashboard-preview-accent));
     border-radius: 8px;
-    color: #fff;
+    color: var(--brand-ink, #fff);
     min-height: 44px;
     padding: 0 16px;
     margin-top: 12px;
@@ -114,7 +114,7 @@
 
     .dashboard-preview .dashboard-preview-order:hover,
     .dashboard-preview button.dashboard-preview-stage:hover {
-        background-color: #f1f5f9 !important;
+        background-color: var(--dark-subtle, #f1f5f9) !important;
     }
 }
 

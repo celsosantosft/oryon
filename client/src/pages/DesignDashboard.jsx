@@ -9,11 +9,11 @@ import Modal from '../components/Modal';
 // --- CONFIGURAÇÃO VISUAL PREMIUM SaaS ---
 const THEME = {
     colors: {
-        background: '#F8FAFC', 
-        card: '#FFFFFF', 
-        border: '#E2E8F0',
-        text: { primary: '#0F172A', secondary: '#475569', disabled: '#94A3B8' },
-        brand: { primary: '#2563EB', light: '#EFF6FF' }
+        background: 'var(--dark-subtle, #F8FAFC)',
+        card: 'var(--dark-surface, #FFFFFF)',
+        border: 'var(--dark-border, #E2E8F0)',
+        text: { primary: 'var(--dark-ink, #0F172A)', secondary: 'var(--dark-muted, #475569)', disabled: 'var(--dark-muted, #94A3B8)' },
+        brand: { primary: 'var(--dark-link, var(--brand-link, #2563EB))', light: 'var(--dark-active, var(--brand-soft, #EFF6FF))' }
     },
     shadows: {
         sm: '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
@@ -25,8 +25,8 @@ const THEME = {
 const DESIGN_FLOW_KEYS = ['Criação de Arte', 'Em Criação', 'Ajustes', 'Aguardando Aprovação', 'Arte Aprovada/Liberada'];
 
 const STATUS_CONFIG = [
-    { id: 'Criação de Arte', label: 'Novas Solicitações', color: '#0284C7' },
-    { id: 'Em Criação', label: 'Em Criação', color: '#3B82F6' },
+    { id: 'Criação de Arte', label: 'Novas Solicitações', color: 'var(--dark-sky, #0284C7)' },
+    { id: 'Em Criação', label: 'Em Criação', color: 'var(--dark-link, var(--brand-link, #3B82F6))' },
     { id: 'Ajustes', label: 'Ajustes', color: '#F59E0B' },
     { id: 'Aguardando Aprovação', label: 'Aguardando Aprovação', color: '#8B5CF6' },
     { id: 'Arte Aprovada/Liberada', label: 'Aprovadas', color: '#10B981' }
@@ -43,9 +43,9 @@ const formatDateSimple = (dateString) => {
 
 const Pill = ({ children, colorClass }) => {
     const colorMap = {
-        blue: { bg: '#EFF6FF', text: '#1D4ED8' },
-        orange: { bg: '#FFF7ED', text: '#C2410C' },
-        gray: { bg: '#F1F5F9', text: '#475569' }
+        blue: { bg: 'var(--dark-active, var(--brand-soft, #EFF6FF))', text: 'var(--dark-link, var(--brand-link, #1D4ED8))' },
+        orange: { bg: 'var(--dark-orange-bg, #FFF7ED)', text: 'var(--dark-orange, #C2410C)' },
+        gray: { bg: 'var(--dark-subtle, #F1F5F9)', text: 'var(--dark-muted, #475569)' }
     };
     const style = colorMap[colorClass] || colorMap.gray;
     return (
@@ -98,24 +98,24 @@ const ClientAutocomplete = ({ value, onChange, onAddNew, clients }) => {
                     onChange={handleChange} 
                     onFocus={() => value && setShowSuggestions(true)} 
                     placeholder="Nome do cliente..." 
-                    style={{ ...styles.input, width: '100%', boxSizing: 'border-box', borderColor: isSuccess ? '#10B981' : '#cbd5e1', backgroundColor: isSuccess ? '#ECFDF5' : '#fff' }} 
+                    style={{ ...styles.input, width: '100%', boxSizing: 'border-box', borderColor: isSuccess ? '#10B981' : 'var(--dark-border, #cbd5e1)', backgroundColor: isSuccess ? 'var(--dark-emerald-bg, #ECFDF5)' : 'var(--dark-surface, #fff)' }}
                     required 
                     autoComplete="off" 
                 />
-                <div style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: isSuccess ? '#10B981' : '#94a3b8', pointerEvents: 'none' }}>
+                <div style={{ position: 'absolute', right: '10px', top: '50%', transform: 'translateY(-50%)', color: isSuccess ? '#10B981' : 'var(--dark-muted, #94a3b8)', pointerEvents: 'none' }}>
                     {isSuccess ? <Icons.Check /> : null}
                 </div>
             </div>
             
             {showSuggestions && (
-                <ul style={{ position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: '#fff', border: '1px solid #cbd5e1', borderRadius: '6px', maxHeight: '200px', overflowY: 'auto', zIndex: 1000, listStyle: 'none', padding: 0, margin: '4px 0 0 0', boxShadow: THEME.shadows.md }}>
+                <ul style={{ position: 'absolute', top: '100%', left: 0, right: 0, backgroundColor: 'var(--dark-surface, #fff)', border: '1px solid var(--dark-border, #cbd5e1)', borderRadius: '6px', maxHeight: '200px', overflowY: 'auto', zIndex: 1000, listStyle: 'none', padding: 0, margin: '4px 0 0 0', boxShadow: THEME.shadows.md }}>
                     {suggestions.map(s => (
-                        <li key={s.id} onClick={() => handleSelect(s.name)} style={{ padding: '10px 12px', cursor: 'pointer', borderBottom: '1px solid #f1f5f9', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', color: THEME.colors.text.primary }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f1f5f9'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
+                        <li key={s.id} onClick={() => handleSelect(s.name)} style={{ padding: '10px 12px', cursor: 'pointer', borderBottom: '1px solid var(--dark-border, #f1f5f9)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem', color: THEME.colors.text.primary }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-subtle, #f1f5f9)'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}>
                             <Icons.User /> {s.name}
                         </li>
                     ))}
                     {!exactMatch && value?.trim() && (
-                        <li onClick={handleCreate} style={{ padding: '10px 12px', cursor: 'pointer', color: THEME.colors.brand.primary, fontWeight: '600', backgroundColor: THEME.colors.brand.light, borderTop: '1px solid #DBEAFE', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#DBEAFE'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = THEME.colors.brand.light}>
+                        <li onClick={handleCreate} style={{ padding: '10px 12px', cursor: 'pointer', color: THEME.colors.brand.primary, fontWeight: '600', backgroundColor: THEME.colors.brand.light, borderTop: '1px solid var(--dark-active, var(--brand-border, #DBEAFE))', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.9rem' }} onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-active, var(--brand-soft, #DBEAFE))'} onMouseLeave={(e) => e.currentTarget.style.backgroundColor = THEME.colors.brand.light}>
                             <Icons.Plus /> Cadastrar novo: "{value}"
                         </li>
                     )}
@@ -131,7 +131,7 @@ const OrderCard = ({
 }) => {
     const [isHovered, setIsHovered] = useState(false);
 
-    const statusColor = STATUS_CONFIG.find(s => s.id === order.status)?.color || '#CBD5E1';
+    const statusColor = STATUS_CONFIG.find(s => s.id === order.status)?.color || 'var(--dark-border, #CBD5E1)';
     const isApproved = order.status === 'Arte Aprovada/Liberada';
     const canDrag = isAdmin || !isApproved;
     
@@ -139,12 +139,12 @@ const OrderCard = ({
     const isDragTarget = dragTargetId === order.id;
     const isTopPriority = !isArchivedView && index <= 2;
 
-    let badgeBg = '#F1F5F9';
-    let badgeColor = '#64748B';
+    let badgeBg = 'var(--dark-subtle, #F1F5F9)';
+    let badgeColor = 'var(--dark-muted, #64748B)';
     if (!isArchivedView) {
-        if (index === 0) { badgeBg = '#FEE2E2'; badgeColor = '#DC2626'; } 
-        else if (index === 1) { badgeBg = '#FEF3C7'; badgeColor = '#D97706'; } 
-        else if (index === 2) { badgeBg = '#DCFCE7'; badgeColor = '#16A34A'; } 
+        if (index === 0) { badgeBg = 'var(--dark-red-bg, #FEE2E2)'; badgeColor = 'var(--dark-red, #DC2626)'; }
+        else if (index === 1) { badgeBg = 'var(--dark-amber-bg, #FEF3C7)'; badgeColor = 'var(--dark-amber, #D97706)'; }
+        else if (index === 2) { badgeBg = 'var(--dark-green-bg, #DCFCE7)'; badgeColor = 'var(--dark-green, #16A34A)'; }
     }
 
     const handleDragStartLocal = (e) => {
@@ -176,7 +176,7 @@ const OrderCard = ({
         
         clone.style.border = `1px solid ${THEME.colors.brand.primary}`; 
         if (isTopPriority || isArchivedView) {
-            clone.style.borderLeft = `4px solid ${isArchivedView ? '#94A3B8' : statusColor}`;
+            clone.style.borderLeft = `4px solid ${isArchivedView ? 'var(--dark-muted, #94A3B8)' : statusColor}`;
         }
 
         clone.style.margin = '0';
@@ -245,11 +245,11 @@ const OrderCard = ({
                 onDragStart={handleDragStartLocal}
                 onDragEnd={() => { onDragEndGlobal(); }}
                 style={{
-                    backgroundColor: isDragging ? '#F1F5F9' : THEME.colors.card, 
+                    backgroundColor: isDragging ? 'var(--dark-subtle, #F1F5F9)' : THEME.colors.card,
                     padding: (isTopPriority || isArchivedView || isDragging) ? '10px 12px' : '10px 12px 10px 15px', 
                     borderRadius: '6px', 
-                    border: isDragging ? '2px dashed #CBD5E1' : `1px solid ${THEME.colors.border}`, 
-                    borderLeft: isDragging ? '2px dashed #CBD5E1' : (isTopPriority || isArchivedView ? `4px solid ${isArchivedView ? '#94A3B8' : statusColor}` : `1px solid ${THEME.colors.border}`), 
+                    border: isDragging ? '2px dashed var(--dark-border, #CBD5E1)' : `1px solid ${THEME.colors.border}`,
+                    borderLeft: isDragging ? '2px dashed var(--dark-border, #CBD5E1)' : (isTopPriority || isArchivedView ? `4px solid ${isArchivedView ? 'var(--dark-muted, #94A3B8)' : statusColor}` : `1px solid ${THEME.colors.border}`),
                     transform: (isHovered && canDrag && !isArchivedView && !isDragging) ? 'translateY(-2px)' : 'none',
                     boxShadow: isDragging ? 'none' : (isHovered && canDrag && !isArchivedView && !isDragging ? THEME.shadows.md : THEME.shadows.sm),
                     cursor: (canDrag && !isArchivedView) ? (isDragging ? 'grabbing' : 'grab') : 'default', 
@@ -286,7 +286,7 @@ const OrderCard = ({
                             {order.tipo_estampa && <Pill colorClass="orange">{order.tipo_estampa}</Pill>}
                         </div>
 
-                        <div className="card-actions-container" style={{ display: 'flex', gap: '2px', opacity: (isHovered || isArchivedView) ? 1 : 0, transition: 'opacity 0.2s ease', paddingLeft: '4px', backgroundColor: 'rgba(255,255,255,0.8)' }}>
+                        <div className="card-actions-container" style={{ display: 'flex', gap: '2px', opacity: (isHovered || isArchivedView) ? 1 : 0, transition: 'opacity 0.2s ease', paddingLeft: '4px', backgroundColor: 'var(--dark-glass, rgba(255,255,255,0.8))' }}>
                             <button onClick={() => onViewDetails(order)} style={styles.iconButton} title="Ver Detalhes"><Icons.Eye /></button>
                             {!isArchivedView && <button onClick={() => onEdit(order)} style={styles.iconButton} title="Editar"><Icons.Edit /></button>}
                             {!isApproved && !isArchivedView && <button onClick={() => onArchive(order)} style={{...styles.iconButton, color: '#EF4444'}} title="Arquivar Arte Abandonada"><Icons.Archive /></button>}
@@ -303,15 +303,15 @@ const OrderCard = ({
                     {isApproved && !isArchivedView && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px', borderTop: `1px solid ${THEME.colors.border}`, paddingTop: '8px' }}>
                             <button onClick={() => onGenerateQuote(order)} style={{ ...styles.actionBtn, backgroundColor: THEME.colors.brand.light, color: THEME.colors.brand.primary }}><Icons.Dollar /> Gerar Orçamento</button>
-                            <button onClick={() => onSendToProduction(order)} style={{ ...styles.actionBtn, backgroundColor: '#DCFCE7', color: '#16A34A' }}><Icons.Check /> Enviar p/ Produção</button>
-                            <button onClick={() => onArchive(order)} style={{ ...styles.actionBtn, backgroundColor: '#FEE2E2', color: '#DC2626' }}><Icons.Archive /> Desistiu</button>
+                            <button onClick={() => onSendToProduction(order)} style={{ ...styles.actionBtn, backgroundColor: 'var(--dark-green-bg, #DCFCE7)', color: 'var(--dark-green, #16A34A)' }}><Icons.Check /> Enviar p/ Produção</button>
+                            <button onClick={() => onArchive(order)} style={{ ...styles.actionBtn, backgroundColor: 'var(--dark-red-bg, #FEE2E2)', color: 'var(--dark-red, #DC2626)' }}><Icons.Archive /> Desistiu</button>
                         </div>
                     )}
 
                     {isArchivedView && isAdmin && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '4px', borderTop: `1px solid ${THEME.colors.border}`, paddingTop: '8px' }}>
                             <button onClick={() => onRestore(order)} style={{ ...styles.actionBtn, backgroundColor: THEME.colors.brand.light, color: THEME.colors.brand.primary }}>Restaurar Arte</button>
-                            <button onClick={() => onDelete(order)} style={{ ...styles.actionBtn, backgroundColor: '#FEE2E2', color: '#DC2626' }}><Icons.Trash /> Excluir Definitivamente</button>
+                            <button onClick={() => onDelete(order)} style={{ ...styles.actionBtn, backgroundColor: 'var(--dark-red-bg, #FEE2E2)', color: 'var(--dark-red, #DC2626)' }}><Icons.Trash /> Excluir Definitivamente</button>
                         </div>
                     )}
                 </div>
@@ -339,9 +339,9 @@ const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, o
                 }
             }}
             style={{ 
-                backgroundColor: isEmpty ? '#F8FAFC' : '#F1F5F9', 
+                backgroundColor: isEmpty ? 'var(--dark-subtle, #F8FAFC)' : 'var(--dark-subtle, #F1F5F9)',
                 borderRadius: '8px', 
-                border: isEmpty ? `1px dashed #CBD5E1` : `1px solid transparent`,
+                border: isEmpty ? `1px dashed var(--dark-border, #CBD5E1)` : `1px solid transparent`,
                 padding: '12px 10px', display: 'flex', flexDirection: 'column', minHeight: '500px',
                 height: '100%', 
                 boxSizing: 'border-box',
@@ -351,7 +351,7 @@ const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, o
             <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px', paddingLeft: '4px' }}>
                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
                 <h4 style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
-                <span style={{ backgroundColor: 'white', color: THEME.colors.text.secondary, borderRadius: '9999px', padding: '2px 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: THEME.shadows.sm }}>{stageOrders.length}</span>
+                <span style={{ backgroundColor: 'var(--dark-surface, white)', color: THEME.colors.text.secondary, borderRadius: '9999px', padding: '2px 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: THEME.shadows.sm }}>{stageOrders.length}</span>
             </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>
@@ -365,7 +365,7 @@ const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, o
                     />
                 ))}
                 {isEmpty && (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '80px', color: '#94A3B8', fontSize: '0.8rem', fontWeight: '500' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '80px', color: 'var(--dark-muted, #94A3B8)', fontSize: '0.8rem', fontWeight: '500' }}>
                         <span style={{ opacity: 0.6 }}>Nenhuma solicitação</span>
                     </div>
                 )}
@@ -450,7 +450,7 @@ const DesignDashboard = () => {
                     Swal.fire({
                         title: 'Nova arte na fila!',
                         text: newlyArrived.length === 1 ? `Cliente: ${newlyArrived[0].client_name}` : `${newlyArrived.length} novas artes aguardando criação.`,
-                        icon: 'info', toast: true, position: 'top-end', showConfirmButton: false, timer: 5000, background: '#EFF6FF', color: '#1D4ED8', iconColor: '#2563EB',
+                        icon: 'info', toast: true, position: 'top-end', showConfirmButton: false, timer: 5000, background: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', iconColor: 'var(--dark-link, var(--brand-link, #2563EB))',
                     });
 
                     const newNotifs = newlyArrived.map(newOrder => ({
@@ -739,7 +739,7 @@ const DesignDashboard = () => {
         } catch (error) { Swal.fire('Erro', 'Não foi possível atualizar a solicitação.', 'error'); }
     };
 
-    if (loading) return <div style={{padding:'40px', textAlign:'center', color:'#64748B'}}>Carregando fila de arte...</div>;
+    if (loading) return <div style={{padding:'40px', textAlign:'center', color:'var(--dark-muted, #64748B)'}}>Carregando fila de arte...</div>;
 
     return (
         <div style={{ fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>
@@ -750,7 +750,7 @@ const DesignDashboard = () => {
                         <button 
                             onClick={toggleNotificationMenu}
                             style={{ 
-                                backgroundColor: 'white', border: `1px solid ${THEME.colors.border}`, padding: '10px', 
+                                backgroundColor: 'var(--dark-surface, white)', border: `1px solid ${THEME.colors.border}`, padding: '10px',
                                 borderRadius: '8px', cursor: 'pointer', display: 'flex', alignItems: 'center', 
                                 justifyContent: 'center', color: notifications.length > 0 ? THEME.colors.brand.primary : THEME.colors.text.secondary, 
                                 transition: 'all 0.2s', boxShadow: THEME.shadows.sm, position: 'relative'
@@ -766,8 +766,8 @@ const DesignDashboard = () => {
                         </button>
 
                         {isNotifOpen && (
-                            <div style={{ position: 'absolute', top: 'calc(100% + 10px)', right: 0, width: '320px', backgroundColor: 'white', borderRadius: '12px', boxShadow: THEME.shadows.drag, border: `1px solid ${THEME.colors.border}`, zIndex: 1000, overflow: 'hidden' }}>
-                                <div style={{ padding: '16px', borderBottom: `1px solid ${THEME.colors.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#F8FAFC' }}>
+                            <div style={{ position: 'absolute', top: 'calc(100% + 10px)', right: 0, width: '320px', backgroundColor: 'var(--dark-surface, white)', borderRadius: '12px', boxShadow: THEME.shadows.drag, border: `1px solid ${THEME.colors.border}`, zIndex: 1000, overflow: 'hidden' }}>
+                                <div style={{ padding: '16px', borderBottom: `1px solid ${THEME.colors.border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--dark-subtle, #F8FAFC)' }}>
                                     <span style={{ fontWeight: '700', fontSize: '0.9rem', color: THEME.colors.text.primary }}>Mensagens não lidas</span>
                                     {notifications.length > 0 && (
                                         <button onClick={() => setNotifications([])} style={{ background: 'none', border: 'none', color: THEME.colors.brand.primary, fontSize: '0.75rem', fontWeight: '600', cursor: 'pointer' }}>Limpar tudo</button>
@@ -783,11 +783,11 @@ const DesignDashboard = () => {
                                             <div 
                                                 key={n.id} 
                                                 onClick={() => handleNotificationClick(n)} 
-                                                style={{ padding: '16px', borderBottom: `1px solid #F1F5F9`, display: 'flex', gap: '12px', alignItems: 'flex-start', cursor: 'pointer', transition: 'background-color 0.2s' }}
-                                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#F8FAFC'}
+                                                style={{ padding: '16px', borderBottom: `1px solid var(--dark-border, #F1F5F9)`, display: 'flex', gap: '12px', alignItems: 'flex-start', cursor: 'pointer', transition: 'background-color 0.2s' }}
+                                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--dark-subtle, #F8FAFC)'}
                                                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                             >
-                                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: THEME.colors.brand.primary, marginTop: '6px', flexShrink: 0 }}></div>
+                                                <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: "var(--oryon-primary)", marginTop: '6px', flexShrink: 0 }}></div>
                                                 <div>
                                                     <p style={{ margin: '0 0 4px 0', fontSize: '0.85rem', color: THEME.colors.text.primary, lineHeight: '1.3' }}>
                                                         Nova solicitação do cliente <b style={{color: THEME.colors.brand.primary}}>{n.client}</b> chegou na fila.
@@ -804,7 +804,7 @@ const DesignDashboard = () => {
                     </div>
 
                     {canCreateRequest && (
-                        <button onClick={() => setIsModalOpen(true)} style={{ backgroundColor: THEME.colors.brand.primary, color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', gap:'8px', transition: 'all 0.2s', boxShadow: '0 4px 12px rgba(37, 99, 235, 0.2)' }}>
+                        <button onClick={() => setIsModalOpen(true)} style={{ backgroundColor: "var(--oryon-primary)", color: 'var(--brand-ink, white)', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: '600', display: 'flex', alignItems: 'center', gap:'8px', transition: 'all 0.2s', boxShadow: '0 4px 12px color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 20%, transparent)' }}>
                             <Icons.Plus /> Nova Solicitação
                         </button>
                     )}
@@ -843,7 +843,7 @@ const DesignDashboard = () => {
                 <section>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px' }}>
                         {archivedOrders.length === 0 ? (
-                            <div style={{ gridColumn: '1 / -1', padding: '60px', textAlign: 'center', backgroundColor: '#F8FAFC', borderRadius: '12px', border: `1px dashed #CBD5E1`, color: THEME.colors.text.disabled, fontWeight: '500' }}>
+                            <div style={{ gridColumn: '1 / -1', padding: '60px', textAlign: 'center', backgroundColor: 'var(--dark-subtle, #F8FAFC)', borderRadius: '12px', border: `1px dashed var(--dark-border, #CBD5E1)`, color: THEME.colors.text.disabled, fontWeight: '500' }}>
                                 Nenhuma arte arquivada por aqui.
                             </div>
                         ) : (
@@ -888,12 +888,12 @@ const DesignDashboard = () => {
                     
                     <div style={styles.formGroup}>
                         <label style={styles.label}>Anexar Imagem (Máx 1MB)</label>
-                        <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, setLayoutFile)} style={{ ...styles.input, backgroundColor: 'white' }} />
+                        <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, setLayoutFile)} style={{ ...styles.input, backgroundColor: 'var(--dark-surface, white)' }} />
                     </div>
 
                     <div style={styles.formGroup}><label style={styles.label}>Link de Referência</label><input type="url" placeholder="https://..." value={reqData.url_referencia} onChange={e => setReqData({...reqData, url_referencia: e.target.value})} style={styles.input} /></div>
                     <div style={styles.formGroup}><label style={styles.label}>Observações para o Designer</label><textarea rows="3" value={reqData.observacao} onChange={e => setReqData({...reqData, observacao: e.target.value})} style={{...styles.input, resize: 'vertical'}} placeholder="Descreva os detalhes..."></textarea></div>
-                    <button type="submit" style={{ padding: '12px', backgroundColor: THEME.colors.brand.primary, color: 'white', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>Enviar Solicitação</button>
+                    <button type="submit" style={{ padding: '12px', backgroundColor: "var(--oryon-primary)", color: 'var(--brand-ink, white)', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>Enviar Solicitação</button>
                 </form>
             </Modal>
 
@@ -924,12 +924,12 @@ const DesignDashboard = () => {
 
                     <div style={styles.formGroup}>
                         <label style={styles.label}>Atualizar Imagem (Opcional - Máx 1MB)</label>
-                        <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, setEditLayoutFile)} style={{ ...styles.input, backgroundColor: 'white' }} />
+                        <input type="file" accept="image/*" onChange={(e) => handleFileChange(e, setEditLayoutFile)} style={{ ...styles.input, backgroundColor: 'var(--dark-surface, white)' }} />
                     </div>
 
                     <div style={styles.formGroup}><label style={styles.label}>Link de Referência</label><input type="url" value={editData.url_referencia} onChange={e => setEditData({...editData, url_referencia: e.target.value})} style={styles.input} /></div>
                     <div style={styles.formGroup}><label style={styles.label}>Observações</label><textarea rows="3" value={editData.observacao} onChange={e => setEditData({...editData, observacao: e.target.value})} style={{...styles.input, resize: 'vertical'}}></textarea></div>
-                    <button type="submit" style={{ padding: '12px', backgroundColor: THEME.colors.brand.primary, color: 'white', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>Salvar Alterações</button>
+                    <button type="submit" style={{ padding: '12px', backgroundColor: "var(--oryon-primary)", color: 'var(--brand-ink, white)', border: 'none', borderRadius: '6px', fontWeight: '600', cursor: 'pointer', marginTop: '10px' }}>Salvar Alterações</button>
                 </form>
             </Modal>
 
@@ -946,28 +946,28 @@ const DesignDashboard = () => {
                         
                         {selectedOrderDetails.layout_path && (
                             <div style={{ marginBottom: '10px' }}>
-                                <strong style={{ display:'block', fontSize:'0.75rem', color:'#64748b', textTransform:'uppercase', marginBottom: '6px' }}>Imagem em Anexo</strong>
-                                <img src={`${API_BASE_URL}/uploads/${selectedOrderDetails.layout_path}`} alt="Arte Anexada" style={{ width: '100%', maxHeight: '200px', objectFit: 'contain', borderRadius: '8px', border: `1px solid ${THEME.colors.border}`, backgroundColor: '#f1f5f9' }} />
+                                <strong style={{ display:'block', fontSize:'0.75rem', color:'var(--dark-muted, #64748b)', textTransform:'uppercase', marginBottom: '6px' }}>Imagem em Anexo</strong>
+                                <img src={`${API_BASE_URL}/uploads/${selectedOrderDetails.layout_path}`} alt="Arte Anexada" style={{ width: '100%', maxHeight: '200px', objectFit: 'contain', borderRadius: '8px', border: `1px solid ${THEME.colors.border}`, backgroundColor: 'var(--dark-subtle, #f1f5f9)' }} />
                             </div>
                         )}
 
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', backgroundColor: '#f8fafc', padding: '16px', borderRadius: '8px' }}>
-                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:'#64748b', textTransform:'uppercase' }}>Produto</strong> <span style={{ fontWeight:'600', color:'#0f172a' }}>{selectedOrderDetails.product_type || '-'}</span></div>
-                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:'#64748b', textTransform:'uppercase' }}>Cor Predominante</strong> <span style={{ fontWeight:'600', color:'#0f172a' }}>{selectedOrderDetails.cor || '-'}</span></div>
-                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:'#64748b', textTransform:'uppercase' }}>Tipo de Estampa</strong> <span style={{ fontWeight:'600', color:'#0f172a' }}>{selectedOrderDetails.tipo_estampa || '-'}</span></div>
-                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:'#64748b', textTransform:'uppercase' }}>Prazo da Arte</strong> <span style={{ fontWeight:'600', color:'#dc2626' }}>{formatDateSimple(selectedOrderDetails.data_entrega_arte) || '-'}</span></div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', backgroundColor: 'var(--dark-subtle, #f8fafc)', padding: '16px', borderRadius: '8px' }}>
+                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:'var(--dark-muted, #64748b)', textTransform:'uppercase' }}>Produto</strong> <span style={{ fontWeight:'600', color:'var(--dark-ink, #0f172a)' }}>{selectedOrderDetails.product_type || '-'}</span></div>
+                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:'var(--dark-muted, #64748b)', textTransform:'uppercase' }}>Cor Predominante</strong> <span style={{ fontWeight:'600', color:'var(--dark-ink, #0f172a)' }}>{selectedOrderDetails.cor || '-'}</span></div>
+                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:'var(--dark-muted, #64748b)', textTransform:'uppercase' }}>Tipo de Estampa</strong> <span style={{ fontWeight:'600', color:'var(--dark-ink, #0f172a)' }}>{selectedOrderDetails.tipo_estampa || '-'}</span></div>
+                            <div><strong style={{ display:'block', fontSize:'0.75rem', color:'var(--dark-muted, #64748b)', textTransform:'uppercase' }}>Prazo da Arte</strong> <span style={{ fontWeight:'600', color:'var(--dark-red, #dc2626)' }}>{formatDateSimple(selectedOrderDetails.data_entrega_arte) || '-'}</span></div>
                         </div>
 
                         {selectedOrderDetails.url_referencia && (
                             <div>
-                                <strong style={{ display:'block', fontSize:'0.75rem', color:'#64748b', textTransform:'uppercase', marginBottom: '4px' }}>Link de Referência</strong>
+                                <strong style={{ display:'block', fontSize:'0.75rem', color:'var(--dark-muted, #64748b)', textTransform:'uppercase', marginBottom: '4px' }}>Link de Referência</strong>
                                 <a href={selectedOrderDetails.url_referencia} target="_blank" rel="noreferrer" style={{ color: THEME.colors.brand.primary, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px', fontWeight: '600', backgroundColor: THEME.colors.brand.light, padding: '8px 12px', borderRadius: '6px' }}><Icons.Link /> Abrir Link</a>
                             </div>
                         )}
 
                         <div>
-                            <strong style={{ display:'block', fontSize:'0.75rem', color:'#64748b', textTransform:'uppercase', marginBottom: '4px' }}>Observações / Instruções</strong>
-                            <div style={{ backgroundColor: 'white', border: `1px solid ${THEME.colors.border}`, padding: '12px', borderRadius: '6px', fontSize: '0.9rem', color: '#334155', minHeight: '80px', whiteSpace: 'pre-wrap' }}>
+                            <strong style={{ display:'block', fontSize:'0.75rem', color:'var(--dark-muted, #64748b)', textTransform:'uppercase', marginBottom: '4px' }}>Observações / Instruções</strong>
+                            <div style={{ backgroundColor: 'var(--dark-surface, white)', border: `1px solid ${THEME.colors.border}`, padding: '12px', borderRadius: '6px', fontSize: '0.9rem', color: 'var(--dark-ink, #334155)', minHeight: '80px', whiteSpace: 'pre-wrap' }}>
                                 {selectedOrderDetails.observacao || 'Nenhuma observação informada.'}
                             </div>
                         </div>
@@ -980,9 +980,9 @@ const DesignDashboard = () => {
 
 const styles = {
     formGroup: { display: 'flex', flexDirection: 'column', gap: '6px' },
-    label: { fontSize: '0.85rem', fontWeight: '600', color: '#1e293b' },
-    input: { padding: '10px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '0.9rem', outline: 'none', fontFamily: "'Inter', sans-serif" },
-    iconButton: { backgroundColor: 'transparent', border: 'none', color: '#64748B', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', transition: 'color 0.2s', borderRadius: '4px' },
+    label: { fontSize: '0.85rem', fontWeight: '600', color: 'var(--dark-ink, #1e293b)' },
+    input: { padding: '10px', border: '1px solid var(--dark-border, #cbd5e1)', borderRadius: '6px', fontSize: '0.9rem', outline: 'none', fontFamily: "'Inter', sans-serif" },
+    iconButton: { backgroundColor: 'transparent', border: 'none', color: 'var(--dark-muted, #64748B)', cursor: 'pointer', padding: '4px', display: 'flex', alignItems: 'center', transition: 'color 0.2s', borderRadius: '4px' },
     actionBtn: { width: '100%', padding: '8px', border: 'none', borderRadius: '4px', cursor: 'pointer', fontSize: '0.75rem', fontWeight: '700', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', transition: 'opacity 0.2s' },
     tabsContainer: { display: 'flex', gap: '24px', marginBottom: '24px', borderBottom: `1px solid ${THEME.colors.border}`, paddingBottom: '10px' },
     tabActive: { padding: '8px 0', border: 'none', borderBottom: `2px solid ${THEME.colors.brand.primary}`, backgroundColor: 'transparent', color: THEME.colors.brand.primary, fontWeight: 500, cursor: 'pointer', fontSize:'14px' },

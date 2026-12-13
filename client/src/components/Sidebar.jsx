@@ -1,3 +1,4 @@
+import ThemeToggle from './ThemeToggle';
 import { Icons } from './Icons';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -23,8 +24,8 @@ const SidebarLink = ({ to, icon, label, onLinkClick, isBackLink = false, preview
         display: 'flex', alignItems: 'center', padding: '12px 16px', textDecoration: 'none', 
         width: '100%', borderRadius: '6px', marginBottom: '2px', whiteSpace: 'nowrap', 
         cursor: 'pointer', fontFamily: "'Inter', sans-serif", fontSize: '0.9rem', transition: 'all 0.2s ease-in-out',
-        backgroundColor: isActive ? '#2563eb' : (isHovered ? 'rgba(255, 255, 255, 0.05)' : 'transparent'),
-        color: isActive || isHovered ? '#ffffff' : (isBackLink ? '#94A3B8' : '#94a3b8'),
+        backgroundColor: isActive ? 'var(--brand, #2563eb)' : (isHovered ? 'rgba(255, 255, 255, 0.05)' : 'transparent'),
+        color: isActive ? 'var(--brand-ink, #fff)' : isHovered ? '#ffffff' : (isBackLink ? '#94A3B8' : '#94a3b8'),
         transform: isHovered && !isActive ? 'translateX(4px)' : 'translateX(0)',
         fontWeight: isActive ? '600' : '400',
         border: isBackLink ? '1px dashed #334155' : 'none',
@@ -32,8 +33,8 @@ const SidebarLink = ({ to, icon, label, onLinkClick, isBackLink = false, preview
     };
 
     return (
-        <Link to={to} style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
-            aria-current={(preview || financePreview) && isActive ? 'page' : undefined} onMouseEnter={preview || financePreview ? undefined : () => setIsHovered(true)}
+        <Link aria-label={label} title={label} to={to} style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
+            aria-current={isActive ? 'page' : undefined} onMouseEnter={preview || financePreview ? undefined : () => setIsHovered(true)}
             onMouseLeave={preview || financePreview ? undefined : () => setIsHovered(false)} onClick={handleClick}>
             <span style={{ marginRight: '12px', display: 'flex', alignItems: 'center', opacity: isActive ? 1 : 0.8 }}>{icon}</span><span>{label}</span>
         </Link>
@@ -55,7 +56,7 @@ const SidebarActionBtn = ({ icon, label, onClick, preview }) => {
     };
 
     return (
-        <button style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
+        <button aria-label={label} title={label} style={style} className={preview ? 'dashboard-preview-nav-item' : undefined}
             onMouseEnter={preview ? undefined : () => setIsHovered(true)} onMouseLeave={preview ? undefined : () => setIsHovered(false)} onClick={onClick}>
             <span style={{ marginRight: '12px', display: 'flex', alignItems: 'center', opacity: isHovered ? 1 : 0.8 }}>{icon}</span><span>{label}</span>
         </button>
@@ -159,7 +160,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             )}
 
             <div style={styles.logoContainer}>
-                <img src={appConfig.logoWhiteUrl} alt={appConfig.brandName} width="581" height="581" decoding="async" style={{ ...styles.logoImage, ...(isMobile ? styles.logoImageMobile : {}) }} onError={(e) => { e.target.style.display = 'none'; document.getElementById('sidebar-logo-text')?.style.setProperty('display', 'block'); }} />
+                <img className={appConfig.logoWhiteUrl === appConfig.logoUrl ? "tenant-logo" : undefined} src={appConfig.logoWhiteUrl} alt={appConfig.brandName} width="581" height="581" decoding="async" style={{ ...styles.logoImage, ...(isMobile ? styles.logoImageMobile : {}) }} onError={(e) => { e.target.style.display = 'none'; document.getElementById('sidebar-logo-text')?.style.setProperty('display', 'block'); }} />
                 <h2 id="sidebar-logo-text" style={styles.logoText}>{appConfig.systemName}</h2>
                 <span style={styles.systemSubtitle}>
                     {isFinanceModule ? 'MÓDULO FINANCEIRO' : (userRole === 'admin' ? 'ADMINISTRADOR' : (userRole === 'corte' ? 'CORTE' : 'GESTÃO'))}
@@ -195,8 +196,9 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
             </nav>
 
             <div style={styles.footer}>
-                <button onClick={logout} style={styles.logoutButton} className={preview ? 'dashboard-preview-nav-item' : undefined}>
-                    <span style={styles.icon}>{Icons.Logout()}</span>Sair
+                <ThemeToggle style={{ ...styles.logoutButton, marginBottom: 8 }} />
+                <button aria-label="Sair" title="Sair" onClick={logout} style={styles.logoutButton} className={preview ? 'dashboard-preview-nav-item' : undefined}>
+                    <span style={styles.icon}>{Icons.Logout()}</span><span>Sair</span>
                 </button>
             </div>
         </aside>
@@ -204,7 +206,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, preview = false, onClose }) => {
 };
 
 const styles = {
-    sidebar: { position: 'relative', width: '280px', backgroundColor: '#0f172a', color: '#f8fafc', padding: '24px 20px', display: 'flex', flexDirection: 'column', height: '100vh', flexShrink: 0, boxShadow: '1px 0 0 rgba(255,255,255,0.05)', fontFamily: "'Inter', sans-serif", userSelect: 'none', caretColor: 'transparent', outline: 'none' },
+    sidebar: { position: 'relative', width: '280px', backgroundColor: '#0f172a', color: '#f8fafc', padding: '24px 20px', display: 'flex', flexDirection: 'column', height: '100%', flexShrink: 0, boxShadow: '1px 0 0 rgba(255,255,255,0.05)', fontFamily: "'Inter', sans-serif", userSelect: 'none', caretColor: 'transparent', outline: 'none' },
     sidebarMobile: {
         width: '100%', height: '100%',
         padding: 'calc(24px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px))'

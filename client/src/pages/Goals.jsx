@@ -12,13 +12,13 @@ const GOALS_STORAGE_KEY = 'production_goals';
 const OBJECTIVES_STORAGE_KEY = 'oryon_objectives_v2';
 
 const THEME = {
-    background: '#EEF4FF',
-    card: '#FFFFFF',
-    border: '#D9E2F2',
+    background: 'var(--dark-subtle, #EEF4FF)',
+    card: 'var(--dark-surface, #FFFFFF)',
+    border: 'var(--dark-border, #D9E2F2)',
     text: {
-        primary: '#0F172A',
-        secondary: '#475569',
-        muted: '#94A3B8'
+        primary: 'var(--dark-ink, #0F172A)',
+        secondary: 'var(--dark-muted, #475569)',
+        muted: 'var(--dark-muted, #94A3B8)'
     }
 };
 
@@ -279,8 +279,8 @@ const MetricCard = ({ title, current, target, unit = '', type = 'number', icon, 
 
 const StatusPill = ({ status }) => {
     const config = status === 'completed'
-        ? { bg: '#EDE9FE', color: '#6D28D9', label: 'Concluído' }
-        : { bg: '#EEF2FF', color: '#4338CA', label: 'Em andamento' };
+        ? { bg: 'var(--dark-violet-bg, #EDE9FE)', color: 'var(--dark-violet, #6D28D9)', label: 'Concluído' }
+        : { bg: 'var(--dark-indigo-bg, #EEF2FF)', color: 'var(--dark-indigo, #4338CA)', label: 'Em andamento' };
 
     return (
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', borderRadius: '999px', backgroundColor: config.bg, color: config.color, fontWeight: '800', fontSize: '0.76rem' }}>
@@ -338,7 +338,7 @@ const MoneyField = ({ label, icon, value, onChange, helperText, allowZero = fals
     return (
         <label style={styles.moneyFieldBlock}>
             <span style={styles.fieldTitle}>{label}</span>
-            <div style={{ ...styles.moneyFieldShell, borderBottomColor: invalid ? '#F97316' : '#CBD5E1' }}>
+            <div style={{ ...styles.moneyFieldShell, borderBottomColor: invalid ? '#F97316' : 'var(--dark-border, #CBD5E1)' }}>
                 <div style={styles.moneyFieldRow}>
                     <span style={styles.fieldPrefix}>{icon}</span>
                     <span style={styles.moneyCurrency}>R$</span>
@@ -357,7 +357,7 @@ const MoneyField = ({ label, icon, value, onChange, helperText, allowZero = fals
                 </div>
             </div>
             {helperText ? (
-                <span style={{ ...styles.moneyFieldHint, color: invalid ? '#F97316' : '#94A3B8' }}>
+                <span style={{ ...styles.moneyFieldHint, color: invalid ? '#F97316' : 'var(--dark-muted, #94A3B8)' }}>
                     {invalid ? helperText : '\u00A0'}
                 </span>
             ) : null}
@@ -525,7 +525,7 @@ const AccountManagerModal = ({
                                         style={{
                                             ...styles.colorDot,
                                             backgroundColor: color,
-                                            boxShadow: draft.color === color ? `0 0 0 4px rgba(255,255,255,0.96), 0 0 0 6px ${color}33` : 'none'
+                                            boxShadow: draft.color === color ? `0 0 0 4px var(--dark-glass, rgba(255,255,255,0.96)), 0 0 0 6px ${color}33` : 'none'
                                         }}
                                     >
                                         {draft.color === color ? <Icons.Check size={14} /> : null}
@@ -543,12 +543,12 @@ const AccountManagerModal = ({
                             onClick={() => onDraftChange('isDefault', !draft.isDefault)}
                             style={{
                                 ...styles.defaultToggle,
-                                borderColor: draft.isDefault ? '#C4B5FD' : '#D9E2F2',
-                                backgroundColor: draft.isDefault ? '#F5F3FF' : '#FFFFFF',
-                                color: draft.isDefault ? '#6D28D9' : '#475569'
+                                borderColor: draft.isDefault ? 'var(--dark-violet-bg, #C4B5FD)' : 'var(--dark-border, #D9E2F2)',
+                                backgroundColor: draft.isDefault ? 'var(--dark-violet-bg, #F5F3FF)' : 'var(--dark-surface, #FFFFFF)',
+                                color: draft.isDefault ? 'var(--dark-violet, #6D28D9)' : 'var(--dark-muted, #475569)'
                             }}
                         >
-                            <span style={{ ...styles.defaultIndicator, backgroundColor: draft.isDefault ? '#6D28D9' : '#CBD5E1' }} />
+                            <span style={{ ...styles.defaultIndicator, backgroundColor: draft.isDefault ? '#6D28D9' : 'var(--dark-border, #CBD5E1)' }} />
                             Definir como banco principal
                         </button>
 
@@ -563,7 +563,7 @@ const AccountManagerModal = ({
                             {accounts.map((account) => (
                                 <div key={account.id} style={styles.accountRow}>
                                     <div style={styles.accountInfo}>
-                                        <span style={{ ...styles.accountColorDot, backgroundColor: account.color || '#2563EB' }} />
+                                        <span style={{ ...styles.accountColorDot, backgroundColor: account.color || 'var(--brand, #2563EB)' }} />
                                         <div>
                                             <strong style={styles.accountName}>{account.name}</strong>
                                             <div style={styles.accountMetaRow}>
@@ -575,7 +575,7 @@ const AccountManagerModal = ({
                                         <button type="button" aria-label="Editar banco" onClick={() => onEdit(account)} style={styles.accountIconButton}>
                                             <Icons.Edit size={14} />
                                         </button>
-                                        <button type="button" aria-label="Excluir banco" onClick={() => onDelete(account)} style={{ ...styles.accountIconButton, color: '#DC2626', borderColor: '#FECACA', backgroundColor: '#FEF2F2' }}>
+                                        <button type="button" aria-label="Excluir banco" onClick={() => onDelete(account)} style={{ ...styles.accountIconButton, color: 'var(--dark-red, #DC2626)', borderColor: 'var(--dark-red-bg, #FECACA)', backgroundColor: 'var(--dark-red-bg, #FEF2F2)' }}>
                                             <Icons.Trash size={14} />
                                         </button>
                                     </div>
@@ -695,7 +695,7 @@ const CreateObjectiveModal = ({
                                         style={{
                                             ...styles.colorDot,
                                             backgroundColor: color,
-                                            boxShadow: draft.color === color ? `0 0 0 4px rgba(255,255,255,0.96), 0 0 0 6px ${color}33` : 'none'
+                                            boxShadow: draft.color === color ? `0 0 0 4px var(--dark-glass, rgba(255,255,255,0.96)), 0 0 0 6px ${color}33` : 'none'
                                         }}
                                     >
                                         {draft.color === color ? <Icons.Check size={14} /> : null}
@@ -722,7 +722,7 @@ const CreateObjectiveModal = ({
                                             onClick={() => onChange('iconKey', item.key)}
                                             style={{
                                                 ...styles.iconDot,
-                                                backgroundColor: isActive ? draft.color : '#D1D5DB',
+                                                backgroundColor: isActive ? draft.color : 'var(--dark-border, #D1D5DB)',
                                                 color: '#FFFFFF'
                                             }}
                                         >
@@ -1314,7 +1314,7 @@ const Goals = () => {
         fontSize: '1rem',
         color: THEME.text.primary,
         outline: 'none',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
         fontFamily: "'Inter', sans-serif"
     };
 
@@ -1453,7 +1453,7 @@ const Goals = () => {
 
                         {loadingObjectives ? (
                             <div style={styles.emptyObjectives}>
-                                <strong style={{ fontSize: '1rem', color: '#0F172A' }}>Carregando objetivos...</strong>
+                                <strong style={{ fontSize: '1rem', color: 'var(--dark-ink, #0F172A)' }}>Carregando objetivos...</strong>
                             </div>
                         ) : visibleObjectives.length > 0 ? (
                             <div className="objective-toolbar-grid" style={styles.objectivesGrid}>
@@ -1464,10 +1464,10 @@ const Goals = () => {
                         ) : (
                             <div style={styles.emptyObjectives}>
                                 <div style={styles.emptyBubble}><Icons.Target size={26} /></div>
-                                <strong style={{ fontSize: '1rem', color: '#0F172A' }}>
+                                <strong style={{ fontSize: '1rem', color: 'var(--dark-ink, #0F172A)' }}>
                                     {objectiveTab === 'completed' ? 'Nenhum objetivo concluído ainda.' : 'Nenhum objetivo em andamento.'}
                                 </strong>
-                                <p style={{ margin: 0, color: '#64748B', maxWidth: '420px', textAlign: 'center', lineHeight: 1.6 }}>
+                                <p style={{ margin: 0, color: 'var(--dark-muted, #64748B)', maxWidth: '420px', textAlign: 'center', lineHeight: 1.6 }}>
                                     {objectiveTab === 'completed'
                                         ? 'Quando um objetivo atingir a meta ou for marcado como concluído, ele aparece aqui.'
                                         : 'Crie o primeiro objetivo e comece a acompanhar depósitos, prazo e progresso em um só lugar.'}
@@ -1500,7 +1500,7 @@ const Goals = () => {
                                         <button type="button" onClick={() => handleToggleObjectiveStatus(selectedObjective)} style={styles.detailMenuItem}>
                                             <Icons.Check size={15} /> {getObjectiveStatus(selectedObjective) === 'completed' ? 'Reativar objetivo' : 'Marcar como concluído'}
                                         </button>
-                                        <button type="button" onClick={() => handleDeleteObjective(selectedObjective)} style={{ ...styles.detailMenuItem, color: '#DC2626' }}>
+                                        <button type="button" onClick={() => handleDeleteObjective(selectedObjective)} style={{ ...styles.detailMenuItem, color: 'var(--dark-red, #DC2626)' }}>
                                             <Icons.Trash size={15} /> Excluir objetivo
                                         </button>
                                     </div>
@@ -1516,26 +1516,26 @@ const Goals = () => {
                                             <SelectedIcon size={18} />
                                         </span>
                                         <div>
-                                            <strong style={{ display: 'block', fontSize: '1rem', color: '#0F172A' }}>{selectedObjective.name}</strong>
-                                            <span style={{ color: '#64748B', fontSize: '0.86rem' }}>{selectedObjective.description || 'Objetivo sem descrição adicional.'}</span>
-                                            <span style={{ display: 'block', marginTop: '8px', color: '#475569', fontSize: '0.86rem', fontWeight: '700' }}>
+                                            <strong style={{ display: 'block', fontSize: '1rem', color: 'var(--dark-ink, #0F172A)' }}>{selectedObjective.name}</strong>
+                                            <span style={{ color: 'var(--dark-muted, #64748B)', fontSize: '0.86rem' }}>{selectedObjective.description || 'Objetivo sem descrição adicional.'}</span>
+                                            <span style={{ display: 'block', marginTop: '8px', color: 'var(--dark-muted, #475569)', fontSize: '0.86rem', fontWeight: '700' }}>
                                                 <Icons.Bank size={14} /> {selectedObjective.accountName || 'Sem conta definida'}
                                             </span>
                                         </div>
                                     </div>
                                     <div style={{ textAlign: 'right' }}>
-                                        <strong style={{ display: 'block', color: '#0F172A', fontSize: '1.15rem' }}>{formatMoney(selectedObjective.targetAmount)}</strong>
+                                        <strong style={{ display: 'block', color: 'var(--dark-ink, #0F172A)', fontSize: '1.15rem' }}>{formatMoney(selectedObjective.targetAmount)}</strong>
                                         <span style={{ ...styles.objectiveMetaItem, justifyContent: 'flex-end' }}><Icons.Calendar size={14} /> {formatDate(selectedObjective.dueDate)}</span>
                                     </div>
                                 </div>
 
                                 <div style={{
                                     ...styles.progressRing,
-                                    background: `conic-gradient(${selectedObjective.color} ${Math.min(objectiveProgress, 100)}%, #E5E7EB 0%)`
+                                    background: `conic-gradient(${selectedObjective.color} ${Math.min(objectiveProgress, 100)}%, var(--dark-border, #E5E7EB) 0%)`
                                 }}>
                                     <div style={styles.progressRingInner}>
-                                        <strong style={{ fontSize: '1.4rem', color: '#0F172A' }}>{Math.round(objectiveProgress)}%</strong>
-                                        <span style={{ color: '#64748B', fontSize: '0.86rem' }}>concluído</span>
+                                        <strong style={{ fontSize: '1.4rem', color: 'var(--dark-ink, #0F172A)' }}>{Math.round(objectiveProgress)}%</strong>
+                                        <span style={{ color: 'var(--dark-muted, #64748B)', fontSize: '0.86rem' }}>concluído</span>
                                     </div>
                                 </div>
 
@@ -1551,7 +1551,7 @@ const Goals = () => {
                                 </div>
 
                                 <div style={styles.suggestionBox}>
-                                    <span style={{ color: '#6D28D9', display: 'flex', alignItems: 'center' }}><Icons.Spark size={16} /></span>
+                                    <span style={{ color: 'var(--dark-violet, #6D28D9)', display: 'flex', alignItems: 'center' }}><Icons.Spark size={16} /></span>
                                     <span>
                                         Para atingir seu objetivo no prazo, você precisa poupar por semana <strong>{formatMoney(objectiveWeekly)}</strong>.
                                     </span>
@@ -1574,11 +1574,11 @@ const Goals = () => {
                                             .map((deposit) => (
                                                 <div key={deposit.id} style={styles.depositRow}>
                                                     <div>
-                                                        <strong style={{ display: 'block', color: '#0F172A' }}>{formatMoney(deposit.amount)}</strong>
-                                                        <span style={{ color: '#64748B', fontSize: '0.85rem' }}>{deposit.note || 'Depósito manual'}</span>
+                                                        <strong style={{ display: 'block', color: 'var(--dark-ink, #0F172A)' }}>{formatMoney(deposit.amount)}</strong>
+                                                        <span style={{ color: 'var(--dark-muted, #64748B)', fontSize: '0.85rem' }}>{deposit.note || 'Depósito manual'}</span>
                                                     </div>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                                        <span style={{ color: '#64748B', fontSize: '0.85rem' }}>{formatDate(deposit.date)}</span>
+                                                        <span style={{ color: 'var(--dark-muted, #64748B)', fontSize: '0.85rem' }}>{formatDate(deposit.date)}</span>
                                                         <button type="button" onClick={() => handleDeleteDeposit(selectedObjective.id, deposit.id)} style={styles.iconOnlyButton}>
                                                             <Icons.Trash size={15} />
                                                         </button>
@@ -1649,7 +1649,7 @@ const styles = {
 
     pageSubtitle: {
         margin: 0,
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontSize: '0.95rem',
         fontWeight: '500'
     },
@@ -1670,11 +1670,11 @@ const styles = {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '8px',
-        border: '1px solid #D9E2F2',
+        border: '1px solid var(--dark-border, #D9E2F2)',
         borderRadius: '14px',
         padding: '11px 16px',
-        backgroundColor: '#FFFFFF',
-        color: '#475569',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
+        color: 'var(--dark-muted, #475569)',
         fontWeight: '700',
         cursor: 'pointer'
     },
@@ -1696,18 +1696,18 @@ const styles = {
     },
     sectionTitle: {
         margin: '0 0 6px 0',
-        color: '#0F172A',
+        color: 'var(--dark-ink, #0F172A)',
         fontSize: '16px',
         fontWeight: 600
     },
     sectionSubtitle: {
         margin: 0,
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontSize: '0.9rem',
         lineHeight: 1.5
     },
     editCard: {
-        backgroundColor: '#F8FAFC',
+        backgroundColor: 'var(--dark-subtle, #F8FAFC)',
         padding: '22px',
         borderRadius: '18px',
         border: '1px solid rgba(109, 40, 217, 0.12)'
@@ -1717,7 +1717,7 @@ const styles = {
         alignItems: 'center',
         gap: '8px',
         margin: '0 0 18px 0',
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontSize: '0.96rem',
         fontWeight: '800',
         textTransform: 'uppercase',
@@ -1731,7 +1731,7 @@ const styles = {
     metricLabel: {
         display: 'block',
         marginBottom: '8px',
-        color: '#475569',
+        color: 'var(--dark-muted, #475569)',
         fontSize: '0.85rem',
         fontWeight: '700'
     },
@@ -1760,9 +1760,9 @@ const styles = {
     },
     sortSelect: {
         borderRadius: '14px',
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
-        color: '#6D28D9',
+        border: '1px solid var(--dark-border, #D9E2F2)',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
+        color: 'var(--dark-violet, #6D28D9)',
         fontWeight: '700',
         padding: '11px 14px',
         outline: 'none',
@@ -1774,15 +1774,15 @@ const styles = {
         gap: '8px',
         padding: '6px',
         borderRadius: '999px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #D9E2F2',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
+        border: '1px solid var(--dark-border, #D9E2F2)',
         marginBottom: '24px'
     },
     segmentButton: {
         border: 'none',
         borderRadius: '999px',
         backgroundColor: 'transparent',
-        color: '#475569',
+        color: 'var(--dark-muted, #475569)',
         fontWeight: '800',
         padding: '12px 18px',
         cursor: 'pointer',
@@ -1801,8 +1801,8 @@ const styles = {
     emptyObjectives: {
         minHeight: '220px',
         borderRadius: '18px',
-        border: '1px dashed #D9E2F2',
-        backgroundColor: '#F8FAFC',
+        border: '1px dashed var(--dark-border, #D9E2F2)',
+        backgroundColor: 'var(--dark-subtle, #F8FAFC)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
@@ -1817,14 +1817,14 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#F5F3FF',
-        color: '#6D28D9'
+        backgroundColor: 'var(--dark-violet-bg, #F5F3FF)',
+        color: 'var(--dark-violet, #6D28D9)'
     },
     objectiveCard: {
-        border: '1px solid #D9E2F2',
+        border: '1px solid var(--dark-border, #D9E2F2)',
         borderRadius: '20px',
         padding: '18px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
         boxShadow: '0 4px 6px -1px rgba(15, 23, 42, 0.05)',
         cursor: 'pointer'
     },
@@ -1851,13 +1851,13 @@ const styles = {
         flexShrink: 0
     },
     objectiveTitle: {
-        color: '#0F172A',
+        color: 'var(--dark-ink, #0F172A)',
         fontWeight: '800',
         marginBottom: '8px',
         lineHeight: 1.35
     },
     objectiveArrow: {
-        color: '#94A3B8',
+        color: 'var(--dark-muted, #94A3B8)',
         display: 'flex',
         alignItems: 'center'
     },
@@ -1865,7 +1865,7 @@ const styles = {
         width: '100%',
         height: '10px',
         borderRadius: '999px',
-        backgroundColor: '#E5E7EB',
+        backgroundColor: 'var(--dark-border, #E5E7EB)',
         overflow: 'hidden',
         marginBottom: '10px'
     },
@@ -1881,11 +1881,11 @@ const styles = {
         marginBottom: '14px'
     },
     objectiveSaved: {
-        color: '#111827',
+        color: 'var(--dark-ink, #111827)',
         fontSize: '0.88rem'
     },
     objectivePercent: {
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontSize: '0.86rem',
         fontWeight: '700'
     },
@@ -1899,7 +1899,7 @@ const styles = {
         display: 'inline-flex',
         alignItems: 'center',
         gap: '6px',
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontSize: '0.85rem'
     },
     detailHeader: {
@@ -1915,7 +1915,7 @@ const styles = {
         gap: '8px',
         border: 'none',
         backgroundColor: 'transparent',
-        color: '#334155',
+        color: 'var(--dark-ink, #334155)',
         fontWeight: '800',
         cursor: 'pointer',
         padding: 0
@@ -1926,8 +1926,8 @@ const styles = {
         top: 'calc(100% + 8px)',
         zIndex: 10,
         minWidth: '220px',
-        backgroundColor: '#FFFFFF',
-        border: '1px solid #E2E8F0',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
+        border: '1px solid var(--dark-border, #E2E8F0)',
         borderRadius: '16px',
         boxShadow: '0 18px 34px rgba(15, 23, 42, 0.12)',
         padding: '8px'
@@ -1941,7 +1941,7 @@ const styles = {
         border: 'none',
         backgroundColor: 'transparent',
         borderRadius: '12px',
-        color: '#334155',
+        color: 'var(--dark-ink, #334155)',
         fontWeight: '700',
         cursor: 'pointer',
         textAlign: 'left'
@@ -1953,8 +1953,8 @@ const styles = {
     },
     detailCard: {
         borderRadius: '22px',
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
+        border: '1px solid var(--dark-border, #D9E2F2)',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
         padding: '22px',
         minHeight: '420px'
     },
@@ -1971,7 +1971,7 @@ const styles = {
         width: '142px',
         height: '142px',
         borderRadius: '999px',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -1987,12 +1987,12 @@ const styles = {
     detailMetricBox: {
         padding: '14px',
         borderRadius: '16px',
-        backgroundColor: '#F8FAFC',
-        border: '1px solid #E2E8F0'
+        backgroundColor: 'var(--dark-subtle, #F8FAFC)',
+        border: '1px solid var(--dark-border, #E2E8F0)'
     },
     detailMetricLabel: {
         display: 'block',
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontSize: '0.78rem',
         fontWeight: '700',
         marginBottom: '8px',
@@ -2000,7 +2000,7 @@ const styles = {
         letterSpacing: '0.04em'
     },
     detailMetricValue: {
-        color: '#0F172A',
+        color: 'var(--dark-ink, #0F172A)',
         fontSize: '1.02rem',
         fontWeight: '800'
     },
@@ -2010,8 +2010,8 @@ const styles = {
         gap: '10px',
         padding: '14px',
         borderRadius: '16px',
-        backgroundColor: '#F5F3FF',
-        color: '#4C1D95',
+        backgroundColor: 'var(--dark-violet-bg, #F5F3FF)',
+        color: 'var(--dark-violet, #4C1D95)',
         lineHeight: 1.6,
         fontSize: '0.9rem'
     },
@@ -2046,16 +2046,16 @@ const styles = {
         gap: '16px',
         padding: '14px 16px',
         borderRadius: '16px',
-        border: '1px solid #E2E8F0',
-        backgroundColor: '#F8FAFC'
+        border: '1px solid var(--dark-border, #E2E8F0)',
+        backgroundColor: 'var(--dark-subtle, #F8FAFC)'
     },
     iconOnlyButton: {
         width: '34px',
         height: '34px',
         borderRadius: '10px',
-        border: '1px solid #FECACA',
-        backgroundColor: '#FEF2F2',
-        color: '#DC2626',
+        border: '1px solid var(--dark-red-bg, #FECACA)',
+        backgroundColor: 'var(--dark-red-bg, #FEF2F2)',
+        color: 'var(--dark-red, #DC2626)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2064,12 +2064,12 @@ const styles = {
     emptyDeposits: {
         minHeight: '280px',
         borderRadius: '18px',
-        border: '1px dashed #D9E2F2',
-        backgroundColor: '#F8FAFC',
+        border: '1px dashed var(--dark-border, #D9E2F2)',
+        backgroundColor: 'var(--dark-subtle, #F8FAFC)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         textAlign: 'center',
         padding: '24px'
     },
@@ -2088,7 +2088,7 @@ const styles = {
         maxWidth: '560px',
         maxHeight: '88vh',
         overflowY: 'auto',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
         borderRadius: '24px',
         padding: '22px',
         boxShadow: '0 30px 80px rgba(15, 23, 42, 0.22)'
@@ -2108,13 +2108,13 @@ const styles = {
     },
     modalSubtitle: {
         margin: 0,
-        color: '#64748B',
+        color: 'var(--dark-muted, #64748B)',
         fontSize: '0.9rem'
     },
     modalGhostButton: {
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
-        color: '#6D28D9',
+        border: '1px solid var(--dark-border, #D9E2F2)',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
+        color: 'var(--dark-violet, #6D28D9)',
         borderRadius: '12px',
         padding: '9px 12px',
         fontWeight: '700',
@@ -2125,8 +2125,8 @@ const styles = {
         height: '38px',
         borderRadius: '12px',
         border: 'none',
-        backgroundColor: '#F8FAFC',
-        color: '#64748B',
+        backgroundColor: 'var(--dark-subtle, #F8FAFC)',
+        color: 'var(--dark-muted, #64748B)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2173,14 +2173,14 @@ const styles = {
     },
     accountFormCard: {
         borderRadius: '22px',
-        border: '1px solid #E9D5FF',
-        backgroundColor: '#FCFAFF',
+        border: '1px solid var(--dark-purple-bg, #E9D5FF)',
+        backgroundColor: 'var(--dark-subtle, #FCFAFF)',
         padding: '22px'
     },
     accountListCard: {
         borderRadius: '22px',
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
+        border: '1px solid var(--dark-border, #D9E2F2)',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
         padding: '22px'
     },
     accountList: {
@@ -2195,8 +2195,8 @@ const styles = {
         gap: '12px',
         padding: '14px 16px',
         borderRadius: '18px',
-        border: '1px solid #E2E8F0',
-        backgroundColor: '#F8FAFC'
+        border: '1px solid var(--dark-border, #E2E8F0)',
+        backgroundColor: 'var(--dark-subtle, #F8FAFC)'
     },
     accountInfo: {
         display: 'flex',
@@ -2211,7 +2211,7 @@ const styles = {
     },
     accountName: {
         display: 'block',
-        color: '#0F172A',
+        color: 'var(--dark-ink, #0F172A)',
         fontSize: '0.96rem'
     },
     accountMetaRow: {
@@ -2224,8 +2224,8 @@ const styles = {
         alignItems: 'center',
         padding: '5px 10px',
         borderRadius: '999px',
-        backgroundColor: '#F5F3FF',
-        color: '#6D28D9',
+        backgroundColor: 'var(--dark-violet-bg, #F5F3FF)',
+        color: 'var(--dark-violet, #6D28D9)',
         fontSize: '0.75rem',
         fontWeight: '800'
     },
@@ -2238,9 +2238,9 @@ const styles = {
         width: '34px',
         height: '34px',
         borderRadius: '12px',
-        border: '1px solid #D9E2F2',
-        backgroundColor: '#FFFFFF',
-        color: '#475569',
+        border: '1px solid var(--dark-border, #D9E2F2)',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
+        color: 'var(--dark-muted, #475569)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2248,7 +2248,7 @@ const styles = {
     },
     defaultToggle: {
         width: '100%',
-        border: '1px solid #D9E2F2',
+        border: '1px solid var(--dark-border, #D9E2F2)',
         borderRadius: '16px',
         padding: '13px 14px',
         display: 'flex',
@@ -2273,7 +2273,7 @@ const styles = {
     fieldTitle: {
         display: 'block',
         marginBottom: '8px',
-        color: '#6B7280',
+        color: 'var(--dark-muted, #6B7280)',
         fontSize: '0.78rem',
         fontWeight: '700'
     },
@@ -2287,7 +2287,7 @@ const styles = {
     inlineTextButton: {
         border: 'none',
         backgroundColor: 'transparent',
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontWeight: '800',
         cursor: 'pointer',
         padding: 0
@@ -2297,10 +2297,10 @@ const styles = {
         alignItems: 'center',
         gap: '10px',
         paddingBottom: '10px',
-        borderBottom: '1px solid #CBD5E1'
+        borderBottom: '1px solid var(--dark-border, #CBD5E1)'
     },
     moneyFieldShell: {
-        borderBottom: '1px solid #CBD5E1',
+        borderBottom: '1px solid var(--dark-border, #CBD5E1)',
         paddingBottom: '10px'
     },
     moneyFieldRow: {
@@ -2309,7 +2309,7 @@ const styles = {
         gap: '10px'
     },
     moneyCurrency: {
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontWeight: '500',
         fontSize: '2rem',
         lineHeight: 1
@@ -2319,7 +2319,7 @@ const styles = {
         border: 'none',
         outline: 'none',
         backgroundColor: 'transparent',
-        color: '#6D28D9',
+        color: 'var(--dark-violet, #6D28D9)',
         fontSize: '2rem',
         lineHeight: 1,
         fontWeight: '500',
@@ -2330,7 +2330,7 @@ const styles = {
         minHeight: '16px'
     },
     fieldPrefix: {
-        color: '#6B7280',
+        color: 'var(--dark-muted, #6B7280)',
         display: 'flex',
         alignItems: 'center'
     },
@@ -2339,7 +2339,7 @@ const styles = {
         border: 'none',
         outline: 'none',
         backgroundColor: 'transparent',
-        color: '#111827',
+        color: 'var(--dark-ink, #111827)',
         fontSize: '1rem',
         fontWeight: '500',
         padding: '6px 0'
@@ -2349,7 +2349,7 @@ const styles = {
         border: 'none',
         outline: 'none',
         backgroundColor: 'transparent',
-        color: '#111827',
+        color: 'var(--dark-ink, #111827)',
         fontSize: '1rem',
         fontWeight: '500',
         padding: '6px 0',
@@ -2363,13 +2363,13 @@ const styles = {
         gap: '10px',
         padding: '0 0 10px 0',
         border: 'none',
-        borderBottom: '1px solid #CBD5E1',
+        borderBottom: '1px solid var(--dark-border, #CBD5E1)',
         backgroundColor: 'transparent',
         cursor: 'pointer',
         textAlign: 'left'
     },
     dateFieldValue: {
-        color: '#111827',
+        color: 'var(--dark-ink, #111827)',
         fontSize: '1rem',
         fontWeight: '500'
     },
@@ -2381,9 +2381,9 @@ const styles = {
         width: '320px',
         borderRadius: '24px',
         overflow: 'hidden',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
         boxShadow: '0 24px 60px rgba(15, 23, 42, 0.18)',
-        border: '1px solid #E9D5FF'
+        border: '1px solid var(--dark-purple-bg, #E9D5FF)'
     },
     calendarHero: {
         padding: '18px 18px 16px',
@@ -2414,9 +2414,9 @@ const styles = {
         width: '36px',
         height: '36px',
         borderRadius: '12px',
-        border: '1px solid #E2E8F0',
-        backgroundColor: '#FFFFFF',
-        color: '#475569',
+        border: '1px solid var(--dark-border, #E2E8F0)',
+        backgroundColor: 'var(--dark-surface, #FFFFFF)',
+        color: 'var(--dark-muted, #475569)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -2424,7 +2424,7 @@ const styles = {
     },
     calendarMonthLabel: {
         textAlign: 'center',
-        color: '#475569',
+        color: 'var(--dark-muted, #475569)',
         fontWeight: '700',
         textTransform: 'capitalize'
     },
@@ -2435,7 +2435,7 @@ const styles = {
     },
     calendarWeekday: {
         textAlign: 'center',
-        color: '#94A3B8',
+        color: 'var(--dark-muted, #94A3B8)',
         fontSize: '0.75rem',
         fontWeight: '700'
     },
@@ -2450,8 +2450,8 @@ const styles = {
         aspectRatio: '1 / 1',
         borderRadius: '14px',
         border: 'none',
-        backgroundColor: '#F8FAFC',
-        color: '#0F172A',
+        backgroundColor: 'var(--dark-subtle, #F8FAFC)',
+        color: 'var(--dark-ink, #0F172A)',
         fontWeight: '700',
         cursor: 'pointer'
     },
@@ -2459,7 +2459,7 @@ const styles = {
         opacity: 0.36
     },
     calendarDayToday: {
-        boxShadow: 'inset 0 0 0 1px #C4B5FD'
+        boxShadow: 'inset 0 0 0 1px var(--dark-violet-bg, #C4B5FD)'
     },
     calendarDaySelected: {
         background: 'linear-gradient(135deg, #6D28D9 0%, #7C3AED 100%)',
@@ -2501,7 +2501,7 @@ const styles = {
         height: '34px',
         borderRadius: '999px',
         border: 'none',
-        backgroundColor: '#D1D5DB',
+        backgroundColor: 'var(--dark-border, #D1D5DB)',
         color: '#FFFFFF',
         display: 'flex',
         alignItems: 'center',

@@ -8,11 +8,11 @@ import { Link, useNavigate } from 'react-router-dom';
 
 const THEME = {
     colors: {
-        background: '#F8FAFC',
-        card: '#FFFFFF',
-        border: '#E2E8F0',
-        text: { primary: '#0F172A', secondary: '#64748B', disabled: '#94A3B8' },
-        brand: { primary: '#2563EB', primaryHover: '#1D4ED8' },
+        background: 'var(--dark-subtle, #F8FAFC)',
+        card: 'var(--dark-surface, #FFFFFF)',
+        border: 'var(--dark-border, #E2E8F0)',
+        text: { primary: 'var(--dark-ink, #0F172A)', secondary: 'var(--dark-muted, #64748B)', disabled: 'var(--dark-muted, #94A3B8)' },
+        brand: { primary: 'var(--dark-link, var(--brand-link, #2563EB))', primaryHover: 'var(--dark-link, var(--brand-link, #1D4ED8))' },
         status: {
             artCreation: '#0284C7', artApproved: '#2563EB', cutting: '#D97706',     
             printing: '#DC2626', sewing: '#7C3AED', quality: '#16A34A',     
@@ -144,7 +144,7 @@ const Dashboard = ({ preview = false }) => {
                             data.productCounts.map((item, index) => (
                                 <div key={index} style={styles.listItem}>
                                     <div style={styles.listLabel}>{item.product_type}</div>
-                                    <div style={styles.listBarBg}><div style={{ width: `${preview ? item.count / maxProductCount * 100 : Math.min(item.count * 15, 100)}%`, backgroundColor: '#2563EB', height: '100%', borderRadius: '4px' }}></div></div>
+                                    <div style={styles.listBarBg}><div style={{ width: `${preview ? item.count / maxProductCount * 100 : Math.min(item.count * 15, 100)}%`, backgroundColor: 'var(--dark-link, var(--brand, #2563EB))', height: '100%', borderRadius: '4px' }}></div></div>
                                     <div style={styles.listValue}>{item.count}</div>
                                 </div>
                             ))
@@ -154,14 +154,14 @@ const Dashboard = ({ preview = false }) => {
 
                 <div style={{display: 'flex', flexDirection: 'column', gap: '20px'}}>
                     {data.overdueList && (
-                        <div style={{...styles.cardContainer, borderLeft: '4px solid #DC2626'}}>
+                        <div className="dashboard-overdue" style={{...styles.cardContainer, borderLeft: '4px solid #DC2626'}}>
                             <div style={styles.cardHeader}>
-                                <div style={{display:'flex', alignItems:'center', gap:'8px', color:'#DC2626'}}>
-                                    <Icons.Alert /> <h3 style={{...styles.cardTitle, color:'#DC2626'}}>Pedidos Atrasados</h3>
+                                <div style={{display:'flex', alignItems:'center', gap:'8px', color:'var(--dark-red, #DC2626)'}}>
+                                    <Icons.Alert /> <h3 style={{...styles.cardTitle, color:'var(--dark-red, #DC2626)'}}>Pedidos Atrasados</h3>
                                 </div>
                             </div>
                             {data.overdueList.length === 0 ? (
-                                <div style={{padding:'20px', textAlign:'center', color:'#059669', fontSize:'0.9rem'}}>Nenhum pedido atrasado!</div>
+                                <div style={{padding:'20px', textAlign:'center', color:'var(--dark-emerald, #059669)', fontSize:'0.9rem'}}>Nenhum pedido atrasado!</div>
                             ) : (
                                 <div>
                                     {data.overdueList.map((order, idx) => (
@@ -171,8 +171,8 @@ const Dashboard = ({ preview = false }) => {
                                             style={styles.overdueItem}
                                             {...(preview ? { to: '/orders' } : { onClick: () => navigate('/orders') })}
                                         >
-                                            <div><strong style={{display:'block', color:'#1e293b'}}>{order.tracking_code}</strong><span style={{fontSize:'0.75rem', color:'#64748b'}}>{order.client_name}</span></div>
-                                            <div style={{textAlign:'right', color:'#DC2626', fontWeight:'700', fontSize:'0.85rem'}}>
+                                            <div><strong style={{display:'block', color:'var(--dark-ink, #1e293b)'}}>{order.tracking_code}</strong><span style={{fontSize:'0.75rem', color:'var(--dark-muted, #64748b)'}}>{order.client_name}</span></div>
+                                            <div style={{textAlign:'right', color:'var(--dark-red, #DC2626)', fontWeight:'700', fontSize:'0.85rem'}}>
                                                 {formatDate(order.delivery_date)}
                                                 <span style={{display:'block', fontSize:'0.65rem', fontWeight:'400'}}>Vencido</span>
                                             </div>
@@ -184,10 +184,10 @@ const Dashboard = ({ preview = false }) => {
                         </div>
                     )}
                     
-                    <div style={{...styles.cardContainer, borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column'}}>
+                    <div className="dashboard-alert" style={{...styles.cardContainer, borderLeft: '4px solid #F59E0B', display: 'flex', flexDirection: 'column'}}>
                         <div style={styles.cardHeader}>
                             <div style={{display:'flex', alignItems:'center', gap:'8px', color:'#F59E0B'}}>
-                                <Icons.Clock /> <h3 style={{...styles.cardTitle, color:'#B45309'}}>Entregas da Semana</h3>
+                                <Icons.Clock /> <h3 style={{...styles.cardTitle, color:'var(--dark-amber, #B45309)'}}>Entregas da Semana</h3>
                             </div>
                         </div>
                         
@@ -205,10 +205,10 @@ const Dashboard = ({ preview = false }) => {
                             </div>
                         ) : (
                             <div style={{flex: 1, padding: '20px', textAlign: 'center'}}>
-                                <p style={{color: '#64748b', fontSize: '0.9rem', marginBottom: '15px'}}>Nenhuma entrega urgente para esta semana.</p>
+                                <p style={{color: 'var(--dark-muted, #64748b)', fontSize: '0.9rem', marginBottom: '15px'}}>Nenhuma entrega urgente para esta semana.</p>
                                 <button 
                                     onClick={() => navigate('/orders')} 
-                                    style={{...styles.viewAllButton, backgroundColor: '#FFF7ED', color: '#B45309', border: '1px solid #FED7AA', borderRadius: '6px'}}
+                                    style={{...styles.viewAllButton, backgroundColor: 'var(--dark-orange-bg, #FFF7ED)', color: 'var(--dark-amber, #B45309)', border: '1px solid var(--dark-orange-bg, #FED7AA)', borderRadius: '6px'}}
                                 >
                                     Ver Cronograma Completo
                                 </button>
@@ -235,19 +235,19 @@ const DeliveryCard = ({ order, onClick, formatDate, preview }) => {
             style={{
                 ...styles.alertItem,
                 cursor: 'pointer',
-                backgroundColor: hover ? '#FFF7ED' : 'transparent',
+                backgroundColor: hover ? 'var(--dark-orange-bg, #FFF7ED)' : 'transparent',
                 transition: preview ? undefined : 'all 0.2s',
                 borderLeft: hover ? '4px solid #F59E0B' : '4px solid transparent',
                 paddingLeft: hover ? '16px' : '20px'
             }}
         >
             <div>
-                <strong style={{display:'block', color:'#1e293b'}}>{order.tracking_code}</strong>
-                <span style={{fontSize:'0.75rem', color:'#64748b'}}>{order.client_name}</span>
+                <strong style={{display:'block', color:'var(--dark-ink, #1e293b)'}}>{order.tracking_code}</strong>
+                <span style={{fontSize:'0.75rem', color:'var(--dark-muted, #64748b)'}}>{order.client_name}</span>
             </div>
-            <div style={{textAlign:'right', color:'#B45309', fontWeight:'700', fontSize:'0.85rem'}}>
+            <div style={{textAlign:'right', color:'var(--dark-amber, #B45309)', fontWeight:'700', fontSize:'0.85rem'}}>
                 {formatDate(order.delivery_date)}
-                <span style={{display:'block', fontSize:'0.65rem', fontWeight:'600', textTransform: 'uppercase', color: '#EA580C'}}>
+                <span style={{display:'block', fontSize:'0.65rem', fontWeight:'600', textTransform: 'uppercase', color: 'var(--dark-orange, #EA580C)'}}>
                     {relativeTime}
                 </span>
             </div>
@@ -277,12 +277,13 @@ const ProductionCircle = ({ title, count, color, onClick, compact = false, previ
                 opacity: isZero && !preview ? 0.8 : 1
             }}
         >
-            <span style={{
+            <span className={isZero ? undefined : "production-stage"} style={{
                 width: compact ? '68px' : '70px',
                 height: compact ? '68px' : '90px',
                 borderRadius: '50%',
                 border: `2px solid ${finalColor}`,
-                backgroundColor: hover && !isZero ? `${finalColor}1A` : 'transparent', 
+                ...(isZero ? {} : { "--stage": finalColor }),
+                backgroundColor: hover && !isZero ? `${finalColor}1A` : "var(--stage-bg, transparent)",
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -290,7 +291,7 @@ const ProductionCircle = ({ title, count, color, onClick, compact = false, previ
                 transition: 'all 0.2s ease-out',
                 boxShadow: hover && !isZero ? `0 4px 12px ${finalColor}33` : 'none'
             }}>
-                <span style={{ fontSize: '1.5rem', fontWeight: '700', color: textColor, letterSpacing: '-0.02em' }}>
+                <span style={{ fontSize: '1.5rem', fontWeight: '700', color: "var(--stage-ink, " + textColor + ")", letterSpacing: '-0.02em' }}>
                     {count}
                 </span>
             </span>
@@ -335,7 +336,7 @@ const styles = {
     listContainer: { padding: '24px' },
     listItem: { display: 'flex', alignItems: 'center', marginBottom: '16px' },
     listLabel: { width: '140px', fontSize: '0.875rem', color: THEME.colors.text.secondary, fontWeight: '500' },
-    listBarBg: { flex: 1, height: '8px', backgroundColor: '#F1F5F9', borderRadius: '4px', margin: '0 16px' },
+    listBarBg: { flex: 1, height: '8px', backgroundColor: 'var(--dark-subtle, #F1F5F9)', borderRadius: '4px', margin: '0 16px' },
     listValue: { fontSize: '0.875rem', fontWeight: '600', color: THEME.colors.text.primary, width: '30px', textAlign: 'right' },
     
     overdueItem: { 

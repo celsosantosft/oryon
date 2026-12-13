@@ -90,7 +90,7 @@ const Reports = () => {
                     title="Receita (Venda Total)"
                     value={formatCurrency(data.revenue)}
                     icon={Icons.Money()}
-                    color="#2563EB"
+                    color="var(--dark-link, var(--brand-link, #2563EB))"
                     footerText="Soma do Preço Total de pedidos concluídos."
                 />
 
@@ -98,7 +98,7 @@ const Reports = () => {
                     title="Custo (Estimado)"
                     value={formatCurrency(data.cost)}
                     icon={Icons.Money()}
-                    color="#D97706"
+                    color="var(--dark-amber, #D97706)"
                     footerText="Soma do Custo Estimado de pedidos concluídos."
                 />
 
@@ -128,8 +128,8 @@ const Reports = () => {
 // ============================================================================
 const styles = {
     mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '40px' },
-    loading: { padding: '40px', textAlign: 'center', color: '#64748b', fontFamily: "'Inter', sans-serif" },
-    error: { padding: '20px', color: '#EF4444', backgroundColor: '#FEE2E2', border: '1px solid #FECACA', borderRadius: '8px', textAlign: 'center', fontWeight: '600' },
+    loading: { padding: '40px', textAlign: 'center', color: 'var(--dark-muted, #64748b)', fontFamily: "'Inter', sans-serif" },
+    error: { padding: '20px', color: '#EF4444', backgroundColor: 'var(--dark-red-bg, #FEE2E2)', border: '1px solid var(--dark-red-bg, #FECACA)', borderRadius: '8px', textAlign: 'center', fontWeight: '600' },
     
 
 
@@ -150,10 +150,10 @@ const styles = {
 
     
     section: { marginBottom: '30px' },
-    sectionTitle: { fontSize: '16px', fontWeight: 600, color: '#0F172A', marginBottom: '15px' },
+    sectionTitle: { fontSize: '16px', fontWeight: 600, color: 'var(--dark-ink, #0F172A)', marginBottom: '15px' },
     placeholder: { 
-        backgroundColor: '#E2E8F0', 
-        color: '#64748B', 
+        backgroundColor: 'var(--dark-border, #E2E8F0)',
+        color: 'var(--dark-muted, #64748B)',
         padding: '40px', 
         borderRadius: '8px', 
         textAlign: 'center',

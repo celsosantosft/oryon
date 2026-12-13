@@ -212,9 +212,9 @@ const FinanceExpenseReport = () => {
             <div className="finance-metrics" style={styles.heroGrid}>
                 <SharedMetricCard icon={<Icons.Statement />} className="finance-metric-featured" label="Despesas no período" value={formatMoney(summary.total)}
                     detail={`${selectedCategoryName} · ${pluralize(summary.count || 0, 'lançamento')}`} />
-                <MetricCard icon={Icons.Wallet()} label="Pago" value={formatMoney(summary.paid)} accent="#047857" />
-                <MetricCard icon={Icons.Trend()} label="Pendente" value={formatMoney(summary.pending)} accent="#B45309" />
-                <MetricCard icon={Icons.Card()} label={preview ? "Valor médio por despesa" : "Ticket médio"} value={formatMoney(summary.average)} accent="#2563EB" />
+                <MetricCard icon={Icons.Wallet()} label="Pago" value={formatMoney(summary.paid)} accent="var(--dark-emerald, #047857)" />
+                <MetricCard icon={Icons.Trend()} label="Pendente" value={formatMoney(summary.pending)} accent="var(--dark-amber, #B45309)" />
+                <MetricCard icon={Icons.Card()} label={preview ? "Valor médio por despesa" : "Ticket médio"} value={formatMoney(summary.average)} accent="var(--dark-link, var(--brand-link, #2563EB))" />
             </div>
 
             <div style={styles.insightsGrid}>
@@ -260,11 +260,11 @@ const FinanceExpenseReport = () => {
                         {dailyData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={dailyData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-                                    <XAxis dataKey="name" tickFormatter={formatDate} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                                    <YAxis tickFormatter={formatShortMoney} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} width={55} />
+                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--dark-border, #E2E8F0)" />
+                                    <XAxis dataKey="name" tickFormatter={formatDate} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                    <YAxis tickFormatter={formatShortMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 11 }} axisLine={false} tickLine={false} width={55} />
                                     <Tooltip formatter={(value) => formatMoney(value)} labelFormatter={formatDate} contentStyle={styles.tooltip} />
-                                    <Area isAnimationActive={preview ? false : undefined} type="monotone" dataKey="total" stroke={preview ? 'var(--finance-chart-negative)' : '#DC2626'} fill={preview ? 'var(--oryon-warning-bg)' : '#FEE2E2'} strokeWidth={3} />
+                                    <Area isAnimationActive={preview ? false : undefined} type="monotone" dataKey="total" stroke={preview ? 'var(--finance-chart-negative)' : 'var(--dark-red, #DC2626)'} fill={preview ? 'var(--oryon-warning-bg)' : 'var(--dark-red-bg, #FEE2E2)'} strokeWidth={3} />
                                 </AreaChart>
                             </ResponsiveContainer>
                         ) : <div style={styles.emptyState}>Sem dados para o gráfico.</div>}
@@ -282,10 +282,10 @@ const FinanceExpenseReport = () => {
                         {methodData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <BarChart data={methodData} layout="vertical" margin={{ top: 10, right: 12, left: 15, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="#E2E8F0" />
-                                    <XAxis type="number" tickFormatter={formatShortMoney} tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
-                                    <YAxis dataKey="name" type="category" tick={{ fill: '#334155', fontSize: 11 }} axisLine={false} tickLine={false} width={105} />
-                                    <Tooltip formatter={(value) => formatMoney(value)} contentStyle={styles.tooltip} cursor={{ fill: '#F8FAFC' }} />
+                                    <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke="var(--dark-border, #E2E8F0)" />
+                                    <XAxis type="number" tickFormatter={formatShortMoney} tick={{ fill: 'var(--dark-muted, #64748B)', fontSize: 11 }} axisLine={false} tickLine={false} />
+                                    <YAxis dataKey="name" type="category" tick={{ fill: 'var(--dark-ink, #334155)', fontSize: 11 }} axisLine={false} tickLine={false} width={105} />
+                                    <Tooltip formatter={(value) => formatMoney(value)} contentStyle={styles.tooltip} cursor={{ fill: 'var(--dark-subtle, #F8FAFC)' }} />
                                     <Bar isAnimationActive={preview ? false : undefined} dataKey="total" fill={preview ? 'var(--finance-chart-positive)' : '#0EA5E9'} radius={[0, 6, 6, 0]} barSize={18} />
                                 </BarChart>
                             </ResponsiveContainer>
@@ -334,11 +334,11 @@ const InsightCard = ({ label, value, detail }) => (
 );
 
 const styles = {
-    page: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '44px', color: '#0F172A' },
+    page: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '44px', color: 'var(--dark-ink, #0F172A)' },
     quickPeriods: { display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' },
-    chipButton: { border: '1px solid #D9E2EC', backgroundColor: '#F8FAFC', color: '#334155', padding: '8px 12px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' },
-    clearButton: { border: '1px solid #FECACA', backgroundColor: '#FEF2F2', color: '#B91C1C', padding: '8px 12px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' },
-    fieldLabel: { display: 'flex', flexDirection: 'column', gap: '6px', color: '#475569', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase' },
+    chipButton: { border: '1px solid var(--dark-border, #D9E2EC)', backgroundColor: 'var(--dark-subtle, #F8FAFC)', color: 'var(--dark-ink, #334155)', padding: '8px 12px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' },
+    clearButton: { border: '1px solid var(--dark-red-bg, #FECACA)', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #B91C1C)', padding: '8px 12px', borderRadius: '8px', fontWeight: '700', cursor: 'pointer' },
+    fieldLabel: { display: 'flex', flexDirection: 'column', gap: '6px', color: 'var(--dark-muted, #475569)', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase' },
     heroGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' },
 
 
@@ -349,34 +349,34 @@ const styles = {
 
 
     insightsGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px', marginBottom: '16px' },
-    insightCard: { backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '16px' },
-    insightLabel: { color: '#64748B', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase' },
-    insightValue: { marginTop: '6px', color: '#0F172A', fontSize: '1.1rem', fontWeight: '900', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-    insightDetail: { marginTop: '4px', color: '#64748B', fontSize: '0.84rem', fontWeight: '600', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+    insightCard: { backgroundColor: 'var(--dark-subtle, #F8FAFC)', border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '8px', padding: '16px' },
+    insightLabel: { color: 'var(--dark-muted, #64748B)', fontSize: '0.78rem', fontWeight: '800', textTransform: 'uppercase' },
+    insightValue: { marginTop: '6px', color: 'var(--dark-ink, #0F172A)', fontSize: '1.1rem', fontWeight: '900', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+    insightDetail: { marginTop: '4px', color: 'var(--dark-muted, #64748B)', fontSize: '0.84rem', fontWeight: '600', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
     contentGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px', marginBottom: '16px' },
-    card: { backgroundColor: 'white', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '18px', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)' },
-    statementCard: { backgroundColor: 'white', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '18px', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)' },
+    card: { backgroundColor: 'var(--dark-surface, white)', border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '8px', padding: '18px', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)' },
+    statementCard: { backgroundColor: 'var(--dark-surface, white)', border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '8px', padding: '18px', boxShadow: '0 1px 3px rgba(15, 23, 42, 0.05)' },
     cardHeader: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', marginBottom: '14px', flexWrap: 'wrap' },
-    sectionTitle: { margin: 0, color: '#0F172A', fontSize: '16px', fontWeight: 600 },
-    smallMuted: { color: '#64748B', fontSize: '0.78rem', fontWeight: '700' },
+    sectionTitle: { margin: 0, color: 'var(--dark-ink, #0F172A)', fontSize: '16px', fontWeight: 600 },
+    smallMuted: { color: 'var(--dark-muted, #64748B)', fontSize: '0.78rem', fontWeight: '700' },
     categoryList: { display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '390px', overflowY: 'auto', paddingRight: '2px' },
-    categoryButton: { textAlign: 'left', border: '1px solid #E2E8F0', backgroundColor: '#FFFFFF', borderRadius: '8px', padding: '12px', cursor: 'pointer' },
-    categoryButtonActive: { borderColor: '#0EA5E9', backgroundColor: '#F0F9FF' },
-    categoryButtonTop: { display: 'flex', justifyContent: 'space-between', gap: '12px', color: '#0F172A', fontSize: '0.9rem', fontWeight: '850' },
-    categoryButtonBottom: { color: '#64748B', fontSize: '0.78rem', fontWeight: '700', marginTop: '7px' },
-    progressTrack: { height: '7px', backgroundColor: '#E2E8F0', borderRadius: '8px', overflow: 'hidden', marginTop: '10px' },
+    categoryButton: { textAlign: 'left', border: '1px solid var(--dark-border, #E2E8F0)', backgroundColor: 'var(--dark-surface, #FFFFFF)', borderRadius: '8px', padding: '12px', cursor: 'pointer' },
+    categoryButtonActive: { borderColor: '#0EA5E9', backgroundColor: 'var(--dark-sky-bg, #F0F9FF)' },
+    categoryButtonTop: { display: 'flex', justifyContent: 'space-between', gap: '12px', color: 'var(--dark-ink, #0F172A)', fontSize: '0.9rem', fontWeight: '850' },
+    categoryButtonBottom: { color: 'var(--dark-muted, #64748B)', fontSize: '0.78rem', fontWeight: '700', marginTop: '7px' },
+    progressTrack: { height: '7px', backgroundColor: 'var(--dark-border, #E2E8F0)', borderRadius: '8px', overflow: 'hidden', marginTop: '10px' },
     progressFill: { height: '100%', backgroundColor: '#0EA5E9', borderRadius: '8px' },
     chartBox: { width: '100%', height: '305px' },
-    tooltip: { borderRadius: '8px', border: '1px solid #E2E8F0', boxShadow: '0 8px 16px rgba(15, 23, 42, 0.08)' },
+    tooltip: { borderRadius: '8px', border: '1px solid var(--dark-border, #E2E8F0)', boxShadow: '0 8px 16px rgba(15, 23, 42, 0.08)' },
     statementList: { display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '420px', overflowY: 'auto', paddingRight: '2px' },
-    statementRow: { display: 'grid', gridTemplateColumns: '88px 36px minmax(0, 1fr) auto', gap: '10px', alignItems: 'center', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '10px', backgroundColor: '#FFFFFF' },
-    datePill: { color: '#475569', backgroundColor: '#F8FAFC', border: '1px solid #E2E8F0', borderRadius: '8px', padding: '7px 8px', fontSize: '0.75rem', fontWeight: '800', textAlign: 'center' },
-    rowIcon: { width: '34px', height: '34px', borderRadius: '8px', backgroundColor: '#FEF2F2', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+    statementRow: { display: 'grid', gridTemplateColumns: '88px 36px minmax(0, 1fr) auto', gap: '10px', alignItems: 'center', border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '8px', padding: '10px', backgroundColor: 'var(--dark-surface, #FFFFFF)' },
+    datePill: { color: 'var(--dark-muted, #475569)', backgroundColor: 'var(--dark-subtle, #F8FAFC)', border: '1px solid var(--dark-border, #E2E8F0)', borderRadius: '8px', padding: '7px 8px', fontSize: '0.75rem', fontWeight: '800', textAlign: 'center' },
+    rowIcon: { width: '34px', height: '34px', borderRadius: '8px', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #DC2626)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
     rowContent: { minWidth: 0 },
-    rowTitle: { color: '#0F172A', fontWeight: '850', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-    rowMeta: { display: 'flex', gap: '8px', flexWrap: 'wrap', color: '#64748B', fontSize: '0.76rem', fontWeight: '700', marginTop: '4px' },
-    amountOut: { color: '#DC2626', fontWeight: '900', whiteSpace: 'nowrap' },
-    emptyState: { minHeight: '140px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94A3B8', fontWeight: '700', textAlign: 'center' }
+    rowTitle: { color: 'var(--dark-ink, #0F172A)', fontWeight: '850', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+    rowMeta: { display: 'flex', gap: '8px', flexWrap: 'wrap', color: 'var(--dark-muted, #64748B)', fontSize: '0.76rem', fontWeight: '700', marginTop: '4px' },
+    amountOut: { color: 'var(--dark-red, #DC2626)', fontWeight: '900', whiteSpace: 'nowrap' },
+    emptyState: { minHeight: '140px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--dark-muted, #94A3B8)', fontWeight: '700', textAlign: 'center' }
 };
 
 export default FinanceExpenseReport;
