@@ -5,6 +5,7 @@ import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/useTheme';
 import { Link, useNavigate } from 'react-router-dom';
 import { availableModules } from '../utils/moduleAccess';
 import './Dashboard.css';
@@ -51,6 +52,10 @@ const Dashboard = ({ preview = false }) => {
         try { return localStorage.getItem('oryon.dashboard.privacy') === 'true'; } catch { return false; }
     });
     const paths = availableModules(user?.role).map(module => module.path);
+    const { theme, toggleTheme } = useTheme();
+    const darkTheme = theme === 'dark';
+    // Weekly deliveries open their own page when the role can access it; otherwise keep the orders fallback.
+    const deliveriesPath = paths.includes('/deliveries') ? '/deliveries' : '/orders';
 
     useEffect(() => {
         const controller = new AbortController();
@@ -77,7 +82,8 @@ const Dashboard = ({ preview = false }) => {
     };
     const header = <PageHeader title="Painel de Controle" mobileTitle="Painel" description="Visão geral das operações" icon={<Icons.Dashboard />}
         actions={<div className="overview-actions" role="group" aria-label="Ações do painel">
-            <span className="overview-period" title="Indicadores consolidados de todos os pedidos"><Icons.Calendar />Todo o período</span>
+            <IconButton label={darkTheme ? 'Ativar modo claro' : 'Ativar modo escuro'}
+                icon={darkTheme ? <Icons.Sun /> : <Icons.Moon />} variant="outline" aria-pressed={darkTheme} onClick={toggleTheme} />
             <IconButton label={amountsHidden ? 'Mostrar valores monetários' : 'Ocultar valores monetários'}
                 icon={amountsHidden ? <Icons.EyeOff /> : <Icons.Eye />} variant="outline" aria-pressed={amountsHidden} onClick={togglePrivacy} />
             {paths.includes('/quotes') && <Link className="ds-button ds-button--outline" to="/quotes" state={{ createQuote: true }}><Icons.Quote />Orçamento</Link>}
@@ -134,21 +140,22 @@ const Dashboard = ({ preview = false }) => {
                 {data.overdueList && <AlertCard title="Pedidos Atrasados" tone="danger" icon={<Icons.Alert />} orders={data.overdueList}
                     emptyTitle="Nenhum pedido atrasado" emptyDescription="Os pedidos estão dentro do prazo de entrega." />}
                 <AlertCard title="Entregas da Semana" tone="warning" icon={<Icons.Clock />} orders={data.upcomingList || []}
-                    emptyTitle="Nenhuma entrega nesta semana" emptyDescription="Confira os próximos prazos na lista de pedidos." />
+                    to={deliveriesPath} linkLabel={deliveriesPath === '/deliveries' ? 'Ver entregas da semana' : 'Ver pedidos'}
+                    emptyTitle="Nenhuma entrega nesta semana" emptyDescription={deliveriesPath === '/deliveries' ? 'Confira os próximos prazos em Entregas da Semana.' : 'Confira os próximos prazos na lista de pedidos.'} />
             </div>
         </div>
     </div>;
 };
 
-const AlertCard = ({ title, tone, icon, orders, emptyTitle, emptyDescription }) => <Card as="section" className={`overview-card overview-alert overview-alert--${tone}`}>
+const AlertCard = ({ title, tone, icon, orders, emptyTitle, emptyDescription, to = '/orders', linkLabel }) => <Card as="section" className={`overview-card overview-alert overview-alert--${tone}`}>
     <header className="overview-alert-header"><span className="overview-alert-icon" aria-hidden="true">{icon}</span><h2>{title}</h2></header>
     {orders.length === 0 ? <div className="overview-empty"><span className="overview-empty-icon" aria-hidden="true">{tone === 'danger' ? <Icons.Check size={20} /> : <Icons.Truck size={20} />}</span>
         <strong>{emptyTitle}</strong><p>{emptyDescription}</p></div>
-        : <div className="overview-alert-list">{orders.map((order, index) => <Link key={`${order.tracking_code}-${index}`} to="/orders" className="overview-order">
+        : <div className="overview-alert-list">{orders.map((order, index) => <Link key={`${order.tracking_code}-${index}`} to={to} className="overview-order">
             <div className="overview-order-client"><strong>{order.tracking_code}</strong><span>{order.client_name}</span></div>
             <div className="overview-order-date"><strong>{formatDate(order.delivery_date)}</strong><span>{tone === 'danger' ? 'Vencido' : getRelativeLabel(order.delivery_date)}</span></div>
         </Link>)}</div>}
-    <Link to="/orders" className="overview-card-link">{tone === 'danger' ? 'Visualizar todos' : 'Ver pedidos'}<Icons.ArrowRight /></Link>
+    <Link to={to} className="overview-card-link">{linkLabel || (tone === 'danger' ? 'Visualizar todos' : 'Ver pedidos')}<Icons.ArrowRight /></Link>
 </Card>;
 
 export default Dashboard;
