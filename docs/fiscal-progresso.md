@@ -62,3 +62,7 @@ Indicadores de todas as páginas, com filtros rápidos e valores autorizados cal
 ## 11 — Pacote contábil
 
 Download ZIP por ambiente e tipo, com índice CSV, XMLs e cancelamentos disponíveis. Por padrão usa dhEmi da NF-e ou dCompet da NFS-e. A opção por criação é separada. Até 500 documentos e 20 MB. 35 testes fiscais e lint aprovados.
+
+## 12 — Lembretes opcionais
+
+Preferência desligada por padrão, separada por administrador, empresa e CNPJ. Consulta somente o banco local a cada cinco minutos com tela visível. Nenhuma emissão ou comunicação externa automática. 36 testes fiscais e lint aprovados.

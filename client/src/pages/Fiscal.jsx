@@ -475,6 +475,47 @@ function Accounting({ request, type }) {
     </form>;
 }
 
+function FiscalAlerts({ request, cnpj, configure, show }) {
+    const [data, setData] = useState(null);
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const lock = useRef(false);
+    const refresh = useCallback(async (signal, enabled) => {
+        if (lock.current) return;
+        lock.current = true;
+        const save = enabled !== undefined;
+        if (save) setBusy(true);
+        try {
+            const next = await request(save ? 'put' : 'get', '/alerts', save ? { cnpj, enabled } : undefined, { signal });
+            if (!signal?.aborted) { setData(next); setError(''); }
+        } catch (e) { if (!signal?.aborted) setError(errorText(e)); }
+        finally { lock.current = false; if (save) setBusy(false); }
+    }, [request, cnpj]);
+    useEffect(() => {
+        const controller = new AbortController();
+        Promise.resolve().then(() => { if (!controller.signal.aborted) refresh(controller.signal); });
+        return () => controller.abort();
+    }, [refresh]);
+    useEffect(() => {
+        if (!data?.enabled) return;
+        const controller = new AbortController();
+        const timer = setInterval(() => { if (!document.hidden) refresh(controller.signal); }, 300000);
+        return () => { clearInterval(timer); controller.abort(); };
+    }, [refresh, data?.enabled]);
+    if (error) return <Toast tone="danger">{error}<Button variant="outline" onClick={() => refresh()}>Atualizar lembretes</Button></Toast>;
+    if (!configure && !data?.enabled) return null;
+    return <Card className="fiscal-card">
+        <SectionHeader title="Lembretes fiscais" description={configure ? 'A cada cinco minutos com esta tela visível, confira pendências locais e a validade do certificado. Preferência individual nesta empresa. Nenhuma transmissão ou consulta externa.' : 'Pendências da empresa no ambiente atual. Atualização a cada cinco minutos.'}
+            actions={configure && <Button variant="outline" aria-pressed={!!data?.enabled} disabled={!data} busy={busy} onClick={() => refresh(undefined,!data.enabled)}>{data?.enabled ? 'Desativar lembretes' : 'Ativar lembretes'}</Button>} />
+        {data?.enabled && <>
+            {data.certificate.status !== 'valid' && <p>Certificado A1 · {certificateLabels[data.certificate.status]?.[0]} {data.certificate.expiresAt && fiscalDate(data.certificate.expiresAt)}</p>}
+            {!data.pending.length ? <p className="fiscal-muted">Nenhuma nota pendente de acompanhamento.</p> : <div className="fiscal-actions">
+                {data.pending.map(row => <Button variant="outline" key={row.type+row.status} onClick={() => show(row, data.environment)}>{row.type === 'nfe' ? 'NF-e' : 'NFS-e'} · {row.status === 'draft' ? 'Rascunho com 7 dias ou mais' : statuses[row.status][0]} · {row.count}</Button>)}
+            </div>}
+        </>}
+    </Card>;
+}
+
 function FiscalOverview({ groups, select }) {
     return [...new Set(groups.map(g => g.environment))].map(environment => {
         const rows = groups.filter(g => g.environment === environment);
@@ -613,6 +654,8 @@ export default function Fiscal() {
                 {!settings.production_enabled && <p className="fiscal-muted">A emissão real será habilitada após validação fiscal e teste de autorização.</p>}
             </div>
         </Card>}
+        {settings?.settings && !historyOnly && <FiscalAlerts key={settings.settings.cnpj + settings.settings.ambiente} request={request} cnpj={settings.settings.cnpj} configure={configuration}
+            show={(row, environment) => { setParams({}); setConfiguration(false); setType(row.type); setPage(1); setFilters({ status:row.status, environment }); }} />}
         {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <><FiscalSettings data={settings} request={request} onSaved={setSettings} />{settings.settings && <ProfileManager key={settings.settings.cnpj} cnpj={settings.settings.cnpj} request={request} />}</> : <>
             <Card className="fiscal-history">
                 <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description={`${result?.total ?? 0} registro(s) · Datas de criação no horário de Fortaleza`} actions={<>{!historyOnly && <Button variant="outline" disabled={busy} onClick={() => openAccounting(true)}>Contabilidade</Button>}<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button></>} />

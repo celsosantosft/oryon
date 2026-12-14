@@ -764,3 +764,18 @@ test('11: pacote contábil separa ambientes e inclui índice, XML e cancelamento
     await assert.rejects(service.accounting({...params,environment:'producao'}),{status:404});
     await assert.rejects(service.accounting({...params,to:''}),{status:400});
 });
+
+test('12: lembretes são opcionais, individuais, locais e limitados ao ambiente do emitente',async t => {
+    const {service,db} = await setup(t,async () => assert.fail('não deve acessar provedor'));
+    assert.deepEqual(await service.alerts(7),{enabled:false});
+    const {id} = await service.create(nfe(),1);
+    await sql(db,"UPDATE fiscal_documents SET created_at=datetime('now','-8 days') WHERE id=?",[id]);
+    await service.create(nfe(),7);
+    const pref = {cnpj:settings.cnpj,enabled:true};
+    assert.deepEqual((await service.alerts(7,pref)).pending,[{type:'nfe',status:'draft',count:1}]);
+    assert.deepEqual(await service.alerts(8),{enabled:false});
+    await assert.rejects(service.alerts(7,{...pref,cnpj:'outro'}),/empresa/);
+    await sql(db,"UPDATE fiscal_documents SET environment='producao'");
+    assert.deepEqual((await service.alerts(7)).pending,[]);
+    assert.deepEqual(await service.alerts(7,{...pref,enabled:false}),{enabled:false});
+});

@@ -239,6 +239,9 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                     INSERT INTO fiscal_certificate_history(tenant_key,expires_at,actor_id)
                     VALUES(NEW.tenant_key,NEW.certificate_expires,NEW.certificate_updated_by);
                 END`);
+            await run(`CREATE TABLE IF NOT EXISTS fiscal_alert_preferences (
+                tenant_key TEXT NOT NULL, cnpj TEXT NOT NULL, user_id INTEGER NOT NULL, enabled INTEGER NOT NULL,
+                PRIMARY KEY(tenant_key,cnpj,user_id))`);
             await run(`CREATE TABLE IF NOT EXISTS fiscal_profiles (
                 id INTEGER PRIMARY KEY, tenant_key TEXT NOT NULL, cnpj TEXT NOT NULL, type TEXT NOT NULL,
                 name TEXT NOT NULL, name_key TEXT NOT NULL, fields TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1,
@@ -401,6 +404,25 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const row = await get('SELECT * FROM fiscal_documents WHERE id=? AND tenant_key=?', [id, tenantKey]);
         if (!row) fail('Nota não encontrada.', 404);
         return row;
+    }
+    async function alerts(userId, preference) {
+        const row = await settingsRow();
+        if (!row) fail('Configure a empresa antes de ativar os lembretes.');
+        const { cnpj, ambiente } = JSON.parse(row.settings_json);
+        const key = [tenantKey,cnpj,userId];
+        if (preference !== undefined) {
+            if (preference?.cnpj !== cnpj || typeof preference.enabled !== 'boolean') fail('Confira a empresa e a opção de lembretes.');
+            await run(`INSERT INTO fiscal_alert_preferences(tenant_key,cnpj,user_id,enabled) VALUES(?,?,?,?)
+                ON CONFLICT(tenant_key,cnpj,user_id) DO UPDATE SET enabled=excluded.enabled`,[...key,Number(preference.enabled)]);
+        }
+        const pref = await get('SELECT enabled FROM fiscal_alert_preferences WHERE tenant_key=? AND cnpj=? AND user_id=?',key);
+        if (!pref?.enabled) return { enabled:false };
+        const pending = await all(`SELECT type,status,count(*) AS count FROM fiscal_documents WHERE tenant_key=?
+            AND environment=? AND json_extract(settings_json,'$.cnpj')=?
+            AND (status IN ('review','blocked','rejected') OR (status='draft' AND created_at <= datetime('now','-7 days'))
+                OR (status IN ('processing','preparing','cancelling') AND updated_at <= datetime('now','-2 minutes')))
+            GROUP BY type,status ORDER BY type,status`,[tenantKey,ambiente,cnpj]);
+        return { enabled:true, pending, environment:ambiente, certificate:certificateStatus(row) };
     }
     async function profileOwner() {
         const row = await settingsRow();
@@ -874,7 +896,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
-        profiles, saveProfile, list, history, accounting, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
+        alerts, profiles, saveProfile, list, history, accounting, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };
