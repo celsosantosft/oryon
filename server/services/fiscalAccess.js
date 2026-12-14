@@ -4,7 +4,7 @@ const { readRuntimeProfile } = require('../platform/profile');
 // fiscal tables just to determine whether the menu should be visible.
 async function fiscalAccess(db, tenantKey, profile = readRuntimeProfile()) {
     const mode = process.env.APP_MANAGED_TENANT === '1'
-        ? profile.fiscalMode : process.env.FISCAL_MODULE_MODE;
+        ? profile.fiscalMode : process.env.FISCAL_MODULE_MODE ?? profile.fiscalMode;
     if (mode !== undefined && mode !== 'auto') {
         return ['enabled', 'history'].includes(mode) ? mode : 'disabled';
     }

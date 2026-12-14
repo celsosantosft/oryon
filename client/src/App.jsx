@@ -4,7 +4,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { appConfig } from './config/appConfig';
 import { useAuth } from './context/AuthContext';
 import ModuleGate from './components/ModuleGate';
-import { homeDestination } from './utils/moduleAccess';
+import { homeDestination, canVisit } from './utils/moduleAccess';
 
 const Layout = lazy(() => import('./components/Layout'));
 const Login = lazy(() => import('./pages/Login'));
@@ -116,7 +116,7 @@ function App() {
                                 <Route path="/deliveries" element={<WeeklyDeliveries />} />
                                 <Route path="/products" element={<Products />} /> 
                                 <Route path="/clients" element={<Clients />} />
-                                <Route path="/fiscal" element={appConfig.fiscalMode === "disabled" ? <Navigate to="/" replace /> : <Fiscal />} />
+                                <Route path="/fiscal" element={appConfig.fiscalMode === "disabled" || !canVisit("/fiscal") ? <Navigate to="/" replace /> : <Fiscal />} />
                                 <Route path="/design" element={<DesignDashboard />} />
                                 <Route path="/design-system" element={<DesignSystem />} />
                                 <Route path="/production" element={<ProductionDashboard />} />

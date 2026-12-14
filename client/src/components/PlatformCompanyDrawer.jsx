@@ -22,7 +22,7 @@ function AssetField({ label, kind, value, onFile, onRemove }) {
 export default function PlatformCompanyDrawer({ company, initialTab = 0, defaults, plans = [], busy, onClose, onSave }) {
     const [tab, setTab] = useState(initialTab);
     const needsAdmin = !company || !company.provisioned;
-    const [form, setForm] = useState(() => ({ slug: '', hostname: '', brandName: '', legalName: '', companyDocument: '', companyAddress: '', companyPhone: '', supportEmail: '', systemName: '', primaryColor: '#0056B3', secondaryColor: '#38BDF8', billing_status: 'active', billing_cycle: 'monthly', billing_start_period: today().slice(0, 7), grace_days: 0, notes: '', due_day: defaults.defaultDueDay || 10, ...company?.profile, ...company, themeColors: company?.profile?.themeColors || {}, themeMode: company?.profile?.themeMode || 'light', monthlyAmount: company ? (company.billing_configured ? (company.monthly_cents / 100).toFixed(2) : '') : ((defaults.defaultMonthlyCents || 0) / 100).toFixed(2) }));
+    const [form, setForm] = useState(() => ({ fiscalMode: company ? 'auto' : 'disabled', slug: '', hostname: '', brandName: '', legalName: '', companyDocument: '', companyAddress: '', companyPhone: '', supportEmail: '', systemName: '', primaryColor: '#0056B3', secondaryColor: '#38BDF8', billing_status: 'active', billing_cycle: 'monthly', billing_start_period: today().slice(0, 7), grace_days: 0, notes: '', due_day: defaults.defaultDueDay || 10, ...company?.profile, ...company, themeColors: company?.profile?.themeColors || {}, themeMode: company?.profile?.themeMode || 'light', monthlyAmount: company ? (company.billing_configured ? (company.monthly_cents / 100).toFixed(2) : '') : ((defaults.defaultMonthlyCents || 0) / 100).toFixed(2) }));
     const [admin, setAdmin] = useState({ name: '', email: '', password: '' });
     const [planId, setPlanId] = useState(company?.plan_id ?? null);
     const [overrides, setOverrides] = useState(company?.module_overrides || {});
@@ -85,6 +85,12 @@ export default function PlatformCompanyDrawer({ company, initialTab = 0, default
             <fieldset disabled={busy} className="pa-drawer-fields" role="tabpanel" id={`company-panel-${tab}`} aria-labelledby={`company-tab-${tab}`}>
                 {tab === 0 && <><div className="pa-section-intro"><h3>Dados da empresa</h3><p>Essas informações identificam a empresa nos pedidos, orçamentos e documentos.</p></div><div className="pa-form-grid">
                     <FormField label="Identificador"><Input value={form.slug} disabled={Boolean(company)} maxLength={48} onChange={event => { slugTouched.current = true; update('slug', event.target.value); }} /></FormField>
+                    <FormField label="Notas fiscais"><Select value={form.fiscalMode} onChange={event => update('fiscalMode', event.target.value)}>
+                        {company && <option value="auto">Automático (se já configurado)</option>}
+                        <option value="disabled">Desativadas</option>
+                        <option value="history">Somente histórico e downloads</option>
+                        <option value="enabled">Ativadas</option>
+                    </Select></FormField>
                     {dataFields.map(([key, label, placeholder]) => <FormField key={key} label={label}><Input type={key === 'supportEmail' ? 'email' : 'text'} value={form[key]} placeholder={placeholder} disabled={key === 'hostname' && Boolean(company)} maxLength={key === 'companyAddress' ? 500 : 200} onChange={event => {
                         const value = event.target.value;
                         if (key === 'brandName' && !slugTouched.current) setForm(previous => ({ ...previous, brandName: value, slug: value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) }));
