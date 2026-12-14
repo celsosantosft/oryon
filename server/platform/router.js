@@ -125,7 +125,7 @@ function createPlatformRouter(store, runtime, config) {
         let company;
         let metadata;
         const preserveEmptyLegalName = !req.company.profile.legalName && !req.body.legalName;
-        try { company = validateCompany({ billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period, ...req.body, legalName: preserveEmptyLegalName ? req.company.profile.brandName : req.body.legalName, slug: req.company.slug, hostname: req.company.hostname, ...(req.body.billing_configured === false ? { monthly_cents: req.company.monthly_cents, due_day: req.company.due_day, billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period } : {}) }); metadata = billingMetadata(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
+        try { company = validateCompany({ fiscalMode: req.company.profile.fiscalMode ?? 'auto', billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period, ...req.body, legalName: preserveEmptyLegalName ? req.company.profile.brandName : req.body.legalName, slug: req.company.slug, hostname: req.company.hostname, ...(req.body.billing_configured === false ? { monthly_cents: req.company.monthly_cents, due_day: req.company.due_day, billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period } : {}) }); metadata = billingMetadata(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
         if (preserveEmptyLegalName) company.profile.legalName = '';
         company.profile = { ...req.company.profile, ...company.profile, brandingManaged: true };
         company.profile.logoUrl = req.company.profile.logoUrl || '';

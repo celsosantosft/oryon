@@ -20,8 +20,10 @@ function validateCompany(body) {
     const supportEmail = text('supportEmail');
     if (supportEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supportEmail)) throw new Error('E-mail inválido.');
     const subscription = validateSubscription(body);
+    const { fiscalMode = 'disabled' } = body;
+    if (!['disabled', 'history', 'enabled', 'auto'].includes(fiscalMode)) throw new Error('Modo fiscal inválido.');
     return { slug, hostname, ...subscription, profile: {
-        brandName, legalName, systemName: text('systemName') || brandName,
+        brandName, legalName, fiscalMode, systemName: text('systemName') || brandName,
         companyDocument, companyAddress: text('companyAddress', 500),
         companyPhone: text('companyPhone', 40), supportEmail, primaryColor,
         theme: body.theme === 'monochrome' ? 'monochrome' : 'default'

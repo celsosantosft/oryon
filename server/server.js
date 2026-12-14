@@ -32,15 +32,17 @@ app.use(express.json());
 require('./platform/mercadoPago').installMercadoPago(app);
 if (platformRouter) app.use('/api/platform', platformRouter);
 if (platformRouter) app.use('/api/platform-assets', platformRouter.publicAssets);
-app.get(['/api/public-config', '/api/public/branding'], (_req, res) => {
+const { fiscalAccess } = require('./services/fiscalAccess');
+app.get(['/api/public-config', '/api/public/branding'], async (_req, res) => {
     res.set('Cache-Control', 'no-store');
     const { readRuntimeProfile } = require('./platform/profile');
     const profile = readRuntimeProfile();
+    const fiscalMode = await fiscalAccess(require('./database'), appConfig.tenantKey, profile);
     res.json(process.env.APP_PROFILE_PATH ? {
-        ...profile, orderPrefix: appConfig.orderPrefix,
+        ...profile, fiscalMode, orderPrefix: appConfig.orderPrefix,
         logoUrl: profile.logoUrl || '', logoSmallUrl: profile.logoUrl || '',
         logoMediumUrl: profile.logoUrl || '', logoWhiteUrl: profile.logoDarkUrl || profile.logoUrl || '', printLogoUrl: profile.logoUrl || ''
-    } : {});
+    } : { fiscalMode });
 });
 app.use((req, res, next) => {
     if (require('./platform/profile').readRuntimeProfile().accessStatus === 'suspended') return res.status(403).json({ code: 'ACCOUNT_SUSPENDED', message: 'Acesso temporariamente suspenso. Entre em contato para regularizar sua mensalidade.' });
@@ -83,6 +85,7 @@ app.use('/api', financeRoutes); // ?? M�dulo Financeiro ativado no motor!
 app.use('/api', corteRoutes);
 app.use('/api', calendarRoutes);
 app.use('/api', require('./routes/fiscal').createFiscalRouter({
+    access: () => fiscalAccess(require('./database'), appConfig.tenantKey),
     db: require('./database'),
     ...require('./middlewares/auth'),
     tenantKey: appConfig.tenantKey,

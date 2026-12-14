@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Navigate } from 'react-router-dom';
+import { appConfig } from '../config/appConfig';
 import { useAuth } from '../context/AuthContext';
 import { Icons } from '../components/Icons';
-import { formatMoney as currency } from '../utils/helpers';
-import { Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, Input, Modal, PageHeader, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast, MobileHeaderAction } from '../components/oryon/ui';
+import { formatMoney as currency } from '../utils/format';
+import { Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, Input, Modal, PageHeader, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
 import './Fiscal.css';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -16,8 +17,8 @@ const statuses = {
 };
 const errorText = error => error.response?.data?.message || 'Não foi possível conectar ao módulo fiscal. Tente novamente.';
 
-function Field({ label, value, onChange, ...props }) {
-    return <FormField label={label}><Input {...props} value={value ?? ''} onChange={event => onChange(event.target.value)} /></FormField>;
+function Field({ label, value, onChange, className, ...props }) {
+    return <FormField label={label} className={className}><Input {...props} value={value ?? ''} onChange={event => onChange(event.target.value)} /></FormField>;
 }
 function Choice({ label, value, onChange, options, ...props }) {
     return <FormField label={label}><Select {...props} aria-label={label} value={value ?? ''} onChange={event => onChange(event.target.value)}>
@@ -26,13 +27,13 @@ function Choice({ label, value, onChange, options, ...props }) {
 }
 function AddressFields({ value, onChange }) {
     const set = (key, next) => onChange({ ...value, [key]: next });
-    return <div className="fiscal-grid">
-        <Field label="Logradouro" required value={value.logradouro} onChange={v => set('logradouro', v)} />
+    return <div className="fiscal-grid fiscal-address-grid">
+        <Field label="CEP" required inputMode="numeric" maxLength={9} placeholder="00000-000" value={value.cep} onChange={v => set('cep', v)} />
+        <Field label="Logradouro" className="fiscal-field-wide" required value={value.logradouro} onChange={v => set('logradouro', v)} />
         <Field label="Número" required value={value.numero} onChange={v => set('numero', v)} />
         <Field label="Bairro" required value={value.bairro} onChange={v => set('bairro', v)} />
         <Field label="Cidade" required value={value.municipio} onChange={v => set('municipio', v)} />
         <Choice label="UF" required value={value.uf} onChange={v => set('uf', v)} options={UFS.map(uf => [uf, uf])} />
-        <Field label="CEP" required inputMode="numeric" maxLength={9} value={value.cep} onChange={v => set('cep', v)} />
         <Field label="Código IBGE do município" required inputMode="numeric" pattern="[0-9]{7}" value={value.codigoMunicipio} onChange={v => set('codigoMunicipio', v)} />
     </div>;
 }
@@ -43,6 +44,7 @@ function FiscalSettings({ data, request, onSaved }) {
         nfeNextNumber: 1, nfseNextNumber: 1, ambiente: 'homologacao' });
     const [file, setFile] = useState(null);
     const [password, setPassword] = useState('');
+    const [passwordVisible, setPasswordVisible] = useState(false);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState(null);
     const set = (key, value) => setForm(old => ({ ...old, [key]: value }));
@@ -58,44 +60,93 @@ function FiscalSettings({ data, request, onSaved }) {
             if (!file || file.size > 48 * 1024) { setNotice({ text: 'Selecione um arquivo A1 .pfx ou .p12 de até 48 KB.', tone: 'danger' }); return; }
             const bytes = new Uint8Array(await file.arrayBuffer());
             const result = await request('post', '/certificate', { pfx_base64: btoa(String.fromCharCode(...bytes)), password });
-            setPassword(''); setFile(null); event.target.reset(); onSaved(result);
+            setPassword(''); setPasswordVisible(false); setFile(null); event.target.reset(); onSaved(result);
             setNotice({ text: 'Certificado validado e armazenado com criptografia.', tone: 'success' });
         } catch (error) { setNotice({ text: errorText(error), tone: 'danger' }); }
         finally { setBusy(false); }
     };
     return <div className="fiscal-stack">
         {notice && <Toast tone={notice.tone}>{notice.text}</Toast>}
-        <Card as="form" onSubmit={save} className="fiscal-card">
-            <SectionHeader title="Empresa emitente" description="Use os dados e o enquadramento confirmados pelo contador." />
-            <div className="fiscal-grid">
-                <Field label="CNPJ" required inputMode="numeric" value={form.cnpj} onChange={v => set('cnpj', v)} />
-                <Field label="Razão social" required value={form.razaoSocial} onChange={v => set('razaoSocial', v)} />
-                <Field label="Inscrição estadual (NF-e)" value={form.inscricaoEstadual} onChange={v => set('inscricaoEstadual', v)} />
-                <Field label="Inscrição municipal (NFS-e)" value={form.inscricaoMunicipal} onChange={v => set('inscricaoMunicipal', v)} />
-                <Choice label="Regime tributário da NF-e" required value={form.regimeTributario} onChange={v => set('regimeTributario', v)} options={[[1,'Simples Nacional'],[2,'Simples — excesso de sublimite'],[3,'Regime normal'],[4,'MEI']]} />
-                <Choice label="Simples Nacional na NFS-e" required value={form.optanteSimplesNacional} onChange={v => set('optanteSimplesNacional', v)} options={[[1,'Não optante'],[2,'MEI'],[3,'ME/EPP optante']]} />
-            </div>
-            <h3>Endereço fiscal</h3><AddressFields value={form.endereco} onChange={v => set('endereco', v)} />
-            <h3>Ambiente e numeração</h3>
-            <p className="fiscal-muted">Confirme série e próxima numeração com o contador, inclusive as notas emitidas em outro sistema. Números já reservados pelo Oryon não são reutilizados.</p>
-            <div className="fiscal-grid">
-                <Choice label="Ambiente de emissão" required value={form.ambiente} onChange={v => set('ambiente', v)} options={data.production_enabled ? [['homologacao','Homologação — sem valor fiscal'],['producao','Produção — documento fiscal real']] : [['homologacao','Homologação — sem valor fiscal']]} />
-                <Field label="Série da NF-e" required type="number" min="0" max="889" value={form.nfeSerie} onChange={v => set('nfeSerie', v)} />
-                <Field label="Próximo número da NF-e" required type="number" min="1" max="999999999" value={form.nfeNextNumber} onChange={v => set('nfeNextNumber', v)} />
-                <Field label="Série da DPS (serviços)" required type="number" min="1" max="49999" value={form.nfseSerie} onChange={v => set('nfseSerie', v)} />
-                <Field label="Próximo número da DPS" required type="number" min="1" max="999999999" value={form.nfseNextNumber} onChange={v => set('nfseNextNumber', v)} />
-            </div>
-            <div className="ds-actions"><Button type="submit" busy={busy}>{busy ? 'Salvando…' : 'Salvar configuração'}</Button></div>
-        </Card>
-        <Card as="form" onSubmit={installCertificate} className="fiscal-card">
-            <SectionHeader title="Certificado digital A1" description={data.certificate_configured ? `Instalado. Validade: ${new Date(data.certificate_expires).toLocaleDateString('pt-BR')}.` : 'Salve os dados da empresa e instale o certificado do mesmo CNPJ.'} />
-            <div className="fiscal-grid">
-                <FormField label="Arquivo .pfx ou .p12"><Input type="file" accept=".pfx,.p12" required onChange={event => setFile(event.target.files[0])} /></FormField>
-                <Field label="Senha do certificado" type="password" autoComplete="new-password" value={password} onChange={setPassword} />
-            </div>
-            <p className="fiscal-muted">Arquivo e senha ficam criptografados no servidor e não são devolvidos ao navegador.</p>
-            <div className="ds-actions"><Button type="submit" disabled={!data.settings} busy={busy}>Validar e instalar certificado</Button></div>
-        </Card>
+        <nav className="fiscal-setup-nav" aria-label="Etapas da configuração fiscal">
+            {[
+                { id: 'fiscal-company', title: 'Dados da empresa', status: data.settings ? 'Dados salvos' : 'Pendente', icon: Icons.Client },
+                { id: 'fiscal-numbering', title: 'Ambiente e numeração', status: data.settings ? 'Configuração salva' : 'Pendente', icon: Icons.Settings },
+                { id: 'fiscal-certificate', title: 'Certificado digital A1', status: data.certificate_configured ? 'Instalado' : 'Aguardando instalação', icon: Icons.ShieldCheck },
+            ].map(({ id, title, status, icon }) => <a key={id} href={`#${id}`} className="fiscal-setup-link">
+                <span className="fiscal-setup-icon" aria-hidden="true">{React.createElement(icon)}</span>
+                <span><strong>{title}</strong><small>{status}</small></span>
+            </a>)}
+        </nav>
+        <div className="fiscal-settings-layout">
+            <form onSubmit={save} className="fiscal-stack fiscal-settings-form" aria-label="Dados e numeração fiscal">
+                <Card as="section" id="fiscal-company" tabIndex={-1} className="fiscal-card fiscal-settings-card">
+                    <div className="fiscal-card-heading">
+                        <span className="ds-page-icon" aria-hidden="true"><Icons.Client /></span>
+                        <SectionHeader title="Empresa emitente" description="Use os dados e o enquadramento confirmados pelo contador." />
+                    </div>
+                    <div className="fiscal-grid fiscal-company-grid">
+                        <Field label="CNPJ" required inputMode="numeric" placeholder="00.000.000/0000-00" value={form.cnpj} onChange={v => set('cnpj', v)} />
+                        <Field label="Razão social" required value={form.razaoSocial} onChange={v => set('razaoSocial', v)} />
+                        <Field label="Inscrição estadual (NF-e)" value={form.inscricaoEstadual} onChange={v => set('inscricaoEstadual', v)} />
+                        <Field label="Inscrição municipal (NFS-e)" value={form.inscricaoMunicipal} onChange={v => set('inscricaoMunicipal', v)} />
+                        <Choice label="Regime tributário da NF-e" required value={form.regimeTributario} onChange={v => set('regimeTributario', v)} options={[[1,'Simples Nacional'],[2,'Simples — excesso de sublimite'],[3,'Regime normal'],[4,'MEI']]} />
+                        <Choice label="Simples Nacional na NFS-e" required value={form.optanteSimplesNacional} onChange={v => set('optanteSimplesNacional', v)} options={[[1,'Não optante'],[2,'MEI'],[3,'ME/EPP optante']]} />
+                    </div>
+                    <fieldset className="fiscal-section"><legend>Endereço fiscal</legend>
+                        <AddressFields value={form.endereco} onChange={v => set('endereco', v)} />
+                    </fieldset>
+                </Card>
+                <Card as="section" id="fiscal-numbering" tabIndex={-1} className="fiscal-card fiscal-settings-card">
+                    <div className="fiscal-card-heading">
+                        <span className="ds-page-icon" aria-hidden="true"><Icons.Settings /></span>
+                        <SectionHeader title="Ambiente e numeração" description="Confirme série e próxima numeração com o contador, inclusive as notas emitidas em outro sistema." />
+                    </div>
+                    <Choice label="Ambiente de emissão" required value={form.ambiente} onChange={v => set('ambiente', v)} options={data.production_enabled ? [['homologacao','Homologação — sem valor fiscal'],['producao','Produção — documento fiscal real']] : [['homologacao','Homologação — sem valor fiscal']]} />
+                    <div className="fiscal-numbering-grid">
+                        <fieldset className="fiscal-number-group"><legend>NF-e · Produtos</legend>
+                            <div className="fiscal-grid">
+                                <Field label="Série da NF-e" required type="number" min="0" max="889" value={form.nfeSerie} onChange={v => set('nfeSerie', v)} />
+                                <Field label="Próximo número da NF-e" required type="number" min="1" max="999999999" value={form.nfeNextNumber} onChange={v => set('nfeNextNumber', v)} />
+                            </div>
+                        </fieldset>
+                        <fieldset className="fiscal-number-group"><legend>DPS / NFS-e · Serviços</legend>
+                            <div className="fiscal-grid">
+                                <Field label="Série da DPS (serviços)" required type="number" min="1" max="49999" value={form.nfseSerie} onChange={v => set('nfseSerie', v)} />
+                                <Field label="Próximo número da DPS" required type="number" min="1" max="999999999" value={form.nfseNextNumber} onChange={v => set('nfseNextNumber', v)} />
+                            </div>
+                        </fieldset>
+                    </div>
+                    <div className="fiscal-settings-footer">
+                        <p className="fiscal-muted">Números já reservados pelo Oryon não são reutilizados.</p>
+                        <Button type="submit" busy={busy}>{busy ? 'Salvando…' : 'Salvar configuração'}</Button>
+                    </div>
+                </Card>
+            </form>
+            <Card as="form" id="fiscal-certificate" tabIndex={-1} onSubmit={installCertificate} className="fiscal-card fiscal-settings-card fiscal-certificate" aria-label="Instalação do certificado digital A1">
+                <div className="fiscal-card-heading">
+                    <span className="ds-page-icon" aria-hidden="true"><Icons.ShieldCheck /></span>
+                    <SectionHeader title="Certificado digital A1" />
+                </div>
+                <div className="fiscal-certificate-status">
+                    <StatusBadge tone={data.certificate_configured ? 'success' : 'warning'}>{data.certificate_configured ? 'Instalado' : 'Pendente'}</StatusBadge>
+                    <p className="fiscal-muted">{data.certificate_configured
+                        ? (data.certificate_expires ? `Validade: ${new Date(data.certificate_expires).toLocaleDateString('pt-BR')}.` : 'Validade não informada.')
+                        : 'Salve os dados da empresa e instale o certificado do mesmo CNPJ.'}</p>
+                </div>
+                <FormField label={data.certificate_configured ? 'Substituir arquivo .pfx ou .p12' : 'Arquivo .pfx ou .p12'} className="fiscal-file-picker">
+                    <span className="fiscal-upload-icon" aria-hidden="true"><Icons.ArrowUp /></span>
+                    <strong className="fiscal-file-name">{file ? file.name : 'Selecionar certificado'}</strong>
+                    <Input className="fiscal-file-input" type="file" accept=".pfx,.p12" required aria-label="Arquivo do certificado A1" aria-describedby="fiscal-certificate-help" onChange={event => setFile(event.target.files[0])} />
+                    <span id="fiscal-certificate-help" className="fiscal-muted">.pfx ou .p12 · Até 48 KB</span>
+                </FormField>
+                <div className="fiscal-password-row">
+                    <Field label="Senha do certificado" type={passwordVisible ? 'text' : 'password'} autoComplete="new-password" value={password} onChange={setPassword} />
+                    <Button variant="ghost" aria-label={passwordVisible ? 'Ocultar senha do certificado' : 'Mostrar senha do certificado'} aria-pressed={passwordVisible} onClick={() => setPasswordVisible(!passwordVisible)}>{passwordVisible ? 'Ocultar' : 'Mostrar'}</Button>
+                </div>
+                <p className="fiscal-muted">Arquivo e senha ficam criptografados no servidor e não são devolvidos ao navegador.</p>
+                <Button type="submit" disabled={!data.settings} busy={busy}>{busy ? 'Validando…' : 'Validar e instalar certificado'}</Button>
+            </Card>
+        </div>
     </div>;
 }
 
@@ -127,12 +178,13 @@ function DraftForm({ type, request, onSaved, onClose }) {
             const order = orders.find(entry => String(entry.id) === v);
             setForm(old => ({ ...old, orderId: v, recipient: { ...old.recipient, nome: order?.client_name || old.recipient.nome } }));
         }} options={orders.map(order => [order.id, `${order.tracking_code} · ${order.client_name} · ${currency(order.total_price)}`])} />
-        <h3>Destinatário</h3>
+        <fieldset className="fiscal-section"><legend>Destinatário</legend>
         <div className="fiscal-grid">
             <Field label="Nome ou razão social" required value={form.recipient.nome} onChange={v => recipient('nome', v)} />
             <Field label="CPF ou CNPJ" required inputMode="numeric" value={form.recipient.document} onChange={v => recipient('document', v)} />
         </div>
         <AddressFields value={form.recipient.endereco} onChange={v => recipient('endereco', v)} />
+        </fieldset>
         <Field label={type === 'nfe' ? 'Natureza da operação' : 'Descrição do serviço'} required maxLength={type === 'nfe' ? 60 : 1000} value={form.description} onChange={v => set('description', v)} />
         {type === 'nfe' ? <>
             <p className="fiscal-muted">Escopo inicial: vendas nacionais a consumidor final, Simples Nacional, sem frete, descontos ou tributos destacados. Informe a classificação validada pelo contador.</p>
@@ -152,7 +204,7 @@ function DraftForm({ type, request, onSaved, onClose }) {
                 <Choice label="Forma de pagamento" required value={form.payment} onChange={v => set('payment', v)} options={[[ '01','Dinheiro'],['02','Cheque'],['03','Cartão de crédito'],['04','Cartão de débito'],['05','Crédito loja'],['15','Boleto'],['16','Depósito bancário'],['17','Pix'],['18','Transferência bancária']]} />
                 <Choice label="Presença do comprador" required value={form.presence} onChange={v => set('presence', v)} options={[[1,'Presencial'],[2,'Internet'],[3,'Teleatendimento'],[4,'Entrega em domicílio'],[9,'Não presencial — outros']]} />
             </div>
-            <strong>Total: {currency(form.items.reduce((sum, entry) => sum + Math.round(Number(entry.quantidade || 0) * Number(entry.valorUnitario || 0) * 100) / 100, 0))}</strong>
+            <div className="fiscal-total"><span>Total dos produtos</span><strong>{currency(form.items.reduce((sum, entry) => sum + Math.round(Number(entry.quantidade || 0) * Number(entry.valorUnitario || 0) * 100) / 100, 0))}</strong></div>
         </> : <>
             <p className="fiscal-muted">Padrão nacional, ME/EPP optante pelo Simples, serviço tributável sem retenção de ISS. Confirme se o município atende este fluxo.</p>
             <div className="fiscal-grid">
@@ -162,11 +214,12 @@ function DraftForm({ type, request, onSaved, onClose }) {
                 <Field label="Total de tributos do Simples (%)" required type="number" min="0" max="100" step="0.01" value={form.service.percentualTributos} onChange={v => set('service', { ...form.service, percentualTributos: v })} />
             </div>
         </>}
-        <div className="ds-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Voltar</Button><Button type="submit" busy={busy}>{busy ? 'Salvando…' : 'Salvar rascunho'}</Button></div>
+        <div className="ds-actions fiscal-form-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Voltar</Button><Button type="submit" busy={busy}>{busy ? 'Salvando…' : 'Salvar rascunho'}</Button></div>
     </form>;
 }
 
 export default function Fiscal() {
+    const historyOnly = appConfig.fiscalMode === 'history';
     const { user, token, API_BASE_URL } = useAuth();
     const [type, setType] = useState('nfe');
     const [settings, setSettings] = useState(null);
@@ -187,11 +240,11 @@ export default function Fiscal() {
         if (user?.role !== 'admin') return;
         setLoading(true); setError('');
         try {
-            const [config, list] = await Promise.all([request('get', '/settings', undefined, { signal }), request('get', `/documents?type=${type}`, undefined, { signal })]);
+            const [config, list] = await Promise.all([historyOnly ? null : request('get', '/settings', undefined, { signal }), request('get', `/documents?type=${type}`, undefined, { signal })]);
             setSettings(config); setDocuments(list.documents);
         } catch (e) { if (!signal?.aborted) setError(errorText(e)); }
         finally { if (!signal?.aborted) setLoading(false); }
-    }, [request, type, user?.role]);
+    }, [request, type, user?.role, historyOnly]);
     useEffect(() => {
         const controller = new AbortController();
         Promise.resolve().then(() => { if (!controller.signal.aborted) load(controller.signal); });
@@ -224,37 +277,40 @@ export default function Fiscal() {
         } finally { setBusy(false); }
     };
     if (user?.role !== 'admin') return <Navigate to="/" replace />;
-    return <div className="fiscal-page">
-        <PageHeader title="Notas fiscais" description="Emissão de produtos e serviços vinculada à sua empresa." icon={<Icons.Printer />} actions={<>
-            <Button variant="outline" icon={<Icons.Edit />} aria-pressed={configuration} onClick={() => setConfiguration(!configuration)}>{configuration ? 'Voltar às notas' : 'Configuração fiscal'}</Button>
-            {!configuration && <MobileHeaderAction ariaLabel="Novo rascunho"><Button disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button></MobileHeaderAction>}
-        </>} />
+    return <div className="ds-page fiscal-page">
+        {historyOnly ? <PageHeader title="Histórico fiscal" description="Somente consulta e download dos documentos disponíveis." icon={<Icons.Printer />} /> : <PageHeader title={configuration ? 'Configuração fiscal' : 'Notas fiscais'} description={configuration ? 'Dados da empresa, numeração e certificado para emissão.' : 'Emissão de produtos e serviços vinculada à sua empresa.'} icon={<Icons.Printer />} actions={<>
+            <Button variant="outline" icon={configuration ? <Icons.Back /> : <Icons.Settings />} aria-pressed={configuration} onClick={() => setConfiguration(!configuration)}>{configuration ? 'Voltar às notas' : 'Configuração fiscal'}</Button>
+            {!configuration && <Button icon={<Icons.Add />} disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button>}
+        </>} />}
         {error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>}
         {settings && <Card className="fiscal-banner">
             <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{settings.settings?.ambiente === 'producao' ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
-            <span>{!settings.settings ? 'Configure os dados fiscais para começar.' : !settings.certificate_configured ? 'Instale o certificado A1 para transmitir as notas.' : 'Certificado A1 instalado.'}</span>
-            {!settings.production_enabled && <span>A emissão real será habilitada após validação fiscal e teste de autorização.</span>}
+            <div className="fiscal-banner-copy">
+                <p>{!settings.settings ? 'Configure os dados fiscais para começar.' : !settings.certificate_configured ? 'Instale o certificado A1 para transmitir as notas.' : 'Certificado A1 instalado.'}</p>
+                {!settings.production_enabled && <p className="fiscal-muted">A emissão real será habilitada após validação fiscal e teste de autorização.</p>}
+            </div>
         </Card>}
         {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <FiscalSettings data={settings} request={request} onSaved={setSettings} /> : <>
-            <div className="fiscal-toolbar"><Tabs label="Tipo de nota" value={type} onChange={setType} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
-                <Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button></div>
-            {!error && !documents.length ? <Card><EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /></Card> : !!documents.length && <Card>
-                <p className="fiscal-muted fiscal-list-help">Últimas 200 notas deste tipo, incluindo homologação e produção.</p>
-                <DataTable label="Histórico de notas fiscais"><thead><tr><th>Nota / pedido</th><th>Destinatário</th><th>Valor</th><th>Situação</th><th>Ações</th></tr></thead><tbody>
+            <Card className="fiscal-history">
+                <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description="Últimas 200 notas deste tipo, incluindo homologação e produção." actions={<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button>} />
+                    <Tabs label="Tipo de nota" value={type} onChange={setType} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
+                </div>
+            {!error && !documents.length ? historyOnly ? <EmptyState title="Nenhum documento no histórico" /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
+                <DataTable className="fiscal-documents" tableClassName="fiscal-table" label="Histórico de notas fiscais"><thead><tr><th scope="col">Nota / pedido</th><th scope="col">Destinatário</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
                     {documents.map(doc => <tr key={doc.id}>
-                        <td><strong>{doc.number ? `${doc.number} / série ${doc.serie}` : `Rascunho ${doc.id}`}</strong><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ' · Vinculada a pedido' : ''}</small></td>
-                        <td>{doc.recipient}<small>{doc.message}</small>{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
-                        <td>{currency(doc.total)}</td><td><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
-                        <td><div className="fiscal-actions">
-                            {doc.status === 'draft' && <Button disabled={busy || !settings?.certificate_configured} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
-                            {doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
-                            {['processing','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
+                        <td data-label="Nota / pedido"><strong>{doc.number ? `${doc.number} / série ${doc.serie}` : `Rascunho ${doc.id}`}</strong><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ' · Vinculada a pedido' : ''}</small></td>
+                        <td data-label="Destinatário">{doc.recipient}{doc.message && <small>{doc.message}</small>}{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
+                        <td data-label="Valor" className="fiscal-amount">{currency(doc.total)}</td><td data-label="Situação"><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
+                        <td data-label="Ações"><div className="fiscal-actions">
+                            {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !settings?.certificate_configured} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
+                            {!historyOnly && doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
+                            {!historyOnly && ['processing','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
                             {doc.has_xml && <><Button variant="outline" disabled={busy} onClick={() => download(doc, 'xml')}>XML</Button><Button variant="outline" disabled={busy} onClick={() => download(doc, 'pdf')}>{type === 'nfe' ? 'DANFE' : 'DANFSe'}</Button></>}
-                            {doc.status === 'authorized' && <Button variant="ghost" disabled={busy} onClick={() => {setReason('');setAction({kind:'cancel',document:doc});}}>Cancelar nota</Button>}
+                            {!historyOnly && doc.status === 'authorized' && <Button variant="ghost" disabled={busy} onClick={() => {setReason('');setAction({kind:'cancel',document:doc});}}>Cancelar nota</Button>}
                         </div></td>
                     </tr>)}
-                </tbody></DataTable>
-            </Card>}
+                </tbody></DataTable>}
+            </Card>
         </>}
         <Modal title={`Novo rascunho de ${type === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={editor} onClose={() => setEditor(false)} manageFocus>
             {editor && <DraftForm type={type} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}

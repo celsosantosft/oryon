@@ -88,7 +88,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
         { to: "/deliveries", icon: Icons.Truck(), label: "Entregas da Semana", roles: ['admin', 'gerente_producao', 'gerente_operacoes'] },
         { to: "/whatsapp", icon: Icons.Whatsapp(), label: "WhatsApp", roles: ['admin', 'gerente_vendas', 'gerente_operacoes'] },
         { to: catalog.find(module => module.id.startsWith('finance_') && hasModule(module.id) && module.roles.includes(userRole))?.path || "/finance/dashboard", icon: Icons.Finance(), label: "Financeiro", roles: ['admin', 'gerente_operacoes'] },
-        { to: "/fiscal", icon: <FiscalIcons.Printer />, label: "Notas fiscais", roles: ['admin'] },
+        ...(appConfig.fiscalMode === "disabled" ? [] : [{ to: "/fiscal", icon: <FiscalIcons.Printer />, label: appConfig.fiscalMode === "history" ? "Histórico fiscal" : "Notas fiscais", roles: ['admin'] }]),
         { to: "/users", icon: Icons.Users(), label: "Gestão de Usuários", roles: ['admin'] },
         { action: handleOpenPortal, icon: Icons.PortalLink(), label: "Acessar Portal do Cliente", roles: ['gerente_vendas', 'gerente_operacoes', 'designer'] }
     ];
@@ -96,7 +96,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
     const financeConfig = [
         { to: "/finance/dashboard", icon: Icons.Chart(), label: "Dashboard & DRE", roles: ['admin'] },
         { to: "/finance/transactions", icon: Icons.Finance(), label: "Contas a Pagar/Receber", roles: ['admin'] },
-        { to: "/fiscal", icon: <FiscalIcons.Printer />, label: "Notas fiscais", roles: ['admin'] },
+        ...(appConfig.fiscalMode === "disabled" ? [] : [{ to: "/fiscal", icon: <FiscalIcons.Printer />, label: appConfig.fiscalMode === "history" ? "Histórico fiscal" : "Notas fiscais", roles: ['admin'] }]),
         { to: "/finance/expenses", icon: Icons.Statement(), label: "Relatório de Saídas", roles: ['admin'] },
         { to: "/finance/settings", icon: Icons.Settings(), label: "Plano de Contas", roles: ['admin'] },
         { to: "/finance/marketing", icon: Icons.Marketing(), label: "Marketing & Tráfego", roles: ['admin'] },

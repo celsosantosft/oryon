@@ -1,12 +1,20 @@
 const express = require('express');
-const { createFiscalService } = require('../services/fiscal');
 
-function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, encryptionKey, service }) {
+function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, encryptionKey, service, access }) {
     const router = express.Router();
-    const fiscal = service || createFiscalService({ db, tenantKey, encryptionKey,
-        productionEnabled: process.env.FISCAL_PRODUCTION_ENABLED === '1' });
+    let fiscal = service;
     router.use('/fiscal', authenticateToken, authorizeRole(['admin']));
-    router.use('/fiscal', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+    router.use('/fiscal', async (req, res, next) => {
+        res.set('Cache-Control', 'no-store');
+        const mode = await access();
+        const history = req.method === 'GET' && /^\/documents(?:\/\d+\/download\/(?:xml|pdf))?\/?$/.test(req.path);
+        if (mode !== 'enabled' && !(mode === 'history' && history)) {
+            return res.status(403).json({ message: 'Operação fiscal indisponível para esta empresa. Atualize a página.' });
+        }
+        fiscal ||= require('../services/fiscal').createFiscalService({ db, tenantKey, encryptionKey,
+            productionEnabled: process.env.FISCAL_PRODUCTION_ENABLED === '1' });
+        next();
+    });
     const endpoint = handler => async (req, res) => {
         try { await handler(req, res); }
         catch (error) {

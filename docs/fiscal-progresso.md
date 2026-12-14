@@ -2,14 +2,12 @@
 
 ## Retomada
 
-Auditoria local de 13/12/2026 sobre `0645c26`. Etapa 01 analisada. Nenhuma correção aplicada. Próxima entrega prevista é a etapa 02. Consultar [escopo técnico](fiscal.md) e verificar apenas as mudanças relevantes desde essa revisão. Atualizar este registro ao concluir cada etapa com evidências e pendências.
+Auditoria local de 13/12/2026 sobre `0645c26`. Etapa 02 implementada no código. Próxima entrega é a etapa 03A (F01 a F05). Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
 
 ## 02 — módulo opcional por empresa
 
-- Separar disponibilidade por empresa, permissão do usuário e ambiente fiscal. Hoje o menu e a API verificam o administrador. O processo gerenciado não recebe a liberação de produção.
-- Verificar os pontos de integração em `server/platform/runtime.js`, `server/routes/fiscal.js`, `client/src/App.jsx` e `client/src/components/Sidebar.jsx`.
-- Preservar configurações e histórico existentes. Não ativar emissão real automaticamente. Prever consulta e exportação autorizadas após suspensão.
-- Testar empresa sem módulo, em homologação e suspensa, inclusive acesso direto por URL e API. Garantir que clientes, produtos, orçamentos, pedidos, produção e financeiro continuem independentes de dados fiscais. Testar isolamento entre empresas.
+- Painel do proprietário controla empresas gerenciadas. Menu e rota atualizam ao recarregar. API verifica cada solicitação. Bibliotecas fiscais carregam sob demanda.
+- Testes locais de plataforma com duas empresas e sessão ativa, fiscal, pedidos e financeiro. Lint e build do cliente. Pendentes validação visual e implantação. Nenhuma ativação real.
 
 ## 03 — correções antes de ampliar a produção
 
