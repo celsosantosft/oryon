@@ -12,6 +12,7 @@ const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO R
 const blankAddress = () => ({ logradouro: '', numero: '', bairro: '', municipio: '', codigoMunicipio: '', uf: '', cep: '' });
 const blankItem = () => ({ codigo: '', descricao: '', ncm: '', cfop: '', unidade: 'UN', quantidade: '', valorUnitario: '', origem: '', csosn: '', pisCst: '', cofinsCst: '' });
 const statuses = {
+    rejected: ['Rejeitada', 'danger'], corrected: ['Rejeitada · correção criada', 'neutral'],
     preparing: ['Preparando envio', 'info'], cancelling: ['Cancelamento em andamento', 'warning'],
     retired: ['Encerrada sem envio', 'neutral'],
     draft: ['Rascunho', 'neutral'], processing: ['Em envio', 'info'], authorized: ['Autorizada', 'success'],
@@ -160,34 +161,41 @@ function FiscalSettings({ data, request, onSaved }) {
     </div>;
 }
 
-function DraftForm({ type, request, onSaved, onClose }) {
-    const [form, setForm] = useState({ type, request_key: crypto.randomUUID(), orderId: '', description: '',
+function DraftForm({ type, request, onSaved, onClose, correction }) {
+    const [form, setForm] = useState(() => ({ type, request_key: crypto.randomUUID(), orderId: '', description: '',
         recipient: { nome: '', document: '', endereco: blankAddress() }, items: [blankItem()], payment: '', presence: '',
-        service: { codigoTributacaoNacional: '', codigoMunicipioPrestacao: '', valor: '', percentualTributos: '' } });
+        service: { codigoTributacaoNacional: '', codigoMunicipioPrestacao: '', valor: '', percentualTributos: '' },
+        ...correction?.form }));
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [orders, setOrders] = useState([]);
     useEffect(() => {
+        if (correction) return;
         let active = true;
         request('get', '/orders').then(result => { if (active) setOrders(result.orders); }).catch(e => { if (active) setError(errorText(e)); });
         return () => { active = false; };
-    }, [request]);
+    }, [request, correction]);
     const set = (key, value) => setForm(old => ({ ...old, [key]: value }));
     const recipient = (key, value) => setForm(old => ({ ...old, recipient: { ...old.recipient, [key]: value } }));
     const item = (index, key, value) => setForm(old => ({ ...old, items: old.items.map((entry, i) => i === index ? { ...entry, [key]: value } : entry) }));
     const save = async event => {
         event.preventDefault(); setBusy(true); setError('');
-        try { await request('post', '/documents', form); onSaved(); }
+        try { await request('post', correction ? `/documents/${correction.id}/correction` : '/documents', form); onSaved(); }
         catch (e) { setError(errorText(e)); }
         finally { setBusy(false); }
     };
     return <form onSubmit={save} className="fiscal-stack">
         {error && <Toast tone="danger">{error}</Toast>}
         <p className="fiscal-muted">Salvar o rascunho não transmite a nota. Revise os dados antes de confirmar a emissão no histórico.</p>
-        <Choice label="Vincular a um pedido (opcional — últimos 100)" value={form.orderId} onChange={v => {
+        {correction ? <Card>
+            <strong>Rejeição da tentativa #{correction.id}</strong>
+            <p>{correction.message}</p>
+            <p>Revise os dados antes de salvar. A tentativa anterior ficará no histórico. A próxima emissão usará outra numeração.</p>
+            {form.orderId && <small>O vínculo com o pedido será mantido.</small>}
+        </Card> : <Choice label="Vincular a um pedido (opcional — últimos 100)" value={form.orderId} onChange={v => {
             const order = orders.find(entry => String(entry.id) === v);
             setForm(old => ({ ...old, orderId: v, recipient: { ...old.recipient, nome: order?.client_name || old.recipient.nome } }));
-        }} options={orders.map(order => [order.id, `${order.tracking_code} · ${order.client_name} · ${currency(order.total_price)}`])} />
+        }} options={orders.map(order => [order.id, `${order.tracking_code} · ${order.client_name} · ${currency(order.total_price)}`])} />}
         <fieldset className="fiscal-section"><legend>Destinatário</legend>
         <div className="fiscal-grid">
             <Field label="Nome ou razão social" required value={form.recipient.nome} onChange={v => recipient('nome', v)} />
@@ -275,6 +283,16 @@ export default function Fiscal() {
         catch (e) { setError(errorText(e)); }
         finally { setBusy(false); }
     };
+    const correct = async doc => {
+        setBusy(true); setError('');
+        try {
+            const form = await request('get', `/documents/${doc.id}/correction`);
+            setEditor({ id: doc.id, message: doc.message, form });
+        } catch (e) { setError(errorText(e)); }
+        finally { setBusy(false); }
+    };
+    const correction = editor?.form ? editor : null;
+    const draftType = correction?.form.type || type;
     const download = async (doc, format) => {
         setBusy(true); setError('');
         try {
@@ -309,9 +327,10 @@ export default function Fiscal() {
                 <DataTable className="fiscal-documents" tableClassName="fiscal-table" label="Histórico de notas fiscais"><thead><tr><th scope="col">Nota / pedido</th><th scope="col">Destinatário</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
                     {documents.map(doc => <tr key={doc.id}>
                         <td data-label="Nota / pedido"><DocumentNumber doc={doc} /><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ' · Vinculada a pedido' : ''}</small></td>
-                        <td data-label="Destinatário">{doc.recipient}{doc.message && <small>{doc.message}</small>}{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
+                        <td data-label="Destinatário">{doc.recipient}{doc.correction_of && <small>Correção da tentativa #{doc.correction_of}</small>}{doc.message && <small>{doc.message}</small>}{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
                         <td data-label="Valor" className="fiscal-amount">{currency(doc.total)}</td><td data-label="Situação"><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
                         <td data-label="Ações"><div className="fiscal-actions">
+                            {!historyOnly && doc.status === 'rejected' && <Button disabled={busy} onClick={() => correct(doc)}>Corrigir</Button>}
                             {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !settings?.certificate_configured} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
                             {!historyOnly && doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
                             {!historyOnly && doc.can_retire && <Button variant="outline" disabled={busy} onClick={() => setAction({kind:'retire', document:doc})}>Encerrar tentativa</Button>}
@@ -323,8 +342,8 @@ export default function Fiscal() {
                 </tbody></DataTable>}
             </Card>
         </>}
-        <Modal title={`Novo rascunho de ${type === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={editor} onClose={() => setEditor(false)} manageFocus>
-            {editor && <DraftForm type={type} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
+        <Modal title={`${correction ? 'Corrigir' : 'Novo rascunho de'} ${draftType === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={Boolean(editor)} onClose={() => setEditor(false)} manageFocus>
+            {editor && <DraftForm type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
         </Modal>
         <ConfirmDialog title={{discard:'Excluir rascunho',cancel:'Cancelar nota fiscal',retire:'Encerrar tentativa sem envio'}[action?.kind] || 'Confirmar emissão'} isOpen={Boolean(action)} onClose={() => {if (!busy) setAction(null);}}
             onConfirm={execute} busy={busy} destructive={action?.kind !== 'emit'} confirmLabel={{discard:'Excluir rascunho',cancel:'Confirmar cancelamento',retire:'Encerrar tentativa'}[action?.kind] || (action?.document.environment === 'producao' ? 'Emitir nota fiscal real' : 'Emitir teste sem valor fiscal')}>

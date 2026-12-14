@@ -1,6 +1,7 @@
 # Pedidos e Orçamentos
 
 - Etapa fiscal 03A. Ao emitir com pedido, conferir a assinatura comercial do rascunho e o valor integral. Recriar rascunhos vinculados antigos sem assinatura. Apenas tentativas comprovadamente sem envio podem ser encerradas para liberar outro rascunho. Preservar numeração e histórico.
+- Etapa 03B. A correção de rejeição reconhecida transfere atomicamente o vínculo para um rascunho do mesmo pedido, tipo, CNPJ e ambiente. O original fica guardado. Duplicidade ou falha de comunicação exige consultar a mesma chave/DPS e não libera correção.
 
 - O módulo fiscal `/fiscal` é exclusivo de administradores e começa em homologação. Salvar pedido ou rascunho nunca transmite nota. Certificado A1 fica criptografado por instalação; numeração e documentos de produtos/serviços são separados por ambiente. Timeouts exigem consulta da mesma chave/DPS antes de qualquer correção. Escopo e ativação: `docs/fiscal.md`.
 

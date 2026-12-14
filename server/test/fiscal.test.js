@@ -146,8 +146,8 @@ test('timeout bloqueia reenvio e consulta reconcilia a mesma chave; notas não d
     let sends = 0;
     const { service, db, install } = await setup(t, async (_row, _cert, hooks) => ({
         transmitir: async () => { sends++; throw new Error('secret password and XML must not leak'); },
-        consultarProtocolo: async () => {
-            await hooks.afterSend('<retConsSitNFe><cStat>100</cStat><protNFe><infProt><cStat>100</cStat><nProt>123</nProt></infProt></protNFe></retConsSitNFe>');
+        consultarProtocolo: async key => {
+            await hooks.afterSend(`<retConsSitNFe><cStat>100</cStat><protNFe><infProt><tpAmb>2</tpAmb><chNFe>${key}</chNFe><cStat>100</cStat><nProt>123</nProt></infProt></protNFe></retConsSitNFe>`);
             return { codigoStatus: '100', protocolo: '123', motivo: 'Autorizada' };
         }
     }));
@@ -164,9 +164,10 @@ test('timeout bloqueia reenvio e consulta reconcilia a mesma chave; notas não d
 });
 
 test('NFS-e reserva sequência própria e reconcilia cancelamento pelo evento nacional', async t => {
+    const xmlNfse = `<NFSe><infNFSe Id="NFS${'1'.repeat(50)}"/></NFSe>`;
     const { service, install } = await setup(t, async () => ({
-        emitir: async payload => { assert.equal(payload.ambiente, 2); return { autorizada: true, chaveAcesso: '1'.repeat(50), xmlNfse: '<NFSe>teste</NFSe>' }; },
-        consultar: async () => ({ encontrada: true, xmlNfse: '<NFSe>teste</NFSe>' }),
+        emitir: async payload => { assert.equal(payload.ambiente, 2); return { autorizada: true, chaveAcesso: '1'.repeat(50), xmlNfse }; },
+        consultar: async () => ({ encontrada: true, xmlNfse }),
         consultarEventos: async () => ({ eventos: ['<evento><e101101/></evento>'] })
     }));
     await install();
@@ -221,7 +222,7 @@ test('integra SDK NFS-e real: assina a DPS persistida e envia somente para homol
         assert.match(xml, /<Signature\b/);
         assert.match(xml, /<tpAmb>2<\/tpAmb>/);
         return { statusCode: 201, body: JSON.stringify({ chaveAcesso: '1'.repeat(50), idDps: stored.dps_id,
-            nfseXmlGZipB64: gzipBase64('<NFSe>documento de teste controlado</NFSe>') }) };
+            nfseXmlGZipB64: gzipBase64(`<NFSe><infNFSe Id="NFS${'1'.repeat(50)}">documento de teste controlado</infNFSe></NFSe>`) }) };
     };
     const draft = await service.create(nfse(), 7);
     assert.equal((await service.emit(draft.id, 'EMITIR TESTE')).status, 'authorized');
@@ -230,7 +231,7 @@ test('integra SDK NFS-e real: assina a DPS persistida e envia somente para homol
 
 test('rascunho com configuração antiga não consome número e nunca retrocede a sequência', async t => {
     const { service, db, install } = await setup(t, async (_row, _cert, hooks) => ({ transmitir: async () => ({
-        autorizada: true, chaveAcesso: hooks.xml.match(/Id="NFe(\d{44})"/)[1], xmlProtocolado: '<nfeProc>teste</nfeProc>'
+        autorizada: true, protocolo: '123', chaveAcesso: hooks.xml.match(/Id="NFe(\d{44})"/)[1], xmlProtocolado: '<nfeProc>teste</nfeProc>'
     }) }));
     await install();
     const stale = await service.create(nfe(), 7);
@@ -359,7 +360,7 @@ test('F03: reinício preserva a reserva e só libera preparação vencida sem tr
 test('F01/F05: consulta NFS-e antiga preserva cancelamento e número oficial com prefixo XML', async t => {
     const started = Promise.withResolvers();
     const response = Promise.withResolvers();
-    const xmlNfse = '<x:NFSe><x:infNFSe><x:nNFSe>123456789012345</x:nNFSe></x:infNFSe></x:NFSe>';
+    const xmlNfse = `<x:NFSe><x:infNFSe Id="NFS${'1'.repeat(50)}"><x:nNFSe>123456789012345</x:nNFSe></x:infNFSe></x:NFSe>`;
     const { service, install } = await setup(t, async () => ({
         emitir: async () => ({ autorizada: true, chaveAcesso: '1'.repeat(50), xmlNfse }),
         consultar: async () => ({ encontrada: true, xmlNfse }),
@@ -385,7 +386,7 @@ test('F03: migra o índice legado sem perder vínculo, bloqueio ou controle de d
     await sql(db, "UPDATE fiscal_documents SET status='blocked',number=30,serie=1 WHERE id=?", [id]);
     await sql(db, 'DROP TRIGGER fiscal_reserve_number');
     await sql(db, 'DROP TABLE fiscal_events');
-    await sql(db, 'DROP INDEX fiscal_active_order');
+    await sql(db, 'DROP INDEX fiscal_current_order');
     await sql(db, `CREATE UNIQUE INDEX fiscal_order_once ON fiscal_documents(tenant_key,type,environment,order_id)
         WHERE order_id IS NOT NULL AND status <> 'cancelled'`);
     const upgraded = createFiscalService(options);
@@ -421,7 +422,7 @@ test('F04: SDK real conserva envelopes e protocolo do cancelamento separados da 
 });
 
 test('F05: resumo e histórico usam nNFSe e preservam série e número da DPS', async t => {
-    const xmlNfse = '<NFSe><infNFSe><nNFSe>777</nNFSe><DPS><infDPS><nDPS>51</nDPS></infDPS></DPS></infNFSe></NFSe>';
+    const xmlNfse = `<NFSe><infNFSe Id="NFS${'1'.repeat(50)}"><nNFSe>777</nNFSe><DPS><infDPS><nDPS>51</nDPS></infDPS></DPS></infNFSe></NFSe>`;
     const { service, install } = await setup(t, async () => ({
         emitir: async () => ({ autorizada: true, chaveAcesso: '1'.repeat(50), xmlNfse })
     }));
@@ -434,13 +435,156 @@ test('F05: resumo e histórico usam nNFSe e preservam série e número da DPS', 
     assert.equal((await service.list('nfse'))[0].number, '777');
 });
 
+test('03B: SDK e SEFAZ 778 permitem uma correção vinculada, reversível e sem envio automático', async t => {
+    const { NodeHttpSefazTransport } = require('@brasil-fiscal/nfe');
+    const { db, options, install } = await setup(t);
+    await install();
+    await linkedOrder(db);
+    const privateKey = require('node:crypto').generateKeyPairSync('rsa', { modulusLength: 2048 }).privateKey.export({ type: 'pkcs8', format: 'pem' });
+    const service = createFiscalService({ ...options, certificateLoader: async () => ({ ...cert, privateKey,
+        certPem: '-----BEGIN CERTIFICATE-----\nYWJjZA==\n-----END CERTIFICATE-----' }) });
+    const original = NodeHttpSefazTransport.prototype.send;
+    t.after(() => { NodeHttpSefazTransport.prototype.send = original; });
+    let sends = 0;
+    NodeHttpSefazTransport.prototype.send = async req => {
+        sends++;
+        const key = req.xml.match(/Id="NFe(\d{44})"/)[1];
+        return { statusCode: 200, xml: `<soap:Envelope><soap:Body><retEnviNFe><cStat>104</cStat><protNFe><infProt><tpAmb>2</tpAmb><chNFe>${key}</chNFe><cStat>778</cStat><xMotivo>NCM inexistente</xMotivo></infProt></protNFe></retEnviNFe></soap:Body></soap:Envelope>` };
+    };
+    const { id } = await service.create({ ...nfe(), orderId: 42 }, 7);
+    const result = await service.emit(id, 'EMITIR TESTE');
+    assert.equal(result.status, 'rejected', result.message);
+    assert.match(result.message, /778.*NCM/);
+    await assert.rejects(service.emit(id, 'EMITIR TESTE'), { status: 409 });
+    const form = await service.correction(id);
+    assert.equal(form.items[0].pisCst, '08');
+    assert.equal(form.recipient.document, nfe().recipient.document);
+    assert.equal(form.orderId, 42);
+    const save = (changes = {}) => service.create({ ...form, request_key: crypto.randomUUID(), ...changes }, 8, id);
+    await assert.rejects(save({ orderId: '' }), /pedido/);
+    await assert.rejects(service.create({ ...nfe(), orderId: 42 }, 7), /já possui/);
+    form.items[0].ncm = '61091001';
+    const results = await Promise.allSettled([save(), save()]);
+    assert.equal(results.filter(r => r.status === 'fulfilled').length, 1);
+    const draft = results.find(r => r.status === 'fulfilled').value;
+    assert.equal(draft.status, 'draft');
+    assert.equal(draft.correction_of, id);
+    assert.equal(draft.number, null);
+    await service.discard(draft.id);
+    assert.equal((await service.list('nfe'))[0].status, 'rejected');
+    const corrected = await save();
+    assert.equal(sends, 1);
+    assert.equal((await service.emit(corrected.id, 'EMITIR TESTE')).number, 32);
+    const preserved = await get(db, 'SELECT * FROM fiscal_documents WHERE id=?', [id]);
+    assert.equal(preserved.status, 'corrected');
+    assert.match(preserved.signed_xml, /61091000/);
+    assert.match(preserved.event_xml, /778/);
+    assert.equal(preserved.number, 31);
+});
+
+test('03B: duplicidade, protocolo divergente, código desconhecido e consulta 217 não liberam outra emissão', async t => {
+    let code;
+    const { db, service, install } = await setup(t, async (_row, _cert, hooks) => ({
+        transmitir: async () => {
+            await hooks.afterSend(`<protNFe><tpAmb>2</tpAmb><chNFe>outra</chNFe><cStat>${code}</cStat></protNFe>`);
+            throw Object.assign(Error('interno'), { name: 'SefazRejectError', cStat: code, xMotivo: 'Teste' });
+        },
+        consultarProtocolo: async () => { throw Object.assign(Error('interno'), { name: 'SefazRejectError', cStat: '217' }); }
+    }));
+    await install();
+    for (code of ['204','539','778','108','105','999']) {
+        const { id } = await service.create(nfe(), 7);
+        assert.equal((await service.emit(id, 'EMITIR TESTE')).status, 'review');
+        await assert.rejects(service.consult(id, 7), /217/);
+        await assert.rejects(service.correction(id), { status: 409 });
+        await assert.rejects(service.retire(id, 7), { status: 409 });
+    }
+    assert.equal((await get(db, "SELECT COUNT(*) AS n FROM fiscal_events WHERE kind='consult_pending' AND result_code='217'")).n, 6);
+});
+
+test('03B: NFS-e só permite corrigir erros estruturados reconhecidos, nunca repassa corpo bruto', async t => {
+    const { NFSeRejectError } = require('@brasil-fiscal/nfse');
+    let error;
+    const { service, install } = await setup(t, async () => ({ emitir: async () => { throw error; } }));
+    await install();
+    const known = { codigo: 'E0312', descricao: 'Código de serviço inválido' };
+    for (const [http, errors, expected] of [[400,[known],'rejected'], [503,[known],'review'],
+        [400,[known,{codigo:'E9999',descricao:'Teste'}],'review'], [400,[{descricao:'segredo'}],'review']]) {
+        error = new NFSeRejectError(http, errors, 'segredo');
+        const { id } = await service.create(nfse(), 7);
+        const result = await service.emit(id, 'EMITIR TESTE');
+        assert.equal(result.status, expected);
+        assert.doesNotMatch(result.message, /segredo/);
+        if (expected === 'rejected') {
+            const form = await service.correction(id);
+            assert.equal(form.service.codigoTributacaoNacional, '010501');
+            assert.equal((await service.create({ ...form, request_key: crypto.randomUUID() }, 7, id)).status, 'draft');
+        } else await assert.rejects(service.correction(id), { status: 409 });
+    }
+});
+
+test('03B: timeout da NFS-e e DPS ausente permitem nova consulta da mesma DPS, sem retransmitir', async t => {
+    let sends = 0;
+    const keys = [];
+    const key = '1'.repeat(50);
+    const { service, install } = await setup(t, async () => ({
+        emitir: async () => { sends++; throw Error('timeout'); },
+        consultarPorDps: async dps => { keys.push(dps); return { chaveAcesso: keys.length > 1 ? key : '' }; },
+        consultar: async () => ({ encontrada: true, chaveAcesso: key, xmlNfse: `<NFSe><infNFSe Id="NFS${key}"><nNFSe>123</nNFSe></infNFSe></NFSe>` }),
+        consultarEventos: async () => ({ eventos: [] })
+    }));
+    await install();
+    const { id } = await service.create(nfse(), 7);
+    assert.equal((await service.emit(id, 'EMITIR TESTE')).status, 'review');
+    await assert.rejects(service.consult(id, 7), /DPS/);
+    await assert.rejects(service.correction(id), { status: 409 });
+    assert.equal((await service.consult(id, 7)).number, '123');
+    assert.ok(keys[0] && keys[0] === keys[1]);
+    assert.equal(sends, 1);
+});
+
+test('03B: transporte NFS-e aplica TLS e interrompe a requisição no limite sem repetir', async t => {
+    const https = require('node:https');
+    const { EventEmitter } = require('node:events');
+    const { TimedNFSeTransport } = require('../services/fiscalTransport');
+    const abort = new AbortController();
+    t.mock.method(AbortSignal, 'timeout', ms => { assert.equal(ms, 30000); return abort.signal; });
+    const request = t.mock.method(https, 'request', (url, options) => {
+        assert.equal(options.rejectUnauthorized, true);
+        assert.equal(options.signal, abort.signal);
+        const req = new EventEmitter();
+        req.end = () => {
+            options.signal.addEventListener('abort', () => req.emit('error', Error('timeout')));
+            abort.abort();
+        };
+        return req;
+    });
+    await assert.rejects(new TimedNFSeTransport().postJson('https://example.invalid', {}, cert), /timeout/);
+    assert.equal(request.mock.callCount(), 1);
+});
+
+test('03B: XML de outra NFS-e não conclui autorização nem recuperação', async t => {
+    const key = '1'.repeat(50);
+    const xmlNfse = `<NFSe><infNFSe Id="NFS${'2'.repeat(50)}"/></NFSe>`;
+    const { service, install } = await setup(t, async () => ({
+        emitir: async () => ({ autorizada: true, chaveAcesso: key, xmlNfse }),
+        consultarPorDps: async () => ({ chaveAcesso: key }),
+        consultar: async () => ({ encontrada: true, chaveAcesso: key, xmlNfse })
+    }));
+    await install();
+    const { id } = await service.create(nfse(), 7);
+    assert.equal((await service.emit(id, 'EMITIR TESTE')).status, 'review');
+    await assert.rejects(service.consult(id, 7), /chave consultada/);
+    await assert.rejects(service.download(id, 'xml'), { status: 409 });
+});
+
 test('todas as rotas exigem administrador e erros de SDK nunca expõem dados sensíveis', async t => {
     const app = express(); app.use(express.json());
     const router = createFiscalRouter({
         access: () => 'enabled',
         authenticateToken: (req, res, next) => { if (!req.headers.authorization) return res.sendStatus(401); req.user = { id: 7, role: req.headers.authorization }; next(); },
         authorizeRole: () => (req, res, next) => req.user.role === 'admin' ? next() : res.sendStatus(403),
-        service: { getSettings: async () => ({ certificate_configured: false }), emit: async () => { throw new Error('password=secret'); } }
+        service: { getSettings: async () => ({ certificate_configured: false }), emit: async () => { throw Object.assign(new Error('password=secret'), { status: 409 }); } }
     });
     app.use('/api', router);
     const server = await new Promise(resolve => { const listener = app.listen(0, '127.0.0.1', () => resolve(listener)); });

@@ -2,7 +2,7 @@
 
 ## Retomada
 
-Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02 e 03A implementadas no código. Próxima entrega é a etapa 03B, recuperação após rejeições e falhas de comunicação. Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
+Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A e 03B implementadas no código. Próxima etapa 03C, compatibilidade de leiautes e homologação técnica. Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
 
 ## 02 — módulo opcional por empresa
 
@@ -21,7 +21,7 @@ Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02 e 03A implementadas no 
 | F04 | Cancelamento NF-e com retorno 135 | Preservar XML e protocolo do evento separadamente. O SDK instalado não devolve xmlEvento nesse método |
 | F05 | Número da DPS diferente do número da NFS-e | Guardar ambos e mostrar o número oficial da nota |
 
-Separar rejeição definitiva de comunicação incerta. Consultar a mesma chave ou DPS antes de qualquer nova tentativa incerta. Validar certificado vencido, erros do OpenSSL e concorrência.
+03B implementada. Correção explícita em rascunho para códigos reconhecidos, preservação do original, consulta por chave/DPS e bloqueio de resultados incertos. Testes locais aprovados (26 fiscais, 12 complementares, 128 do cliente, lint da tela e build). Sem implantação nem autorização oficial. Validar em homologação certificados, cadeia TLS, mensagens dos provedores e interface. Ver controles de migração em `docs/fiscal.md`.
 
 ## Evidências e limites
 

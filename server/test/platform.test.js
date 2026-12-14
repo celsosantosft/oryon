@@ -111,6 +111,8 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal((await fiscal('alpha', 'orders')).status, 403);
     assert.equal((await fiscal('alpha', 'documents', 'POST')).status, 403);
     assert.equal((await fiscal('alpha', 'documents/1/emit', 'POST')).status, 403);
+    assert.equal((await fiscal('alpha', 'documents/1/correction')).status, 403);
+    assert.equal((await fiscal('alpha', 'documents/1/correction', 'POST')).status, 403);
     assert.equal((await fiscal('alpha', 'documents/1', 'DELETE')).status, 403);
     assert.equal((await changeMode('disabled')).status, 200);
     assert.equal((await fiscal('alpha', 'documents')).status, 403);
