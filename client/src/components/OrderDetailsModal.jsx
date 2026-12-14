@@ -1,4 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { canVisit } from '../utils/moduleAccess';
+import { appConfig } from '../config/appConfig';
 import Modal from './Modal';
 import { Icons } from './Icons';
 import { Button, EmptyState, SearchInput, Skeleton, StatusBadge } from './oryon/ui';
@@ -16,6 +19,7 @@ function OrderArtwork({ path, apiBaseUrl, label }) {
 
 export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onExportTxt, onOpenPortal, onCopyPortal, onUnlockClient,
     onRevertToQuote, API_BASE_URL, userRole, canRevert, renderSizes, getPrintingTypes, formatDateTime }) {
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('products');
     const [query, setQuery] = useState('');
     const [size, setSize] = useState('');
@@ -57,6 +61,8 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
         tabRefs.current[tabs[next].key]?.focus();
     };
     const footer = order && (userRole === 'admin' || (userRole === 'gerente' && canRevert)) ? <>
+        {userRole === 'admin' && appConfig.fiscalMode === 'enabled' && canVisit('/fiscal') && order.id && !/cancelad|arquivad/i.test(order.status) &&
+            <Button variant="outline" disabled={!!pendingAction} onClick={() => navigate('/fiscal?pedido=' + order.id)}>Notas fiscais</Button>}
         {canRevert && <Button variant="outline" icon={Icons.Return()} disabled={!!pendingAction} busy={pendingAction === 'revert'} busyLabel="Aguarde…" onClick={() => runAction('revert', () => onRevertToQuote(order))}>Retornar para orçamento</Button>}
         {userRole === 'admin' && <Button variant="ghost" className="order-details-reset" icon={Icons.History()} disabled={!!pendingAction} busy={pendingAction === 'reset'} busyLabel="Aguarde…" onClick={() => runAction('reset', onReset)}>Resetar histórico</Button>}
     </> : null;

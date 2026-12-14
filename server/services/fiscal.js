@@ -421,9 +421,29 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         await ready();
         return (await all('SELECT * FROM fiscal_documents WHERE tenant_key=? AND type=? ORDER BY id DESC LIMIT 200', [tenantKey, choice(type, ['nfe','nfse'], 'o tipo')])).map(summary);
     }
-    async function orders() {
+    async function orders(search = '') {
         await ready();
-        return all("SELECT id,tracking_code,client_name,total_price FROM orders WHERE status NOT IN ('Cancelado','Arte Arquivada') ORDER BY id DESC LIMIT 100");
+        const q = String(search).trim().slice(0, 100);
+        return all(`SELECT id,tracking_code,client_name,total_price FROM orders
+            WHERE status NOT LIKE '%cancelad%' AND status NOT LIKE '%arquivad%'
+            AND (instr(lower(tracking_code),lower(?)) OR instr(lower(client_name),lower(?)))
+            ORDER BY id DESC LIMIT 100`, [q,q]);
+    }
+    async function orderDetails(id) {
+        await ready();
+        id = number(id, 'o pedido', 1, 999999999, true);
+        const result = await get(orderSnapshot, [id]);
+        if (!result) fail('Pedido inexistente, cancelado ou arquivado.', 404);
+        const order = JSON.parse(result.snapshot);
+        const lines = order.lines.length ? order.lines : [{ product:order.product, sizes:order.sizes_json, price:order.unit_price }];
+        const items = lines.map(line => {
+            let sizes;
+            try { sizes = JSON.parse(line.sizes || '{}'); } catch { fail('Revise a grade do pedido.', 409); }
+            const quantidade = Object.values(sizes || {}).reduce((n, v) => n + (Number(v) || 0), 0);
+            return { descricao: line.product || '', quantidade: quantidade || '', valorUnitario: line.price || '' };
+        });
+        return { id, code:order.code, name:order.client_name, document:order.document || '', total:order.total_price,
+            discount:order.discount, items, fingerprint:crypto.createHash('sha256').update(result.snapshot).digest('hex') };
     }
     async function discard(id) {
         await find(id);
@@ -459,6 +479,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         }
         if (money(order.total_price) !== draftTotal(draft)) fail('O valor da nota diverge do pedido. Emissão parcial ainda não disponível.', 409);
         if (draft.type === 'nfe') {
+            if (Number(order.discount) > 0) fail('Emissão com desconto ainda não disponível.', 409);
             const quantities = order.lines.length ? order.lines.map(line => line.sizes) : [order.sizes_json];
             const total = quantities.reduce((sum, sizes) => {
                 let grade;
@@ -501,6 +522,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
             draft.correctionOf = Number(correctionId);
         }
         await checkOrder(draft, true);
+        if (body.orderFingerprint && body.orderFingerprint !== draft.orderFingerprint) fail('Pedido alterado. Importe novamente os dados.', 409);
         try {
             const result = await run(`INSERT INTO fiscal_documents(tenant_key,request_key,type,environment,order_id,draft_json,settings_json,created_by)
                 VALUES(?,?,?,?,?,?,?,?)`, [tenantKey, requestKey, draft.type, config.ambiente, draft.orderId, JSON.stringify(draft), settings.settings_json, userId]);
@@ -721,7 +743,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
-        profiles, saveProfile, list, orders, discard, retire, create, correction, emit, consult, cancel, download };
+        profiles, saveProfile, list, orders, orderDetails, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };

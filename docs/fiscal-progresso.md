@@ -38,3 +38,7 @@ Implementados indicadores de prontidão por documento, série e numeração prev
 ## 05 — Perfis tributários
 
 Configuração por empresa, CNPJ e documento. Administrador pode criar, revisar, arquivar e copiar campos para um produto ou serviço. Nenhum enquadramento automático. 29 testes fiscais, lint e build aprovados.
+
+## 06 — Pedidos vinculados
+
+Atalho condicionado a modo ativo, administrador e acesso financeiro. Busca por código ou cliente, importação explícita da grade, valores e identificação. Revisar endereço e códigos. Desconto em NF-e e alterações desde a importação são bloqueados. 30 testes fiscais e lint.

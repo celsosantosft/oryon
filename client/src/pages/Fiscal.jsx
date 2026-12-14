@@ -1,6 +1,6 @@
 import React, { useRef, useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { appConfig } from '../config/appConfig';
 import { useAuth } from '../context/AuthContext';
 import { Icons } from '../components/Icons';
@@ -277,7 +277,7 @@ function ApplyProfile({ profiles, apply }) {
         onChange={id => { if (id) apply(profiles.find(p => String(p.id) === id).fields); }} />;
 }
 
-function DraftForm({ type, request, onSaved, onClose, correction }) {
+function DraftForm({ type, request, onSaved, onClose, correction, sourceOrder }) {
     const { profiles, error: profileError } = useProfiles(request);
     const available = (profiles || []).filter(p => p.active && p.type === type);
     const [form, setForm] = useState(() => ({ type, request_key: crypto.randomUUID(), orderId: '', description: '',
@@ -287,17 +287,40 @@ function DraftForm({ type, request, onSaved, onClose, correction }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const [orders, setOrders] = useState([]);
+    const [search, setSearch] = useState('');
+    const [selected, select] = useState(sourceOrder || '');
+    const [order, showOrder] = useState(null);
+    const [importing, setImporting] = useState(Boolean(sourceOrder));
     useEffect(() => {
-        if (correction) return;
-        let active = true;
-        request('get', '/orders').then(result => { if (active) setOrders(result.orders); }).catch(e => { if (active) setError(errorText(e)); });
-        return () => { active = false; };
-    }, [request, correction]);
+        if (correction || sourceOrder) return;
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+            request('get', '/orders', undefined, { signal: controller.signal, params: { q: search } })
+                .then(result => setOrders(result.orders)).catch(e => { if (!controller.signal.aborted) setError(errorText(e)); });
+        }, 250);
+        return () => { clearTimeout(timer); controller.abort(); };
+    }, [request, correction, search, sourceOrder]);
+    useEffect(() => {
+        if (!selected) return;
+        const controller = new AbortController();
+        request('get', '/orders/' + selected, undefined, { signal: controller.signal }).then(data => {
+            if (controller.signal.aborted) return;
+            showOrder(data);
+            setForm(old => ({ ...old, orderId: data.id, orderFingerprint: data.fingerprint,
+                recipient: { nome: data.name, document: data.document, endereco: blankAddress() },
+                items: data.items.map(line => ({ ...blankItem(), ...line })),
+                service: { ...old.service, valor: data.total } }));
+        }).catch(e => { if (!controller.signal.aborted) setError(errorText(e)); })
+            .finally(() => { if (!controller.signal.aborted) setImporting(false); });
+        return () => controller.abort();
+    }, [request, selected]);
     const set = (key, value) => setForm(old => ({ ...old, [key]: value }));
     const recipient = (key, value) => setForm(old => ({ ...old, recipient: { ...old.recipient, [key]: value } }));
     const item = (index, key, value) => setForm(old => ({ ...old, items: old.items.map((entry, i) => i === index ? { ...entry, [key]: value } : entry) }));
     const save = async event => {
-        event.preventDefault(); setBusy(true); setError('');
+        event.preventDefault();
+        if (busy || (selected && (!order || (type === 'nfe' && Number(order.discount) > 0)))) return;
+        setBusy(true); setError('');
         try { await request('post', correction ? `/documents/${correction.id}/correction` : '/documents', form); onSaved(); }
         catch (e) { setError(errorText(e)); }
         finally { setBusy(false); }
@@ -311,10 +334,18 @@ function DraftForm({ type, request, onSaved, onClose, correction }) {
             <p>{correction.message}</p>
             <p>Revise os dados antes de salvar. A tentativa anterior ficará no histórico. A próxima emissão usará outra numeração.</p>
             {form.orderId && <small>O vínculo com o pedido será mantido.</small>}
-        </Card> : <Choice label="Vincular a um pedido (opcional — últimos 100)" value={form.orderId} onChange={v => {
-            const order = orders.find(entry => String(entry.id) === v);
-            setForm(old => ({ ...old, orderId: v, recipient: { ...old.recipient, nome: order?.client_name || old.recipient.nome } }));
-        }} options={orders.map(order => [order.id, `${order.tracking_code} · ${order.client_name} · ${currency(order.total_price)}`])} />}
+        </Card> : selected ? order ? <Card className="fiscal-card">
+            <strong>{order.code} · {order.name} · {currency(order.total)}</strong>
+            <p className="fiscal-muted">Confira os itens e complete os dados fiscais. O vínculo será mantido ao salvar.</p>
+            {Number(order.discount) > 0 && type === 'nfe' && <Toast tone="warning">O pedido tem desconto. A emissão com desconto ainda não está disponível.</Toast>}
+        </Card> : importing ? <Skeleton label="Importando pedido" /> : <p>Feche o rascunho e confira o pedido antes de tentar novamente.</p> : <>
+            <Field label="Buscar pedido por código ou cliente (opcional)" value={search} onChange={setSearch} />
+            <p className="fiscal-muted">Selecionar um pedido substitui o destinatário, os produtos e o valor do serviço pelos dados do pedido.</p>
+            <Choice label="Importar pedido (até 100 resultados)" value="" onChange={v => {
+                if (v) { setImporting(true); select(v); setError(''); }
+            }} options={orders.map(entry => [entry.id, `${entry.tracking_code} · ${entry.client_name} · ${currency(entry.total_price)}`])} />
+        </>}
+        <fieldset className="fiscal-stack fiscal-body" disabled={busy || (!!selected && !order)}>
         <fieldset className="fiscal-section"><legend>Destinatário</legend>
         <div className="fiscal-grid">
             <Field label="Nome ou razão social" required value={form.recipient.nome} onChange={v => recipient('nome', v)} />
@@ -349,11 +380,14 @@ function DraftForm({ type, request, onSaved, onClose, correction }) {
                 <Field label="Valor do serviço (R$)" required type="number" min="0.01" step="0.01" value={form.service.valor} onChange={v => set('service', { ...form.service, valor: v })} />
             </div>
         </>}
-        <div className="ds-actions fiscal-form-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Voltar</Button><Button type="submit" busy={busy}>{busy ? 'Salvando…' : 'Salvar rascunho'}</Button></div>
+        </fieldset>
+        <div className="ds-actions fiscal-form-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Voltar</Button><Button type="submit" disabled={!!selected && (!order || (type === 'nfe' && Number(order.discount) > 0))} busy={busy}>{busy ? 'Salvando…' : 'Salvar rascunho'}</Button></div>
     </form>;
 }
 
 export default function Fiscal() {
+    const [params, setParams] = useSearchParams();
+    const sourceOrder = /^[1-9]\d{0,8}$/.test(params.get('pedido')) ? params.get('pedido') : '';
     const historyOnly = appConfig.fiscalMode === 'history';
     const { user, token, API_BASE_URL } = useAuth();
     const [type, setType] = useState('nfe');
@@ -428,6 +462,7 @@ export default function Fiscal() {
             {!configuration && <MobileHeaderAction ariaLabel="Novo rascunho"><Button icon={<Icons.Add />} disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button></MobileHeaderAction>}
         </>} />}
         {error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>}
+        {!!sourceOrder && !historyOnly && <Card className="fiscal-banner"><p className="fiscal-muted">Escolha produtos ou serviços e abra um novo rascunho para importar o pedido selecionado.</p><Button variant="ghost" onClick={() => setParams({})}>Remover vínculo</Button></Card>}
         {settings && <Card className="fiscal-banner">
             <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{settings.settings?.ambiente === 'producao' ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
             <div className="fiscal-banner-copy">
@@ -462,7 +497,7 @@ export default function Fiscal() {
             </Card>
         </>}
         <Modal title={`${correction ? 'Corrigir' : 'Novo rascunho de'} ${draftType === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={Boolean(editor)} onClose={() => setEditor(false)} manageFocus>
-            {editor && <DraftForm type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
+            {editor && <DraftForm sourceOrder={correction ? null : sourceOrder} type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
         </Modal>
         <ConfirmDialog title={{discard:'Excluir rascunho',cancel:'Cancelar nota fiscal',retire:'Encerrar tentativa sem envio'}[action?.kind] || 'Confirmar emissão'} isOpen={Boolean(action)} onClose={() => {if (!busy) setAction(null);}}
             onConfirm={execute} busy={busy} destructive={action?.kind !== 'emit'} confirmLabel={{discard:'Excluir rascunho',cancel:'Confirmar cancelamento',retire:'Encerrar tentativa'}[action?.kind] || (action?.document.environment === 'producao' ? 'Emitir nota fiscal real' : 'Emitir teste sem valor fiscal')}>

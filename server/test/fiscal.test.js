@@ -662,3 +662,18 @@ test('05: perfis isolados por empresa, sem substituir valores de notas anteriore
     assert.equal((await service.profiles()).find(p=>p.id===saved.id).active,false);
     await assert.rejects(service.saveProfile({...product,version:1},2,saved.id),/alterado/);
 });
+
+test('06: busca e importa linhas comerciais, preserva dados fiscais em branco e recusa pedido alterado', async t => {
+    const {db, service} = await setup(t);
+    await sql(db, "INSERT INTO orders(id,tracking_code,client_name,total_price,status) VALUES(42,'PV-123','Destinatário de teste',30.3,'Ativo')");
+    await sql(db, `INSERT INTO order_product_lines(order_id,product_type,sizes_json,unit_price) VALUES(42,'Camisa','{"M":1,"P":2}',10.1)`);
+    assert.equal((await service.orders('pv-12')).length,1);
+    assert.deepEqual(await service.orders('inexistente'),[]);
+    const order = await service.orderDetails(42);
+    assert.deepEqual(order.items,[{ descricao:'Camisa', quantidade:3, valorUnitario:10.1 }]);
+    await sql(db,"UPDATE orders SET product_type='Alterado'");
+    await assert.rejects(service.create({...nfe(),orderId:42,orderFingerprint:order.fingerprint},1),/alterado/);
+    await sql(db,"UPDATE orders SET status='Cancelado'");
+    await assert.rejects(service.orderDetails(42),/cancelado/);
+    assert.deepEqual(await service.orders(),[]);
+});
