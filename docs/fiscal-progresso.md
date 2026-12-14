@@ -2,7 +2,7 @@
 
 ## Retomada
 
-Auditoria local de 13/12/2026 sobre `0645c26`. Etapa 02 implementada no código. Próxima entrega é a etapa 03A (F01 a F05). Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
+Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02 e 03A implementadas no código. Próxima entrega é a etapa 03B, recuperação após rejeições e falhas de comunicação. Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
 
 ## 02 — módulo opcional por empresa
 
@@ -11,7 +11,7 @@ Auditoria local de 13/12/2026 sobre `0645c26`. Etapa 02 implementada no código.
 
 ## 03 — correções antes de ampliar a produção
 
-Adicionar testes de regressão em `server/test/fiscal.test.js` antes de corrigir `server/services/fiscal.js`. Cenários reproduzidos em memória com respostas simuladas, ainda sem testes permanentes específicos.
+03A concluída localmente com regressões permanentes em `server/test/fiscal.test.js`. Passaram 20 testes fiscais, 12 complementares do servidor, 128 do cliente, lint da tela e build. Testes em memória e transportes simulados. Sem implantação, conferência visual ou autorização oficial. Rascunhos vinculados antigos precisam de recriação. Ver migração do índice e recuperação em `docs/fiscal.md`.
 
 | ID | Cenário | Resultado esperado |
 |---|---|---|
@@ -25,7 +25,7 @@ Separar rejeição definitiva de comunicação incerta. Consultar a mesma chave 
 
 ## Evidências e limites
 
-Passaram 10 testes fiscais e 9 complementares de pedidos, orçamentos e financeiro. Sem emissão externa. DPS gerada com versão 1.00. Conferir esquemas vigentes e IBS/CBS nos portais oficiais de [NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/) e [NF-e](https://www.nfe.fazenda.gov.br/) antes de homologar. Pendentes testes com certificado, homologação oficial, regressão completa, carga, restauração e aparelho físico.
+DPS gerada com versão 1.00. Conferir esquemas vigentes e IBS/CBS nos portais oficiais de [NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/) e [NF-e](https://www.nfe.fazenda.gov.br/) antes de homologar. Pendentes testes com certificado, homologação oficial, regressão completa, carga, restauração e aparelho físico.
 
 ## Sequência posterior
 

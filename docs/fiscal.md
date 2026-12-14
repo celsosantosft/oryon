@@ -34,6 +34,14 @@ Recarregue a página para atualizar o menu. O servidor verifica o acesso nas nov
 
 ## Persistência e recuperação
 
+Pedidos vinculados exigem destinatário compatível (documento cadastrado ou nome), valor integral e, para NF-e, quantidade compatível com a grade disponível. Uma assinatura dos dados comerciais detecta alterações nas linhas, preços e cliente. Antes de transmitir, refaça rascunhos vinculados anteriores à etapa 03A ou com pedido modificado. A descrição fiscal de cada item ainda é manual.
+
+**Encerrar tentativa** preserva o registro e libera o vínculo para outro rascunho apenas em falhas anteriores ao envio. Se a preparação foi interrompida, atualize o histórico após dois minutos. Essa ação não inutiliza a numeração. Confira os números reservados com a contabilidade.
+
+O histórico identifica a NFS-e por `nNFSe` no XML autorizado e exibe número e série da DPS em separado. Os novos cancelamentos de NF-e preservam os envelopes SOAP e o protocolo do evento em `fiscal_events`. Não há reconstrução automática de eventos antigos ausentes.
+
+Na primeira inicialização fiscal, o índice parcial `fiscal_active_order` substitui `fiscal_order_once`. O gatilho `fiscal_reserve_number` vincula a sequência à tentativa de preparação na mesma operação SQLite. Antes de implantar, preservar backup consistente. Após encerramento e novo vínculo, a versão antiga não consegue recriar o índice anterior. Em caso de reversão, manter a regra do índice novo e reconciliar qualquer envio posterior ao backup antes de retomar emissões.
+
 `fiscal_settings`, `fiscal_sequences` e `fiscal_documents` pertencem ao banco de cada instalação e filtram também `tenant_key`. Somente administradores acessam todas as rotas `/api/fiscal/*`; credenciais e documentos não ficam em uploads públicos.
 
 A sequência é atômica por empresa, CNPJ, ambiente, tipo e série. A próxima numeração configurada funciona como piso; números reservados nunca são reutilizados. Confirmar uma emissão duas vezes não transmite duas vezes. Por pedido, há no máximo uma nota ativa de cada tipo e ambiente; emissão parcial não está implementada.

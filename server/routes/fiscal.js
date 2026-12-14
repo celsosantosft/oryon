@@ -31,7 +31,8 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
     router.delete('/fiscal/documents/:id', endpoint(async (req, res) => res.json(await fiscal.discard(req.params.id))));
     router.post('/fiscal/documents/:id/emit', endpoint(async (req, res) => res.json(await fiscal.emit(req.params.id, req.body.confirmation))));
     router.post('/fiscal/documents/:id/consult', endpoint(async (req, res) => res.json(await fiscal.consult(req.params.id))));
-    router.post('/fiscal/documents/:id/cancel', endpoint(async (req, res) => res.json(await fiscal.cancel(req.params.id, req.body.reason))));
+    router.post('/fiscal/documents/:id/cancel', endpoint(async (req, res) => res.json(await fiscal.cancel(req.params.id, req.body.reason, req.user.id))));
+    router.post('/fiscal/documents/:id/retire', endpoint(async (req, res) => res.json(await fiscal.retire(req.params.id, req.user.id))));
     router.get('/fiscal/documents/:id/download/:format', endpoint(async (req, res) => {
         const format = req.params.format;
         if (!['xml', 'pdf'].includes(format)) return res.status(400).json({ message: 'Formato inválido.' });

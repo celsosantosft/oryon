@@ -1,7 +1,7 @@
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { NFeCore, DefaultXmlBuilder, NodeHttpSefazTransport } = require('@brasil-fiscal/nfe');
-const { NFSeCore, DefaultNFSeXmlBuilder } = require('@brasil-fiscal/nfse');
+const { NFSeCore, DefaultNFSeXmlBuilder, NFSeHttpTransport, gunzipBase64 } = require('@brasil-fiscal/nfse');
 const { isValidCnpj, isValidCpf, UF_CODES } = require('@brasil-fiscal/core');
 const { encryptCredential, decryptCredential } = require('./googleCalendarClient');
 
@@ -156,6 +156,26 @@ function buildNfeXml(payload) {
     return new DefaultXmlBuilder().build(payload).replace(/(<\/?)ICMSSN(?:103|300|400)>/g, '$1ICMSSN102>');
 }
 
+// Read the official number from the immutable authorized XML, including legacy
+// documents. Never substitute the local DPS sequence when nNFSe is absent.
+function serviceNumber(xml) {
+    return xml?.match(/<(?:[\w.-]+:)?infNFSe\b[^>]*>([\s\S]*?)<\/(?:[\w.-]+:)?infNFSe>/)?.[1]
+        ?.match(/<(?:[\w.-]+:)?nNFSe>\s*(\d+)\s*<\/(?:[\w.-]+:)?nNFSe>/)?.[1] ?? null;
+}
+const draftTotal = draft => draft.type === 'nfe' ? money(draft.items.reduce((sum, item) => sum + item.valorTotal, 0)) : draft.service.valor;
+const interrupted = row => ['preparing', 'processing'].includes(row.status) && !row.signed_xml && !row.access_key && !row.dps_id &&
+    Date.now() - Date.parse(row.updated_at + 'Z') >= 120000;
+// A production stage change alone does not change the fiscal content. Compare
+// the same snapshot inside the final UPDATE so a concurrent edit cannot slip
+// between checking the order and committing the intent to send.
+const orderSnapshot = `SELECT json_object('code',o.tracking_code,'client_id',o.client_id,'client_name',o.client_name,
+    'document',c.document,'total_price',o.total_price,'discount',o.discount,'unit_price',o.unit_price,
+    'product',o.product_type,'fabric',o.fabric_type,'sizes_json',o.sizes_json,
+    'lines',(SELECT json_group_array(json_object('product',product_type,'fabric',fabric_type,'sizes',sizes_json,
+        'price',unit_price,'total',total_price)) FROM
+        (SELECT * FROM order_product_lines WHERE order_id=o.id ORDER BY sort_order,id))) AS snapshot
+    FROM orders o LEFT JOIN clients c ON c.id=o.client_id WHERE o.id=? AND o.status NOT LIKE '%cancelad%' AND o.status NOT LIKE '%arquivad%'`;
+
 function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader = loadCertificate, clientFactory, productionEnabled = false }) {
     const get = (sql, params = []) => new Promise((resolve, reject) => db.get(sql, params, (e, row) => e ? reject(e) : resolve(row)));
     const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, params, (e, rows) => e ? reject(e) : resolve(rows)));
@@ -173,8 +193,28 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 access_key TEXT, dps_id TEXT, protocol TEXT, signed_xml TEXT, authorized_xml TEXT, event_xml TEXT,
                 message TEXT, created_by INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(tenant_key,request_key))`);
-            await run(`CREATE UNIQUE INDEX IF NOT EXISTS fiscal_order_once ON fiscal_documents(tenant_key,type,environment,order_id)
-                WHERE order_id IS NOT NULL AND status <> 'cancelled'`);
+            // Install the replacement before removing the stricter legacy index.
+            await run(`CREATE UNIQUE INDEX IF NOT EXISTS fiscal_active_order ON fiscal_documents(tenant_key,type,environment,order_id)
+                WHERE order_id IS NOT NULL AND status NOT IN ('cancelled','retired')`);
+            await run('DROP INDEX IF EXISTS fiscal_order_once');
+            await run(`CREATE TABLE IF NOT EXISTS fiscal_events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_key TEXT NOT NULL, document_id INTEGER NOT NULL,
+                kind TEXT NOT NULL, created_by INTEGER, reason TEXT, request_xml TEXT, response_xml TEXT,
+                protocol TEXT, result_code TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
+            // Reserve and attach the number in the same SQLite statement. A crash
+            // cannot advance the sequence without leaving a trace on the document.
+            await run(`CREATE TRIGGER IF NOT EXISTS fiscal_reserve_number AFTER UPDATE OF status ON fiscal_documents
+                WHEN OLD.status='draft' AND NEW.status='preparing'
+                BEGIN
+                    INSERT INTO fiscal_sequences(tenant_key,type,environment,cnpj,serie,last_number)
+                    VALUES(NEW.tenant_key,NEW.type,NEW.environment,json_extract(NEW.settings_json,'$.cnpj'),NEW.serie,
+                        json_extract(NEW.settings_json,'$.' || NEW.type || 'NextNumber'))
+                    ON CONFLICT(tenant_key,type,environment,cnpj,serie) DO UPDATE SET last_number=MAX(last_number+1,excluded.last_number);
+                    UPDATE fiscal_documents SET number=(SELECT last_number FROM fiscal_sequences
+                        WHERE tenant_key=NEW.tenant_key AND type=NEW.type AND environment=NEW.environment
+                        AND cnpj=json_extract(NEW.settings_json,'$.cnpj') AND serie=NEW.serie) WHERE id=NEW.id;
+                    SELECT RAISE(ABORT,'fiscal_sequence_limit') WHERE (SELECT number FROM fiscal_documents WHERE id=NEW.id)>999999999;
+                END`);
         });
     }
     async function settingsRow() { await ready(); return get('SELECT * FROM fiscal_settings WHERE tenant_key=?', [tenantKey]); }
@@ -214,8 +254,12 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
     const summary = row => {
         const draft = JSON.parse(row.draft_json);
         return { id: row.id, type: row.type, environment: row.environment, status: row.status, order_id: row.order_id,
-            recipient: draft.recipient.nome, total: draft.type === 'nfe' ? money(draft.items.reduce((sum, item) => sum + item.valorTotal, 0)) : draft.service.valor,
-            number: row.number, serie: row.serie, access_key: row.access_key, message: row.message,
+            recipient: draft.recipient.nome, total: draftTotal(draft),
+            number: row.type === 'nfse' ? serviceNumber(row.authorized_xml) : row.number,
+            serie: row.type === 'nfe' ? row.serie : null,
+            dps_number: row.type === 'nfse' ? row.number : null, dps_serie: row.type === 'nfse' ? row.serie : null,
+            can_retire: row.status === 'blocked' || interrupted(row),
+            access_key: row.access_key, message: row.message,
             has_xml: Boolean(row.authorized_xml), created_at: row.created_at };
     };
     async function find(id) {
@@ -238,6 +282,47 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         if (!result.changes) fail('Somente rascunhos não enviados podem ser excluídos.', 409);
         return { message: 'Rascunho excluído.' };
     }
+    async function retire(id, userId) {
+        const row = await find(id);
+        if (row.status !== 'blocked' && !interrupted(row)) fail('Somente tentativas sem envio podem ser encerradas.', 409);
+        const result = await run(`UPDATE fiscal_documents SET status='retired',updated_at=CURRENT_TIMESTAMP,
+            message='Tentativa encerrada sem envio. Confira a numeração com a contabilidade antes de regularizá-la.'
+            WHERE id=? AND tenant_key=? AND status=? AND authorized_xml IS NULL
+            AND (status='blocked' OR (signed_xml IS NULL AND access_key IS NULL AND dps_id IS NULL
+                AND updated_at <= datetime('now','-2 minutes')))`, [id, tenantKey, row.status]);
+        if (!result.changes) fail('A situação mudou. Atualize o histórico.', 409);
+        await run("INSERT INTO fiscal_events(tenant_key,document_id,kind,created_by) VALUES(?,?,'retired',?)", [tenantKey,id,userId]);
+        return summary(await find(id));
+    }
+    async function checkOrder(draft, creating = false) {
+        if (!draft.orderId) return;
+        const current = await get(orderSnapshot, [draft.orderId]);
+        if (!current) fail('Pedido inexistente, cancelado ou arquivado.', 409);
+        const order = JSON.parse(current.snapshot);
+        const fingerprint = crypto.createHash('sha256').update(current.snapshot).digest('hex');
+        if (!creating && draft.orderFingerprint !== fingerprint) {
+            fail('Pedido alterado ou rascunho antigo. Confira o pedido e crie outro rascunho antes de emitir.', 409);
+        }
+        const doc = order.document?.replace(/\D/g, '');
+        const name = value => value.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
+        if (doc ? doc !== (draft.recipient.cpf || draft.recipient.cnpj) : name(order.client_name) !== name(draft.recipient.nome)) {
+            fail('O destinatário não corresponde ao cliente do pedido.', 409);
+        }
+        if (money(order.total_price) !== draftTotal(draft)) fail('O valor da nota diverge do pedido. Emissão parcial ainda não disponível.', 409);
+        if (draft.type === 'nfe') {
+            const quantities = order.lines.length ? order.lines.map(line => line.sizes) : [order.sizes_json];
+            const total = quantities.reduce((sum, sizes) => {
+                let grade;
+                try { grade = JSON.parse(sizes || '{}'); } catch { fail('Revise a grade do pedido.', 409); }
+                return sum + Object.values(grade || {}).reduce((n, value) => n + (Number(value) || 0), 0);
+            }, 0);
+            if (total > 0 && Math.abs(total - draft.items.reduce((n, item) => n + item.quantidade, 0)) > 0.00001) {
+                fail('A quantidade de produtos diverge da grade do pedido.', 409);
+            }
+        }
+        draft.orderFingerprint = fingerprint;
+        return current.snapshot;
+    }
     async function create(body, userId) {
         const requestKey = text(body.request_key, 'a referência', 80);
         await ready();
@@ -247,10 +332,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const settings = await settingsRow();
         if (!settings) fail('Configure os dados fiscais da empresa primeiro.');
         const config = JSON.parse(settings.settings_json);
-        if (draft.orderId) {
-            const order = await get('SELECT id,status FROM orders WHERE id=?', [draft.orderId]);
-            if (!order || /cancelad|arquivad/i.test(order.status)) fail('Pedido inexistente, cancelado ou arquivado.');
-        }
+        await checkOrder(draft, true);
         try {
             const result = await run(`INSERT INTO fiscal_documents(tenant_key,request_key,type,environment,order_id,draft_json,settings_json,created_by)
                 VALUES(?,?,?,?,?,?,?,?)`, [tenantKey, requestKey, draft.type, config.ambiente, draft.orderId, JSON.stringify(draft), settings.settings_json, userId]);
@@ -269,8 +351,16 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         if (row.environment === 'producao' && !productionEnabled) fail('Emissão em produção não habilitada.');
         if (clientFactory) return clientFactory(row, cert, hooks);
         const common = { pfx: cert.pfx, senha: cert.password, ambiente: row.environment, certificate: { load: async () => cert } };
-        if (row.type === 'nfse') return NFSeCore.create({ ...common, codigoMunicipio: settings.endereco.codigoMunicipio,
-            ...(hooks.xml ? { xmlBuilder: { build: () => hooks.xml } } : {}) });
+        if (row.type === 'nfse') {
+            const transport = new NFSeHttpTransport();
+            const post = transport.postJson.bind(transport);
+            if (hooks.beforeSend) transport.postJson = async (url, body, credentials) => {
+                await hooks.beforeSend(gunzipBase64(body.dpsXmlGZipB64 || body.pedidoRegistroEventoXmlGZipB64));
+                return post(url, body, credentials);
+            };
+            return NFSeCore.create({ ...common, transport, codigoMunicipio: settings.endereco.codigoMunicipio,
+                ...(hooks.xml ? { xmlBuilder: { build: () => hooks.xml } } : {}) });
+        }
         const transport = new NodeHttpSefazTransport();
         return NFeCore.create({ ...common, uf: settings.endereco.uf,
             ...(hooks.xml ? { xmlBuilder: { build: () => hooks.xml } } : {}),
@@ -291,18 +381,18 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const draft = JSON.parse(row.draft_json);
         buildPayload(draft, settings, { serie: 1, numero: 1 }); // Validate before reserving a number.
         const cert = await certificate(settings);
-        const lock = await run("UPDATE fiscal_documents SET status='processing',updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='draft'", [id, tenantKey]);
+        const snapshot = await checkOrder(draft);
+        const serie = row.type === 'nfe' ? settings.nfeSerie : settings.nfseSerie;
+        const lock = await run("UPDATE fiscal_documents SET status='preparing',serie=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='draft'", [serie,id,tenantKey])
+            .catch(error => {
+                if (error.message.includes('fiscal_sequence_limit')) fail('Limite de numeração atingido. Configure outra série com o contador.');
+                throw error;
+            });
         if (!lock.changes) fail('Esta nota já está sendo enviada.', 409);
         let sent = false;
         try {
-            const serie = row.type === 'nfe' ? settings.nfeSerie : settings.nfseSerie;
-            // Atomic sequence per issuer, document, series and environment; never reuse a reserved number.
-            const seq = await get(`INSERT INTO fiscal_sequences(tenant_key,type,environment,cnpj,serie,last_number) VALUES(?,?,?,?,?,?)
-                ON CONFLICT(tenant_key,type,environment,cnpj,serie) DO UPDATE SET last_number=MAX(last_number+1,excluded.last_number) RETURNING last_number`,
-                [tenantKey, row.type, row.environment, settings.cnpj, serie, row.type === 'nfe' ? settings.nfeNextNumber : settings.nfseNextNumber]);
-            if (seq.last_number > 999999999) fail('Limite de numeração atingido. Configure outra série com o contador.');
-            await run('UPDATE fiscal_documents SET serie=?,number=? WHERE id=? AND tenant_key=?', [serie, seq.last_number, id, tenantKey]);
-            const payload = buildPayload(draft, settings, { serie, numero: seq.last_number });
+            const reserved = await find(id);
+            const payload = buildPayload(draft, settings, { serie, numero: reserved.number });
             let signedXml = '';
             let accessKey = null;
             let dpsId = null;
@@ -313,74 +403,102 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 signedXml = new DefaultNFSeXmlBuilder().build(payload);
                 dpsId = signedXml.match(/Id="(DPS[^"]+)"/)?.[1];
             }
-            await run('UPDATE fiscal_documents SET serie=?,number=?,access_key=?,dps_id=?,signed_xml=? WHERE id=? AND tenant_key=?',
-                [serie, seq.last_number, accessKey, dpsId, signedXml, id, tenantKey]);
+            if (row.type === 'nfe' ? !accessKey : !dpsId) throw new Error('Identificador ausente');
+            // Commit the signed payload and cross the transmission boundary once,
+            // immediately before transport. A retired preparation can never send.
+            const beforeSend = async envelope => {
+                const xml = row.type === 'nfe' ? envelope.match(/<NFe\b[\s\S]*?<\/NFe>/)?.[0] : envelope;
+                if (!xml?.includes(row.type === 'nfe' ? accessKey : dpsId)) throw new Error('XML divergente');
+                const started = await run(`UPDATE fiscal_documents SET status='processing',access_key=?,dps_id=?,signed_xml=?,updated_at=CURRENT_TIMESTAMP
+                    WHERE id=? AND tenant_key=? AND status='preparing'
+                    ${draft.orderId ? 'AND (' + orderSnapshot + ')=?' : ''}`,
+                    [accessKey, dpsId, xml, id, tenantKey, ...(draft.orderId ? [draft.orderId,snapshot] : [])]);
+                if (!started.changes) fail('Preparação encerrada ou pedido alterado.', 409);
+                sent = true;
+            };
             const engine = await client(row, cert, {
                 xml: signedXml,
-                beforeSend: async envelope => {
-                    const xml = envelope.match(/<NFe\b[\s\S]*?<\/NFe>/)?.[0];
-                    if (xml) await run('UPDATE fiscal_documents SET signed_xml=? WHERE id=? AND tenant_key=?', [xml, id, tenantKey]);
-                },
+                beforeSend,
                 afterSend: async response => {
                     // Persist the protocol before parsing so an interrupted response can be reconciled.
                     const protocolXml = response.match(/<protNFe\b[\s\S]*?<\/protNFe>/)?.[0];
                     if (protocolXml && /<cStat>100<\/cStat>/.test(protocolXml)) await run('UPDATE fiscal_documents SET event_xml=? WHERE id=? AND tenant_key=?', [protocolXml, id, tenantKey]);
                 }
             });
-            // Client receives the exact XML whose key was persisted before the first network request.
-            sent = true;
+            if (clientFactory) await beforeSend(signedXml);
             const result = row.type === 'nfe' ? await engine.transmitir(payload) : await engine.emitir(payload);
             if (!result.autorizada || !result.chaveAcesso || !(result.xmlProtocolado || result.xmlNfse)) throw new Error('Incomplete authorization');
-            await run(`UPDATE fiscal_documents SET status='authorized',access_key=?,protocol=?,authorized_xml=?,message=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=?`,
+            await run(`UPDATE fiscal_documents SET status='authorized',access_key=?,protocol=?,authorized_xml=?,message=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='processing'`,
                 [result.chaveAcesso, result.protocolo || null, result.xmlProtocolado || result.xmlNfse, 'Autorizada', id, tenantKey]);
         } catch (error) {
             const rejection = error.name === 'SefazRejectError' && /^\d{3}$/.test(error.cStat)
                 ? `SEFAZ ${error.cStat}: ${String(error.xMotivo || '').replace(/[\x00-\x1f]/g, ' ').slice(0, 300)}. `
                 : error.name === 'NFSeRejectError' ? `NFS-e: ${String(error.erros?.[0]?.codigo || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 30)} ${String(error.erros?.[0]?.descricao || '').replace(/[\x00-\x1f]/g, ' ').slice(0, 300)}. ` : '';
-            await run(`UPDATE fiscal_documents SET status=?,message=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=?`,
-                [sent ? 'review' : 'blocked', rejection + (sent ? 'Envio sem confirmação de autorização. Consulte o status; não emita outra nota para esta operação.' : 'Falha ao preparar a emissão. Número reservado para conferência fiscal.'), id, tenantKey]);
+            await run(`UPDATE fiscal_documents SET status=?,message=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status=?`,
+                [sent ? 'review' : 'blocked', rejection + (sent ? 'Envio sem confirmação de autorização. Consulte o status; não emita outra nota para esta operação.' : 'Falha ao preparar a emissão. Número reservado para conferência fiscal.'), id, tenantKey, sent ? 'processing' : 'preparing']);
         }
         return summary(await find(id));
     }
     async function consult(id) {
         const row = await find(id);
-        if (!['processing','review','authorized','cancelled'].includes(row.status)) fail('Esta nota ainda não foi enviada.');
-        if (row.status === 'processing' && Date.now() - Date.parse(row.updated_at + 'Z') < 120000) fail('Envio em andamento. Aguarde antes de consultar.', 409);
+        if (!['processing','cancelling','review','authorized','cancelled'].includes(row.status)) fail('Esta nota ainda não foi enviada.');
+        if (['processing','cancelling'].includes(row.status) && Date.now() - Date.parse(row.updated_at + 'Z') < 120000) fail('Envio em andamento. Aguarde antes de consultar.', 409);
+        if (interrupted(row)) fail('Preparação interrompida antes do envio. Atualize o histórico.', 409);
         let rawResponse = '';
         const engine = await client(row, await certificate(JSON.parse(row.settings_json)), { afterSend: async xml => { rawResponse = xml; } });
         if (row.type === 'nfse') {
             const key = row.access_key || (await engine.consultarPorDps(row.dps_id)).chaveAcesso;
-            if (!key) return summary(row);
+            if (!key) return summary(await find(id));
             const result = await engine.consultar(key);
             if (result.encontrada && result.xmlNfse) {
                 const events = await engine.consultarEventos(key);
                 const cancelled = events.eventos.some(xml => /<e101101\b/.test(xml));
-                await run(`UPDATE fiscal_documents SET status=?,access_key=?,authorized_xml=?,message=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=?`,
-                    [cancelled || row.status === 'cancelled' ? 'cancelled' : 'authorized', key, result.xmlNfse, cancelled ? 'Cancelamento localizado no ambiente nacional' : 'Nota localizada no ambiente nacional', id, tenantKey]);
+                await run(`UPDATE fiscal_documents SET status=?,access_key=?,authorized_xml=COALESCE(authorized_xml,?),message=?,updated_at=CURRENT_TIMESTAMP
+                    WHERE id=? AND tenant_key=? AND status=?`,
+                    [cancelled || row.status === 'cancelled' ? 'cancelled' : 'authorized', key, result.xmlNfse, cancelled ? 'Cancelamento localizado no ambiente nacional' : 'Nota localizada no ambiente nacional', id, tenantKey, row.status]);
             }
         } else {
             const result = await engine.consultarProtocolo(row.access_key);
+            if (!['100','101'].includes(result.codigoStatus)) fail('Consulta sem confirmação. Confira a situação da nota.', 409);
             const protocolXml = rawResponse.match(/<protNFe\b[\s\S]*?<\/protNFe>/)?.[0] || row.event_xml?.match(/<protNFe\b[\s\S]*?<\/protNFe>/)?.[0];
             const recovered = protocolXml && row.signed_xml ? `<nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">${row.signed_xml.replace(/<\?xml[^>]*>/, '')}${protocolXml}</nfeProc>` : null;
-            await run(`UPDATE fiscal_documents SET status=?,protocol=?,authorized_xml=COALESCE(authorized_xml,?),message=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=?`,
-                [row.status === 'cancelled' || result.codigoStatus === '101' || /<retConsSitNFe\b[^>]*>[\s\S]*?<cStat>101<\/cStat>/.test(rawResponse) ? 'cancelled' : 'authorized', result.protocolo || row.protocol, recovered, result.motivo, id, tenantKey]);
+            await run(`UPDATE fiscal_documents SET status=?,protocol=COALESCE(protocol,?),authorized_xml=COALESCE(authorized_xml,?),message=?,updated_at=CURRENT_TIMESTAMP
+                WHERE id=? AND tenant_key=? AND status=?`,
+                [row.status === 'cancelled' || result.codigoStatus === '101' || /<retConsSitNFe\b[^>]*>[\s\S]*?<cStat>101<\/cStat>/.test(rawResponse) ? 'cancelled' : 'authorized', result.protocolo || null, recovered, result.motivo, id, tenantKey, row.status]);
         }
         return summary(await find(id));
     }
-    async function cancel(id, reason) {
+    async function cancel(id, reason, userId) {
         const row = await find(id);
         if (row.status !== 'authorized') fail('Somente notas autorizadas podem ser canceladas.');
         const justification = text(reason, 'a justificativa', 255);
         if (justification.length < 15) fail('A justificativa deve ter ao menos 15 caracteres.');
         const settings = JSON.parse(row.settings_json);
-        const engine = await client(row, await certificate(settings));
-        const lock = await run("UPDATE fiscal_documents SET status='review',message='Cancelamento solicitado; consulte antes de repetir.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='authorized'", [id, tenantKey]);
+        const cert = await certificate(settings);
+        const lock = await run("UPDATE fiscal_documents SET status='cancelling',message='Cancelamento solicitado; consulte antes de repetir.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='authorized'", [id, tenantKey]);
         if (!lock.changes) fail('Já existe uma operação em andamento para esta nota.', 409);
-        const result = row.type === 'nfe'
-            ? await engine.cancelar({ chaveAcesso: row.access_key, cnpj: settings.cnpj, protocolo: row.protocol, justificativa: justification })
-            : await engine.cancelar({ chaveAcesso: row.access_key, autorCnpj: settings.cnpj, cMotivo: 9, xMotivo: justification });
-        if (!(result.registrado || result.cStat === '135')) fail('Cancelamento sem confirmação. Consulte a nota.', 409);
-        await run("UPDATE fiscal_documents SET status='cancelled',event_xml=?,message='Cancelamento autorizado',updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=?", [result.xmlEvento || '', id, tenantKey]);
+        try {
+            const event = await run(`INSERT INTO fiscal_events(tenant_key,document_id,kind,created_by,reason)
+                VALUES(?,?,'cancel',?,?)`, [tenantKey,id,userId,justification]);
+            // Capture exact SOAP envelopes before the SDK reduces them to status fields.
+            const engine = await client(row, cert, {
+                beforeSend: xml => run('UPDATE fiscal_events SET request_xml=? WHERE tenant_key=? AND id=?', [xml,tenantKey,event.id]),
+                afterSend: xml => run('UPDATE fiscal_events SET response_xml=? WHERE tenant_key=? AND id=?', [xml,tenantKey,event.id])
+            });
+            const result = row.type === 'nfe'
+                ? await engine.cancelar({ chaveAcesso: row.access_key, cnpj: settings.cnpj, protocolo: row.protocol, justificativa: justification })
+                : await engine.cancelar({ chaveAcesso: row.access_key, autorCnpj: settings.cnpj, cMotivo: 9, xMotivo: justification });
+            await run(`UPDATE fiscal_events SET response_xml=COALESCE(response_xml,?),protocol=?,result_code=?
+                WHERE tenant_key=? AND id=?`, [result.xmlEvento || null, result.nProt || result.protocolo || null,
+                result.cStat || (result.registrado ? 'registered' : null),tenantKey,event.id]);
+            if (!(result.registrado || result.cStat === '135') || (result.chNFe && result.chNFe !== row.access_key)) {
+                fail('Cancelamento sem confirmação. Consulte a nota.', 409);
+            }
+            await run("UPDATE fiscal_documents SET status='cancelled',event_xml=COALESCE(?,event_xml),message='Cancelamento autorizado',updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=?", [result.xmlEvento || null, id, tenantKey]);
+        } catch (error) {
+            await run("UPDATE fiscal_documents SET status='review',updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='cancelling'", [id,tenantKey]);
+            throw error;
+        }
         return summary(await find(id));
     }
     async function download(id, format) {
@@ -392,7 +510,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate,
-        list, orders, discard, create, emit, consult, cancel, download };
+        list, orders, discard, retire, create, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, loadCertificate };

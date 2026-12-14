@@ -12,9 +12,19 @@ const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO R
 const blankAddress = () => ({ logradouro: '', numero: '', bairro: '', municipio: '', codigoMunicipio: '', uf: '', cep: '' });
 const blankItem = () => ({ codigo: '', descricao: '', ncm: '', cfop: '', unidade: 'UN', quantidade: '', valorUnitario: '', origem: '', csosn: '', pisCst: '', cofinsCst: '' });
 const statuses = {
+    preparing: ['Preparando envio', 'info'], cancelling: ['Cancelamento em andamento', 'warning'],
+    retired: ['Encerrada sem envio', 'neutral'],
     draft: ['Rascunho', 'neutral'], processing: ['Em envio', 'info'], authorized: ['Autorizada', 'success'],
     review: ['Conferir autorização', 'warning'], blocked: ['Emissão bloqueada', 'danger'], cancelled: ['Cancelada', 'neutral']
 };
+function DocumentNumber({ doc }) {
+    if (doc.status === 'draft') return <strong>Rascunho {doc.id}</strong>;
+    if (doc.type === 'nfse') return <>
+        <strong>{doc.number ? `NFS-e ${doc.number}` : 'NFS-e sem número confirmado'}</strong>
+        {doc.dps_number && <small>DPS {doc.dps_number} / série {doc.dps_serie}</small>}
+    </>;
+    return <strong>{doc.number ? `${doc.number} / série ${doc.serie}` : 'Sem número reservado'}</strong>;
+}
 const errorText = error => error.response?.data?.message || 'Não foi possível conectar ao módulo fiscal. Tente novamente.';
 
 function Field({ label, value, onChange, className, ...props }) {
@@ -270,7 +280,7 @@ export default function Fiscal() {
         try {
             const content = await request('get', `/documents/${doc.id}/download/${format}`, undefined, { responseType: 'blob' });
             const url = URL.createObjectURL(content); const link = document.createElement('a');
-            link.href = url; link.download = `nota-${doc.number || doc.id}.${format}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+            link.href = url; link.download = `${doc.number ? 'nota-' + doc.number : 'registro-' + doc.id}.${format}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
         } catch (e) {
             if (e.response?.data instanceof Blob) { try { setError(JSON.parse(await e.response.data.text()).message); } catch { setError(errorText(e)); } }
             else setError(errorText(e));
@@ -298,13 +308,14 @@ export default function Fiscal() {
             {!error && !documents.length ? historyOnly ? <EmptyState title="Nenhum documento no histórico" /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
                 <DataTable className="fiscal-documents" tableClassName="fiscal-table" label="Histórico de notas fiscais"><thead><tr><th scope="col">Nota / pedido</th><th scope="col">Destinatário</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
                     {documents.map(doc => <tr key={doc.id}>
-                        <td data-label="Nota / pedido"><strong>{doc.number ? `${doc.number} / série ${doc.serie}` : `Rascunho ${doc.id}`}</strong><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ' · Vinculada a pedido' : ''}</small></td>
+                        <td data-label="Nota / pedido"><DocumentNumber doc={doc} /><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ' · Vinculada a pedido' : ''}</small></td>
                         <td data-label="Destinatário">{doc.recipient}{doc.message && <small>{doc.message}</small>}{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
                         <td data-label="Valor" className="fiscal-amount">{currency(doc.total)}</td><td data-label="Situação"><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
                         <td data-label="Ações"><div className="fiscal-actions">
                             {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !settings?.certificate_configured} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
                             {!historyOnly && doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
-                            {!historyOnly && ['processing','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
+                            {!historyOnly && doc.can_retire && <Button variant="outline" disabled={busy} onClick={() => setAction({kind:'retire', document:doc})}>Encerrar tentativa</Button>}
+                            {!historyOnly && !doc.can_retire && ['processing','cancelling','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
                             {doc.has_xml && <><Button variant="outline" disabled={busy} onClick={() => download(doc, 'xml')}>XML</Button><Button variant="outline" disabled={busy} onClick={() => download(doc, 'pdf')}>{type === 'nfe' ? 'DANFE' : 'DANFSe'}</Button></>}
                             {!historyOnly && doc.status === 'authorized' && <Button variant="ghost" disabled={busy} onClick={() => {setReason('');setAction({kind:'cancel',document:doc});}}>Cancelar nota</Button>}
                         </div></td>
@@ -315,10 +326,13 @@ export default function Fiscal() {
         <Modal title={`Novo rascunho de ${type === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={editor} onClose={() => setEditor(false)} manageFocus>
             {editor && <DraftForm type={type} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
         </Modal>
-        <ConfirmDialog title={action?.kind === 'discard' ? 'Excluir rascunho' : action?.kind === 'cancel' ? 'Cancelar nota fiscal' : 'Confirmar emissão'} isOpen={Boolean(action)} onClose={() => {if (!busy) setAction(null);}}
-            onConfirm={execute} busy={busy} destructive={action?.kind !== 'emit'} confirmLabel={action?.kind === 'discard' ? 'Excluir rascunho' : action?.kind === 'cancel' ? 'Confirmar cancelamento' : action?.document.environment === 'producao' ? 'Emitir nota fiscal real' : 'Emitir teste sem valor fiscal'}>
+        <ConfirmDialog title={{discard:'Excluir rascunho',cancel:'Cancelar nota fiscal',retire:'Encerrar tentativa sem envio'}[action?.kind] || 'Confirmar emissão'} isOpen={Boolean(action)} onClose={() => {if (!busy) setAction(null);}}
+            onConfirm={execute} busy={busy} destructive={action?.kind !== 'emit'} confirmLabel={{discard:'Excluir rascunho',cancel:'Confirmar cancelamento',retire:'Encerrar tentativa'}[action?.kind] || (action?.document.environment === 'producao' ? 'Emitir nota fiscal real' : 'Emitir teste sem valor fiscal')}>
             <p>{action?.document.recipient} · {currency(action?.document.total || 0)}</p>
-            {action?.kind === 'discard' ? <p>O rascunho ainda não foi enviado e será excluído.</p> : action?.kind === 'cancel' ? <Field label="Justificativa do cancelamento (15 a 255 caracteres)" minLength={15} maxLength={255} value={reason} onChange={setReason} /> : <p>{action?.document.environment === 'producao' ? 'Esta ação transmite um documento fiscal real. Confira os dados e a tributação antes de emitir.' : 'A nota será enviada ao ambiente de homologação e não terá valor fiscal.'}</p>}
+            {action?.kind === 'retire' ? <>
+                <DocumentNumber doc={action.document} />
+                <p>A tentativa ficará no histórico. Você poderá criar outro rascunho. O número reservado não será reutilizado. Confira com a contabilidade se é preciso regularizá-lo.</p>
+            </> : action?.kind === 'discard' ? <p>O rascunho ainda não foi enviado e será excluído.</p> : action?.kind === 'cancel' ? <Field label="Justificativa do cancelamento (15 a 255 caracteres)" minLength={15} maxLength={255} value={reason} onChange={setReason} /> : <p>{action?.document.environment === 'producao' ? 'Esta ação transmite um documento fiscal real. Confira os dados e a tributação antes de emitir.' : 'A nota será enviada ao ambiente de homologação e não terá valor fiscal.'}</p>}
             {error && <Toast tone="danger">{error}</Toast>}
         </ConfirmDialog>
     </div>;
