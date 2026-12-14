@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const sharp = require('sharp');
-const { writeProfile } = require('./profile');
+const { persistProfile } = require('./profile');
 
 function validateBranding(body) {
     const output = {};
@@ -41,9 +41,12 @@ async function encodeAsset(buffer, kind) {
 async function saveProfile(store, runtime, company, profile) {
     // Profiles contain public configuration only. Operational databases remain in their original installations.
     const [current] = await store.all('SELECT * FROM companies WHERE slug=?', [company.slug]);
+    const original = JSON.parse(current.profile);
+    if (original.fiscalMode !== company.profile.fiscalMode || original.fiscalControl !== company.profile.fiscalControl) {
+        throw Object.assign(new Error('Permissão fiscal alterada.'), { code:'PROFILE_CHANGED' });
+    }
     profile.subscription = (await require('./plans').assignment(store, {}, current)).subscription;
-    writeProfile(runtime.directory(company.slug), profile);
-    await store.run('UPDATE companies SET profile=? WHERE slug=?', [JSON.stringify(profile), company.slug]);
+    await persistProfile(store, runtime, company.slug, current.profile, profile);
 }
 
 async function saveAsset(store, runtime, company, file, kind, hostname) {

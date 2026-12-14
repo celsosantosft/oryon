@@ -61,8 +61,20 @@ function writeProfile(directory, profile) {
     fs.renameSync(`${target}.tmp`, target);
 }
 
+// Never restore an outdated fiscal permission from a concurrent plan or branding edit.
+async function persistProfile(store, runtime, slug, previous, profile) {
+    const next = JSON.stringify(profile);
+    const result = await store.run('UPDATE companies SET profile=? WHERE slug=? AND profile=?', [next,slug,previous]);
+    if (!result.changes) throw Object.assign(new Error('Perfil alterado.'), { code:'PROFILE_CHANGED' });
+    try { writeProfile(runtime.directory(slug), profile); }
+    catch (error) {
+        await store.run('UPDATE companies SET profile=? WHERE slug=? AND profile=?', [previous,slug,next]);
+        throw error;
+    }
+}
+
 function readRuntimeProfile() {
     if (!process.env.APP_PROFILE_PATH) return {};
     return JSON.parse(fs.readFileSync(process.env.APP_PROFILE_PATH, 'utf8'));
 }
-module.exports = { validateCompany, validateSubscription, validCnpj, writeProfile, readRuntimeProfile };
+module.exports = { validateCompany, validateSubscription, validCnpj, writeProfile, persistProfile, readRuntimeProfile };

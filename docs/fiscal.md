@@ -4,13 +4,14 @@ O módulo `/fiscal` usa `@brasil-fiscal/nfe` 2.0.9, `@brasil-fiscal/nfse` 1.4.0 
 
 ## Disponibilidade por empresa
 
-No [painel do proprietário](https://tudonoverde.com.br/platform?section=companies), use **Empresas → Notas fiscais** na empresa desejada, escolha o modo e clique em **Salvar acesso**. A opção também aparece em **Editar dados** e **Plano e recursos**. O comando direto registra a escolha no perfil da empresa e na auditoria da plataforma. A decisão explícita do proprietário (`fiscalControl=owner`) vale nas instalações gerenciadas e externas vinculadas, independentemente das contas financeiras. Não habilita nenhum outro módulo. Novas empresas começam desativadas.
+No [painel do proprietário](https://tudonoverde.com.br/platform?section=companies), use **Empresas → Notas fiscais** na empresa desejada, escolha o modo e clique em **Salvar acesso**. A produção exige a confirmação específica no botão **Notas fiscais** da empresa. Os outros modos também aparecem em **Editar dados** e **Plano e recursos**. O comando direto registra a escolha no perfil da empresa e na auditoria da plataforma. A decisão explícita do proprietário (`fiscalControl=owner`) vale nas instalações gerenciadas e externas vinculadas, independentemente das contas financeiras. Não habilita nenhum outro módulo. Novas empresas começam desativadas.
 
 Antes de uma escolha explícita, mantém-se a regra anterior do plano e do perfil. Nas instalações externas sem escolha do proprietário, `FISCAL_MODULE_MODE` prevalece sobre o perfil se estiver definido. Instalações independentes sem vínculo com o painel continuam usando essa variável.
 
 - `disabled` oculta o menu e bloqueia a API fiscal sem excluir registros.
 - `history` permite ao administrador listar documentos e baixar XML e PDF disponíveis, sem alterações nem consulta ao autorizador.
-- `enabled` habilita o módulo para administradores. A trava de produção continua independente.
+- `enabled` corresponde a **Homologação** para as empresas controladas pelo proprietário. Não permite emissão real.
+- `production` permite ao administrador selecionar **Produção** após uma autorização em homologação. Somente o proprietário pode conceder esse modo e apenas no comando dedicado. O ERP continua recebendo o acesso ao módulo como `enabled` e confere a autorização de produção separadamente no servidor.
 - `auto` ou preferência ausente preserva acesso se já existir configuração fiscal da empresa. Sem configuração, oculta o módulo.
 
 Recarregue a página para atualizar o menu. O servidor verifica o acesso nas novas requisições. Operações em andamento não são interrompidas.
@@ -25,7 +26,15 @@ A tela **Configuração fiscal** mostra dados salvos, numeração prevista e pen
 4. Instalar o certificado A1 `.pfx`/`.p12` de até 48 KB e sua senha. O módulo confere validade e CNPJ do titular. Arquivo e senha são criptografados com AES-GCM no banco, usando a chave persistente da instalação já empregada nas credenciais do calendário. O módulo não exige conexão com Google Agenda.
 5. Criar um rascunho de produto ou serviço, opcionalmente vinculado a um pedido real. Selecionar a tributação com o contador e confirmar explicitamente **Emitir teste sem valor fiscal**. Nenhuma emissão é automática ao salvar pedido, rascunho ou configuração.
 
-**Produção permanece desabilitada por padrão.** A autorização real na SEFAZ/SEFIN não foi testada sem certificado e credenciamento da empresa. Não habilitar `FISCAL_PRODUCTION_ENABLED=1` antes de validar o leiaute vigente (incluindo IBS/CBS e notas técnicas aplicáveis), credenciamento, município, tributação, numeração e uma emissão autorizada em homologação. Essa variável somente libera a escolha de produção; notas de teste continuam sem validade fiscal e não são convertidas em notas reais.
+**Produção começa desabilitada.** Em instalações vinculadas, a escolha do proprietário é lida no servidor, sem reiniciar o processo. A variável `FISCAL_PRODUCTION_ENABLED=1` fica restrita ao fluxo legado sem controle do proprietário, fora dos processos gerenciados. Ela não sobrepõe uma decisão explícita no painel.
+
+### Etapa 14 — passagem para produção
+
+1. No painel do proprietário, selecione **Homologação** em Empresas → Notas fiscais. O administrador do cliente salva a configuração em homologação, instala o A1 e confirma o envio de teste. A verificação de conexão não comprova autorização.
+2. Confira o retorno oficial, XML, PDF, consulta e cancelamento, além do credenciamento, leiaute vigente, regime, tributação e numeração com a contabilidade. A verificação automática exige um documento de teste autorizado (inclusive se posteriormente cancelado), XML, chave e, para NF-e, protocolo da mesma empresa, CNPJ, município emissor e tipo. Essa evidência não certifica outras operações.
+3. No comando **Notas fiscais** da empresa ativa, escolha **Produção**, confira a empresa e confirme. A permissão pode ser definida antes dos testes, mas o cliente só poderá selecionar produção após cumprir a verificação. Quando o CNPJ estiver informado no painel, deve corresponder ao emitente.
+4. O administrador recarrega a página, acessa **Configuração fiscal**, seleciona **Produção**, confere série e próxima numeração e salva. Cria outro rascunho e confirma a emissão real após a revisão. Nenhuma nota de teste é convertida. A liberação do proprietário não transmite documentos.
+5. Para revogar, use o mesmo comando. Ao retornar a homologação, a configuração de produção anterior fica bloqueada até salvar homologação. Produção revogada bloqueia novos envios, consultas externas e cancelamentos reais. Downloads permanecem disponíveis em histórico. Confira previamente operações pendentes. Uma requisição já transmitida não pode ser desfeita pela revogação.
 
 ## Escopo inicial e limites
 

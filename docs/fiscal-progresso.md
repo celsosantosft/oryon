@@ -2,7 +2,7 @@
 
 ## Retomada
 
-Em 14/12/2026, etapas 01 a 12 implementadas e parte local da 13 validada. Continuar pela homologação externa da 03C/13 com credenciamento e A1 da empresa. Não ativar emissão ou autorizar notas automaticamente. A referência de código é origin/main. O checkout `D:\oryon` em codex/correcoes-financeiro tem alterações comerciais divergentes. Consultar [escopo técnico](fiscal.md).
+Em 14/12/2026, etapas 01 a 12 e 14 implementadas e parte local da 13 validada. Continuar pela homologação externa da 03C/13 com credenciamento e A1 da empresa. Não ativar emissão ou autorizar notas automaticamente. A referência de código é origin/main. O checkout `D:\oryon` em codex/correcoes-financeiro tem alterações comerciais divergentes. Consultar [escopo técnico](fiscal.md).
 
 ## 02 — módulo opcional por empresa
 
@@ -78,3 +78,7 @@ Código em main `ddb52e8` e adaptação local `e66e8aa`. [Implantação concluí
 ## Controle do proprietário — 14/12/2026
 
 Acesso direto em Empresas → Notas fiscais e também em Plano e recursos. A nova escolha explícita vale por empresa vinculada, inclusive externa, sem liberar contas financeiras nem alterar o ambiente de emissão. O administrador da empresa recarrega a página para atualizar o menu. Decisões anteriores preservadas até o proprietário agir. Testado em ambiente isolado com duas empresas, painel desktop e celular, recarga, menu administrativo nos três modos e reimportação.
+
+## 14 — produção por empresa
+
+Acesso com quatro modos no painel do proprietário. A empresa pode selecionar produção por tipo com evidência de autorização em homologação para o mesmo CNPJ e município emissor. A permissão é relida antes do envio. Revogação preserva documentos, numeração e histórico. A troca não emite nem converte notas. Testes com transporte simulado, duas empresas, sessão ativa, revogação durante preparação, permissão concorrente e painel no navegador a 390 e 1440 px. Sem liberação de empresas ou transmissão real. Seguir a sequência em [fiscal.md](fiscal.md) para homologação externa.

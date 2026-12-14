@@ -12,7 +12,7 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
             return res.status(403).json({ message: 'Operação fiscal indisponível para esta empresa. Atualize a página.' });
         }
         fiscal ||= require('../services/fiscal').createFiscalService({ db, tenantKey, encryptionKey,
-            productionEnabled: process.env.FISCAL_PRODUCTION_ENABLED === '1' });
+            productionPolicy: require('../services/fiscalAccess').productionPolicy });
         next();
     });
     const endpoint = handler => async (req, res) => {

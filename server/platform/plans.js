@@ -1,5 +1,5 @@
 const catalog = require('../../shared/modules.json');
-const { writeProfile } = require('./profile');
+const { persistProfile } = require('./profile');
 const ids = new Set(catalog.map(module => module.id));
 const billingCycles = require('../../shared/billingCycles.json');
 
@@ -36,8 +36,7 @@ async function syncCompanyPlan(store, runtime, slug) {
     const [company] = await store.all('SELECT * FROM companies WHERE slug=?', [slug]);
     const { subscription } = await assignment(store, {}, company);
     const profile = { ...JSON.parse(company.profile), subscription };
-    writeProfile(runtime.directory(slug), profile);
-    await store.run('UPDATE companies SET profile=? WHERE slug=?', [JSON.stringify(profile), slug]);
+    await persistProfile(store, runtime, slug, company.profile, profile);
     return subscription;
 }
 

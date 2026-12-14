@@ -6,6 +6,7 @@ async function fiscalAccess(db, tenantKey, profile = readRuntimeProfile()) {
     // A choice saved by the platform owner applies to linked external installations too.
     const mode = profile.fiscalControl === 'owner' || process.env.APP_MANAGED_TENANT === '1'
         ? profile.fiscalMode : process.env.FISCAL_MODULE_MODE ?? profile.fiscalMode;
+    if (mode === 'production' && profile.fiscalControl === 'owner') return 'enabled';
     if (mode !== undefined && mode !== 'auto') {
         return ['enabled', 'history'].includes(mode) ? mode : 'disabled';
     }
@@ -21,4 +22,15 @@ async function fiscalAccess(db, tenantKey, profile = readRuntimeProfile()) {
     }
 }
 
-module.exports = { fiscalAccess };
+// Never cache this decision in the long-lived tenant process.
+function productionPolicy(profile = readRuntimeProfile()) {
+    if (profile.accessStatus === 'suspended') return { enabled:false };
+    if (profile.fiscalControl === 'owner') {
+        return { enabled:profile.fiscalMode === 'production', requireTest:true,
+            cnpj:String(profile.companyDocument || '').replace(/\D/g,'') };
+    }
+    // Only independent installations without an owner decision use the legacy switch.
+    return { enabled:process.env.APP_MANAGED_TENANT !== '1' && process.env.FISCAL_PRODUCTION_ENABLED === '1' };
+}
+
+module.exports = { fiscalAccess, productionPolicy };

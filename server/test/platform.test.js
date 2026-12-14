@@ -121,8 +121,8 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal((await fiscal('alpha', 'documents/1/correction', 'POST')).status, 403);
     assert.equal((await fiscal('alpha', 'documents/1', 'DELETE')).status, 403);
     assert.equal((await changeMode('disabled')).status, 200);
-    const setFiscal = (fiscalMode,previousMode,auth=token) => call(prefix + '/companies/alpha/fiscal', {
-        token:auth, method:'PUT', body:{ fiscalMode, previousMode }
+    const setFiscal = (fiscalMode,previousMode,auth=token,confirmation) => call(prefix + '/companies/alpha/fiscal', {
+        token:auth, method:'PUT', body:{ fiscalMode, previousMode, confirmation }
     });
     assert.equal((await setFiscal('enabled','disabled',alpha.data.token)).status,401);
     assert.equal((await setFiscal('production','disabled')).status,400);
@@ -136,6 +136,20 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal(activeConfig.subscription.modules.finance_transactions,false);
     assert.equal((await fiscal('alpha','settings')).status,200);
     assert.equal((await fiscal('beta','settings')).status,403);
+    assert.equal((await setFiscal('production','enabled',token,'PRODUCAO:beta')).status,400);
+    assert.equal((await setFiscal('production','enabled',alpha.data.token,'PRODUCAO:alpha')).status,401);
+    const releases = await Promise.all([1,2].map(()=>setFiscal('production','enabled',token,'PRODUCAO:alpha')));
+    assert.deepEqual(releases.map(r=>r.status).sort(),[200,409]);
+    const allowed = await fiscal('alpha','settings');
+    assert.equal(allowed.data.production_enabled,true);
+    assert.deepEqual(allowed.data.production_types,[]);
+    assert.equal((await fiscal('beta','settings')).status,403);
+    assert.equal((await call('/api/public-config',{host:'alpha.example.com'})).data.fiscalMode,'enabled');
+    assert.equal((await changeMode('disabled')).status,409);
+    assert.equal((await call(prefix+'/companies/alpha',{method:'PUT',token,body:company('alpha')})).status,200);
+    assert.equal((await fiscal('alpha','settings')).data.production_enabled,true);
+    assert.equal((await setFiscal('enabled','production')).status,200);
+    assert.equal((await fiscal('alpha','settings')).data.production_enabled,false);
     assert.equal((await setFiscal('history','enabled')).status,200);
     assert.equal((await fiscal('alpha','documents')).status,200);
     assert.equal((await fiscal('alpha','settings')).status,403);
