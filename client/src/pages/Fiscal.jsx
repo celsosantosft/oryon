@@ -81,6 +81,13 @@ function FiscalSettings({ data, request, onSaved }) {
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState(null);
     const [connectionNotice, setConnectionNotice] = useState(null);
+    const firstSetup = useRef(!data.settings);
+    useEffect(() => {
+        if (firstSetup.current && data.settings) {
+            firstSetup.current = false;
+            document.getElementById('fiscal-certificate')?.focus();
+        }
+    }, [data.settings]);
     const cert = data.certificate;
     const [certificateLabel, certificateTone] = certificateLabels[cert?.status] || certificateLabels.unknown;
     const completed = (data.settings ? 2 : 0) + (certificateUsable(cert) ? 1 : 0);
@@ -114,7 +121,7 @@ function FiscalSettings({ data, request, onSaved }) {
     };
     return <div className="fiscal-stack">
         {notice && <Toast tone={notice.tone}>{notice.text}</Toast>}
-        <Card as="section" aria-label="Prontidão fiscal">
+        {data.settings && <Card as="section" aria-label="Prontidão fiscal">
             <SectionHeader title="Configuração inicial" description={`${completed} de 3 etapas concluídas. O credenciamento é confirmado em homologação.`} />
             <ProgressBar value={completed / 3 * 100} label="Progresso da configuração fiscal" />
             <ul>
@@ -124,18 +131,18 @@ function FiscalSettings({ data, request, onSaved }) {
                     {info.nextNumber != null && info.nextNumber <= 999999999 && ` Próximo número previsto: ${info.nextNumber}.`}
                 </li>)}
             </ul>
-        </Card>
-        <nav className="fiscal-setup-nav" aria-label="Etapas da configuração fiscal">
+        </Card>}
+        {data.settings && <nav className="fiscal-setup-nav" aria-label="Etapas da configuração fiscal">
             {[
-                { id: 'fiscal-company', title: 'Dados da empresa', status: data.settings ? 'Dados salvos' : 'Pendente', icon: Icons.Client },
-                { id: 'fiscal-numbering', title: 'Ambiente e numeração', status: data.settings ? 'Configuração salva' : 'Pendente', icon: Icons.Settings },
+                { id: 'fiscal-company', title: 'Dados da empresa', status: 'Dados salvos', icon: Icons.Client },
+                { id: 'fiscal-numbering', title: 'Ambiente e numeração', status: 'Configuração salva', icon: Icons.Settings },
                 { id: 'fiscal-certificate', title: 'Certificado digital A1', status: certificateLabel, icon: Icons.ShieldCheck },
             ].map(({ id, title, status, icon }) => <a key={id} href={`#${id}`} className="fiscal-setup-link">
                 <span className="fiscal-setup-icon" aria-hidden="true">{React.createElement(icon)}</span>
                 <span><strong>{title}</strong><small>{status}</small></span>
             </a>)}
-        </nav>
-        <div className="fiscal-settings-layout">
+        </nav>}
+        <div className={data.settings ? 'fiscal-settings-layout' : 'fiscal-setup-form'}>
             <form onSubmit={save} className="fiscal-stack fiscal-settings-form" aria-label="Dados e numeração fiscal">
                 <Card as="section" id="fiscal-company" tabIndex={-1} className="fiscal-card fiscal-settings-card">
                     <div className="fiscal-card-heading">
@@ -180,7 +187,7 @@ function FiscalSettings({ data, request, onSaved }) {
                     </div>
                 </Card>
             </form>
-            <Card as="form" id="fiscal-certificate" tabIndex={-1} onSubmit={installCertificate} className="fiscal-card fiscal-settings-card fiscal-certificate" aria-label="Instalação do certificado digital A1">
+            {data.settings && <Card as="form" id="fiscal-certificate" tabIndex={-1} onSubmit={installCertificate} className="fiscal-card fiscal-settings-card fiscal-certificate" aria-label="Instalação do certificado digital A1">
                 <div className="fiscal-card-heading">
                     <span className="ds-page-icon" aria-hidden="true"><Icons.ShieldCheck /></span>
                     <SectionHeader title="Certificado digital A1" />
@@ -189,7 +196,7 @@ function FiscalSettings({ data, request, onSaved }) {
                     <StatusBadge tone={certificateTone}>{certificateLabel}</StatusBadge>
                     <p className="fiscal-muted">{data.certificate_configured
                         ? (cert?.expiresAt ? `Vencimento em ${fiscalDate(cert.expiresAt)}.` : 'Validade não informada.')
-                        : 'Salve os dados da empresa e instale o certificado do mesmo CNPJ.'}</p>
+                        : 'Instale o certificado A1 do mesmo CNPJ da empresa.'}</p>
                 </div>
                 <FormField label={data.certificate_configured ? 'Substituir arquivo .pfx ou .p12' : 'Arquivo .pfx ou .p12'} className="fiscal-file-picker">
                     <span className="fiscal-upload-icon" aria-hidden="true"><Icons.ArrowUp /></span>
@@ -215,7 +222,7 @@ function FiscalSettings({ data, request, onSaved }) {
                     <Button type="button" variant="outline" disabled={busy || !certificateUsable(cert)} onClick={() => testConnection('nfse')}>Testar NFS-e</Button>
                 </div>
                 {connectionNotice && <Toast tone={connectionNotice.tone}>{connectionNotice.text}</Toast>}
-            </Card>
+            </Card>}
         </div>
     </div>;
 }
@@ -619,9 +626,13 @@ export default function Fiscal() {
         const sequence = ++loadId.current;
         setLoading(true); setError('');
         try {
-            const [config, list] = await Promise.all([historyOnly ? null : request('get', '/settings', undefined, { signal }), request('get', '/documents', undefined, { signal, params: { ...filters, type, page, orderId: sourceOrder } })]);
+            const config = historyOnly ? null : await request('get', '/settings', undefined, { signal });
             if (sequence !== loadId.current || signal?.aborted) return;
-            setSettings(config); setDocuments(list.documents); setResult(list);
+            const list = historyOnly || config?.settings
+                ? await request('get', '/documents', undefined, { signal, params: { ...filters, type, page, orderId: sourceOrder } })
+                : null;
+            if (sequence !== loadId.current || signal?.aborted) return;
+            setSettings(config); setDocuments(list?.documents ?? []); setResult(list);
         } catch (e) {
             if (!signal?.aborted && sequence === loadId.current) { setError(errorText(e)); setDocuments([]); setResult(null); }
         } finally { if (!signal?.aborted && sequence === loadId.current) setLoading(false); }
@@ -680,17 +691,35 @@ export default function Fiscal() {
     const typeBlocked = production && !settings?.production_types?.includes(type);
     const restricted = doc => doc.environment === 'producao' && (!settings?.production_enabled || settings.production_cnpj_mismatch);
     if (user?.role !== 'admin') return <Navigate to="/" replace />;
+    const retry = error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>;
+    if (!historyOnly && !settings?.settings && !configuration) {
+        return <div className="ds-page fiscal-page">
+            <PageHeader title="Notas fiscais" icon={<Icons.Printer />} />
+            {loading ? <Skeleton label="Carregando configuração fiscal" /> : retry || (
+                <Card as="section" className="fiscal-welcome" aria-labelledby="fiscal-welcome-title">
+                    <span className="ds-page-icon" aria-hidden="true"><Icons.Note /></span>
+                    <h2 id="fiscal-welcome-title">Configuração inicial</h2>
+                    <p>Informe os dados da empresa e a numeração das notas. Depois, instale o certificado digital A1.</p>
+                    <Button icon={<Icons.Settings />} onClick={() => setConfiguration(true)}>Configurar empresa</Button>
+                </Card>
+            )}
+        </div>;
+    }
+    const toggleConfiguration = () => {
+        if (configuration && settings?.settings && !result) load();
+        setConfiguration(!configuration);
+    };
     return <div className="ds-page fiscal-page">
         {historyOnly ? <PageHeader title="Histórico fiscal" description="Somente consulta e download dos documentos disponíveis." icon={<Icons.Printer />} /> : <PageHeader title={configuration ? 'Configuração fiscal' : 'Notas fiscais'} description={configuration ? 'Dados da empresa, numeração e certificado para emissão.' : 'Emissão de produtos e serviços vinculada à sua empresa.'} icon={<Icons.Printer />} actions={<>
-            <Button variant="outline" icon={configuration ? <Icons.Back /> : <Icons.Settings />} aria-pressed={configuration} onClick={() => setConfiguration(!configuration)}>{configuration ? 'Voltar às notas' : 'Configuração fiscal'}</Button>
+            <Button variant="outline" icon={configuration ? <Icons.Back /> : <Icons.Settings />} aria-pressed={configuration} onClick={toggleConfiguration}>{configuration ? (settings?.settings ? 'Voltar às notas' : 'Voltar') : 'Configuração fiscal'}</Button>
             {!configuration && <MobileHeaderAction ariaLabel="Novo rascunho"><Button icon={<Icons.Add />} disabled={!settings?.settings || loading || typeBlocked} onClick={() => setEditor(true)}>Novo rascunho</Button></MobileHeaderAction>}
         </>} />}
-        {error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>}
-        {!!sourceOrder && !historyOnly && <Card className="fiscal-banner"><p className="fiscal-muted">Escolha produtos ou serviços e abra um novo rascunho para importar o pedido selecionado.</p><Button variant="ghost" onClick={() => { setPage(1); setParams({}); }}>Ver todos os pedidos</Button></Card>}
-        {settings && <Card className="fiscal-banner">
+        {retry}
+        {!!sourceOrder && !historyOnly && !configuration && <Card className="fiscal-banner"><p className="fiscal-muted">Escolha produtos ou serviços e abra um novo rascunho para importar o pedido selecionado.</p><Button variant="ghost" onClick={() => { setPage(1); setParams({}); }}>Ver todos os pedidos</Button></Card>}
+        {settings?.settings && <Card className="fiscal-banner">
             <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{typeBlocked ? 'Produção indisponível para este tipo' : production ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
             <div className="fiscal-banner-copy">
-                <p>{!settings.settings ? 'Configure os dados fiscais para começar.' : settings.certificate?.status === 'expiring'
+                <p>{settings.certificate?.status === 'expiring'
                     ? `O certificado A1 vence em até ${settings.certificate.alertDays} ${settings.certificate.alertDays === 1 ? 'dia' : 'dias'}. Programe a renovação.`
                     : certificateUsable(settings.certificate) ? 'Certificado A1 válido.' : 'Instale um certificado A1 válido para transmitir as notas.'}</p>
                 <ProductionStatus data={settings} />
