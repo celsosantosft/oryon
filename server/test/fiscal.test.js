@@ -729,3 +729,19 @@ test('09: eventos exibem a sequência da nota sem envelopes nem dados de outra e
     assert.doesNotMatch(JSON.stringify(doc),/privado|response_xml/);
     await assert.rejects(createFiscalService({...options,tenantKey:'other'}).detail(id),{status:404});
 });
+
+test('10: painel separa ambientes e não soma canceladas ou rascunhos no valor autorizado',async t => {
+    const {db,service} = await setup(t);
+    for (const make of [nfe,nfse]) {
+        const {id} = await service.create(make(),1);
+        await sql(db,"UPDATE fiscal_documents SET status='authorized' WHERE id=?",[id]);
+        const cancelled = await service.create(make(),1);
+        await sql(db,"UPDATE fiscal_documents SET status='cancelled',environment='producao' WHERE id=?",[cancelled.id]);
+        await service.create(make(),1);
+        const {groups} = await service.history({type:make().type});
+        assert.equal(groups.length,3);
+        assert.equal(groups.find(r=>r.status==='authorized').cents,3030);
+        assert.equal(groups.find(r=>r.environment==='producao').cents,0);
+        assert.equal(groups.find(r=>r.status==='draft').cents,0);
+    }
+});

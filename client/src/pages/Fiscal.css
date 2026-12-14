@@ -105,3 +105,6 @@
 
 .fiscal-body { padding: 0; margin: 0; border: 0; min-width: 0; }
 .fiscal-review, .fiscal-total { overflow-wrap: anywhere; min-width: 0; }
+.fiscal-overview { padding: var(--oryon-space-4); }
+.fiscal-overview .ds-metric-value { overflow-wrap: anywhere; white-space: normal; }
+.fiscal-history .ds-pagination { padding: var(--oryon-space-4); }

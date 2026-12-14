@@ -465,13 +465,18 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         await ready();
         const { sql, args } = historyFilter(input);
         const requested = number(input.page || 1,'a página',1,99999999,true);
-        const { total } = await get('SELECT count(*) AS total ' + sql,args);
+        const groups = await all(`SELECT d.environment,d.status,count(*) AS count,
+            SUM(CASE WHEN d.status='authorized' THEN CASE WHEN d.type='nfe'
+                THEN (SELECT SUM(round(json_extract(value,'$.valorTotal')*100)) FROM json_each(d.draft_json,'$.items'))
+                ELSE round(json_extract(d.draft_json,'$.service.valor')*100) END ELSE 0 END) AS cents
+            ${sql} GROUP BY d.environment,d.status ORDER BY d.environment`,args);
+        const total = groups.reduce((sum,group) => sum + group.count,0);
         const pageSize = 25;
         const pages = Math.max(1, Math.ceil(total / pageSize));
         const page = Math.min(requested,pages);
         const rows = await all(`SELECT d.*,o.tracking_code AS order_code ${sql} ORDER BY d.id DESC LIMIT ? OFFSET ?`,
             [...args,pageSize,(page-1)*pageSize]);
-        return { documents:rows.map(summary), page, pages, total };
+        return { documents:rows.map(summary), page, pages, total, groups };
     }
     async function orders(search = '') {
         await ready();

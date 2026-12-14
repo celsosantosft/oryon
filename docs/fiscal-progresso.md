@@ -54,3 +54,7 @@ Revisão com dados do emitente, destinatário, itens, pagamento e totais. Apenas
 ## 09 — Eventos e rejeições
 
 Linha do tempo, protocolos, mensagens de retorno e vínculo com a correção. Histórico antigo parcial. O modo histórico pode ler detalhes, sem acesso à correção. 33 testes fiscais e lint aprovados.
+
+## 10 — Painel por ambiente
+
+Indicadores de todas as páginas, com filtros rápidos e valores autorizados calculados em centavos por documento e ambiente. 34 testes fiscais e lint aprovados.

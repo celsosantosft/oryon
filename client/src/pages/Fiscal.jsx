@@ -5,7 +5,7 @@ import { appConfig } from '../config/appConfig';
 import { useAuth } from '../context/AuthContext';
 import { Icons } from '../components/Icons';
 import { formatMoney as currency } from '../utils/format';
-import { Button, Card, ConfirmDialog, MobileHeaderAction, DataTable, EmptyState, FormField, Input, Modal, PageHeader, Pagination, ProgressBar, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
+import { Button, Card, ConfirmDialog, MobileHeaderAction, DataTable, EmptyState, FormField, Input, KpiCard, Modal, PageHeader, Pagination, ProgressBar, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
 import './Fiscal.css';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -436,6 +436,25 @@ function Timeline({ doc }) {
     </div>;
 }
 
+function FiscalOverview({ groups, select }) {
+    return [...new Set(groups.map(g => g.environment))].map(environment => {
+        const rows = groups.filter(g => g.environment === environment);
+        const count = key => rows.find(g => g.status === key)?.count || 0;
+        const authorized = rows.find(g => g.status === 'authorized');
+        const pending = ['rejected','review','blocked','processing','preparing','cancelling'];
+        return <section className="fiscal-stack" key={environment}>
+            <SectionHeader title={environment === 'producao' ? 'Produção' : 'Homologação · sem valor fiscal'} description="Totais do tipo e dos filtros aplicados em todas as páginas." />
+            <div className="fiscal-grid">
+                <KpiCard label="Valor autorizado" value={currency((authorized?.cents || 0) / 100)} detail={count('authorized') + ' autorizada(s)'} onClick={() => select(environment,'authorized')} />
+                <KpiCard label="Rascunhos" value={count('draft')} onClick={() => select(environment,'draft')} />
+                <KpiCard label="Acompanhar" value={pending.reduce((n,k) => n + count(k),0)} detail="Envios, cancelamentos em curso e pendências" />
+                <KpiCard label="Canceladas" value={count('cancelled')} onClick={() => select(environment,'cancelled')} />
+            </div>
+            {pending.some(count) && <div className="fiscal-actions">{pending.filter(count).map(k => <Button key={k} variant="outline" onClick={() => select(environment,k)}>{statuses[k][0]} · {count(k)}</Button>)}</div>}
+        </section>;
+    });
+}
+
 function HistoryFilters({ filters, apply }) {
     const [values, setValues] = useState(filters);
     const set = (key,value) => setValues(old => ({ ...old, [key]: value }));
@@ -561,6 +580,7 @@ export default function Fiscal() {
                     <HistoryFilters filters={filters} apply={v => { setPage(1); setFilters(v); }} />
                     <Tabs label="Tipo de nota" value={type} onChange={v => { setPage(1); setType(v); }} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
                 </div>
+                {!!result?.groups?.length && <div className="fiscal-overview fiscal-stack"><FiscalOverview groups={result.groups} select={(environment,status) => { setPage(1); setFilters({ ...filters, environment, status }); }} /></div>}
             {!error && !documents.length ? historyOnly || Object.values(filters).some(Boolean) || sourceOrder ? <EmptyState title="Nenhum documento encontrado" description="Confira os filtros e o tipo de nota." /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
                 <DataTable className="fiscal-documents" tableClassName="fiscal-table" label="Histórico de notas fiscais"><thead><tr><th scope="col">Nota / pedido</th><th scope="col">Destinatário</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
                     {documents.map(doc => <tr key={doc.id}>
