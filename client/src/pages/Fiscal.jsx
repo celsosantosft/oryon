@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Navigate } from 'react-router-dom';
+import { appConfig } from '../config/appConfig';
 import { useAuth } from '../context/AuthContext';
 import { Icons } from '../components/Icons';
 import { formatMoney as currency } from '../utils/format';
@@ -218,6 +219,7 @@ function DraftForm({ type, request, onSaved, onClose }) {
 }
 
 export default function Fiscal() {
+    const historyOnly = appConfig.fiscalMode === 'history';
     const { user, token, API_BASE_URL } = useAuth();
     const [type, setType] = useState('nfe');
     const [settings, setSettings] = useState(null);
@@ -238,11 +240,11 @@ export default function Fiscal() {
         if (user?.role !== 'admin') return;
         setLoading(true); setError('');
         try {
-            const [config, list] = await Promise.all([request('get', '/settings', undefined, { signal }), request('get', `/documents?type=${type}`, undefined, { signal })]);
+            const [config, list] = await Promise.all([historyOnly ? null : request('get', '/settings', undefined, { signal }), request('get', `/documents?type=${type}`, undefined, { signal })]);
             setSettings(config); setDocuments(list.documents);
         } catch (e) { if (!signal?.aborted) setError(errorText(e)); }
         finally { if (!signal?.aborted) setLoading(false); }
-    }, [request, type, user?.role]);
+    }, [request, type, user?.role, historyOnly]);
     useEffect(() => {
         const controller = new AbortController();
         Promise.resolve().then(() => { if (!controller.signal.aborted) load(controller.signal); });
@@ -276,10 +278,10 @@ export default function Fiscal() {
     };
     if (user?.role !== 'admin') return <Navigate to="/" replace />;
     return <div className="ds-page fiscal-page">
-        <PageHeader title={configuration ? 'Configuração fiscal' : 'Notas fiscais'} description={configuration ? 'Dados da empresa, numeração e certificado para emissão.' : 'Emissão de produtos e serviços vinculada à sua empresa.'} icon={<Icons.Printer />} actions={<>
+        {historyOnly ? <PageHeader title="Histórico fiscal" description="Somente consulta e download dos documentos disponíveis." icon={<Icons.Printer />} /> : <PageHeader title={configuration ? 'Configuração fiscal' : 'Notas fiscais'} description={configuration ? 'Dados da empresa, numeração e certificado para emissão.' : 'Emissão de produtos e serviços vinculada à sua empresa.'} icon={<Icons.Printer />} actions={<>
             <Button variant="outline" icon={configuration ? <Icons.Back /> : <Icons.Settings />} aria-pressed={configuration} onClick={() => setConfiguration(!configuration)}>{configuration ? 'Voltar às notas' : 'Configuração fiscal'}</Button>
             {!configuration && <Button icon={<Icons.Add />} disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button>}
-        </>} />
+        </>} />}
         {error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>}
         {settings && <Card className="fiscal-banner">
             <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{settings.settings?.ambiente === 'producao' ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
@@ -293,18 +295,18 @@ export default function Fiscal() {
                 <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description="Últimas 200 notas deste tipo, incluindo homologação e produção." actions={<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button>} />
                     <Tabs label="Tipo de nota" value={type} onChange={setType} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
                 </div>
-            {!error && !documents.length ? <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
+            {!error && !documents.length ? historyOnly ? <EmptyState title="Nenhum documento no histórico" /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
                 <DataTable className="fiscal-documents" tableClassName="fiscal-table" label="Histórico de notas fiscais"><thead><tr><th scope="col">Nota / pedido</th><th scope="col">Destinatário</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
                     {documents.map(doc => <tr key={doc.id}>
                         <td data-label="Nota / pedido"><strong>{doc.number ? `${doc.number} / série ${doc.serie}` : `Rascunho ${doc.id}`}</strong><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ' · Vinculada a pedido' : ''}</small></td>
                         <td data-label="Destinatário">{doc.recipient}{doc.message && <small>{doc.message}</small>}{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
                         <td data-label="Valor" className="fiscal-amount">{currency(doc.total)}</td><td data-label="Situação"><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
                         <td data-label="Ações"><div className="fiscal-actions">
-                            {doc.status === 'draft' && <Button disabled={busy || !settings?.certificate_configured} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
-                            {doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
-                            {['processing','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
+                            {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !settings?.certificate_configured} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
+                            {!historyOnly && doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
+                            {!historyOnly && ['processing','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
                             {doc.has_xml && <><Button variant="outline" disabled={busy} onClick={() => download(doc, 'xml')}>XML</Button><Button variant="outline" disabled={busy} onClick={() => download(doc, 'pdf')}>{type === 'nfe' ? 'DANFE' : 'DANFSe'}</Button></>}
-                            {doc.status === 'authorized' && <Button variant="ghost" disabled={busy} onClick={() => {setReason('');setAction({kind:'cancel',document:doc});}}>Cancelar nota</Button>}
+                            {!historyOnly && doc.status === 'authorized' && <Button variant="ghost" disabled={busy} onClick={() => {setReason('');setAction({kind:'cancel',document:doc});}}>Cancelar nota</Button>}
                         </div></td>
                     </tr>)}
                 </tbody></DataTable>}

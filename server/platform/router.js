@@ -90,7 +90,7 @@ function createPlatformRouter(store, runtime, config) {
     router.put('/companies/:slug', async (req, res) => {
         if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'Esta empresa já possui sua instalação. Use a configuração de mensalidade.' });
         let company;
-        try { company = validateCompany({ ...req.body, slug: req.company.slug, hostname: req.company.hostname }); } catch (error) { return res.status(400).json({ message: error.message }); }
+        try { company = validateCompany({ fiscalMode: req.company.profile.fiscalMode ?? 'auto', ...req.body, slug: req.company.slug, hostname: req.company.hostname }); } catch (error) { return res.status(400).json({ message: error.message }); }
         company.profile.logoUrl = req.company.profile.logoUrl || '';
         writeProfile(runtime.directory(company.slug), company.profile);
         await store.run('UPDATE companies SET profile=?,monthly_cents=?,due_day=? WHERE slug=?', [JSON.stringify(company.profile), company.monthly_cents, company.due_day, company.slug]);

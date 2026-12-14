@@ -30,15 +30,17 @@ app.use(cors({
 
 app.use(express.json());
 if (platformRouter) app.use('/api/platform', platformRouter);
-app.get('/api/public-config', (_req, res) => {
+const { fiscalAccess } = require('./services/fiscalAccess');
+app.get('/api/public-config', async (_req, res) => {
     res.set('Cache-Control', 'no-store');
     const { readRuntimeProfile } = require('./platform/profile');
     const profile = readRuntimeProfile();
+    const fiscalMode = await fiscalAccess(require('./database'), appConfig.tenantKey, profile);
     res.json(process.env.APP_MANAGED_TENANT === '1' ? {
-        ...profile, orderPrefix: appConfig.orderPrefix,
+        ...profile, fiscalMode, orderPrefix: appConfig.orderPrefix,
         logoUrl: profile.logoUrl || '', logoSmallUrl: profile.logoUrl || '',
         logoMediumUrl: profile.logoUrl || '', logoWhiteUrl: profile.logoUrl || '', printLogoUrl: profile.logoUrl || ''
-    } : {});
+    } : { fiscalMode });
 });
 if (process.env.APP_MANAGED_TENANT === '1') {
     app.use('/api/platform', (_req, res) => res.status(404).json({ message: 'Não encontrado.' }));
@@ -75,6 +77,7 @@ app.use('/api', financeRoutes); // ?? M�dulo Financeiro ativado no motor!
 app.use('/api', corteRoutes);
 app.use('/api', calendarRoutes);
 app.use('/api', require('./routes/fiscal').createFiscalRouter({
+    access: () => fiscalAccess(require('./database'), appConfig.tenantKey),
     db: require('./database'),
     ...require('./middlewares/auth'),
     tenantKey: appConfig.tenantKey,

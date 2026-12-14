@@ -2,6 +2,17 @@
 
 O módulo `/fiscal` aparece como **Notas fiscais** no menu de administradores. Usa `@brasil-fiscal/nfe` 2.0.7, `@brasil-fiscal/nfse` 1.3.6 e `@brasil-fiscal/core` 1.6.0 (MIT), com PDF local por `pdfkit` 0.17.2. Código e licenças: [NF-e](https://github.com/brasil-fiscal/nfe), [NFS-e](https://github.com/brasil-fiscal/nfse), [core](https://github.com/brasil-fiscal/core).
 
+## Disponibilidade por empresa
+
+Em Empresas → Configurar → Notas fiscais, o proprietário escolhe o acesso de cada empresa gerenciada. Novas empresas começam desativadas. Instalações independentes usam `FISCAL_MODULE_MODE` no próprio servidor e precisam reiniciar o processo após alteração.
+
+- `disabled` oculta o menu e bloqueia a API fiscal sem excluir registros.
+- `history` permite ao administrador listar documentos e baixar XML e PDF disponíveis, sem alterações nem consulta ao autorizador.
+- `enabled` habilita o módulo para administradores. A trava de produção continua independente.
+- `auto` ou preferência ausente preserva acesso se já existir configuração fiscal da empresa. Sem configuração, oculta o módulo.
+
+Recarregue a página para atualizar o menu. O servidor verifica o acesso nas novas requisições. Operações em andamento não são interrompidas.
+
 ## Instalação e configuração
 
 1. Instalar dependências com `npm ci --prefix server`, compilar o frontend e reiniciar o backend. As tabelas são criadas idempotentemente no banco da instalação, sem migrar dados comerciais existentes.

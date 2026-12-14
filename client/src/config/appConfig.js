@@ -65,6 +65,7 @@ export const normalizeTrackingCode = (value, prefix = appConfig.orderPrefix) => 
 };
 
 export const appConfig = Object.seal({
+    fiscalMode: 'disabled',
     theme: readEnv('VITE_APP_THEME', 'default').trim().toLowerCase(),
     brandName: CONFIGURED_BRAND_NAME,
     systemName: CONFIGURED_SYSTEM_NAME,

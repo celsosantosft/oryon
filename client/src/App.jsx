@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 
+import { appConfig } from './config/appConfig';
 import { useAuth } from './context/AuthContext';
 
 const Layout = lazy(() => import('./components/Layout'));
@@ -111,7 +112,7 @@ function App() {
                                 <Route path="/deliveries" element={<WeeklyDeliveries />} />
                                 <Route path="/products" element={<Products />} /> 
                                 <Route path="/clients" element={<Clients />} />
-                                <Route path="/fiscal" element={<Fiscal />} />
+                                <Route path="/fiscal" element={appConfig.fiscalMode === "disabled" ? <Navigate to="/" replace /> : <Fiscal />} />
                                 <Route path="/design" element={<DesignDashboard />} />
                                 <Route path="/design-system" element={<DesignSystem />} />
                                 <Route path="/production" element={<ProductionDashboard />} />

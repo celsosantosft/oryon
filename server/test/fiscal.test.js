@@ -31,6 +31,31 @@ async function setup(t, clientFactory) {
     return { db, service, options, install };
 }
 
+test('acesso legado detecta configuração da própria empresa sem criar tabelas fiscais', async t => {
+    const { fiscalAccess } = require('../services/fiscalAccess');
+    const previous = process.env.FISCAL_MODULE_MODE;
+    const managed = process.env.APP_MANAGED_TENANT;
+    t.after(() => {
+        for (const [key, value] of [['FISCAL_MODULE_MODE', previous], ['APP_MANAGED_TENANT', managed]]) {
+            if (value === undefined) delete process.env[key];
+            else process.env[key] = value;
+        }
+    });
+    process.env.APP_MANAGED_TENANT = '1';
+    process.env.FISCAL_MODULE_MODE = 'enabled';
+    const fresh = new sqlite3.Database(':memory:');
+    t.after(() => fresh.close());
+    assert.equal(await fiscalAccess(fresh, 'test', {}), 'disabled');
+    assert.equal(await get(fresh, "SELECT 1 FROM sqlite_master WHERE name LIKE 'fiscal_%'"), undefined);
+    const { db } = await setup(t);
+    assert.equal(await fiscalAccess(db, 'test', {}), 'enabled');
+    assert.equal(await fiscalAccess(db, 'other', {}), 'disabled');
+    assert.equal(await fiscalAccess(db, 'test', { fiscalMode: 'disabled' }), 'disabled');
+    process.env.APP_MANAGED_TENANT = '0';
+    process.env.FISCAL_MODULE_MODE = 'history';
+    assert.equal(await fiscalAccess(db, 'test', {}), 'history');
+});
+
 test('gera XML real das duas bibliotecas, valida classificação e arredonda valores', () => {
     const config = normalizeSettings(settings);
     const draft = normalizeDraft(nfe());
@@ -228,6 +253,7 @@ test('pedido válido só aceita uma nota ativa de cada tipo; rascunho pode ser d
 test('todas as rotas exigem administrador e erros de SDK nunca expõem dados sensíveis', async t => {
     const app = express(); app.use(express.json());
     const router = createFiscalRouter({
+        access: () => 'enabled',
         authenticateToken: (req, res, next) => { if (!req.headers.authorization) return res.sendStatus(401); req.user = { id: 7, role: req.headers.authorization }; next(); },
         authorizeRole: () => (req, res, next) => req.user.role === 'admin' ? next() : res.sendStatus(403),
         service: { getSettings: async () => ({ certificate_configured: false }), emit: async () => { throw new Error('password=secret'); } }

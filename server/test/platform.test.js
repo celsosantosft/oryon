@@ -90,6 +90,30 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     const beta = await call('/api/login', { host: 'beta.example.com', method: 'POST', body: { email: company('beta').admin.email, password: company('beta').admin.password } });
     assert.equal(alpha.status, 200);
     assert.equal(beta.status, 200);
+    assert.equal(profile.data.fiscalMode, 'disabled');
+    const fiscal = (slug, path, method = 'GET') => call('/api/fiscal/' + path, {
+        host: slug + '.example.com', token: slug === 'alpha' ? alpha.data.token : beta.data.token, method
+    });
+    const changeMode = fiscalMode => call(prefix + '/companies/alpha', {
+        token, method: 'PUT', body: { ...company('alpha'), fiscalMode }
+    });
+    assert.equal((await fiscal('alpha', 'documents')).status, 403);
+    assert.equal((await changeMode('production')).status, 400);
+    assert.equal((await changeMode('enabled')).status, 200);
+    const settings = await fiscal('alpha', 'settings');
+    assert.equal(settings.status, 200);
+    assert.equal(settings.data.production_enabled, false);
+    assert.equal((await fiscal('beta', 'settings')).status, 403);
+    assert.equal((await changeMode('history')).status, 200);
+    assert.equal((await fiscal('alpha', 'documents?type=nfe')).status, 200);
+    assert.equal((await fiscal('alpha', 'documents/999/download/xml')).status, 404);
+    assert.equal((await fiscal('alpha', 'settings')).status, 403);
+    assert.equal((await fiscal('alpha', 'orders')).status, 403);
+    assert.equal((await fiscal('alpha', 'documents', 'POST')).status, 403);
+    assert.equal((await fiscal('alpha', 'documents/1/emit', 'POST')).status, 403);
+    assert.equal((await fiscal('alpha', 'documents/1', 'DELETE')).status, 403);
+    assert.equal((await changeMode('disabled')).status, 200);
+    assert.equal((await fiscal('alpha', 'documents')).status, 403);
     assert.equal((await call('/api/api/users', { host: 'beta.example.com', token: alpha.data.token })).status, 403);
     assert.equal((await call(`${prefix}/companies`, { token: alpha.data.token })).status, 401);
     assert.equal((await call(`${prefix}/companies`, { host: 'alpha.example.com', token })).status, 404);
@@ -110,6 +134,7 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal((await call(`${prefix}/companies/alpha`, { token, method: 'PUT', body: { ...company('alpha'), brandName: 'Nova marca', companyAddress: 'Novo endereço' } })).status, 200);
     const updated = await call('/api/public-config', { host: 'alpha.example.com' });
     assert.equal(updated.data.brandName, 'Nova marca');
+    assert.equal(updated.data.fiscalMode, 'disabled');
     assert.equal(updated.data.companyAddress, 'Novo endereço');
     assert.match(updated.data.logoUrl, /company-logo/);
     assert.equal((await call('/api/public-config', { host: 'beta.example.com' })).data.brandName, 'Empresa beta');

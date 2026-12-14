@@ -8,7 +8,7 @@ import { Button, Card, PageContainer, PageHeader, SectionHeader, MetricCard, For
 import '../styles/oryon-tokens.css';
 import './Platform.css';
 
-const blank = { slug: '', hostname: '', brandName: '', legalName: '', systemName: '', companyDocument: '', companyAddress: '', companyPhone: '', supportEmail: '', primaryColor: '#1d4ed8', theme: 'default', monthly_cents: 0, due_day: 10 };
+const blank = { fiscalMode: 'disabled', slug: '', hostname: '', brandName: '', legalName: '', systemName: '', companyDocument: '', companyAddress: '', companyPhone: '', supportEmail: '', primaryColor: '#1d4ed8', theme: 'default', monthly_cents: 0, due_day: 10 };
 const money = cents => formatMoney(cents / 100);
 const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Fortaleza' }).format(new Date());
 
@@ -124,6 +124,12 @@ export default function Platform() {
                         {!editing && <><FormField label="Identificador (ex.: minha-empresa)"><Input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={48} value={form.slug} onChange={update} /></FormField><FormField label="Domínio do sistema (sem https)"><Input name="hostname" required placeholder="empresa.seudominio.com.br" value={form.hostname} onChange={update} /></FormField></>}
                         {!existingInstallation && <>{[['brandName', 'Nome fantasia', true], ['legalName', 'Razão social', true], ['systemName', 'Nome do sistema'], ['companyDocument', 'CNPJ'], ['companyAddress', 'Endereço completo'], ['companyPhone', 'Telefone / WhatsApp'], ['supportEmail', 'E-mail comercial']].map(([key, label, required]) => <FormField key={key} label={label}><Input name={key} required={required} type={key === 'supportEmail' ? 'email' : 'text'} maxLength={key === 'companyAddress' ? 500 : 200} value={form[key]} onChange={update} /></FormField>)}
                         <FormField label="Cor principal"><Input name="primaryColor" type="color" value={form.primaryColor} onChange={update} /></FormField>
+                        <FormField label="Notas fiscais"><Select name="fiscalMode" value={form.fiscalMode ?? 'auto'} onChange={update}>
+                            {editing && <option value="auto">Automático (se já configurado)</option>}
+                            <option value="disabled">Desativadas</option>
+                            <option value="history">Somente histórico e downloads</option>
+                            <option value="enabled">Ativadas</option>
+                        </Select><small>O acesso muda ao recarregar o sistema. Ativar não libera emissão real.</small></FormField>
                         <FormField label="Tema"><Select name="theme" value={form.theme} onChange={update}><option value="default">Colorido</option><option value="monochrome">Monocromático</option></Select></FormField>
                         <div className="platform-color-preview" aria-label="Prévia da cor principal">
                             <span style={{ background: '#fff', color: luminance(form.primaryColor) > 0.179 ? '#0f172a' : form.primaryColor }}>Modo Claro</span>
