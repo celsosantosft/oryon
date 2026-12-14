@@ -70,3 +70,7 @@ Preferência desligada por padrão, separada por administrador, empresa e CNPJ. 
 ## 13 — Evidências de homologação e validação local
 
 Conferência de até 50 documentos autorizados de teste por emitente e município. Aprovados 138 testes do servidor (38 fiscais), 145 do cliente, lint direcionado, build e 14 XMLs com XSD e assinatura. Edge com SQLite temporário verificou os dois temas em 360, 390, 430, 768, 1280 e 1920 px, teclado, edição, perfil, importação, lembretes, ZIP, histórico e módulo desligado. Nenhum envio real. Falta homologar operações com A1 e credenciamento, conferir em aparelho físico e validar com a contabilidade antes de expandir regimes ou liberar produção.
+
+## Publicação de 14/12/2026
+
+Código em main `ddb52e8` e adaptação local `e66e8aa`. [Implantação concluída](https://github.com/celsosantosft/oryon/actions/runs/49218100646), com backup criptografado. As duas instalações responderam HTTP 200 no login e 401 na API fiscal sem autenticação. Os novos recursos estão no pacote publicado e o modo permaneceu desativado em ambas. A cópia de trabalho legada passou em 38 testes fiscais, 128 do cliente e build. Os 34 diagnósticos de lint anteriores em Orders.jsx permaneceram iguais. Na retomada, usar origin/main e conferir a seção de homologação em docs/fiscal.md.
