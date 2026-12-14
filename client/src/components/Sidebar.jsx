@@ -162,7 +162,8 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
     ];
     const initials = (user?.name || '').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
     const roleLabel = userRole === 'admin' ? 'Administrador' : userRole === 'corte' ? 'Corte' : 'Colaborador';
-    const currentPlanName = planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || 'Meu plano';
+    const resolvedPlanName = planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || '';
+    const currentPlanName = resolvedPlanName || 'Meu plano';
     const sidebarColor = appConfig.themeColors?.sidebar || '#ffffff';
     const rgb = /^#[a-f0-9]{6}$/i.test(sidebarColor) ? sidebarColor.slice(1).match(/../g).map(part => parseInt(part, 16)) : [255, 255, 255];
     const { theme } = useTheme();
@@ -202,7 +203,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 <span className="shell-user-avatar" aria-hidden="true">{initials}</span>
                 <div className="shell-user-copy"><strong>{user?.name}</strong><span>{roleLabel}</span></div>
             </div>
-            {canOpenPlan ? <Link to={planPath} onClick={handleLinkClick} data-sidebar-plan
+            {canOpenPlan ? <Link to={planPath} onClick={handleLinkClick} data-sidebar-plan data-has-plan={Boolean(resolvedPlanName) || undefined}
                 className={`shell-plan-card${isPlanActive ? ' is-active' : ''}`}
                 aria-current={isPlanActive ? 'page' : undefined} aria-label={`Plano atual: ${currentPlanName}. ${indicator.label}`}
                 title={collapsed ? `${currentPlanName} · ${indicator.label}` : undefined}>
@@ -211,10 +212,12 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 <span className="shell-plan-status" role="img" aria-label={indicator.label} title={indicator.label} style={{ backgroundColor: indicator.color }} />
                 <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>
             </Link> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
-            <ThemeToggle className="shell-nav-item" />
-            <button type="button" className="shell-nav-item shell-logout" onClick={logout} aria-label="Sair" title={collapsed ? 'Sair' : undefined}>
-                <span className="shell-nav-icon" aria-hidden="true"><Icons.Logout /></span><span className="shell-nav-label">Sair</span>
-            </button>
+            <div className="shell-footer-actions">
+                <ThemeToggle className="shell-nav-item" shortLabel={isMobile} />
+                <button type="button" className="shell-nav-item shell-logout" onClick={logout} aria-label="Sair" title={collapsed ? 'Sair' : undefined}>
+                    <span className="shell-nav-icon" aria-hidden="true"><Icons.Logout /></span><span className="shell-nav-label">Sair</span>
+                </button>
+            </div>
         </div>
     </aside>;
 };
