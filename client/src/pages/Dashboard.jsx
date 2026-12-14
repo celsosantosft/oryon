@@ -82,10 +82,12 @@ const Dashboard = ({ preview = false }) => {
     };
     const header = <PageHeader title="Painel de Controle" mobileTitle="Painel" description="Visão geral das operações" icon={<Icons.Dashboard />}
         actions={<div className="overview-actions" role="group" aria-label="Ações do painel">
-            <IconButton className="overview-theme-toggle" label={darkTheme ? 'Ativar modo claro' : 'Ativar modo escuro'}
-                icon={darkTheme ? <Icons.Sun /> : <Icons.Moon />} variant="outline" aria-pressed={darkTheme} onClick={toggleTheme} />
+            <MobileHeaderAction iconOnly ariaLabel={darkTheme ? 'Ativar modo claro' : 'Ativar modo escuro'}>
+                <IconButton className="overview-theme-toggle" label={darkTheme ? 'Ativar modo claro' : 'Ativar modo escuro'}
+                    icon={darkTheme ? <Icons.Sun /> : <Icons.Moon />} variant="outline" aria-pressed={darkTheme} onClick={toggleTheme} />
+            </MobileHeaderAction>
             {paths.includes('/quotes') && <Link className="ds-button ds-button--outline" to="/quotes" state={{ createQuote: true }}><Icons.Quote />Orçamento</Link>}
-            {paths.includes('/orders') && <MobileHeaderAction ariaLabel="Novo pedido"><Link className="ds-button ds-button--primary" to="/orders" state={{ createOrder: true }}><Icons.Add />Novo Pedido</Link></MobileHeaderAction>}
+            {paths.includes('/orders') && <Link className="ds-button ds-button--primary" to="/orders" state={{ createOrder: true }}><Icons.Add />Novo Pedido</Link>}
         </div>} />;
 
     if (error) return <div className="overview-dashboard">{header}<Card><EmptyState title="Não foi possível carregar o painel"
@@ -111,8 +113,10 @@ const Dashboard = ({ preview = false }) => {
             <KpiCard label="Pedidos Concluídos" value={data.totals.completed_count || 0} icon={<Icons.Check />} iconColor="var(--theme-success, #10B981)" />
         </div>
         <Card as="section" className="overview-card overview-flow" aria-label="Fluxo de Produção">
-            <SectionHeader title="Fluxo de Produção" description="Pedidos em cada etapa da operação" />
-            <div className="overview-flow-track" role="region" aria-label="Etapas de produção" tabIndex={0}>
+            <SectionHeader title="Fluxo de Produção" description="Pedidos em cada etapa da operação"
+                actions={<span className="overview-flow-hint" aria-hidden="true">Deslize <Icons.ArrowRight /></span>} />
+            <div className="overview-flow-wrap">
+                <div className="overview-flow-track" role="region" aria-label="Etapas de produção" tabIndex={0}>
                 <div className="overview-stages">
                     {STAGES.map(stage => {
                         const count = data.statusCounts.find(item => item.status === stage.status)?.count || 0;
@@ -123,6 +127,7 @@ const Dashboard = ({ preview = false }) => {
                             <span className="overview-stage-ring">{count}</span><span className="overview-stage-label">{stage.title}</span>
                         </button>;
                     })}
+                </div>
                 </div>
             </div>
         </Card>

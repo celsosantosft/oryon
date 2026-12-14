@@ -49,16 +49,19 @@ export function PageHeader({ title, mobileTitle, description, icon = <Icons.Home
 }
 
 // Keep the original control and handler; only its mobile presentation moves to the app bar.
-export function MobileHeaderAction({ children, label = 'Novo', ariaLabel, icon = children.props.icon || <Icons.Plus /> }) {
+export function MobileHeaderAction({ children, label = 'Novo', ariaLabel, icon = children.props.icon || <Icons.Plus />, iconOnly = false }) {
     const mobileHeaderSlot = React.useContext(MobileHeaderSlotContext);
     if (!mobileHeaderSlot) return children;
-    return <>
-        {React.cloneElement(children, { className: classes(children.props.className, 'ds-mobile-action-source') })}
-        {createPortal(React.cloneElement(children, {
+    const portalProps = iconOnly
+        ? { className: classes(children.props.className, 'shell-mobile-icon'), 'aria-label': ariaLabel || children.props.label }
+        : {
             className: 'ds-button ds-button--primary shell-mobile-primary', style: undefined, icon: undefined,
             'aria-label': ariaLabel,
             children: <><span className="ds-icon" aria-hidden="true">{icon}</span>{label}</>,
-        }), mobileHeaderSlot)}
+        };
+    return <>
+        {React.cloneElement(children, { className: classes(children.props.className, 'ds-mobile-action-source') })}
+        {createPortal(React.cloneElement(children, portalProps), mobileHeaderSlot)}
     </>;
 }
 

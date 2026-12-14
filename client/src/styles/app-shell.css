@@ -145,6 +145,7 @@
     .ds-mobile-page-heading > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .shell-mobile-page-header .ds-page-icon svg { width: 20px; height: 20px; }
     .shell-mobile-page-header .shell-mobile-primary { height: 40px; min-height: 40px; flex-shrink: 0; padding: 0 12px; border-radius: var(--oryon-radius-sm); font-weight: 600; }
+    .shell-mobile-page-header .shell-mobile-icon { width: 40px; min-width: 40px; height: 40px; min-height: 40px; flex-shrink: 0; padding: 0; border-radius: var(--oryon-radius-sm); }
     :is(.oryon-shell, .whatsapp-shell):has(.ds-mobile-page-heading) .shell-page-scroll > .ds-page-container { padding-top: 0; }
     :is(.oryon-shell, .whatsapp-shell):has(.ds-mobile-page-heading) .shell-page-scroll { scrollbar-width: none; }
     :is(.oryon-shell, .whatsapp-shell):has(.ds-mobile-page-heading) .shell-page-scroll::-webkit-scrollbar { display: none; }
