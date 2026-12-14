@@ -677,3 +677,23 @@ test('06: busca e importa linhas comerciais, preserva dados fiscais em branco e 
     await assert.rejects(service.orderDetails(42),/cancelado/);
     assert.deepEqual(await service.orders(),[]);
 });
+
+test('07: edição exige versão atual, preserva vínculo e impede emissão após revisão desatualizada', async t => {
+    const { service } = await setup(t);
+    for (const input of [nfe(),nfse()]) {
+        const {id, revision} = await service.create(input,1);
+        const review = await service.detail(id);
+        assert.equal(review.issuer.cnpj, settings.cnpj);
+        assert.equal(review.revision, revision);
+        assert.doesNotMatch(JSON.stringify(review),/certificate|password/);
+        const change = {...review.form,revision,description:'Revisão'};
+        await assert.rejects(service.updateDraft(id,{...change,orderId:12}),/Preserve/);
+        const updated = await service.updateDraft(id,change);
+        assert.notEqual(updated.revision,revision);
+        assert.equal((await service.detail(id)).form.description,'Revisão');
+        await assert.rejects(service.updateDraft(id,change),/mudou/);
+        await assert.rejects(service.emit(id,'EMITIR TESTE',revision),/mudou/);
+        await assert.rejects(service.discard(id,revision),/mudou/);
+        assert.equal(updated.number,null);
+    }
+});

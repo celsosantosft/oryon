@@ -370,9 +370,14 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
             fail('Não foi possível acessar o serviço fiscal. Confira a conexão e a cadeia de certificados do servidor.', 502);
         }
     }
+    const revision = row => crypto.createHash('sha256').update(row.draft_json).update(row.settings_json).digest('hex');
+    function checkRevision(row, expected) {
+        if (expected !== revision(row)) fail('O rascunho mudou. Atualize a lista e revise novamente.', 409);
+    }
     const summary = row => {
         const draft = JSON.parse(row.draft_json);
         return { id: row.id, type: row.type, environment: row.environment, status: row.status, order_id: row.order_id,
+            revision: row.status === 'draft' ? revision(row) : null,
             recipient: draft.recipient.nome, total: draftTotal(draft),
             number: row.type === 'nfse' ? serviceNumber(row.authorized_xml) : row.number,
             serie: row.type === 'nfe' ? row.serie : null,
@@ -445,9 +450,31 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return { id, code:order.code, name:order.client_name, document:order.document || '', total:order.total_price,
             discount:order.discount, items, fingerprint:crypto.createHash('sha256').update(result.snapshot).digest('hex') };
     }
-    async function discard(id) {
-        await find(id);
-        const result = await run("DELETE FROM fiscal_documents WHERE id=? AND tenant_key=? AND status='draft'", [id, tenantKey]);
+    async function detail(id) {
+        const row = await find(id);
+        const { cnpj, razaoSocial } = JSON.parse(row.settings_json);
+        return { ...summary(row), form: correctionForm(row), issuer:{ cnpj, razaoSocial }, protocol:row.protocol };
+    }
+    async function updateDraft(id, body) {
+        const row = await find(id);
+        if (row.status !== 'draft') fail('Somente rascunhos podem ser alterados.', 409);
+        checkRevision(row, body.revision);
+        const draft = normalizeDraft(body);
+        if (row.type !== draft.type || row.order_id !== draft.orderId) fail('Preserve o tipo e o pedido do rascunho.', 409);
+        const original = JSON.parse(row.draft_json);
+        if (original.correctionOf) draft.correctionOf = original.correctionOf;
+        if ((await settingsRow())?.settings_json !== row.settings_json) fail('Configuração alterada. Recrie o rascunho.', 409);
+        draft.orderFingerprint = original.orderFingerprint;
+        await checkOrder(draft);
+        const result = await run(`UPDATE fiscal_documents SET draft_json=?,updated_at=CURRENT_TIMESTAMP
+            WHERE tenant_key=? AND id=? AND status='draft' AND draft_json=?`, [JSON.stringify(draft),tenantKey,id,row.draft_json]);
+        if (!result.changes) fail('Rascunho alterado. Atualize a lista.', 409);
+        return summary(await find(id));
+    }
+    async function discard(id, expected) {
+        const row = await find(id);
+        if (expected !== undefined) checkRevision(row, expected);
+        const result = await run("DELETE FROM fiscal_documents WHERE id=? AND tenant_key=? AND status='draft' AND draft_json=?", [id, tenantKey, row.draft_json]);
         if (!result.changes) fail('Somente rascunhos não enviados podem ser excluídos.', 409);
         return { message: 'Rascunho excluído.' };
     }
@@ -570,9 +597,10 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 return response;
             } } });
     }
-    async function emit(id, confirmation) {
+    async function emit(id, confirmation, expected) {
         const row = await find(id);
         if (row.status !== 'draft') fail('Nota já enviada ou em conferência. Consulte o status antes de qualquer nova emissão.', 409);
+        if (expected !== undefined) checkRevision(row, expected);
         if (confirmation !== (row.environment === 'producao' ? 'EMITIR NOTA FISCAL' : 'EMITIR TESTE')) fail('Confirme o ambiente antes de emitir.');
         const settings = JSON.parse(row.settings_json);
         if (row.environment === 'producao' && !productionEnabled) fail('Produção não habilitada.');
@@ -582,7 +610,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const cert = await certificate(settings);
         const snapshot = await checkOrder(draft);
         const serie = row.type === 'nfe' ? settings.nfeSerie : settings.nfseSerie;
-        const lock = await run("UPDATE fiscal_documents SET status='preparing',serie=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='draft'", [serie,id,tenantKey])
+        const lock = await run("UPDATE fiscal_documents SET status='preparing',serie=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='draft' AND draft_json=?", [serie,id,tenantKey,row.draft_json])
             .catch(error => {
                 if (error.message.includes('fiscal_sequence_limit')) fail('Limite de numeração atingido. Configure outra série com o contador.');
                 throw error;
@@ -743,7 +771,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
-        profiles, saveProfile, list, orders, orderDetails, discard, retire, create, correction, emit, consult, cancel, download };
+        profiles, saveProfile, list, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };

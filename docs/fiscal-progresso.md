@@ -42,3 +42,7 @@ Configuração por empresa, CNPJ e documento. Administrador pode criar, revisar,
 ## 06 — Pedidos vinculados
 
 Atalho condicionado a modo ativo, administrador e acesso financeiro. Busca por código ou cliente, importação explícita da grade, valores e identificação. Revisar endereço e códigos. Desconto em NF-e e alterações desde a importação são bloqueados. 30 testes fiscais e lint.
+
+## 07 — Edição e revisão
+
+Revisão com dados do emitente, destinatário, itens, pagamento e totais. Apenas rascunhos podem ser editados e a versão revisada é obrigatória na API para emitir ou excluir. Atualizar clientes antigos. 31 testes fiscais e lint aprovados.
