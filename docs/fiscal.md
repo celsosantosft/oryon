@@ -15,6 +15,8 @@ Recarregue a página para atualizar o menu. O servidor verifica o acesso nas nov
 
 ## Instalação e configuração
 
+A tela **Configuração fiscal** mostra dados salvos, numeração prevista e pendências por documento. O alerta do A1 aparece no módulo nas faixas de 30, 15, 7 e 1 dia e quando vencer. O histórico registra metadados das instalações futuras. O PFX anterior é substituído após a validação bem-sucedida do novo arquivo. O teste de NF-e consulta o status SEFAZ. O de NFS-e verifica a resposta HTTP do portal técnico da SEFIN. A autorização oficial em homologação é verificada em fluxo separado.
+
 1. Instalar dependências com `npm ci --prefix server`, compilar o frontend e reiniciar o backend. As tabelas são criadas idempotentemente no banco da instalação, sem migrar dados comerciais existentes.
 2. O servidor precisa de OpenSSL. Se não estiver no PATH, configurar `OPENSSL_PATH` com o caminho absoluto do executável. A senha do certificado passa ao subprocesso por variável de ambiente temporária, nunca por argumento de linha de comando.
 3. Em **Configuração fiscal**, cadastrar emitente, endereço com código IBGE, inscrições, enquadramento, séries e próximas numerações. Conferir os números usados por outros emissores antes de iniciar. Cada rascunho preserva a configuração vigente na criação; se ela estiver errada, excluir o rascunho e criar outro.

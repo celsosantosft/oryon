@@ -7,6 +7,7 @@ const { TimedNFSeTransport } = require('./fiscalTransport');
 const { isValidCnpj, isValidCpf, UF_CODES, formatDate, escapeXml } = require('@brasil-fiscal/core');
 const { encryptCredential, decryptCredential } = require('./googleCalendarClient');
 const { transmissionFailure, correctionForm } = require('./fiscalRecovery');
+const { certificateStatus, documentRequirements } = require('./fiscalSetup');
 const { dependencies } = require('../package.json');
 
 function fail(message, status = 400) { throw Object.assign(new Error(message), { status, fiscalPublic: true }); }
@@ -129,9 +130,9 @@ function normalizeDraft(body) {
 }
 
 function buildPayload(draft, settings, sequence) {
+    const [issue] = documentRequirements(draft.type, settings);
+    if (issue) fail(issue);
     if (draft.type === 'nfse') {
-        if (!settings.inscricaoMunicipal) fail('Configure a inscrição municipal para emitir NFS-e.');
-        if (settings.optanteSimplesNacional !== 3) fail('Esta versão de NFS-e atende ME/EPP optante pelo Simples Nacional.');
         return { serie: sequence.serie, numero: sequence.numero, codigoMunicipioEmissor: settings.endereco.codigoMunicipio,
             ambiente: settings.ambiente === 'producao' ? 1 : 2,
             prestador: { cnpj: settings.cnpj, inscricaoMunicipal: settings.inscricaoMunicipal, optanteSimplesNacional: 3 },
@@ -141,8 +142,6 @@ function buildPayload(draft, settings, sequence) {
             valores: { valorServico: draft.service.valor, tributacaoISSQN: 1, retencaoISSQN: 1,
                 percentualTotalTributosSN: draft.service.percentualTributos } };
     }
-    if (!settings.inscricaoEstadual) fail('Configure a inscrição estadual para emitir NF-e.');
-    if (settings.regimeTributario !== 1) fail('Esta versão de NF-e atende o Simples Nacional (CRT 1).');
     const interstate = settings.endereco.uf !== draft.recipient.endereco.uf;
     if (draft.items.some(item => !item.cfop.startsWith(interstate ? '6' : '5'))) fail('O CFOP não corresponde à UF do destinatário.');
     return {
@@ -216,6 +215,18 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return initialization ||= Promise.resolve(db.ready).then(async () => {
             await run(`CREATE TABLE IF NOT EXISTS fiscal_settings (tenant_key TEXT PRIMARY KEY, settings_json TEXT NOT NULL,
                 certificate_encrypted TEXT, certificate_expires TEXT, certificate_cnpj TEXT)`);
+            await run('ALTER TABLE fiscal_settings ADD COLUMN certificate_updated_by INTEGER').catch(error => {
+                if (!error.message.includes('duplicate column name')) throw error;
+            });
+            await run(`CREATE TABLE IF NOT EXISTS fiscal_certificate_history (
+                id INTEGER PRIMARY KEY, tenant_key TEXT NOT NULL, installed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                expires_at TEXT NOT NULL, actor_id INTEGER)`);
+            await run(`CREATE TRIGGER IF NOT EXISTS fiscal_record_certificate AFTER UPDATE OF certificate_encrypted ON fiscal_settings
+                WHEN NEW.certificate_encrypted IS NOT NULL
+                BEGIN
+                    INSERT INTO fiscal_certificate_history(tenant_key,expires_at,actor_id)
+                    VALUES(NEW.tenant_key,NEW.certificate_expires,NEW.certificate_updated_by);
+                END`);
             await run(`CREATE TABLE IF NOT EXISTS fiscal_sequences (tenant_key TEXT, type TEXT, environment TEXT, cnpj TEXT, serie INTEGER,
                 last_number INTEGER NOT NULL, PRIMARY KEY (tenant_key,type,environment,cnpj,serie))`);
             await run(`CREATE TABLE IF NOT EXISTS fiscal_documents (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_key TEXT NOT NULL,
@@ -267,29 +278,51 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         });
     }
     async function settingsRow() { await ready(); return get('SELECT * FROM fiscal_settings WHERE tenant_key=?', [tenantKey]); }
-    function safeSettings(row) {
-        return { settings: row ? JSON.parse(row.settings_json) : null, certificate_configured: Boolean(row?.certificate_encrypted),
+    async function safeSettings(row) {
+        const settings = row ? JSON.parse(row.settings_json) : null;
+        const history = row ? await all(`SELECT installed_at,expires_at FROM fiscal_certificate_history
+            WHERE tenant_key=? ORDER BY id DESC LIMIT 5`, [tenantKey]) : [];
+        const readiness = {};
+        for (const type of ['nfe', 'nfse']) {
+            const issues = documentRequirements(type, settings);
+            let nextNumber = null;
+            if (settings) {
+                const sequence = await get(`SELECT last_number FROM fiscal_sequences
+                    WHERE tenant_key=? AND type=? AND environment=? AND cnpj=? AND serie=?`,
+                [tenantKey, type, settings.ambiente, settings.cnpj, settings[type + 'Serie']]);
+                nextNumber = Math.max(settings[type + 'NextNumber'], (sequence?.last_number ?? 0) + 1);
+                if (nextNumber > 999999999) issues.push('A série atingiu o limite de numeração.');
+            }
+            readiness[type] = { issues, nextNumber };
+        }
+        return { settings, certificate_configured: Boolean(row?.certificate_encrypted),
+            certificate: certificateStatus(row), certificate_history: history, readiness,
             certificate_expires: row?.certificate_expires || null, production_enabled: productionEnabled,
             libraries: { nfe: 'Brasil Fiscal ' + dependencies['@brasil-fiscal/nfe'], nfse: 'Brasil Fiscal ' + dependencies['@brasil-fiscal/nfse'] } };
     }
     async function saveSettings(body) {
         const settings = normalizeSettings(body);
         if (settings.ambiente === 'producao' && !productionEnabled) fail('Produção ainda não habilitada. Valide a homologação e o enquadramento fiscal antes da ativação.');
-        const old = await settingsRow();
-        if (old?.certificate_cnpj && old.certificate_cnpj !== settings.cnpj) fail('O CNPJ deve corresponder ao certificado instalado.');
-        await run(`INSERT INTO fiscal_settings(tenant_key,settings_json) VALUES(?,?)
-            ON CONFLICT(tenant_key) DO UPDATE SET settings_json=excluded.settings_json`, [tenantKey, JSON.stringify(settings)]);
+        await ready();
+        const saved = await run(`INSERT INTO fiscal_settings(tenant_key,settings_json) VALUES(?,?)
+            ON CONFLICT(tenant_key) DO UPDATE SET settings_json=excluded.settings_json
+            WHERE fiscal_settings.certificate_cnpj IS NULL OR fiscal_settings.certificate_cnpj=?`,
+        [tenantKey, JSON.stringify(settings), settings.cnpj]);
+        if (!saved.changes) fail('O CNPJ deve corresponder ao certificado instalado.');
         return safeSettings(await settingsRow());
     }
-    async function saveCertificate(body) {
+    async function saveCertificate(body, userId) {
         const row = await settingsRow();
         if (!row) fail('Salve os dados da empresa antes do certificado.');
         if (typeof body.pfx_base64 !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/.test(body.pfx_base64) || body.pfx_base64.length > 65536) fail('Envie um certificado A1 de até 48 KB.');
         if (typeof body.password !== 'string' || body.password.length > 1000) fail('Confira a senha do certificado.');
         const cert = await certificateLoader(Buffer.from(body.pfx_base64, 'base64'), body.password);
         if (cert.cnpj !== JSON.parse(row.settings_json).cnpj) fail('O certificado pertence a outro CNPJ.');
-        await run(`UPDATE fiscal_settings SET certificate_encrypted=?,certificate_expires=?,certificate_cnpj=? WHERE tenant_key=?`,
-            [encryptCredential(JSON.stringify({ pfx: body.pfx_base64, password: body.password }), encryptionKey()), cert.notAfter.toISOString(), cert.cnpj, tenantKey]);
+        const saved = await run(`UPDATE fiscal_settings SET certificate_encrypted=?,certificate_expires=?,certificate_cnpj=?,
+            certificate_updated_by=? WHERE tenant_key=? AND json_extract(settings_json,'$.cnpj')=? AND certificate_encrypted IS ?`,
+        [encryptCredential(JSON.stringify({ pfx: body.pfx_base64, password: body.password }), encryptionKey()),
+            cert.notAfter.toISOString(), cert.cnpj, userId ?? null, tenantKey, cert.cnpj, row.certificate_encrypted]);
+        if (!saved.changes) fail('A configuração ou o certificado mudou. Atualize a página antes de tentar novamente.', 409);
         return safeSettings(await settingsRow());
     }
     async function certificate(settings) {
@@ -299,6 +332,26 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const cert = await certificateLoader(Buffer.from(stored.pfx, 'base64'), stored.password);
         if (cert.cnpj !== settings.cnpj) fail('O certificado não corresponde ao CNPJ desta nota.');
         return cert;
+    }
+    async function testConnection(type) {
+        choice(type, ['nfe', 'nfse'], 'o tipo de nota');
+        const row = await settingsRow();
+        if (!row) fail('Salve os dados da empresa antes do teste.');
+        const settings = JSON.parse(row.settings_json);
+        if (settings.ambiente === 'producao' && !productionEnabled) fail('Teste em produção indisponível. Selecione homologação.');
+        const cert = await certificate(settings);
+        try {
+            if (type === 'nfe') {
+                const engine = await client({ settings_json: row.settings_json, environment: settings.ambiente, type }, cert);
+                const result = await engine.statusServico({ modelo: '55' });
+                return { ok: result.emOperacao === true, code: /^\d{3,4}$/.test(result.cStat) ? result.cStat : null };
+            }
+            const url = getAdnBaseUrl(settings.ambiente, serviceLayout(settings.ambiente));
+            const response = await new TimedNFSeTransport().get(url + '/docs/index', cert);
+            return { ok: response.statusCode >= 200 && response.statusCode < 400, code: response.statusCode };
+        } catch {
+            fail('Não foi possível acessar o serviço fiscal. Confira a conexão e a cadeia de certificados do servidor.', 502);
+        }
     }
     const summary = row => {
         const draft = JSON.parse(row.draft_json);
@@ -620,7 +673,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         // Local rendering needs no certificate or external request.
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
-    return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate,
+    return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
         list, orders, discard, retire, create, correction, emit, consult, cancel, download };
 }
 

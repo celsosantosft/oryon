@@ -51,6 +51,34 @@ test('acesso legado detecta configuração da própria empresa sem criar tabelas
     assert.equal(await fiscalAccess(db, 'test', {}), 'history');
 });
 
+test('04: validade, histórico e teste de conexão usam apenas a configuração da empresa', async t => {
+    const { certificateStatus } = require('../services/fiscalSetup');
+    const { db, service } = await setup(t, async () => ({
+        statusServico: async ({ modelo }) => {
+            assert.equal(modelo, '55');
+            return { emOperacao: true, cStat: '107' };
+        }
+    }));
+    const now = Date.parse('2026-12-14T12:00:00Z');
+    for (const days of [0, 1, 7, 15, 30, 31]) {
+        const metadata = certificateStatus({ certificate_encrypted: 'test', certificate_expires: new Date(now + days * 86400000).toISOString() }, now);
+        assert.equal(metadata.alertDays, days > 0 && days <= 30 ? days : null);
+        assert.equal(metadata.status, days === 0 ? 'expired' : days <= 30 ? 'expiring' : 'valid');
+    }
+    assert.equal((await service.getSettings()).certificate.status, 'missing');
+    await assert.rejects(service.testConnection('nfe'), /Instale/);
+    await service.saveCertificate({ pfx_base64: cert.pfx.toString('base64'), password: cert.password }, 7);
+    await service.saveCertificate({ pfx_base64: cert.pfx.toString('base64'), password: cert.password }, 8);
+    const state = await service.getSettings();
+    assert.equal(state.certificate.status, 'valid');
+    assert.equal(state.certificate_history.length, 2);
+    assert.equal((await get(db, 'SELECT actor_id FROM fiscal_certificate_history ORDER BY id DESC LIMIT 1')).actor_id, 8);
+    assert.deepEqual(state.readiness.nfe, { issues: [], nextNumber: 31 });
+    assert.doesNotMatch(JSON.stringify(state), /test-password|certificate_encrypted/);
+    assert.deepEqual(await service.testConnection('nfe'), { ok: true, code: '107' });
+    assert.equal((await service.list('nfe')).length, 0);
+});
+
 test('gera XML real das duas bibliotecas, valida classificação e arredonda valores', () => {
     const config = normalizeSettings(settings);
     const draft = normalizeDraft(nfe());
