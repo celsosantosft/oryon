@@ -405,6 +405,24 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         if (!row) fail('Nota não encontrada.', 404);
         return row;
     }
+    async function validationHistory() {
+        const row = await settingsRow();
+        if (!row) fail('Configure a empresa para conferir os testes.');
+        const config = JSON.parse(row.settings_json);
+        const recent = await all(`SELECT d.id,d.type,d.status,d.created_at,d.draft_json,
+            EXISTS(SELECT 1 FROM fiscal_events e WHERE e.tenant_key=d.tenant_key AND e.document_id=d.id AND e.kind='consult') AS consulted
+            FROM fiscal_documents d WHERE d.tenant_key=? AND d.environment='homologacao'
+            AND d.status IN ('authorized','cancelled') AND length(d.authorized_xml)>0
+            AND json_extract(d.settings_json,'$.cnpj')=? AND json_extract(d.settings_json,'$.endereco.codigoMunicipio')=?
+            ORDER BY d.id DESC LIMIT 50`,[tenantKey,config.cnpj,config.endereco.codigoMunicipio]);
+        return recent.map(({draft_json,consulted,...entry}) => {
+            const draft = JSON.parse(draft_json);
+            const operations = entry.type === 'nfe' ? draft.items.map(item =>
+                `UF ${draft.recipient.endereco.uf} · NCM ${item.ncm} · CFOP ${item.cfop} · CSOSN ${item.icms.csosn}`)
+                : [`Serviço ${draft.service.codigoTributacaoNacional} · IBGE ${draft.service.codigoMunicipioPrestacao}`];
+            return { ...entry, consulted:Boolean(consulted), operations:[...new Set(operations)] };
+        });
+    }
     async function alerts(userId, preference) {
         const row = await settingsRow();
         if (!row) fail('Configure a empresa antes de ativar os lembretes.');
@@ -519,9 +537,15 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
             args.push(from,to);
         }
         const limit = 20 * 1024 * 1024;
-        const event = `CASE WHEN d.status='cancelled' THEN coalesce(d.event_xml,
-            (SELECT e.response_xml FROM fiscal_events e WHERE e.tenant_key=d.tenant_key AND e.document_id=d.id
-                AND e.kind='cancel' AND e.result_code='135' ORDER BY e.id DESC LIMIT 1)) END`;
+        // NF-e event_xml may still hold protNFe from the authorization, even for a cancelled note.
+        const event = `CASE WHEN d.status='cancelled' AND length(d.access_key)>0 THEN
+            CASE WHEN d.type='nfse' AND instr(d.event_xml,d.access_key)>0 AND instr(d.event_xml,'e101101')>0 THEN d.event_xml
+            WHEN d.type='nfe' THEN (SELECT e.response_xml FROM fiscal_events e
+                WHERE e.tenant_key=d.tenant_key AND e.document_id=d.id AND e.kind='cancel' AND e.result_code='135'
+                AND instr(e.response_xml,'<chNFe>'||d.access_key||'</chNFe>')>0
+                AND instr(e.response_xml,'<tpEvento>110111</tpEvento>')>0
+                AND instr(e.response_xml,'<cStat>135</cStat>')>0 ORDER BY e.id DESC LIMIT 1)
+            END END`;
         const {count,bytes} = await get(`SELECT count(*) count,sum(length(CAST(d.authorized_xml AS BLOB))
             + coalesce(length(CAST((${event}) AS BLOB)),0)) bytes ${scope}`,args);
         if (!count) fail('Nenhum XML autorizado ou cancelado no período selecionado.',404);
@@ -667,6 +691,9 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const settings = await settingsRow();
         if (!settings) fail('Configure os dados fiscais da empresa primeiro.');
         const config = JSON.parse(settings.settings_json);
+        if (body.issuerCnpj && (config.cnpj !== body.issuerCnpj || config.ambiente !== body.environment)) {
+            fail('O emitente ou ambiente mudou. Atualize a página antes de criar a nota.',409);
+        }
         if (correctionId != null) {
             const original = await correction(correctionId, config);
             if (original.type !== draft.type || (original.orderId || null) !== draft.orderId) fail('Preserve o tipo e o pedido da nota rejeitada.', 409);
@@ -896,7 +923,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
-        alerts, profiles, saveProfile, list, history, accounting, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
+        validationHistory, alerts, profiles, saveProfile, list, history, accounting, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };

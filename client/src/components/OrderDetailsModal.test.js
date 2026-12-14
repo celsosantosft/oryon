@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
@@ -19,6 +20,7 @@ test('preserves action visibility when order details move into tabs and a fixed 
             assert.equal(html.includes('Retornar para orçamento'), revert, `${userRole}: retornar`);
             assert.equal(html.includes('Resetar histórico'), reset, `${userRole}: resetar`);
             assert.equal(html.includes('Permitir nova edição'), unlock, `${userRole}: liberar lista`);
+            assert.doesNotMatch(html, /Notas fiscais/);
             assert.match(html, /Acessar portal do cliente/);
             assert.match(html, /Copiar link do portal para o WhatsApp/);
             assert.match(html, /Baixar TXT para produção \(ZIP\)/);
@@ -37,5 +39,17 @@ test('preserves action visibility when order details move into tabs and a fixed 
         assert.deepEqual([...sortedList.matchAll(/<span>#(\d+)<\/span>/g)].map(match => match[1]), ['01', '02', '03']);
         assert.ok(sortedList.indexOf('Nº 10') < sortedList.indexOf('Nº 9'));
         assert.ok(sortedList.indexOf('Nº 9') < sortedList.indexOf('Nº 27'));
+        const { appConfig } = await vite.ssrLoadModule('/src/config/appConfig.js');
+        for (const [mode,role,access,status,show] of [
+            ['disabled','admin',true,'Ativo',false], ['history','admin',true,'Ativo',false],
+            ['enabled','admin',false,'Ativo',false], ['enabled','gerente',true,'Ativo',false],
+            ['enabled','admin',true,'Cancelado',false], ['enabled','admin',true,'Ativo',true]
+        ]) {
+            appConfig.fiscalMode = mode;
+            appConfig.subscription = { modules:{ finance_transactions:access } };
+            const modal = React.createElement(OrderDetailsModal,{ ...base, userRole:role, order:{ ...base.order, status } });
+            const markup = renderToStaticMarkup(show ? React.createElement(MemoryRouter,null,modal) : modal);
+            assert.equal(markup.includes('Notas fiscais'),show);
+        }
     } finally { await vite.close(); }
 });

@@ -1,5 +1,7 @@
 # Pedidos e Orçamentos
 
+- Fiscal 05–13. O atalho de notas em Detalhes do pedido exige administrador, módulo ativo e acesso financeiro. Abrir ou salvar pedidos não consulta nem aciona o emissor. A importação é explícita no módulo fiscal, mantém o valor integral e bloqueia NF-e com desconto. Perfis copiam apenas a classificação escolhida, sem alterar documentos anteriores. Emitir ou excluir exige a versão revisada. Lembretes individuais ficam desligados por padrão. Ver `docs/fiscal-progresso.md`.
+
 - Etapa fiscal 03A. Ao emitir com pedido, conferir a assinatura comercial do rascunho e o valor integral. Recriar rascunhos vinculados antigos sem assinatura. Apenas tentativas comprovadamente sem envio podem ser encerradas para liberar outro rascunho. Preservar numeração e histórico.
 - Etapa 03B. A correção de rejeição reconhecida transfere atomicamente o vínculo para um rascunho do mesmo pedido, tipo, CNPJ e ambiente. O original fica guardado. Duplicidade ou falha de comunicação exige consultar a mesma chave/DPS e não libera correção.
 

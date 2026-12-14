@@ -9,6 +9,11 @@ import { formatMoney } from '../utils/format';
 import { filterSubmittedItems, hasShirtNumber, normalizeOrderDetailSize, productDetailDescription, productDetailQuantity, submittedOrderItems, submittedSizes } from '../utils/orderDetails';
 import './OrderDetailsModal.css';
 
+function OrderFiscalAction({ id, disabled }) {
+    const navigate = useNavigate();
+    return <Button variant="outline" disabled={disabled} onClick={() => navigate('/fiscal?pedido=' + id)}>Notas fiscais</Button>;
+}
+
 function OrderArtwork({ path, apiBaseUrl, label }) {
     const [failed, setFailed] = useState(false);
     const url = `${apiBaseUrl}/uploads/${path}`;
@@ -19,7 +24,6 @@ function OrderArtwork({ path, apiBaseUrl, label }) {
 
 export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onExportTxt, onOpenPortal, onCopyPortal, onUnlockClient,
     onRevertToQuote, API_BASE_URL, userRole, canRevert, renderSizes, getPrintingTypes, formatDateTime }) {
-    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('products');
     const [query, setQuery] = useState('');
     const [size, setSize] = useState('');
@@ -62,7 +66,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
     };
     const footer = order && (userRole === 'admin' || (userRole === 'gerente' && canRevert)) ? <>
         {userRole === 'admin' && appConfig.fiscalMode === 'enabled' && canVisit('/fiscal') && order.id && !/cancelad|arquivad/i.test(order.status) &&
-            <Button variant="outline" disabled={!!pendingAction} onClick={() => navigate('/fiscal?pedido=' + order.id)}>Notas fiscais</Button>}
+            <OrderFiscalAction id={order.id} disabled={!!pendingAction} />}
         {canRevert && <Button variant="outline" icon={Icons.Return()} disabled={!!pendingAction} busy={pendingAction === 'revert'} busyLabel="Aguarde…" onClick={() => runAction('revert', () => onRevertToQuote(order))}>Retornar para orçamento</Button>}
         {userRole === 'admin' && <Button variant="ghost" className="order-details-reset" icon={Icons.History()} disabled={!!pendingAction} busy={pendingAction === 'reset'} busyLabel="Aguarde…" onClick={() => runAction('reset', onReset)}>Resetar histórico</Button>}
     </> : null;

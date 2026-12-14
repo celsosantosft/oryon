@@ -277,10 +277,10 @@ function ApplyProfile({ profiles, apply }) {
         onChange={id => { if (id) apply(profiles.find(p => String(p.id) === id).fields); }} />;
 }
 
-function DraftForm({ type, request, onSaved, onClose, correction, sourceOrder }) {
+function DraftForm({ type, request, onSaved, onClose, correction, sourceOrder, issuer }) {
     const { profiles, error: profileError } = useProfiles(request);
     const available = (profiles || []).filter(p => p.active && p.type === type);
-    const [form, setForm] = useState(() => ({ type, request_key: crypto.randomUUID(), orderId: '', description: '',
+    const [form, setForm] = useState(() => ({ type, issuerCnpj:issuer.cnpj, environment:issuer.ambiente, request_key: crypto.randomUUID(), orderId: '', description: '',
         recipient: { nome: '', document: '', endereco: blankAddress() }, items: [blankItem()], payment: '', presence: '',
         service: { codigoTributacaoNacional: '', codigoMunicipioPrestacao: '', valor: '', percentualTributos: '' },
         ...correction?.form }));
@@ -475,6 +475,32 @@ function Accounting({ request, type }) {
     </form>;
 }
 
+function ValidationHistory({ request }) {
+    const [rows, setRows] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    async function load() {
+        setBusy(true); setError('');
+        try { setRows(await request('get','/validation-history')); }
+        catch (e) { setError(errorText(e)); }
+        finally { setBusy(false); }
+    }
+    return <Card className="fiscal-card">
+        <SectionHeader title="Testes de homologação" description="Até 50 testes autorizados com XML para este CNPJ e município emissor. A conferência é local e não libera produção." actions={<Button variant="outline" busy={busy} onClick={load}>Conferir testes</Button>} />
+        <p className="fiscal-muted">Antes de ampliar o uso, valide cada operação com a contabilidade. Confira a autorização, a consulta, o XML, o PDF e o cancelamento em homologação.</p>
+        {error && <Toast tone="danger">{error}</Toast>}
+        {rows && !rows.length && <EmptyState title="Nenhum teste autorizado encontrado" description="Confira certificado, ambiente, credenciamento e configuração antes de emitir um teste." />}
+        {rows?.map(row => <div key={row.id} className="fiscal-stack fiscal-item">
+            <strong>{row.type === 'nfe' ? 'NF-e' : 'NFS-e'} · Registro #{row.id} · Criado em {timestamp(row.created_at)}</strong>
+            {row.operations.map(operation => <div key={operation}>{operation}</div>)}
+            <div className="fiscal-actions"><StatusBadge tone="success">XML autorizado</StatusBadge>
+                <StatusBadge tone={row.consulted ? 'success' : 'neutral'}>{row.consulted ? 'Consulta registrada' : 'Sem registro de consulta'}</StatusBadge>
+                <StatusBadge tone={row.status === 'cancelled' ? 'success' : 'neutral'}>{row.status === 'cancelled' ? 'Cancelada' : 'Sem cancelamento'}</StatusBadge>
+            </div>
+        </div>)}
+    </Card>;
+}
+
 function FiscalAlerts({ request, cnpj, configure, show }) {
     const [data, setData] = useState(null);
     const [error, setError] = useState('');
@@ -656,7 +682,7 @@ export default function Fiscal() {
         </Card>}
         {settings?.settings && !historyOnly && <FiscalAlerts key={settings.settings.cnpj + settings.settings.ambiente} request={request} cnpj={settings.settings.cnpj} configure={configuration}
             show={(row, environment) => { setParams({}); setConfiguration(false); setType(row.type); setPage(1); setFilters({ status:row.status, environment }); }} />}
-        {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <><FiscalSettings data={settings} request={request} onSaved={setSettings} />{settings.settings && <ProfileManager key={settings.settings.cnpj} cnpj={settings.settings.cnpj} request={request} />}</> : <>
+        {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <><FiscalSettings data={settings} request={request} onSaved={setSettings} />{settings.settings && <><ProfileManager key={settings.settings.cnpj} cnpj={settings.settings.cnpj} request={request} /><ValidationHistory key={settings.settings.cnpj + settings.settings.endereco.codigoMunicipio} request={request} /></>}</> : <>
             <Card className="fiscal-history">
                 <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description={`${result?.total ?? 0} registro(s) · Datas de criação no horário de Fortaleza`} actions={<>{!historyOnly && <Button variant="outline" disabled={busy} onClick={() => openAccounting(true)}>Contabilidade</Button>}<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button></>} />
                     <HistoryFilters filters={filters} apply={v => { setPage(1); setFilters(v); }} />
@@ -686,7 +712,7 @@ export default function Fiscal() {
             </Card>
         </>}
         <Modal title={`${correction?.editing ? 'Editar' : correction ? 'Corrigir' : 'Novo rascunho de'} ${draftType === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={Boolean(editor)} onClose={() => setEditor(false)} manageFocus>
-            {editor && <DraftForm sourceOrder={correction ? null : sourceOrder} type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
+            {editor && <DraftForm issuer={settings.settings} sourceOrder={correction ? null : sourceOrder} type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
         </Modal>
         <Modal title="Exportar para a contabilidade" isOpen={accounting} onClose={() => openAccounting(false)} manageFocus>
             {accounting && <Accounting request={request} type={type} />}

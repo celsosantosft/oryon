@@ -750,15 +750,20 @@ test('11: pacote contábil separa ambientes e inclui índice, XML e cancelamento
     const {db,service} = await setup(t);
     const params = {type:'nfe',environment:'homologacao',from:'2026-01-01',to:'2026-01-31'};
     const {id} = await service.create(nfe(),1);
-    await sql(db,"UPDATE fiscal_documents SET status='cancelled',authorized_xml='<nota/>',event_xml='<evento/>',created_at='2026-01-03 12:00:00' WHERE id=?",[id]);
+    await sql(db,"UPDATE fiscal_documents SET status='cancelled',authorized_xml='<nota/>',event_xml='<protNFe/>',access_key='123',created_at='2026-01-03 12:00:00' WHERE id=?",[id]);
     await service.create(nfe(),1);
     await assert.rejects(service.accounting(params),/data fiscal/);
+    const incomplete = await service.accounting({...params,basis:'created'});
+    assert.equal(incomplete.length,2);
+    assert.match(incomplete[1].data,/Sem XML de evento/);
+    const reply = '<retEvento><chNFe>123</chNFe><tpEvento>110111</tpEvento><cStat>135</cStat></retEvento>';
+    await sql(db,"INSERT INTO fiscal_events(tenant_key,document_id,kind,result_code,response_xml) VALUES('test',?,'cancel','135',?)",[id,reply]);
     const files = await service.accounting({...params,basis:'created'});
     await sql(db,"UPDATE fiscal_documents SET authorized_xml='<infNFe><dhEmi>2026-02-01T23:00:00-03:00</dhEmi></infNFe>' WHERE id=?",[id]);
     await assert.rejects(service.accounting(params),{status:404});
     assert.equal((await service.accounting({...params,from:'2026-02-01',to:'2026-02-01'})).length,3);
     assert.equal(files.length,3);
-    assert.deepEqual(files.slice(0,2).map(f=>f.data),['<nota/>','<evento/>']);
+    assert.deepEqual(files.slice(0,2).map(f=>f.data),['<nota/>',reply]);
     assert.match(files[2].data,/Cancelada;Anexo/);
     assert.doesNotMatch(JSON.stringify(files),/password|certificate|Destinatário/);
     await assert.rejects(service.accounting({...params,environment:'producao'}),{status:404});
@@ -778,4 +783,38 @@ test('12: lembretes são opcionais, individuais, locais e limitados ao ambiente 
     await sql(db,"UPDATE fiscal_documents SET environment='producao'");
     assert.deepEqual((await service.alerts(7)).pending,[]);
     assert.deepEqual(await service.alerts(7,{...pref,enabled:false}),{enabled:false});
+});
+
+test('13: evidências locais exigem XML autorizado, homologação e mesmo município emissor',async t => {
+    const {service,db} = await setup(t);
+    const {id} = await service.create(nfe(),1);
+    await service.create(nfse(),1);
+    assert.deepEqual(await service.validationHistory(),[]);
+    await sql(db,"UPDATE fiscal_documents SET status='authorized',authorized_xml='<nota/>' WHERE id=?",[id]);
+    await sql(db,"INSERT INTO fiscal_events(tenant_key,document_id,kind) VALUES('test',?,'consult')",[id]);
+    const [row] = await service.validationHistory();
+    assert.equal(row.consulted,true);
+    assert.match(row.operations[0],/CFOP 5101/);
+    assert.doesNotMatch(JSON.stringify(row),/Destinatário|recipient|password/);
+    await sql(db,"UPDATE fiscal_documents SET environment='producao'");
+    assert.deepEqual(await service.validationHistory(),[]);
+    await sql(db,"UPDATE fiscal_documents SET environment='homologacao',settings_json=json_set(settings_json,'$.endereco.codigoMunicipio','2300000')");
+    assert.deepEqual(await service.validationHistory(),[]);
+});
+
+test('permissões: histórico apenas para leitura e novos endpoints negados quando desativado', async t => {
+    const {service} = await setup(t);
+    const {id} = await service.create(nfe(),1);
+    await assert.rejects(service.create({...nfe(),issuerCnpj:settings.cnpj,environment:'producao'},1),{status:409});
+    let mode = 'history';
+    const app = express();
+    app.use(createFiscalRouter({service,access:()=>mode,authenticateToken:(req,res,next)=>{req.user={id:1};next();},authorizeRole:()=> (req,res,next)=>next()}));
+    const server = await new Promise(resolve => { const s = app.listen(0,'127.0.0.1',()=>resolve(s)); });
+    t.after(()=>new Promise(resolve=>server.close(resolve)));
+    const status = async (path,method='GET') => (await fetch('http://127.0.0.1:'+server.address().port+'/fiscal/'+path,{method})).status;
+    assert.equal(await status('documents/'+id),200);
+    assert.equal(await status('documents/'+id,'PUT'),403);
+    for (const path of ['profiles','alerts','accounting','validation-history','orders/1','documents/1/correction']) assert.equal(await status(path),403);
+    mode='disabled';
+    for (const path of ['documents','documents/1','documents/1/download/xml','orders','settings']) assert.equal(await status(path),403);
 });
