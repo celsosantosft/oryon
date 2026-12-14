@@ -19,7 +19,7 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
         try { await handler(req, res); }
         catch (error) {
             // SDK/OpenSSL errors may include certificate material or complete HTTP payloads.
-            res.status(error.status || 502).json({ message: error.status ? error.message : 'Não foi possível concluir a operação fiscal. Consulte o status antes de repetir um envio.' });
+            res.status(error.fiscalPublic ? error.status : 502).json({ message: error.fiscalPublic ? error.message : 'Não foi possível concluir a operação fiscal. Consulte o status antes de repetir um envio.' });
         }
     };
     router.get('/fiscal/settings', endpoint(async (_req, res) => res.json(await fiscal.getSettings())));
@@ -28,9 +28,11 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
     router.get('/fiscal/documents', endpoint(async (req, res) => res.json({ documents: await fiscal.list(req.query.type || 'nfe') })));
     router.get('/fiscal/orders', endpoint(async (_req, res) => res.json({ orders: await fiscal.orders() })));
     router.post('/fiscal/documents', endpoint(async (req, res) => res.status(201).json(await fiscal.create(req.body, req.user.id))));
+    router.get('/fiscal/documents/:id/correction', endpoint(async (req, res) => res.json(await fiscal.correction(req.params.id))));
+    router.post('/fiscal/documents/:id/correction', endpoint(async (req, res) => res.status(201).json(await fiscal.create(req.body, req.user.id, req.params.id))));
     router.delete('/fiscal/documents/:id', endpoint(async (req, res) => res.json(await fiscal.discard(req.params.id))));
     router.post('/fiscal/documents/:id/emit', endpoint(async (req, res) => res.json(await fiscal.emit(req.params.id, req.body.confirmation))));
-    router.post('/fiscal/documents/:id/consult', endpoint(async (req, res) => res.json(await fiscal.consult(req.params.id))));
+    router.post('/fiscal/documents/:id/consult', endpoint(async (req, res) => res.json(await fiscal.consult(req.params.id, req.user.id))));
     router.post('/fiscal/documents/:id/cancel', endpoint(async (req, res) => res.json(await fiscal.cancel(req.params.id, req.body.reason, req.user.id))));
     router.post('/fiscal/documents/:id/retire', endpoint(async (req, res) => res.json(await fiscal.retire(req.params.id, req.user.id))));
     router.get('/fiscal/documents/:id/download/:format', endpoint(async (req, res) => {
