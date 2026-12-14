@@ -82,10 +82,8 @@ const Dashboard = ({ preview = false }) => {
     };
     const header = <PageHeader title="Painel de Controle" mobileTitle="Painel" description="Visão geral das operações" icon={<Icons.Dashboard />}
         actions={<div className="overview-actions" role="group" aria-label="Ações do painel">
-            <IconButton label={darkTheme ? 'Ativar modo claro' : 'Ativar modo escuro'}
+            <IconButton className="overview-theme-toggle" label={darkTheme ? 'Ativar modo claro' : 'Ativar modo escuro'}
                 icon={darkTheme ? <Icons.Sun /> : <Icons.Moon />} variant="outline" aria-pressed={darkTheme} onClick={toggleTheme} />
-            <IconButton label={amountsHidden ? 'Mostrar valores monetários' : 'Ocultar valores monetários'}
-                icon={amountsHidden ? <Icons.EyeOff /> : <Icons.Eye />} variant="outline" aria-pressed={amountsHidden} onClick={togglePrivacy} />
             {paths.includes('/quotes') && <Link className="ds-button ds-button--outline" to="/quotes" state={{ createQuote: true }}><Icons.Quote />Orçamento</Link>}
             {paths.includes('/orders') && <MobileHeaderAction ariaLabel="Novo pedido"><Link className="ds-button ds-button--primary" to="/orders" state={{ createOrder: true }}><Icons.Add />Novo Pedido</Link></MobileHeaderAction>}
         </div>} />;
@@ -101,6 +99,11 @@ const Dashboard = ({ preview = false }) => {
 
     return <div className={`overview-dashboard${preview ? ' dashboard-preview-content' : ''}`}>
         {header}
+        <div className="overview-summary-bar">
+            <span className="overview-summary-title">Resumo geral</span>
+            <Button variant="ghost" className="overview-privacy-toggle" icon={amountsHidden ? <Icons.Eye /> : <Icons.EyeOff />}
+                aria-pressed={amountsHidden} onClick={togglePrivacy}>{amountsHidden ? 'Mostrar valores' : 'Ocultar valores'}</Button>
+        </div>
         <div className="overview-kpis">
             <KpiCard label="Total dos Pedidos" value={money(data.totals.active_value || 0)} icon={<Icons.Money />} iconColor="var(--dark-link, var(--brand-link, #3B82F6))" />
             <KpiCard label="Falta Receber" value={money(Math.max(0, (data.totals.active_value || 0) - (data.totals.active_paid || 0)))} icon={<Icons.Alert />} iconColor="var(--theme-danger, #EF4444)" />
