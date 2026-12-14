@@ -2,7 +2,7 @@
 
 ## Retomada
 
-Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A e 03B implementadas. 03C validada localmente, com homologação externa pendente. Próxima etapa de desenvolvimento 04, configuração e certificado. Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
+Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A, 03B e 04 implementadas. 03C validada localmente, com homologação externa pendente. Próxima etapa de desenvolvimento 05, perfis tributários. Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
 
 ## 02 — módulo opcional por empresa
 
