@@ -1,5 +1,7 @@
 # Pedidos e Orçamentos
 
+- Etapa fiscal 03A. Ao emitir com pedido, conferir a assinatura comercial do rascunho e o valor integral. Recriar rascunhos vinculados antigos sem assinatura. Apenas tentativas comprovadamente sem envio podem ser encerradas para liberar outro rascunho. Preservar numeração e histórico.
+
 - O módulo fiscal `/fiscal` é exclusivo de administradores e começa em homologação. Salvar pedido ou rascunho nunca transmite nota. Certificado A1 fica criptografado por instalação; numeração e documentos de produtos/serviços são separados por ambiente. Timeouts exigem consulta da mesma chave/DPS antes de qualquer correção. Escopo e ativação: `docs/fiscal.md`.
 
 - Meta: só pedidos com origem `meta_ads` enviam `Purchase`, após o primeiro sinal pago, com o valor total em BRL uma vez por pedido. Indicação, cliente antigo, orgânico e loja/outros não são enviados; origem desconhecida aguarda classificação. Parcelas e pedidos históricos não geram novos envios. Ver `docs/meta-purchase-on-deposit.md`.
