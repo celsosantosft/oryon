@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const multer = require('multer');
 const sharp = require('sharp');
 const { rateLimit } = require('express-rate-limit');
-const { validateCompany, validateSubscription, writeProfile } = require('./profile');
+const { validateCompany, validateSubscription, persistProfile } = require('./profile');
 
 function createPlatformRouter(store, runtime, config) {
     const router = express.Router();
@@ -89,30 +89,43 @@ function createPlatformRouter(store, runtime, config) {
     });
     router.put('/companies/:slug/fiscal', async (req, res) => {
         const { fiscalMode, previousMode } = req.body || {};
-        if (!['enabled', 'history', 'disabled'].includes(fiscalMode)) {
+        if (!['production', 'enabled', 'history', 'disabled'].includes(fiscalMode)) {
             return res.status(400).json({ message: 'Escolha o acesso às notas fiscais.' });
         }
         const current = req.company.profile;
+        if (fiscalMode === 'production') {
+            if (req.body.confirmation !== 'PRODUCAO:' + req.company.slug) {
+                return res.status(400).json({ message: 'Confirme a liberação de notas com valor fiscal para esta empresa.' });
+            }
+            if (!req.company.provisioned || req.company.status !== 'active') {
+                return res.status(409).json({ message: 'A empresa precisa estar ativa e com a instalação concluída.' });
+            }
+        }
         if ((current.fiscalMode ?? 'auto') !== previousMode) {
             return res.status(409).json({ message: 'A permissão mudou. Atualize a lista de empresas antes de salvar.' });
         }
         const profile = { ...current, fiscalMode, fiscalControl: 'owner' };
-        writeProfile(runtime.directory(req.company.slug), profile);
-        await store.run('UPDATE companies SET profile=? WHERE slug=?', [JSON.stringify(profile),req.company.slug]);
+        await persistProfile(store, runtime, req.company.slug, JSON.stringify(current), profile);
         await audit(req.actor, 'fiscal:' + fiscalMode, req.company.slug);
         res.json({ fiscalMode, message: 'Acesso fiscal atualizado. Recarregue o sistema do cliente para atualizar o menu.' });
     });
     router.put('/companies/:slug', async (req, res) => {
         if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'Esta empresa já possui sua instalação. Use a configuração de mensalidade.' });
         let company;
-        try { company = validateCompany({ fiscalMode: req.company.profile.fiscalMode ?? 'auto', ...req.body, slug: req.company.slug, hostname: req.company.hostname }); } catch (error) { return res.status(400).json({ message: error.message }); }
+        // Production is only changed through the dedicated owner dialog.
+        const preserveProduction = req.company.profile.fiscalMode === 'production';
+        if (preserveProduction && req.body.fiscalMode !== undefined) {
+            return res.status(409).json({ message: 'Use o botão Notas fiscais da empresa para alterar o acesso de produção.' });
+        }
+        try { company = validateCompany({ fiscalMode: preserveProduction ? 'enabled' : req.company.profile.fiscalMode ?? 'auto', ...req.body, slug: req.company.slug, hostname: req.company.hostname }); } catch (error) { return res.status(400).json({ message: error.message }); }
+        if (preserveProduction) company.profile.fiscalMode = 'production';
         if (req.company.profile.fiscalControl === 'owner' && company.profile.fiscalMode === 'auto') {
             return res.status(400).json({ message: 'Escolha explicitamente o acesso às notas fiscais.' });
         }
         if (company.profile.fiscalMode !== 'auto') company.profile.fiscalControl = 'owner';
         company.profile.logoUrl = req.company.profile.logoUrl || '';
-        writeProfile(runtime.directory(company.slug), company.profile);
-        await store.run('UPDATE companies SET profile=?,monthly_cents=?,due_day=? WHERE slug=?', [JSON.stringify(company.profile), company.monthly_cents, company.due_day, company.slug]);
+        await persistProfile(store, runtime, company.slug, JSON.stringify(req.company.profile), company.profile);
+        await store.run('UPDATE companies SET monthly_cents=?,due_day=? WHERE slug=?', [company.monthly_cents, company.due_day, company.slug]);
         await audit(req.actor, 'update', company.slug);
         res.json({ message: 'Dados e identidade visual atualizados.' });
     });
@@ -144,8 +157,7 @@ function createPlatformRouter(store, runtime, config) {
         fs.mkdirSync(path.join(dir, 'uploads'), { recursive: true });
         fs.writeFileSync(path.join(dir, 'uploads', 'company-logo.png'), data);
         const profile = { ...req.company.profile, logoUrl: `/api/uploads/company-logo.png?v=${Date.now()}` };
-        writeProfile(dir, profile);
-        await store.run('UPDATE companies SET profile=? WHERE slug=?', [JSON.stringify(profile), req.company.slug]);
+        await persistProfile(store, runtime, req.company.slug, JSON.stringify(req.company.profile), profile);
         await audit(req.actor, 'logo', req.company.slug);
         res.json({ message: 'Logo atualizada.' });
     });
@@ -178,6 +190,7 @@ function createPlatformRouter(store, runtime, config) {
         res.json({ message: 'Pagamento confirmado.' });
     });
     router.use((error, _req, res, _next) => {
+        if (error.code === 'PROFILE_CHANGED') return res.status(409).json({ message:'Perfil alterado. Atualize a página.' });
         console.error('Platform request failed:', error.code || error.name);
         res.status(error instanceof multer.MulterError ? 400 : 500).json({ message: error instanceof multer.MulterError ? 'Arquivo inválido ou maior que 2 MB.' : 'Não foi possível concluir. Tente novamente.' });
     });

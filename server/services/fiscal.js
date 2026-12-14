@@ -218,7 +218,7 @@ const orderSnapshot = `SELECT json_object('code',o.tracking_code,'client_id',o.c
         (SELECT * FROM order_product_lines WHERE order_id=o.id ORDER BY sort_order,id))) AS snapshot
     FROM orders o LEFT JOIN clients c ON c.id=o.client_id WHERE o.id=? AND o.status NOT LIKE '%cancelad%' AND o.status NOT LIKE '%arquivad%'`;
 
-function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader = loadCertificate, clientFactory, productionEnabled = false }) {
+function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader = loadCertificate, clientFactory, productionEnabled = false, productionPolicy = () => ({ enabled:productionEnabled }) }) {
     const get = (sql, params = []) => new Promise((resolve, reject) => db.get(sql, params, (e, row) => e ? reject(e) : resolve(row)));
     const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, params, (e, rows) => e ? reject(e) : resolve(rows)));
     const run = (sql, params = []) => new Promise((resolve, reject) => db.run(sql, params, function (e) { e ? reject(e) : resolve({ changes: this.changes, id: this.lastID }); }));
@@ -307,10 +307,39 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         });
     }
     async function settingsRow() { await ready(); return get('SELECT * FROM fiscal_settings WHERE tenant_key=?', [tenantKey]); }
+    function requireProduction(settings) {
+        const policy = productionPolicy();
+        if (!policy.enabled) fail('Produção não liberada pelo proprietário. Use homologação.', 403);
+        if (policy.cnpj && policy.cnpj !== settings.cnpj) fail('O CNPJ não corresponde à empresa liberada no painel.', 409);
+        return policy;
+    }
+    async function productionTypes(settings, policy) {
+        if (!policy.enabled || !settings || (policy.cnpj && policy.cnpj !== settings.cnpj)) return [];
+        if (!policy.requireTest) return ['nfe','nfse'];
+        const rows = await all(`SELECT DISTINCT type FROM fiscal_documents
+            WHERE tenant_key=? AND environment='homologacao' AND status IN ('authorized','cancelled')
+            AND length(authorized_xml)>0 AND json_extract(settings_json,'$.cnpj')=?
+            AND json_extract(settings_json,'$.endereco.codigoMunicipio')=?
+            AND ((type='nfe' AND length(access_key)=44 AND length(protocol)>0)
+              OR (type='nfse' AND length(access_key)=50)) ORDER BY type`,
+            [tenantKey,settings.cnpj,settings.endereco.codigoMunicipio]);
+        return rows.map(row => row.type);
+    }
+    async function checkProduction(settings, type) {
+        if (settings.ambiente !== 'producao') return;
+        const types = await productionTypes(settings, requireProduction(settings));
+        if (type ? !types.includes(type) : !types.length) {
+            const label = type ? (type === 'nfe' ? 'uma NF-e' : 'uma NFS-e') : 'uma nota';
+            fail('Obtenha autorização de ' + label + ' em homologação para este CNPJ e município antes de usar produção.',409);
+        }
+        requireProduction(settings);
+    }
     async function safeSettings(row) {
         const settings = row ? JSON.parse(row.settings_json) : null;
         const history = row ? await all(`SELECT installed_at,expires_at FROM fiscal_certificate_history
             WHERE tenant_key=? ORDER BY id DESC LIMIT 5`, [tenantKey]) : [];
+        const policy = productionPolicy();
+        const production_types = await productionTypes(settings, policy);
         const readiness = {};
         for (const type of ['nfe', 'nfse']) {
             const issues = documentRequirements(type, settings);
@@ -326,13 +355,14 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         }
         return { settings, certificate_configured: Boolean(row?.certificate_encrypted),
             certificate: certificateStatus(row), certificate_history: history, readiness,
-            certificate_expires: row?.certificate_expires || null, production_enabled: productionEnabled,
+            certificate_expires: row?.certificate_expires || null, production_enabled: policy.enabled, production_types,
+            production_cnpj_mismatch: Boolean(policy.enabled && settings && policy.cnpj && policy.cnpj !== settings.cnpj),
             libraries: { nfe: 'Brasil Fiscal ' + dependencies['@brasil-fiscal/nfe'], nfse: 'Brasil Fiscal ' + dependencies['@brasil-fiscal/nfse'] } };
     }
     async function saveSettings(body) {
         const settings = normalizeSettings(body);
-        if (settings.ambiente === 'producao' && !productionEnabled) fail('Produção ainda não habilitada. Valide a homologação e o enquadramento fiscal antes da ativação.');
         await ready();
+        await checkProduction(settings);
         const saved = await run(`INSERT INTO fiscal_settings(tenant_key,settings_json) VALUES(?,?)
             ON CONFLICT(tenant_key) DO UPDATE SET settings_json=excluded.settings_json
             WHERE fiscal_settings.certificate_cnpj IS NULL OR fiscal_settings.certificate_cnpj=?`,
@@ -367,7 +397,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const row = await settingsRow();
         if (!row) fail('Salve os dados da empresa antes do teste.');
         const settings = JSON.parse(row.settings_json);
-        if (settings.ambiente === 'producao' && !productionEnabled) fail('Teste em produção indisponível. Selecione homologação.');
+        if (settings.ambiente === 'producao') requireProduction(settings);
         const cert = await certificate(settings);
         try {
             if (type === 'nfe') {
@@ -608,6 +638,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         checkRevision(row, body.revision);
         const draft = normalizeDraft(body);
         if (row.type !== draft.type || row.order_id !== draft.orderId) fail('Preserve o tipo e o pedido do rascunho.', 409);
+        await checkProduction(JSON.parse(row.settings_json),row.type);
         const original = JSON.parse(row.draft_json);
         if (original.correctionOf) draft.correctionOf = original.correctionOf;
         if ((await settingsRow())?.settings_json !== row.settings_json) fail('Configuração alterada. Recrie o rascunho.', 409);
@@ -691,6 +722,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const settings = await settingsRow();
         if (!settings) fail('Configure os dados fiscais da empresa primeiro.');
         const config = JSON.parse(settings.settings_json);
+        await checkProduction(config,draft.type);
         if (body.issuerCnpj && (config.cnpj !== body.issuerCnpj || config.ambiente !== body.environment)) {
             fail('O emitente ou ambiente mudou. Atualize a página antes de criar a nota.',409);
         }
@@ -717,7 +749,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
     }
     async function client(row, cert, hooks = {}) {
         const settings = JSON.parse(row.settings_json);
-        if (row.environment === 'producao' && !productionEnabled) fail('Emissão em produção não habilitada.');
+        if (row.environment === 'producao') requireProduction(settings);
         if (clientFactory) return clientFactory(row, cert, hooks);
         const common = { pfx: cert.pfx, senha: cert.password, ambiente: row.environment, certificate: { load: async () => cert } };
         if (row.type === 'nfse') {
@@ -754,12 +786,14 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         if (expected !== undefined) checkRevision(row, expected);
         if (confirmation !== (row.environment === 'producao' ? 'EMITIR NOTA FISCAL' : 'EMITIR TESTE')) fail('Confirme o ambiente antes de emitir.');
         const settings = JSON.parse(row.settings_json);
-        if (row.environment === 'producao' && !productionEnabled) fail('Produção não habilitada.');
+        if (settings.ambiente !== row.environment) fail('Ambiente do rascunho inconsistente.',409);
+        await checkProduction(settings,row.type);
         if ((await settingsRow())?.settings_json !== row.settings_json) fail('A configuração fiscal mudou. Exclua este rascunho e crie outro para usar os dados e a numeração atuais.');
         const draft = JSON.parse(row.draft_json);
         buildPayload(draft, settings, { serie: 1, numero: 1 }); // Validate before reserving a number.
         const cert = await certificate(settings);
         const snapshot = await checkOrder(draft);
+        if (row.environment === 'producao') requireProduction(settings);
         const serie = row.type === 'nfe' ? settings.nfeSerie : settings.nfseSerie;
         const lock = await run("UPDATE fiscal_documents SET status='preparing',serie=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='draft' AND draft_json=?", [serie,id,tenantKey,row.draft_json])
             .catch(error => {
@@ -788,6 +822,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
             const beforeSend = async envelope => {
                 const xml = row.type === 'nfe' ? envelope.match(/<NFe\b[\s\S]*?<\/NFe>/)?.[0] : envelope;
                 if (!xml?.includes(row.type === 'nfe' ? accessKey : dpsId)) throw new Error('XML divergente');
+                if (row.environment === 'producao') requireProduction(settings);
                 const started = await run(`UPDATE fiscal_documents SET status='processing',access_key=?,dps_id=?,signed_xml=?,updated_at=CURRENT_TIMESTAMP
                     WHERE id=? AND tenant_key=? AND status='preparing'
                     ${draft.orderId ? 'AND (' + orderSnapshot + ')=?' : ''}`,
@@ -830,6 +865,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         if (!['processing','cancelling','review','authorized','cancelled'].includes(row.status)) fail('Esta nota ainda não foi enviada.');
         if (['processing','cancelling'].includes(row.status) && Date.now() - Date.parse(row.updated_at + 'Z') < 120000) fail('Envio em andamento. Aguarde antes de consultar.', 409);
         if (interrupted(row)) fail('Preparação interrompida antes do envio. Atualize o histórico.', 409);
+        if (row.environment === 'producao') requireProduction(JSON.parse(row.settings_json));
         const cert = await certificate(JSON.parse(row.settings_json));
         try {
             await reconcile(row, cert);
@@ -885,6 +921,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         if (justification.length < 15) fail('A justificativa deve ter ao menos 15 caracteres.');
         const settings = JSON.parse(row.settings_json);
         const cert = await certificate(settings);
+        if (row.environment === 'producao') requireProduction(settings);
         const lock = await run("UPDATE fiscal_documents SET status='cancelling',message='Cancelamento solicitado; consulte antes de repetir.',updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='authorized'", [id, tenantKey]);
         if (!lock.changes) fail('Já existe uma operação em andamento para esta nota.', 409);
         try {
@@ -893,7 +930,10 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
             // Capture exact SOAP envelopes before the SDK reduces them to status fields.
             const engine = await client(row, cert, {
                 cancellation: true,
-                beforeSend: xml => run('UPDATE fiscal_events SET request_xml=? WHERE tenant_key=? AND id=?', [xml,tenantKey,event.id]),
+                beforeSend: async xml => {
+                    await run('UPDATE fiscal_events SET request_xml=? WHERE tenant_key=? AND id=?', [xml,tenantKey,event.id]);
+                    if (row.environment === 'producao') requireProduction(settings);
+                },
                 afterSend: xml => run('UPDATE fiscal_events SET response_xml=? WHERE tenant_key=? AND id=?', [xml,tenantKey,event.id])
             });
             const result = row.type === 'nfe'

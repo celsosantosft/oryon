@@ -122,6 +122,12 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal((await setFiscal('enabled','disabled')).status,200);
     assert.equal((await fiscal('alpha','settings')).status,200);
     assert.equal((await fiscal('beta','settings')).status,403);
+    const release = confirmation => call(prefix+'/companies/alpha/fiscal', {token, method:'PUT',body:{fiscalMode:'production',previousMode:'enabled',confirmation}});
+    assert.equal((await release('PRODUCAO:beta')).status,400);
+    assert.equal((await release('PRODUCAO:alpha')).status,200);
+    assert.equal((await fiscal('alpha','settings')).data.production_enabled,true);
+    assert.equal((await setFiscal('enabled','production')).status,200);
+    assert.equal((await fiscal('alpha','settings')).data.production_enabled,false);
     assert.equal((await setFiscal('history','enabled')).status,200);
     assert.equal((await fiscal('alpha','settings')).status,403);
     assert.equal((await setFiscal('disabled','history')).status,200);

@@ -821,3 +821,94 @@ test('permissões: histórico apenas para leitura e novos endpoints negados quan
     mode='disabled';
     for (const path of ['documents','documents/1','documents/1/download/xml','orders','settings']) assert.equal(await status(path),403);
 });
+
+test('14: permissão de produção é dinâmica e exige homologação separada por empresa, município e tipo', async t => {
+    const calls = [];
+    const { db,options,install } = await setup(t, async (row,_cert,hooks) => ({
+        transmitir: async () => { calls.push(row.environment); return approved(hooks); }
+    }));
+    const policy = { enabled:true, requireTest:true, cnpj:settings.cnpj };
+    const service = createFiscalService({...options,productionPolicy:()=>policy});
+    const live = {...settings,ambiente:'producao'};
+    await install();
+    await assert.rejects(service.saveSettings(live),/homologação/);
+    const trial = await service.create(nfe(),7);
+    assert.equal((await service.emit(trial.id,'EMITIR TESTE')).status,'authorized');
+    assert.deepEqual((await service.getSettings()).production_types,['nfe']);
+    await assert.rejects(service.saveSettings({...live,endereco:{...settings.endereco,codigoMunicipio:'2300000'}}),/homologação/);
+    policy.cnpj = '00000000000000';
+    await assert.rejects(service.saveSettings(live),/CNPJ/);
+    policy.cnpj = settings.cnpj;
+    const other = createFiscalService({...options,tenantKey:'another',productionPolicy:()=>policy});
+    await assert.rejects(other.saveSettings(live),/homologação/);
+    await service.saveSettings(live);
+    await assert.rejects(service.create(nfse(),7),/NFS-e/);
+    const real = await service.create(nfe(),7);
+    await assert.rejects(service.emit(real.id,'EMITIR TESTE'),/ambiente/);
+    policy.enabled = false;
+    await assert.rejects(service.emit(real.id,'EMITIR NOTA FISCAL'),{status:403});
+    await assert.rejects(service.create(nfe(),7),{status:403});
+    assert.equal((await service.detail(real.id)).number,null);
+    assert.deepEqual(calls,['homologacao']);
+    policy.enabled = true;
+    assert.equal((await service.emit(real.id,'EMITIR NOTA FISCAL')).status,'authorized');
+    assert.deepEqual(calls,['homologacao','producao']);
+    policy.enabled = false;
+    await assert.rejects(service.cancel(real.id,'Cancelar documento de teste',7),{status:403});
+    await assert.rejects(service.consult(real.id,7),{status:403});
+    assert.equal((await service.detail(real.id)).status,'authorized');
+    assert.equal((await get(db,"SELECT count(*) n FROM fiscal_documents WHERE environment='producao'")).n,1);
+    await service.saveSettings(settings);
+});
+
+test('14: revogação durante a preparação impede o transporte e preserva o número reservado', async t => {
+    const policy = {enabled:true,requireTest:true};
+    let transmitted = false;
+    const {options,install} = await setup(t,async(row,_cert,hooks)=>{
+        if (row.environment === 'producao') policy.enabled = false;
+        return {transmitir:async()=>{ if (row.environment === 'producao') transmitted=true; return approved(hooks); }};
+    });
+    const service = createFiscalService({...options,productionPolicy:()=>policy});
+    await install();
+    await service.emit((await service.create(nfe(),7)).id,'EMITIR TESTE');
+    await service.saveSettings({...settings,ambiente:'producao'});
+    const {id}=await service.create(nfe(),7);
+    const result=await service.emit(id,'EMITIR NOTA FISCAL');
+    assert.equal(result.status,'blocked');
+    assert.equal(result.number,31);
+    assert.equal(transmitted,false);
+});
+
+test('14: instalação vinculada respeita o proprietário mesmo com variável global de produção', t => {
+    const { productionPolicy } = require('../services/fiscalAccess');
+    const old = process.env.FISCAL_PRODUCTION_ENABLED;
+    t.after(()=>{ if(old === undefined) delete process.env.FISCAL_PRODUCTION_ENABLED; else process.env.FISCAL_PRODUCTION_ENABLED=old; });
+    process.env.FISCAL_PRODUCTION_ENABLED='1';
+    const profile={fiscalControl:'owner',fiscalMode:'production',companyDocument:'11.222.333/0001-81'};
+    assert.deepEqual(productionPolicy(profile),{enabled:true,requireTest:true,cnpj:settings.cnpj});
+    for (const mode of ['enabled','disabled','history','auto']) assert.equal(productionPolicy({...profile,fiscalMode:mode}).enabled,false);
+    assert.equal(productionPolicy({...profile,accessStatus:'suspended'}).enabled,false);
+});
+
+test('14: NFS-e homologada habilita somente serviços, com nova confirmação em produção',async t=>{
+    const seen=[];
+    const {options,install}=await setup(t,async()=>({
+        emitir:async payload=>{
+            seen.push(payload.ambiente);
+            const key=String(payload.ambiente).repeat(50);
+            return {autorizada:true,chaveAcesso:key,xmlNfse:`<NFSe><infNFSe Id="NFS${key}"><nNFSe>101</nNFSe></infNFSe></NFSe>`};
+        }
+    }));
+    const service=createFiscalService({...options,productionPolicy:()=>({enabled:true,requireTest:true})});
+    await install();
+    const trial=await service.create(nfse(),7);
+    await service.emit(trial.id,'EMITIR TESTE');
+    const config=await service.saveSettings({...settings,ambiente:'producao'});
+    assert.deepEqual(config.production_types,['nfse']);
+    await assert.rejects(service.create(nfe(),7),/NF-e/);
+    const live=await service.create(nfse(),7);
+    await assert.rejects(service.emit(live.id,'EMITIR TESTE'),/ambiente/);
+    assert.equal((await service.emit(live.id,'EMITIR NOTA FISCAL')).status,'authorized');
+    assert.deepEqual(seen,[2,1]);
+    assert.equal((await service.detail(trial.id)).environment,'homologacao');
+});

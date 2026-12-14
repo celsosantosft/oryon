@@ -58,8 +58,21 @@ function AddressFields({ value, onChange }) {
     </div>;
 }
 
+function ProductionStatus({ data }) {
+    const active = data.settings?.ambiente === 'producao';
+    const types = data.production_types || [];
+    let message;
+    if (!data.production_enabled) message = 'Acesso limitado à homologação. A liberação de produção é feita pelo proprietário do Tudo no Verde.';
+    else if (data.production_cnpj_mismatch) message = 'O CNPJ fiscal diverge do cadastro no painel. Confira o emitente antes de usar produção.';
+    else if (!types.length) message = 'Produção liberada pelo proprietário. Para selecionar esse ambiente, obtenha uma autorização em homologação com o CNPJ e município do emitente.';
+    else message = 'Produção disponível para ' + types.map(t => t === 'nfe' ? 'NF-e' : 'NFS-e').join(' e ') + '.'
+        + (types.length === 1 ? ' Para o outro tipo, obtenha uma autorização em homologação.' : '')
+        + (active ? '' : ' Para emitir notas reais, selecione Produção na configuração e salve.');
+    return <p className="fiscal-muted">{message} {active && !types.length && 'Volte à configuração e salve o ambiente de homologação.'}</p>;
+}
+
 function FiscalSettings({ data, request, onSaved }) {
-    const [form, setForm] = useState(data.settings || { cnpj: '', razaoSocial: '', inscricaoEstadual: '', inscricaoMunicipal: '',
+    const [form, setForm] = useState(data.settings ? { ...data.settings, ambiente:data.production_types?.length ? data.settings.ambiente : 'homologacao' } : { cnpj: '', razaoSocial: '', inscricaoEstadual: '', inscricaoMunicipal: '',
         regimeTributario: '', optanteSimplesNacional: '', endereco: blankAddress(), nfeSerie: 1, nfseSerie: 1,
         nfeNextNumber: 1, nfseNextNumber: 1, ambiente: 'homologacao' });
     const [file, setFile] = useState(null);
@@ -146,7 +159,7 @@ function FiscalSettings({ data, request, onSaved }) {
                         <span className="ds-page-icon" aria-hidden="true"><Icons.Settings /></span>
                         <SectionHeader title="Ambiente e numeração" description="Confirme série e próxima numeração com o contador, inclusive as notas emitidas em outro sistema." />
                     </div>
-                    <Choice label="Ambiente de emissão" required value={form.ambiente} onChange={v => set('ambiente', v)} options={data.production_enabled ? [['homologacao','Homologação — sem valor fiscal'],['producao','Produção — documento fiscal real']] : [['homologacao','Homologação — sem valor fiscal']]} />
+                    <Choice label="Ambiente de emissão" required value={form.ambiente} onChange={v => set('ambiente', v)} options={data.production_types?.length ? [['homologacao','Homologação — sem valor fiscal'],['producao','Produção — documento fiscal real']] : [['homologacao','Homologação — sem valor fiscal']]} />
                     <div className="fiscal-numbering-grid">
                         <fieldset className="fiscal-number-group"><legend>NF-e · Produtos</legend>
                             <div className="fiscal-grid">
@@ -663,21 +676,24 @@ export default function Fiscal() {
             else setError(errorText(e));
         } finally { setBusy(false); }
     };
+    const production = settings?.settings?.ambiente === 'producao';
+    const typeBlocked = production && !settings?.production_types?.includes(type);
+    const restricted = doc => doc.environment === 'producao' && (!settings?.production_enabled || settings.production_cnpj_mismatch);
     if (user?.role !== 'admin') return <Navigate to="/" replace />;
     return <div className="ds-page fiscal-page">
         {historyOnly ? <PageHeader title="Histórico fiscal" description="Somente consulta e download dos documentos disponíveis." icon={<Icons.Printer />} /> : <PageHeader title={configuration ? 'Configuração fiscal' : 'Notas fiscais'} description={configuration ? 'Dados da empresa, numeração e certificado para emissão.' : 'Emissão de produtos e serviços vinculada à sua empresa.'} icon={<Icons.Printer />} actions={<>
             <Button variant="outline" icon={configuration ? <Icons.Back /> : <Icons.Settings />} aria-pressed={configuration} onClick={() => setConfiguration(!configuration)}>{configuration ? 'Voltar às notas' : 'Configuração fiscal'}</Button>
-            {!configuration && <Button icon={<Icons.Add />} disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button>}
+            {!configuration && <Button icon={<Icons.Add />} disabled={!settings?.settings || loading || typeBlocked} onClick={() => setEditor(true)}>Novo rascunho</Button>}
         </>} />}
         {error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>}
         {!!sourceOrder && !historyOnly && <Card className="fiscal-banner"><p className="fiscal-muted">Escolha produtos ou serviços e abra um novo rascunho para importar o pedido selecionado.</p><Button variant="ghost" onClick={() => { setPage(1); setParams({}); }}>Ver todos os pedidos</Button></Card>}
         {settings && <Card className="fiscal-banner">
-            <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{settings.settings?.ambiente === 'producao' ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
+            <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{typeBlocked ? 'Produção indisponível para este tipo' : production ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
             <div className="fiscal-banner-copy">
                 <p>{!settings.settings ? 'Configure os dados fiscais para começar.' : settings.certificate?.status === 'expiring'
                     ? `O certificado A1 vence em até ${settings.certificate.alertDays} ${settings.certificate.alertDays === 1 ? 'dia' : 'dias'}. Programe a renovação.`
                     : certificateUsable(settings.certificate) ? 'Certificado A1 válido.' : 'Instale um certificado A1 válido para transmitir as notas.'}</p>
-                {!settings.production_enabled && <p className="fiscal-muted">A emissão real será habilitada após validação fiscal e teste de autorização.</p>}
+                <ProductionStatus data={settings} />
             </div>
         </Card>}
         {settings?.settings && !historyOnly && <FiscalAlerts key={settings.settings.cnpj + settings.settings.ambiente} request={request} cnpj={settings.settings.cnpj} configure={configuration}
@@ -689,7 +705,7 @@ export default function Fiscal() {
                     <Tabs label="Tipo de nota" value={type} onChange={v => { setPage(1); setType(v); }} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
                 </div>
                 {!!result?.groups?.length && <div className="fiscal-overview fiscal-stack"><FiscalOverview groups={result.groups} select={(environment,status) => { setPage(1); setFilters({ ...filters, environment, status }); }} /></div>}
-            {!error && !documents.length ? historyOnly || Object.values(filters).some(Boolean) || sourceOrder ? <EmptyState title="Nenhum documento encontrado" description="Confira os filtros e o tipo de nota." /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
+            {!error && !documents.length ? historyOnly || Object.values(filters).some(Boolean) || sourceOrder ? <EmptyState title="Nenhum documento encontrado" description="Confira os filtros e o tipo de nota." /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings && !typeBlocked ? setEditor(true) : setConfiguration(true)}>{settings?.settings && !typeBlocked ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
                 <DataTable className="fiscal-documents" tableClassName="fiscal-table" label="Histórico de notas fiscais"><thead><tr><th scope="col">Nota / pedido</th><th scope="col">Destinatário</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
                     {documents.map(doc => <tr key={doc.id}>
                         <td data-label="Nota / pedido"><DocumentNumber doc={doc} /><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ` · Pedido ${doc.order_code || '#' + doc.order_id}` : ''}</small></td>
@@ -699,12 +715,12 @@ export default function Fiscal() {
                             <Button variant="outline" disabled={busy} onClick={() => inspect(doc,'view')}>Detalhes</Button>
                             {!historyOnly && doc.status === 'draft' && <Button variant="outline" disabled={busy} onClick={() => inspect(doc, 'edit')}>Editar</Button>}
                             {!historyOnly && doc.status === 'rejected' && <Button disabled={busy} onClick={() => correct(doc)}>Corrigir</Button>}
-                            {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !certificateUsable(settings?.certificate)} onClick={() => inspect(doc,'emit')}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
+                            {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !certificateUsable(settings?.certificate) || restricted(doc) || typeBlocked || doc.environment !== settings?.settings?.ambiente} onClick={() => inspect(doc,'emit')}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
                             {!historyOnly && doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
                             {!historyOnly && doc.can_retire && <Button variant="outline" disabled={busy} onClick={() => setAction({kind:'retire', document:doc})}>Encerrar tentativa</Button>}
-                            {!historyOnly && !doc.can_retire && ['processing','cancelling','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
+                            {!historyOnly && !doc.can_retire && ['processing','cancelling','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy || restricted(doc)} onClick={() => consult(doc)}>Consultar</Button>}
                             {doc.has_xml && <><Button variant="outline" disabled={busy} onClick={() => download(doc, 'xml')}>XML</Button><Button variant="outline" disabled={busy} onClick={() => download(doc, 'pdf')}>{type === 'nfe' ? 'DANFE' : 'DANFSe'}</Button></>}
-                            {!historyOnly && doc.status === 'authorized' && <Button variant="ghost" disabled={busy} onClick={() => {setReason('');setAction({kind:'cancel',document:doc});}}>Cancelar nota</Button>}
+                            {!historyOnly && doc.status === 'authorized' && <Button variant="ghost" disabled={busy || restricted(doc)} onClick={() => {setReason('');setAction({kind:'cancel',document:doc});}}>Cancelar nota</Button>}
                         </div></td>
                     </tr>)}
                 </tbody></DataTable>}

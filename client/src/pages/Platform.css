@@ -25,3 +25,5 @@
 .pa-fiscal-field .pa-muted, .pa-fiscal-form .pa-muted { margin: 0; line-height: 1.5; }
 .pa-fiscal-form .ds-actions { justify-content: flex-end; flex-wrap: wrap; }
 @media (max-width: 767px) { .platform-page .pa-fiscal-access { width: 100%; min-height: 44px; } }
+.pa-production-confirm { display: flex; align-items: flex-start; gap: var(--oryon-space-3); padding: var(--oryon-space-4); border: 1px solid var(--oryon-border); border-radius: var(--oryon-radius); margin-top: var(--oryon-space-4); background: var(--oryon-surface-subtle); line-height: 1.5; cursor: pointer; }
+.pa-production-confirm input { flex: 0 0 20px; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--oryon-primary); }
