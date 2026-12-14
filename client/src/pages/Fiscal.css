@@ -1,4 +1,19 @@
 .fiscal-page { gap: var(--oryon-space-6); }
+.fiscal-welcome.ds-card {
+    display: grid;
+    justify-items: center;
+    gap: var(--oryon-space-3);
+    width: min(100%, 600px);
+    margin: var(--oryon-space-6) auto 0;
+    padding: var(--oryon-space-8) var(--oryon-space-5);
+    text-align: center;
+}
+.fiscal-welcome .ds-page-icon { width: 56px; height: 56px; border-radius: var(--oryon-radius-lg); }
+.fiscal-welcome .ds-page-icon svg { width: 28px; height: 28px; }
+.fiscal-welcome h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+.fiscal-welcome p { max-width: 42ch; margin: 0; color: var(--oryon-muted); font-size: var(--oryon-text-sm); line-height: 1.6; text-wrap: balance; }
+.fiscal-welcome .ds-button { margin-top: var(--oryon-space-3); }
+.fiscal-setup-form { width: min(100%, 960px); margin-inline: auto; }
 .fiscal-stack { display: grid; gap: var(--oryon-space-4); }
 .fiscal-card { display: grid; gap: var(--oryon-space-5); padding: var(--oryon-space-6); }
 .fiscal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--oryon-space-4); }
