@@ -39,10 +39,12 @@ async function registerExisting(store, slug, installation) {
     await store.ready;
     const [current] = await store.all('SELECT * FROM companies WHERE slug=? OR hostname=?', [slug, installation.hostname]);
     if (current && (current.installation_mode !== 'external' || current.slug !== slug)) throw new Error('Cadastro conflitante. A empresa existente foi preservada.');
+    const prior = current ? JSON.parse(current.profile) : null;
+    const profile = prior?.fiscalControl === 'owner' ? { ...installation.profile, fiscalControl:'owner', fiscalMode:prior.fiscalMode } : installation.profile;
     await store.run(`INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,provisioned,installation_mode,billing_configured)
         VALUES (?,?,?,0,1,1,'external',0)
         ON CONFLICT(slug) DO UPDATE SET hostname=excluded.hostname,profile=excluded.profile
-        WHERE companies.installation_mode='external'`, [slug, installation.hostname, JSON.stringify(installation.profile)]);
+        WHERE companies.installation_mode='external'`, [slug, installation.hostname, JSON.stringify(profile)]);
     return { slug, hostname: installation.hostname, brandName: installation.profile.brandName };
 }
 

@@ -4,7 +4,9 @@ O módulo `/fiscal` usa `@brasil-fiscal/nfe` 2.0.9, `@brasil-fiscal/nfse` 1.4.0 
 
 ## Disponibilidade por empresa
 
-Em Empresas → Configurar → Notas fiscais, o proprietário escolhe o acesso de cada empresa gerenciada. Novas empresas começam desativadas. Instalações independentes usam `FISCAL_MODULE_MODE` no próprio servidor e precisam reiniciar o processo após alteração.
+No [painel do proprietário](https://tudonoverde.com.br/platform?section=companies), use **Empresas → Notas fiscais** na empresa desejada, escolha o modo e clique em **Salvar acesso**. A opção também aparece em **Editar dados** e **Plano e recursos**. O comando direto registra a escolha no perfil da empresa e na auditoria da plataforma. A decisão explícita do proprietário (`fiscalControl=owner`) vale nas instalações gerenciadas e externas vinculadas, independentemente das contas financeiras. Não habilita nenhum outro módulo. Novas empresas começam desativadas.
+
+Antes de uma escolha explícita, mantém-se a regra anterior do plano e do perfil. Nas instalações externas sem escolha do proprietário, `FISCAL_MODULE_MODE` prevalece sobre o perfil se estiver definido. Instalações independentes sem vínculo com o painel continuam usando essa variável.
 
 - `disabled` oculta o menu e bloqueia a API fiscal sem excluir registros.
 - `history` permite ao administrador listar documentos e baixar XML e PDF disponíveis, sem alterações nem consulta ao autorizador.

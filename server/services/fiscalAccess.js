@@ -3,8 +3,9 @@ const { readRuntimeProfile } = require('../platform/profile');
 // Legacy installations may have never opened the module. Do not create
 // fiscal tables just to determine whether the menu should be visible.
 async function fiscalAccess(db, tenantKey, profile = readRuntimeProfile()) {
-    const mode = process.env.APP_MANAGED_TENANT === '1'
-        ? profile.fiscalMode : process.env.FISCAL_MODULE_MODE;
+    // A choice saved by the platform owner applies to linked external installations too.
+    const mode = profile.fiscalControl === 'owner' || process.env.APP_MANAGED_TENANT === '1'
+        ? profile.fiscalMode : process.env.FISCAL_MODULE_MODE ?? profile.fiscalMode;
     if (mode !== undefined && mode !== 'auto') {
         return ['enabled', 'history'].includes(mode) ? mode : 'disabled';
     }

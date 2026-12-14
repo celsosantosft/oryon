@@ -1,3 +1,4 @@
+import { FiscalAccessButton, FiscalAccessModal } from '../components/PlatformFiscalAccess';
 import ThemeToggle from '../components/ThemeToggle';
 import { darkAccent, luminance } from '../config/brandColors.js';
 import React, { useCallback, useState } from 'react';
@@ -21,6 +22,7 @@ export default function Platform() {
     const [companies, setCompanies] = useState([]);
     const [invoices, setInvoices] = useState([]);
     const [form, setForm] = useState(null);
+    const [fiscalCompany, setFiscalCompany] = useState(null);
     const [editing, setEditing] = useState(null);
     const [admin, setAdmin] = useState({ name: '', email: '', password: '' });
     const [busy, setBusy] = useState(false);
@@ -41,6 +43,16 @@ export default function Platform() {
         const data = await request('/companies');
         setCompanies(data.companies); setInvoices(data.invoices);
     }, [request]);
+    async function saveFiscalAccess(body) {
+        const slug = fiscalCompany.slug;
+        const data = await request(`/companies/${slug}/fiscal`, { method:'PUT', body:JSON.stringify(body) });
+        setCompanies(current => current.map(company => company.slug !== slug ? company : {
+            ...company, profile: { ...company.profile, fiscalMode:data.fiscalMode, fiscalControl:'owner' }
+        }));
+        setFiscalCompany(null);
+        setError('');
+        setNotice(data.message);
+    }
     async function action(work) {
         if (busy) return;
         setBusy(true); setError(''); setNotice('');
@@ -102,6 +114,7 @@ export default function Platform() {
                         <div><strong>{company.profile.brandName}</strong><p>{company.hostname}</p><p>{company.billing_configured ? `${money(company.monthly_cents)}/mês · dia ${company.due_day}` : 'Mensalidade não configurada'}</p>{company.installation_mode === 'external' && <p>Instalação existente</p>}</div>
                         <StatusBadge tone={!company.provisioned ? 'warning' : company.status === 'active' ? 'success' : 'danger'}>{!company.provisioned ? 'Criação pendente' : company.status === 'active' ? 'Ativa' : 'Suspensa'}</StatusBadge>
                         <div className="platform-actions">
+                            <FiscalAccessButton company={company} disabled={busy || !!form} onOpen={() => setFiscalCompany(company)} />
                             <Button variant="outline" disabled={busy} onClick={() => { setForm({ ...company.profile, ...company, primaryColor: company.profile.primaryColor || blank.primaryColor, ...(!company.billing_configured ? { monthly_amount: '', due_day: '', monthly_cents: '' } : {}) }); setEditing(company.slug); setAdmin({ name: '', email: '', password: '' }); }}>{company.installation_mode === 'external' ? 'Configurar mensalidade' : 'Configurar'}</Button>
                             {company.provisioned === 1 && <a className="ds-button ds-button--outline" href={`https://${company.hostname}/login`} target="_blank" rel="noreferrer">Abrir sistema</a>}
                             {company.installation_mode !== 'external' && <Button variant="outline" disabled={busy} onClick={() => {
@@ -113,6 +126,7 @@ export default function Platform() {
                 </div>}
                 <Button variant="ghost" busy={busy} onClick={() => action(refresh)}>Atualizar lista</Button>
             </Card>
+            {fiscalCompany && <FiscalAccessModal company={fiscalCompany} onClose={() => setFiscalCompany(null)} onSave={saveFiscalAccess} />}
             {form && <Card>
                 <SectionHeader title={editing ? `Configurar ${form.brandName}` : 'Nova empresa'} description={existingInstallation ? 'Defina a mensalidade e o vencimento desta empresa. Seu sistema atual permanece preservado.' : 'Os dados comerciais serão usados nos pedidos e orçamentos desta empresa.'} />
                 <form onSubmit={event => { event.preventDefault(); action(async () => {
@@ -125,7 +139,7 @@ export default function Platform() {
                         {!existingInstallation && <>{[['brandName', 'Nome fantasia', true], ['legalName', 'Razão social', true], ['systemName', 'Nome do sistema'], ['companyDocument', 'CNPJ'], ['companyAddress', 'Endereço completo'], ['companyPhone', 'Telefone / WhatsApp'], ['supportEmail', 'E-mail comercial']].map(([key, label, required]) => <FormField key={key} label={label}><Input name={key} required={required} type={key === 'supportEmail' ? 'email' : 'text'} maxLength={key === 'companyAddress' ? 500 : 200} value={form[key]} onChange={update} /></FormField>)}
                         <FormField label="Cor principal"><Input name="primaryColor" type="color" value={form.primaryColor} onChange={update} /></FormField>
                         <FormField label="Notas fiscais"><Select name="fiscalMode" value={form.fiscalMode ?? 'auto'} onChange={update}>
-                            {editing && <option value="auto">Automático (se já configurado)</option>}
+                            {editing && !selected?.profile.fiscalControl && <option value="auto" disabled>Automático anterior · Defina o acesso</option>}
                             <option value="disabled">Desativadas</option>
                             <option value="history">Somente histórico e downloads</option>
                             <option value="enabled">Ativadas</option>

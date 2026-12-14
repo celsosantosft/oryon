@@ -87,10 +87,29 @@ function createPlatformRouter(store, runtime, config) {
         req.company = { ...row, profile: JSON.parse(row.profile) };
         next();
     });
+    router.put('/companies/:slug/fiscal', async (req, res) => {
+        const { fiscalMode, previousMode } = req.body || {};
+        if (!['enabled', 'history', 'disabled'].includes(fiscalMode)) {
+            return res.status(400).json({ message: 'Escolha o acesso às notas fiscais.' });
+        }
+        const current = req.company.profile;
+        if ((current.fiscalMode ?? 'auto') !== previousMode) {
+            return res.status(409).json({ message: 'A permissão mudou. Atualize a lista de empresas antes de salvar.' });
+        }
+        const profile = { ...current, fiscalMode, fiscalControl: 'owner' };
+        writeProfile(runtime.directory(req.company.slug), profile);
+        await store.run('UPDATE companies SET profile=? WHERE slug=?', [JSON.stringify(profile),req.company.slug]);
+        await audit(req.actor, 'fiscal:' + fiscalMode, req.company.slug);
+        res.json({ fiscalMode, message: 'Acesso fiscal atualizado. Recarregue o sistema do cliente para atualizar o menu.' });
+    });
     router.put('/companies/:slug', async (req, res) => {
         if (req.company.installation_mode === 'external') return res.status(409).json({ message: 'Esta empresa já possui sua instalação. Use a configuração de mensalidade.' });
         let company;
         try { company = validateCompany({ fiscalMode: req.company.profile.fiscalMode ?? 'auto', ...req.body, slug: req.company.slug, hostname: req.company.hostname }); } catch (error) { return res.status(400).json({ message: error.message }); }
+        if (req.company.profile.fiscalControl === 'owner' && company.profile.fiscalMode === 'auto') {
+            return res.status(400).json({ message: 'Escolha explicitamente o acesso às notas fiscais.' });
+        }
+        if (company.profile.fiscalMode !== 'auto') company.profile.fiscalControl = 'owner';
         company.profile.logoUrl = req.company.profile.logoUrl || '';
         writeProfile(runtime.directory(company.slug), company.profile);
         await store.run('UPDATE companies SET profile=?,monthly_cents=?,due_day=? WHERE slug=?', [JSON.stringify(company.profile), company.monthly_cents, company.due_day, company.slug]);
