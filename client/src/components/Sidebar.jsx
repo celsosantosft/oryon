@@ -6,7 +6,7 @@ import React, { useEffect, useState } from 'react';
 import { Icons as FiscalIcons } from './Icons';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { today } from '../utils/platformDomain';
+import { today, planExpiryProgress } from '../utils/platformDomain';
 import axios from 'axios';
 import { appConfig, normalizeTrackingCode } from '../config/appConfig';
 import { canVisit, hasModule, catalog } from '../utils/moduleAccess';
@@ -124,8 +124,8 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                     signal: controller.signal
                 });
                 if (!response.ok) throw new Error('Assinatura indisponível');
-                const { subscription, invoice } = await response.json();
-                if (!controller.signal.aborted) setPlanStatus({ subscription, invoice });
+                const { subscription, invoice, lastPaidInvoice } = await response.json();
+                if (!controller.signal.aborted) setPlanStatus({ subscription, invoice, lastPaidInvoice });
             } catch {
                 if (!controller.signal.aborted) setPlanStatus(null);
             }
@@ -150,6 +150,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
             ? { label: 'Pagamento atrasado', color: '#fb923c' }
             : { label: 'Pagamento em dia', color: '#4ade80' };
     }
+    const planProgress = planExpiryProgress(planStatus);
 
     const visibleMenu = activeMenu.filter(item => item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal')));
     const operationPaths = ['/', '/design', '/production', '/corte', '/orders', '/deliveries'];
@@ -204,13 +205,21 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 <div className="shell-user-copy"><strong>{user?.name}</strong><span>{roleLabel}</span></div>
             </div>
             {canOpenPlan ? <Link to={planPath} onClick={handleLinkClick} data-sidebar-plan data-has-plan={Boolean(resolvedPlanName) || undefined}
-                className={`shell-plan-card${isPlanActive ? ' is-active' : ''}`}
-                aria-current={isPlanActive ? 'page' : undefined} aria-label={`Plano atual: ${currentPlanName}. ${indicator.label}`}
-                title={collapsed ? `${currentPlanName} · ${indicator.label}` : undefined}>
-                <span className="shell-plan-collapsed-icon" aria-hidden="true"><Icons.Wallet /></span>
-                <span className="shell-plan-copy"><span>Plano atual</span><strong>{currentPlanName}</strong></span>
-                <span className="shell-plan-status" role="img" aria-label={indicator.label} title={indicator.label} style={{ backgroundColor: indicator.color }} />
-                <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>
+                className={`shell-plan-card${isPlanActive ? ' is-active' : ''}${planProgress ? ' has-progress' : ''}`}
+                aria-current={isPlanActive ? 'page' : undefined} aria-label={`Plano atual: ${currentPlanName}. ${planProgress ? planProgress.label : indicator.label}`}
+                title={collapsed ? `${currentPlanName} · ${planProgress ? planProgress.label : indicator.label}` : undefined}>
+                <span className="shell-plan-top">
+                    <span className="shell-plan-collapsed-icon" aria-hidden="true"><Icons.Wallet /></span>
+                    <span className="shell-plan-copy"><span>Plano atual</span><strong>{currentPlanName}</strong></span>
+                    <span className="shell-plan-status" role="img" aria-label={indicator.label} title={indicator.label} style={{ backgroundColor: indicator.color }} />
+                    <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>
+                </span>
+                {planProgress && <span className={`shell-plan-progress is-${planProgress.tone}`}>
+                    <span className="shell-plan-progress-track" aria-hidden="true">
+                        <span className="shell-plan-progress-fill" style={{ width: `${planProgress.percent}%`, backgroundColor: planProgress.color }} />
+                    </span>
+                    <span className="shell-plan-progress-label">{planProgress.label}</span>
+                </span>}
             </Link> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
             <div className="shell-footer-actions">
                 <ThemeToggle className="shell-nav-item" shortLabel={isMobile} />

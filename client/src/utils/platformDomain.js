@@ -62,3 +62,103 @@ export function whatsappUrl(company, invoice, settings) {
     if ([10, 11].includes(number.length)) number = `55${number}`;
     return /^\d{10,15}$/.test(number) ? `https://wa.me/${number}?text=${encodeURIComponent(billingMessage(company, invoice, settings))}` : '';
 }
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ISO_PERIOD_RE = /^\d{4}-\d{2}$/;
+
+function shiftIsoMonths(isoDate, deltaMonths) {
+    const [year, month, day] = isoDate.split('-').map(Number);
+    const date = new Date(Date.UTC(year, month - 1 + deltaMonths, 1));
+    const maxDay = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+    date.setUTCDate(Math.min(day, maxDay));
+    return date.toISOString().slice(0, 10);
+}
+
+function dayDiff(fromIso, toIso) {
+    return Math.round((Date.parse(`${toIso}T12:00:00Z`) - Date.parse(`${fromIso}T12:00:00Z`)) / 86400000);
+}
+
+export function planExpiryProgress(planStatus, now = today()) {
+    const subscription = planStatus?.subscription;
+    if (!subscription || subscription.billing_status !== 'active' || !ISO_DATE_RE.test(now)) return null;
+
+    const invoice = planStatus?.invoice;
+    const lastPaid = planStatus?.lastPaidInvoice;
+    let dueDate = '';
+    let cycleStart = '';
+
+    if (invoice?.due_date && ISO_DATE_RE.test(String(invoice.due_date).slice(0, 10))) {
+        const months = billingCycle(invoice.billing_cycle || subscription.billing_cycle).months;
+        dueDate = String(invoice.due_date).slice(0, 10);
+        cycleStart = shiftIsoMonths(dueDate, -months);
+    } else if (lastPaid?.period && ISO_PERIOD_RE.test(lastPaid.period)) {
+        const months = billingCycle(lastPaid.billing_cycle || subscription.billing_cycle).months;
+        const parsedDay = Number(subscription.due_day) || Number(String(lastPaid.due_date || '').slice(8, 10));
+        if (!Number.isInteger(parsedDay) || parsedDay < 1 || parsedDay > 28) return null;
+        const anchor = `${lastPaid.period}-${String(parsedDay).padStart(2, '0')}`;
+        const nextDue = shiftIsoMonths(anchor, months);
+        if (nextDue < now) return null;
+        cycleStart = anchor;
+        dueDate = nextDue;
+    } else {
+        const dueDay = Number(subscription.due_day);
+        if (!Number.isInteger(dueDay) || dueDay < 1 || dueDay > 28) return null;
+        const months = billingCycle(subscription.billing_cycle).months;
+        const paddedDay = String(dueDay).padStart(2, '0');
+        if (months === 1) {
+            const candidate = `${now.slice(0, 7)}-${paddedDay}`;
+            dueDate = candidate >= now ? candidate : shiftIsoMonths(candidate, 1);
+            cycleStart = shiftIsoMonths(dueDate, -1);
+        } else if (subscription.billing_start_period && ISO_PERIOD_RE.test(subscription.billing_start_period)) {
+            let candidate = `${subscription.billing_start_period}-${paddedDay}`;
+            let guard = 0;
+            while (candidate < now && guard < 240) {
+                candidate = shiftIsoMonths(candidate, months);
+                guard += 1;
+            }
+            if (candidate < now) return null;
+            dueDate = candidate;
+            cycleStart = shiftIsoMonths(dueDate, -months);
+        } else {
+            return null;
+        }
+    }
+
+    const daysLeft = dayDiff(now, dueDate);
+    const totalDays = Math.max(1, dayDiff(cycleStart, dueDate));
+
+    if (daysLeft < 0) {
+        const overdueDays = Math.abs(daysLeft);
+        return {
+            dueDate,
+            daysLeft,
+            percent: 100,
+            tone: 'danger',
+            color: '#ef4444',
+            label: overdueDays === 1 ? 'Venceu há 1 dia' : `Venceu há ${overdueDays} dias`
+        };
+    }
+
+    if (daysLeft === 0) {
+        return {
+            dueDate,
+            daysLeft: 0,
+            percent: 100,
+            tone: 'warning',
+            color: '#f59e0b',
+            label: 'Vence hoje'
+        };
+    }
+
+    const elapsed = Math.max(0, totalDays - daysLeft);
+    const percent = Math.max(6, Math.min(96, Math.round((elapsed / totalDays) * 100)));
+    const warning = daysLeft <= 5;
+    return {
+        dueDate,
+        daysLeft,
+        percent,
+        tone: warning ? 'warning' : 'success',
+        color: warning ? '#f59e0b' : '#22c55e',
+        label: daysLeft === 1 ? 'Falta 1 dia para vencer' : `Faltam ${daysLeft} dias para vencer`
+    };
+}

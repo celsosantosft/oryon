@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { platformMetrics, companyState, invoiceState, elapsedDays, paidDay, contrastText, billingMessage, whatsappUrl, invoicePeriodLabel, billingCycle, planPrice } from './platformDomain.js';
+import { platformMetrics, companyState, invoiceState, elapsedDays, paidDay, contrastText, billingMessage, whatsappUrl, invoicePeriodLabel, billingCycle, planPrice, planExpiryProgress } from './platformDomain.js';
 
 test('indicadores distinguem MRR, recebimentos e empresas inadimplentes sem contar isenções ou valores não definidos', () => {
     const companies = [
@@ -49,4 +49,46 @@ test('preços do catálogo distinguem valor zero de preço não definido', () =>
     assert.equal(planPrice(plan, 'annual'), null);
     assert.equal(planPrice({ prices: {} }, 'monthly'), null);
     assert.equal(planPrice(undefined, 'monthly'), null);
+});
+
+test('progresso de vencimento do plano calcula dias restantes, alerta, atraso e ciclos pagos sem dados fictícios', () => {
+    const activeMonthly = { billing_status: 'active', billing_cycle: 'monthly', due_day: 26, plan_name: 'Smart' };
+    const twelveDays = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-26', billing_cycle: 'monthly' } }, '2026-12-14');
+    assert.equal(twelveDays.daysLeft, 12);
+    assert.equal(twelveDays.percent, 60);
+    assert.equal(twelveDays.tone, 'success');
+    assert.equal(twelveDays.label, 'Faltam 12 dias para vencer');
+
+    const warning = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-18', billing_cycle: 'monthly' } }, '2026-12-14');
+    assert.equal(warning.tone, 'warning');
+    assert.equal(warning.label, 'Faltam 4 dias para vencer');
+
+    const dueToday = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-14', billing_cycle: 'monthly' } }, '2026-12-14');
+    assert.equal(dueToday.percent, 100);
+    assert.equal(dueToday.tone, 'warning');
+    assert.equal(dueToday.label, 'Vence hoje');
+
+    const overdue = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-11', billing_cycle: 'monthly' } }, '2026-12-14');
+    assert.equal(overdue.percent, 100);
+    assert.equal(overdue.tone, 'danger');
+    assert.equal(overdue.label, 'Venceu há 3 dias');
+
+    const paidCurrentMonth = planExpiryProgress({
+        subscription: { billing_status: 'active', billing_cycle: 'monthly', due_day: 10 },
+        invoice: null,
+        lastPaidInvoice: { period: '2026-12', due_date: '2026-12-10', billing_cycle: 'monthly' }
+    }, '2026-12-14');
+    assert.equal(paidCurrentMonth.dueDate, '2027-01-10');
+    assert.equal(paidCurrentMonth.daysLeft, 27);
+    assert.equal(paidCurrentMonth.tone, 'success');
+    assert.equal(paidCurrentMonth.label, 'Faltam 27 dias para vencer');
+
+    const scheduledNoInvoice = planExpiryProgress({ subscription: activeMonthly, invoice: null, lastPaidInvoice: null }, '2026-12-14');
+    assert.equal(scheduledNoInvoice.dueDate, '2026-12-26');
+    assert.equal(scheduledNoInvoice.daysLeft, 12);
+
+    assert.equal(planExpiryProgress({ subscription: { ...activeMonthly, billing_status: 'exempt' } }, '2026-12-14'), null);
+    assert.equal(planExpiryProgress({ subscription: { ...activeMonthly, billing_status: 'trial' } }, '2026-12-14'), null);
+    assert.equal(planExpiryProgress({ subscription: { ...activeMonthly, billing_status: 'cancelled' } }, '2026-12-14'), null);
+    assert.equal(planExpiryProgress(null, '2026-12-14'), null);
 });

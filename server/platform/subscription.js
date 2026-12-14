@@ -26,9 +26,12 @@ function installSubscription(app) {
                 const invoice = await read(
                     'SELECT period, due_date, amount_cents, billing_cycle FROM invoices WHERE company_slug=? AND paid_at IS NULL ORDER BY due_date, id LIMIT 1', [slug]
                 );
+                const lastPaidInvoice = !invoice ? await read(
+                    'SELECT period, due_date, billing_cycle FROM invoices WHERE company_slug=? AND paid_at IS NOT NULL ORDER BY period DESC, id DESC LIMIT 1', [slug]
+                ) : null;
                 const settings = invoice && await read('SELECT value FROM platform_settings WHERE id=1');
                 const pixKey = settings ? JSON.parse(settings.value).pixKey || '' : '';
-                res.json({ subscription, invoice: invoice || null, pixKey,
+                res.json({ subscription, invoice: invoice || null, lastPaidInvoice: lastPaidInvoice || null, pixKey,
                     mercadoPago: checkoutAvailable() && subscription.billing_status === 'active' && invoice?.amount_cents > 0,
                     mercadoPagoPix: checkoutAvailable('pix') && subscription.billing_status === 'active' && invoice?.amount_cents > 0 });
             } catch {
