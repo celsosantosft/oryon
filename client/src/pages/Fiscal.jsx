@@ -436,6 +436,45 @@ function Timeline({ doc }) {
     </div>;
 }
 
+function saveFile(content, name) {
+    const url = URL.createObjectURL(content);
+    const link = document.createElement('a');
+    link.href = url; link.download = name; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function Accounting({ request, type }) {
+    const [params, setParams] = useState({ type, basis: 'document' });
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const lock = useRef(false);
+    async function download(event) {
+        event.preventDefault();
+        if (lock.current) return;
+        lock.current = true; setBusy(true); setError('');
+        try {
+            const content = await request('get','/accounting',undefined,{ params, responseType:'blob' });
+            saveFile(content, `${params.type}-${params.environment}-${params.from}-${params.to}.zip`);
+        } catch (e) {
+            try { setError(JSON.parse(await e.response.data.text()).message); }
+            catch { setError(errorText(e)); }
+        } finally { lock.current = false; setBusy(false); }
+    }
+    return <form className="fiscal-stack" onSubmit={download}>
+        <p className="fiscal-muted">Pacote ZIP com índice e XMLs autorizados e cancelados. Os filtros do histórico não se aplicam.</p>
+        <Choice label="Tipo de nota" required options={noteOptions} value={params.type} onChange={type => setParams({ ...params, type })} />
+        <Choice label="Ambiente" required options={[['homologacao','Homologação · sem valor fiscal'],['producao','Produção']]} value={params.environment} onChange={environment => setParams({ ...params, environment })} />
+        <Choice label="Referência do período" required options={[[ 'document',params.type === 'nfe' ? 'Emissão da NF-e no XML' : 'Competência da NFS-e no XML'],['created','Criação do rascunho em Fortaleza']]} value={params.basis} onChange={basis => setParams({ ...params, basis })} />
+        <div className="fiscal-grid">
+            <Field label="Data inicial" required type="date" max={params.to} value={params.from} onChange={from => setParams({ ...params, from })} />
+            <Field label="Data final" required type="date" min={params.from} value={params.to} onChange={to => setParams({ ...params, to })} />
+        </div>
+        <p className="fiscal-muted">Até 500 documentos e 20 MB por lote. Confira no índice os cancelamentos sem anexo. O arquivo contém dados pessoais e deve ser guardado em local seguro.</p>
+        {error && <Toast tone="danger">{error}</Toast>}
+        <Button type="submit" busy={busy} busyLabel="Preparando…">Baixar pacote ZIP</Button>
+    </form>;
+}
+
 function FiscalOverview({ groups, select }) {
     return [...new Set(groups.map(g => g.environment))].map(environment => {
         const rows = groups.filter(g => g.environment === environment);
@@ -485,6 +524,7 @@ export default function Fiscal() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [configuration, setConfiguration] = useState(false);
+    const [accounting, openAccounting] = useState(false);
     const [editor, setEditor] = useState(false);
     const [action, setAction] = useState(null);
     const [reason, setReason] = useState('');
@@ -550,8 +590,7 @@ export default function Fiscal() {
         setBusy(true); setError('');
         try {
             const content = await request('get', `/documents/${doc.id}/download/${format}`, undefined, { responseType: 'blob' });
-            const url = URL.createObjectURL(content); const link = document.createElement('a');
-            link.href = url; link.download = `${doc.number ? 'nota-' + doc.number : 'registro-' + doc.id}.${format}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+            saveFile(content, `${doc.number ? 'nota-' + doc.number : 'registro-' + doc.id}.${format}`);
         } catch (e) {
             if (e.response?.data instanceof Blob) { try { setError(JSON.parse(await e.response.data.text()).message); } catch { setError(errorText(e)); } }
             else setError(errorText(e));
@@ -576,7 +615,7 @@ export default function Fiscal() {
         </Card>}
         {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <><FiscalSettings data={settings} request={request} onSaved={setSettings} />{settings.settings && <ProfileManager key={settings.settings.cnpj} cnpj={settings.settings.cnpj} request={request} />}</> : <>
             <Card className="fiscal-history">
-                <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description={`${result?.total ?? 0} registro(s) · Datas de criação no horário de Fortaleza`} actions={<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button>} />
+                <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description={`${result?.total ?? 0} registro(s) · Datas de criação no horário de Fortaleza`} actions={<>{!historyOnly && <Button variant="outline" disabled={busy} onClick={() => openAccounting(true)}>Contabilidade</Button>}<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button></>} />
                     <HistoryFilters filters={filters} apply={v => { setPage(1); setFilters(v); }} />
                     <Tabs label="Tipo de nota" value={type} onChange={v => { setPage(1); setType(v); }} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
                 </div>
@@ -605,6 +644,9 @@ export default function Fiscal() {
         </>}
         <Modal title={`${correction?.editing ? 'Editar' : correction ? 'Corrigir' : 'Novo rascunho de'} ${draftType === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={Boolean(editor)} onClose={() => setEditor(false)} manageFocus>
             {editor && <DraftForm sourceOrder={correction ? null : sourceOrder} type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
+        </Modal>
+        <Modal title="Exportar para a contabilidade" isOpen={accounting} onClose={() => openAccounting(false)} manageFocus>
+            {accounting && <Accounting request={request} type={type} />}
         </Modal>
         <Modal title="Detalhes da nota" isOpen={action?.kind === 'view'} onClose={() => setAction(null)} manageFocus>
             {action?.kind === 'view' && <div className="fiscal-stack fiscal-review"><Timeline doc={action.document} /><Review doc={action.document} /></div>}

@@ -478,6 +478,51 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
             [...args,pageSize,(page-1)*pageSize]);
         return { documents:rows.map(summary), page, pages, total, groups };
     }
+    async function accounting({type,environment,from,to,basis='document'}) {
+        await ready();
+        if (!type || !environment || !from || !to) fail('Selecione tipo, ambiente e período para exportar.');
+        const validated = historyFilter({type,environment,from,to});
+        choice(basis,['document','created'],'a referência do período');
+        const tag = type === 'nfe' ? 'dhEmi>' : 'dCompet>';
+        // Keep the calendar day printed in the XML, including time zone offsets.
+        const field = `CASE WHEN instr(d.authorized_xml,'${tag}')>0 THEN
+            substr(d.authorized_xml,instr(d.authorized_xml,'${tag}')+${tag.length},10) END`;
+        const byDate = basis === 'document';
+        const {sql,args} = byDate ? historyFilter({type,environment}) : validated;
+        const base = sql + " AND d.status IN ('authorized','cancelled') AND d.authorized_xml IS NOT NULL";
+        const scope = base + (byDate ? ` AND (${field}) BETWEEN ? AND ?` : '');
+        if (byDate) {
+            const missing = await get(`SELECT 1 ${base} AND (date(${field}) IS NULL OR date(${field})<>(${field})) LIMIT 1`,args);
+            if (missing) fail('Há XML sem data fiscal identificável neste ambiente. Exporte por criação e confira os documentos com a contabilidade.',409);
+            args.push(from,to);
+        }
+        const limit = 20 * 1024 * 1024;
+        const event = `CASE WHEN d.status='cancelled' THEN coalesce(d.event_xml,
+            (SELECT e.response_xml FROM fiscal_events e WHERE e.tenant_key=d.tenant_key AND e.document_id=d.id
+                AND e.kind='cancel' AND e.result_code='135' ORDER BY e.id DESC LIMIT 1)) END`;
+        const {count,bytes} = await get(`SELECT count(*) count,sum(length(CAST(d.authorized_xml AS BLOB))
+            + coalesce(length(CAST((${event}) AS BLOB)),0)) bytes ${scope}`,args);
+        if (!count) fail('Nenhum XML autorizado ou cancelado no período selecionado.',404);
+        if (count > 500 || bytes > limit) fail('Lote muito grande. Reduza o período para até 500 documentos e 20 MB.',413);
+        const rows = await all(`SELECT d.id,d.type,d.status,d.created_at,d.number,d.serie,d.authorized_xml,(${field}) AS document_date,
+            json_extract(d.settings_json,'$.cnpj') AS cnpj,(${event}) AS cancellation
+            ${scope} ORDER BY d.id LIMIT 501`,args);
+        if (rows.length !== count || rows.reduce((sum,r) => sum + Buffer.byteLength(r.authorized_xml) +
+            Buffer.byteLength(r.cancellation || ''),0) > limit) fail('Lote alterado. Repita a exportação.',409);
+        const files = [];
+        const manifest = [`Registro;CNPJ;Tipo;Ambiente;Criado em UTC;${type === 'nfe' ? 'Emissão' : 'Competência'};Número oficial;Série NF-e;DPS;Situação;Cancelamento`];
+        for (const row of rows) {
+            const name = `${row.cnpj}/${type}-${row.id}`;
+            const cancelled = row.status === 'cancelled';
+            files.push({ name:name+'.xml', data:row.authorized_xml });
+            if (row.cancellation) files.push({name:name+'-cancelamento.xml',data:row.cancellation});
+            manifest.push([row.id,row.cnpj,type,environment,row.created_at,/^\d{4}-\d{2}-\d{2}$/.test(row.document_date) ? row.document_date : '',type === 'nfe' ? row.number : serviceNumber(row.authorized_xml),
+                type === 'nfe' ? row.serie : '',type === 'nfse' ? row.number : '',cancelled ? 'Cancelada' : 'Autorizada',
+                cancelled ? (row.cancellation ? 'Anexo' : 'Sem XML de evento disponível') : ''].join(';'));
+        }
+        files.push({ name:'indice.csv',data:'\uFEFF'+manifest.join('\r\n') });
+        return files;
+    }
     async function orders(search = '') {
         await ready();
         const q = String(search).trim().slice(0, 100);
@@ -829,7 +874,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
-        profiles, saveProfile, list, history, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
+        profiles, saveProfile, list, history, accounting, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };

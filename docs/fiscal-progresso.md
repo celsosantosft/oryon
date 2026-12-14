@@ -58,3 +58,7 @@ Linha do tempo, protocolos, mensagens de retorno e vínculo com a correção. Hi
 ## 10 — Painel por ambiente
 
 Indicadores de todas as páginas, com filtros rápidos e valores autorizados calculados em centavos por documento e ambiente. 34 testes fiscais e lint aprovados.
+
+## 11 — Pacote contábil
+
+Download ZIP por ambiente e tipo, com índice CSV, XMLs e cancelamentos disponíveis. Por padrão usa dhEmi da NF-e ou dCompet da NFS-e. A opção por criação é separada. Até 500 documentos e 20 MB. 35 testes fiscais e lint aprovados.

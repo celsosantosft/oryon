@@ -18,6 +18,7 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
     const endpoint = handler => async (req, res) => {
         try { await handler(req, res); }
         catch (error) {
+            if (res.headersSent) return res.destroy();
             // SDK/OpenSSL errors may include certificate material or complete HTTP payloads.
             res.status(error.fiscalPublic ? error.status : 502).json({ message: error.fiscalPublic ? error.message : 'Não foi possível concluir a operação fiscal. Consulte o status antes de repetir um envio.' });
         }
@@ -30,6 +31,16 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
     router.post('/fiscal/profiles', endpoint(async (req, res) => res.status(201).json(await fiscal.saveProfile(req.body, req.user.id))));
     router.put('/fiscal/profiles/:id', endpoint(async (req, res) => res.json(await fiscal.saveProfile(req.body, req.user.id, req.params.id))));
     router.get('/fiscal/documents', endpoint(async (req, res) => res.json(await fiscal.history(req.query))));
+    router.get('/fiscal/accounting', endpoint(async (req, res) => {
+        const files = await fiscal.accounting(req.query);
+        const archive = require('archiver')('zip', { zlib: { level: 5 } });
+        res.attachment('documentos-fiscais.zip');
+        archive.on('error', () => res.destroy());
+        res.on('close', () => archive.abort());
+        archive.pipe(res);
+        for (const file of files) archive.append(file.data, { name:file.name });
+        await archive.finalize();
+    }));
     router.get('/fiscal/orders', endpoint(async (req, res) => res.json({ orders: await fiscal.orders(req.query.q) })));
     router.get('/fiscal/orders/:id', endpoint(async (req, res) => res.json(await fiscal.orderDetails(req.params.id))));
     router.post('/fiscal/documents', endpoint(async (req, res) => res.status(201).json(await fiscal.create(req.body, req.user.id))));

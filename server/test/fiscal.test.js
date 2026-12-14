@@ -745,3 +745,22 @@ test('10: painel separa ambientes e não soma canceladas ou rascunhos no valor a
         assert.equal(groups.find(r=>r.status==='draft').cents,0);
     }
 });
+
+test('11: pacote contábil separa ambientes e inclui índice, XML e cancelamento sem PFX ou rascunhos',async t => {
+    const {db,service} = await setup(t);
+    const params = {type:'nfe',environment:'homologacao',from:'2026-01-01',to:'2026-01-31'};
+    const {id} = await service.create(nfe(),1);
+    await sql(db,"UPDATE fiscal_documents SET status='cancelled',authorized_xml='<nota/>',event_xml='<evento/>',created_at='2026-01-03 12:00:00' WHERE id=?",[id]);
+    await service.create(nfe(),1);
+    await assert.rejects(service.accounting(params),/data fiscal/);
+    const files = await service.accounting({...params,basis:'created'});
+    await sql(db,"UPDATE fiscal_documents SET authorized_xml='<infNFe><dhEmi>2026-02-01T23:00:00-03:00</dhEmi></infNFe>' WHERE id=?",[id]);
+    await assert.rejects(service.accounting(params),{status:404});
+    assert.equal((await service.accounting({...params,from:'2026-02-01',to:'2026-02-01'})).length,3);
+    assert.equal(files.length,3);
+    assert.deepEqual(files.slice(0,2).map(f=>f.data),['<nota/>','<evento/>']);
+    assert.match(files[2].data,/Cancelada;Anexo/);
+    assert.doesNotMatch(JSON.stringify(files),/password|certificate|Destinatário/);
+    await assert.rejects(service.accounting({...params,environment:'producao'}),{status:404});
+    await assert.rejects(service.accounting({...params,to:''}),{status:400});
+});
