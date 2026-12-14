@@ -47,3 +47,16 @@ test('notas fiscais seguem o acesso às contas financeiras sem liberar módulos 
         assert.equal(canVisit('/fiscal'), false);
     } finally { appConfig.subscription = previous; }
 });
+
+test('controle do proprietário libera apenas notas fiscais e preserva o restante do plano', () => {
+    const {subscription, fiscalMode, fiscalControl} = appConfig;
+    try {
+        appConfig.subscription = { modules:{ finance_transactions:false } };
+        appConfig.fiscalControl = 'owner';
+        for (const mode of ['enabled','history','disabled']) {
+            appConfig.fiscalMode = mode;
+            assert.equal(canVisit('/fiscal'),mode !== 'disabled');
+            assert.equal(canVisit('/finance/transactions'),false);
+        }
+    } finally { Object.assign(appConfig,{subscription,fiscalMode,fiscalControl}); }
+});

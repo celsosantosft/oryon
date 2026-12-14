@@ -67,6 +67,12 @@ test('vincula instalações reais sem modificar seus bancos, criar ambientes ou 
         assert.equal(subscription.modules.orders, true);
         assert.equal(subscription.modules.whatsapp, true);
         assert.equal(subscription.modules.users, false);
+        const release = { ...JSON.parse(rows[0].profile), fiscalMode:'enabled', fiscalControl:'owner' };
+        await store.run("UPDATE companies SET profile=? WHERE slug='pd-fardamentos'", [JSON.stringify(release)]);
+        await registerExisting(store, 'pd-fardamentos', profiles[1]);
+        const reloaded = JSON.parse(fs.readFileSync(path.join(central,'companies/pd-fardamentos/profile.json'),'utf8'));
+        assert.equal(reloaded.fiscalMode,'enabled');
+        assert.equal(reloaded.fiscalControl,'owner');
         const custom = { ...JSON.parse(rows[0].profile), brandingManaged: true, primaryColor: '#047857', systemName: 'Marca personalizada' };
         await store.run("UPDATE companies SET profile=? WHERE slug='pd-fardamentos'", [JSON.stringify(custom)]);
         await registerExisting(store, 'pd-fardamentos', profiles[1]);

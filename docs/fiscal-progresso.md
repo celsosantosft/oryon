@@ -74,3 +74,7 @@ Conferência de até 50 documentos autorizados de teste por emitente e municípi
 ## Publicação de 14/12/2026
 
 Código em main `ddb52e8` e adaptação local `e66e8aa`. [Implantação concluída](https://github.com/celsosantosft/oryon/actions/runs/49218100646), com backup criptografado. As duas instalações responderam HTTP 200 no login e 401 na API fiscal sem autenticação. Os novos recursos estão no pacote publicado e o modo permaneceu desativado em ambas. A cópia de trabalho legada passou em 38 testes fiscais, 128 do cliente e build. Os 34 diagnósticos de lint anteriores em Orders.jsx permaneceram iguais. Na retomada, usar origin/main e conferir a seção de homologação em docs/fiscal.md.
+
+## Controle do proprietário — 14/12/2026
+
+Acesso direto em Empresas → Notas fiscais e também em Plano e recursos. A nova escolha explícita vale por empresa vinculada, inclusive externa, sem liberar contas financeiras nem alterar o ambiente de emissão. O administrador da empresa recarrega a página para atualizar o menu. Decisões anteriores preservadas até o proprietário agir. Testado em ambiente isolado com duas empresas, painel desktop e celular, recarga, menu administrativo nos três modos e reimportação.

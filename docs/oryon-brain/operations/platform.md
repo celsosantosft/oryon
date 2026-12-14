@@ -1,7 +1,7 @@
 # Plataforma SaaS
 
 - O Checkout Pro via Orders paga uma cobrança já gerada em Meu plano. A baixa exige webhook assinado, consulta da order vinculada à cobrança e crédito integral em BRL. O ambiente de teste não dá baixa. O gateway é habilitado por instalação.
-- Notas fiscais são opcionais. O proprietário define `fiscalMode` por perfil gerenciado. Novas empresas começam desativadas. Acesso administrativo e produção são controles independentes. Modos e instalações externas em `docs/fiscal.md`.
+- Notas fiscais são opcionais. O proprietário define `fiscalMode` diretamente em Empresas → Notas fiscais, inclusive nas instalações externas vinculadas. A escolha explícita (`fiscalControl=owner`) prevalece sobre o modo automático e independe do recurso de contas financeiras. Nenhuma ativação em lote. Novas empresas começam desativadas. Acesso administrativo e produção são controles independentes. Modos e instalações externas em `docs/fiscal.md`.
 
 - O painel `/platform` usa autenticação própria por variáveis `PLATFORM_*`, independente dos cargos do ERP. Não conceder acesso global por ser admin de uma empresa.
 - O acesso a `/platform` é exclusivo do proprietário pelo endereço direto e nunca deve aparecer na navegação do ERP dos clientes, inclusive para administradores das empresas.

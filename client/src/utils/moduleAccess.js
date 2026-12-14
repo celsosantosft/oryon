@@ -2,13 +2,15 @@ import catalog from '../../../shared/modules.json' with { type: 'json' };
 import { appConfig } from '../config/appConfig.js';
 
 export { catalog };
-export const hasModule = id => appConfig.subscription?.modules === undefined || appConfig.subscription.modules?.[id] === true;
+export const hasModule = id => id === 'fiscal'
+    ? ['enabled', 'history'].includes(appConfig.fiscalMode)
+    : appConfig.subscription?.modules === undefined || appConfig.subscription.modules?.[id] === true;
 export function moduleForPath(pathname) {
     const path = pathname.toLowerCase().replace(/\/+$/, '') || '/';
     if (path === '/visao') return 'dashboard';
     if (path === '/goals') return 'finance_goals';
     if (path === '/finance') return 'finance_dashboard';
-    if (path === '/fiscal' || path.startsWith('/fiscal/')) return 'finance_transactions';
+    if (path === '/fiscal' || path.startsWith('/fiscal/')) return appConfig.fiscalControl === 'owner' ? 'fiscal' : 'finance_transactions';
     const base = path.replace(/-preview(?=\/|$)/, '');
     return catalog.find(module => module.path === base || (module.path !== '/' && base.startsWith(`${module.path}/`)))?.id;
 }

@@ -102,6 +102,7 @@ function createPlatformRouter(store, runtime, config) {
         let access;
         try { access = await assignment(store, req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
         company.profile.subscription = access.subscription;
+        if (req.body.fiscalMode && req.body.fiscalMode !== 'auto') company.profile.fiscalControl = 'owner';
         try {
             await store.run('INSERT INTO companies(slug,hostname,profile,monthly_cents,due_day,billing_status,grace_days,notes,plan_id,module_overrides,billing_cycle,billing_start_period) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', [company.slug, company.hostname, JSON.stringify(company.profile), company.monthly_cents, company.due_day, metadata.billing_status, metadata.grace_days, metadata.notes, access.plan_id, JSON.stringify(access.module_overrides), company.billing_cycle, company.billing_start_period]);
         } catch (error) {
@@ -121,12 +122,32 @@ function createPlatformRouter(store, runtime, config) {
         req.company = { ...row, profile: JSON.parse(row.profile) };
         next();
     });
+    router.put('/companies/:slug/fiscal', async (req, res) => {
+        const { fiscalMode, previousMode } = req.body || {};
+        if (!['enabled', 'history', 'disabled'].includes(fiscalMode)) {
+            return res.status(400).json({ message: 'Escolha o acesso às notas fiscais.' });
+        }
+        const current = req.company.profile;
+        if ((current.fiscalMode ?? 'auto') !== previousMode) {
+            return res.status(409).json({ message: 'A permissão mudou. Atualize a lista de empresas antes de salvar.' });
+        }
+        const profile = { ...current, fiscalMode, fiscalControl: 'owner' };
+        await saveProfile(store, runtime, req.company, profile);
+        await audit(req.actor, 'fiscal:' + fiscalMode, req.company.slug);
+        res.json({ fiscalMode, message: 'Acesso fiscal atualizado. Recarregue o sistema do cliente para atualizar o menu.' });
+    });
     router.put('/companies/:slug', async (req, res) => {
         let company;
         let metadata;
         const preserveEmptyLegalName = !req.company.profile.legalName && !req.body.legalName;
         try { company = validateCompany({ fiscalMode: req.company.profile.fiscalMode ?? 'auto', billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period, ...req.body, legalName: preserveEmptyLegalName ? req.company.profile.brandName : req.body.legalName, slug: req.company.slug, hostname: req.company.hostname, ...(req.body.billing_configured === false ? { monthly_cents: req.company.monthly_cents, due_day: req.company.due_day, billing_cycle: req.company.billing_cycle, billing_start_period: req.company.billing_start_period } : {}) }); metadata = billingMetadata(req.body); } catch (error) { return res.status(400).json({ message: error.message }); }
         if (preserveEmptyLegalName) company.profile.legalName = '';
+        if (req.company.profile.fiscalControl === 'owner' && company.profile.fiscalMode === 'auto') {
+            return res.status(400).json({ message: 'Escolha explicitamente o acesso às notas fiscais.' });
+        }
+        if (company.profile.fiscalMode !== (req.company.profile.fiscalMode ?? 'auto')) {
+            company.profile.fiscalControl = 'owner';
+        }
         company.profile = { ...req.company.profile, ...company.profile, brandingManaged: true };
         company.profile.logoUrl = req.company.profile.logoUrl || '';
         await saveProfile(store, runtime, req.company, company.profile);

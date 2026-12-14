@@ -49,6 +49,9 @@ test('acesso legado detecta configuração da própria empresa sem criar tabelas
     process.env.APP_MANAGED_TENANT = '0';
     process.env.FISCAL_MODULE_MODE = 'history';
     assert.equal(await fiscalAccess(db, 'test', {}), 'history');
+    assert.equal(await fiscalAccess(db, 'test', { fiscalControl:'owner',fiscalMode:'enabled' }), 'enabled');
+    process.env.FISCAL_MODULE_MODE = 'enabled';
+    assert.equal(await fiscalAccess(db, 'test', { fiscalControl:'owner',fiscalMode:'disabled' }), 'disabled');
 });
 
 test('04: validade, histórico e teste de conexão usam apenas a configuração da empresa', async t => {

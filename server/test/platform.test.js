@@ -121,6 +121,26 @@ test('provisiona duas empresas, isola bancos, arquivos, tokens e cobrança; apli
     assert.equal((await fiscal('alpha', 'documents/1/correction', 'POST')).status, 403);
     assert.equal((await fiscal('alpha', 'documents/1', 'DELETE')).status, 403);
     assert.equal((await changeMode('disabled')).status, 200);
+    const setFiscal = (fiscalMode,previousMode,auth=token) => call(prefix + '/companies/alpha/fiscal', {
+        token:auth, method:'PUT', body:{ fiscalMode, previousMode }
+    });
+    assert.equal((await setFiscal('enabled','disabled',alpha.data.token)).status,401);
+    assert.equal((await setFiscal('production','disabled')).status,400);
+    assert.equal((await call(prefix + '/companies/alpha/access', { token, method:'PUT',
+        body:{module_overrides:{finance_transactions:false}} })).status,200);
+    assert.equal((await setFiscal('enabled','disabled')).status,200);
+    assert.equal((await setFiscal('disabled','history')).status,409);
+    const activeConfig = (await call('/api/public-config',{host:'alpha.example.com'})).data;
+    assert.equal(activeConfig.fiscalMode,'enabled');
+    assert.equal(activeConfig.fiscalControl,'owner');
+    assert.equal(activeConfig.subscription.modules.finance_transactions,false);
+    assert.equal((await fiscal('alpha','settings')).status,200);
+    assert.equal((await fiscal('beta','settings')).status,403);
+    assert.equal((await setFiscal('history','enabled')).status,200);
+    assert.equal((await fiscal('alpha','documents')).status,200);
+    assert.equal((await fiscal('alpha','settings')).status,403);
+    assert.equal((await setFiscal('disabled','history')).status,200);
+    assert.equal((await call(prefix + '/companies/alpha/access', { token, method:'PUT',body:{module_overrides:{}} })).status,200);
     assert.equal((await fiscal('alpha', 'documents')).status, 403);
     assert.equal((await call('/api/api/users', { host: 'beta.example.com', token: alpha.data.token })).status, 403);
     assert.equal((await call(`${prefix}/companies`, { token: alpha.data.token })).status, 401);

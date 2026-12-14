@@ -48,3 +48,11 @@
 .platform-color-preview span { flex: 1; text-align: center; font-size: 14px; font-weight: 600; padding: 12px; }
 
 .dark .pa-shell, .dark .pa-drawer { --pa-link: #93c5fd; }
+
+.pa-table .pa-fiscal-access { display: flex; margin-top: 10px; min-height: 36px; padding: 6px 10px; font-size: 12px; white-space: normal; }
+.pa-fiscal-form, .pa-fiscal-field { display: grid; gap: var(--oryon-space-4); min-width: 0; overflow-wrap: anywhere; }
+.pa-fiscal-form fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pa-fiscal-field { gap: var(--oryon-space-2); }
+.pa-fiscal-field .pa-muted, .pa-fiscal-form .pa-muted { margin: 0; line-height: 1.5; }
+.pa-fiscal-form .ds-actions { justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 767px) { .pa-table .pa-fiscal-access { width: 100%; min-height: 44px; } }

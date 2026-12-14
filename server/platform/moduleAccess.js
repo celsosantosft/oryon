@@ -25,7 +25,7 @@ function requiredModules(pathname, method = 'GET') {
     if (/^\/reports(?:\/|$)/.test(p)) return ['reports'];
     if (/^\/corte(?:\/|$)/.test(p)) return ['cutting'];
     if (/^\/calendar(?:\/|$)/.test(p)) return ['deliveries'];
-    if (/^\/fiscal(?:\/|$)/.test(p)) return ['finance_transactions'];
+    if (/^\/fiscal(?:\/|$)/.test(p)) return ['fiscal'];
     if (/^\/whatsapp(?:\/|$)/.test(p)) return ['whatsapp'];
     if (/^\/users(?:\/|$)/.test(p)) return ['users'];
     if (/^\/finance(?:\/|$)/.test(p)) {
@@ -43,7 +43,13 @@ function moduleAccess(profileReader = readRuntimeProfile) {
     return (req, res, next) => {
         const required = requiredModules(req.path, req.method);
         if (!required.length) return next();
-        const modules = profileReader().subscription?.modules;
+        const profile = profileReader();
+        if (required[0] === 'fiscal') {
+            // The fiscal router still checks role, mode and read-only operations on every request.
+            if (profile.fiscalControl === 'owner') return next();
+            required[0] = 'finance_transactions';
+        }
+        const modules = profile.subscription?.modules;
         // Existing installations keep their current access until explicitly configured.
         if (modules === undefined) return next();
         const allowed = required.some(id => modules?.[id] === true);
