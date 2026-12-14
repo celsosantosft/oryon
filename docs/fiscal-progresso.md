@@ -27,6 +27,10 @@ Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A e 03B implementada
 
 03C em 13/12/2026. Bibliotecas atualizadas, novas DPS 1.02, competência local e correção da assinatura de textos com aspas. Aprovados 27 testes fiscais, 12 complementares e 14 XMLs assinados comparados com os XSD oficiais. OpenSSL temporário e PFX sintético. Reprodução em `docs/fiscal.md`. IBS/CBS apenas em amostras estruturais, sem perfis fiscais reais. Pendentes credenciamento, certificado real, TLS e autorização no ambiente oficial, implantação, carga, restauração e aparelho físico.
 
+## 04 — configuração e certificado
+
+Implementados indicadores de prontidão por documento, série e numeração previstas, alertas dentro do módulo, histórico de instalações e teste de conexão sem emissão. Testes locais com transportes controlados. Credenciamento e autorização com certificado da empresa seguem na homologação externa. Próxima etapa de desenvolvimento 05.
+
 ## Sequência posterior
 
-04 configuração e A1 → 05 perfis tributários → 06 pedidos → 07 rascunhos editáveis e revisão → 08 histórico paginado → 09 eventos e rejeições → 10 painel → 11 contabilidade → 12 automações opcionais → 13 expansão por operação homologada.
+05 perfis tributários → 06 pedidos → 07 rascunhos editáveis e revisão → 08 histórico paginado → 09 eventos e rejeições → 10 painel → 11 contabilidade → 12 automações opcionais → 13 expansão por operação homologada.

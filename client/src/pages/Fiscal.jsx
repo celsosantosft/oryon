@@ -5,7 +5,7 @@ import { appConfig } from '../config/appConfig';
 import { useAuth } from '../context/AuthContext';
 import { Icons } from '../components/Icons';
 import { formatMoney as currency } from '../utils/format';
-import { Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, Input, Modal, PageHeader, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
+import { Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, Input, Modal, PageHeader, ProgressBar, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
 import './Fiscal.css';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -27,6 +27,15 @@ function DocumentNumber({ doc }) {
     return <strong>{doc.number ? `${doc.number} / série ${doc.serie}` : 'Sem número reservado'}</strong>;
 }
 const errorText = error => error.response?.data?.message || 'Não foi possível conectar ao módulo fiscal. Tente novamente.';
+const certificateLabels = {
+    missing: ['Aguardando instalação', 'warning'],
+    unknown: ['Validade desconhecida', 'warning'],
+    expired: ['Vencido', 'danger'],
+    expiring: ['Próximo do vencimento', 'warning'],
+    valid: ['Válido', 'success']
+};
+const certificateUsable = cert => ['valid', 'expiring'].includes(cert?.status);
+const fiscalDate = value => new Date(value).toLocaleDateString('pt-BR', { timeZone: 'America/Fortaleza' });
 
 function Field({ label, value, onChange, className, ...props }) {
     return <FormField label={label} className={className}><Input {...props} value={value ?? ''} onChange={event => onChange(event.target.value)} /></FormField>;
@@ -58,31 +67,56 @@ function FiscalSettings({ data, request, onSaved }) {
     const [passwordVisible, setPasswordVisible] = useState(false);
     const [busy, setBusy] = useState(false);
     const [notice, setNotice] = useState(null);
+    const [connectionNotice, setConnectionNotice] = useState(null);
+    const cert = data.certificate;
+    const [certificateLabel, certificateTone] = certificateLabels[cert?.status] || certificateLabels.unknown;
+    const completed = (data.settings ? 2 : 0) + (certificateUsable(cert) ? 1 : 0);
     const set = (key, value) => setForm(old => ({ ...old, [key]: value }));
     const save = async event => {
         event.preventDefault(); setBusy(true); setNotice(null);
-        try { const result = await request('put', '/settings', form); onSaved(result); setNotice({ text: 'Configuração fiscal salva.', tone: 'success' }); }
+        try { const result = await request('put', '/settings', form); onSaved(result); setForm(result.settings); setConnectionNotice(null); setNotice({ text: 'Configuração fiscal salva.', tone: 'success' }); }
         catch (error) { setNotice({ text: errorText(error), tone: 'danger' }); }
         finally { setBusy(false); }
     };
     const installCertificate = async event => {
         event.preventDefault(); setBusy(true); setNotice(null);
         try {
-            if (!file || file.size > 48 * 1024) { setNotice({ text: 'Selecione um arquivo A1 .pfx ou .p12 de até 48 KB.', tone: 'danger' }); return; }
+            if (!file?.size || !/\.(pfx|p12)$/i.test(file.name) || file.size > 48 * 1024) { setNotice({ text: 'Selecione um arquivo A1 .pfx ou .p12 de até 48 KB.', tone: 'danger' }); return; }
             const bytes = new Uint8Array(await file.arrayBuffer());
             const result = await request('post', '/certificate', { pfx_base64: btoa(String.fromCharCode(...bytes)), password });
-            setPassword(''); setPasswordVisible(false); setFile(null); event.target.reset(); onSaved(result);
+            setPassword(''); setPasswordVisible(false); setFile(null); event.target.reset(); onSaved(result); setConnectionNotice(null);
             setNotice({ text: 'Certificado validado e armazenado com criptografia.', tone: 'success' });
         } catch (error) { setNotice({ text: errorText(error), tone: 'danger' }); }
         finally { setBusy(false); }
     };
+    const testConnection = async type => {
+        setBusy(true); setConnectionNotice(null);
+        try {
+            const result = await request('post', '/connection-test', { type });
+            const label = type === 'nfe' ? 'SEFAZ' : 'Portal técnico da SEFIN Nacional';
+            const status = result.ok ? 'respondeu ao teste' : 'retornou uma resposta sem confirmação de disponibilidade';
+            setConnectionNotice({ text: `${label} ${status}${result.code ? ` (código ${result.code})` : ''}.`, tone: result.ok ? 'success' : 'warning' });
+        } catch (error) { setConnectionNotice({ text: errorText(error), tone: 'danger' }); }
+        finally { setBusy(false); }
+    };
     return <div className="fiscal-stack">
         {notice && <Toast tone={notice.tone}>{notice.text}</Toast>}
+        <Card as="section" aria-label="Prontidão fiscal">
+            <SectionHeader title="Configuração inicial" description={`${completed} de 3 etapas concluídas. O credenciamento é confirmado em homologação.`} />
+            <ProgressBar value={completed / 3 * 100} label="Progresso da configuração fiscal" />
+            <ul>
+                {Object.entries(data.readiness || {}).map(([type, info]) => <li key={type}>
+                    <strong>{type === 'nfe' ? 'NF-e' : 'NFS-e'}</strong>{' — '}
+                    {info.issues.length ? info.issues.join(' ') : certificateUsable(cert) ? 'Configuração local pronta.' : 'Instale um certificado válido.'}
+                    {info.nextNumber != null && info.nextNumber <= 999999999 && ` Próximo número previsto: ${info.nextNumber}.`}
+                </li>)}
+            </ul>
+        </Card>
         <nav className="fiscal-setup-nav" aria-label="Etapas da configuração fiscal">
             {[
                 { id: 'fiscal-company', title: 'Dados da empresa', status: data.settings ? 'Dados salvos' : 'Pendente', icon: Icons.Client },
                 { id: 'fiscal-numbering', title: 'Ambiente e numeração', status: data.settings ? 'Configuração salva' : 'Pendente', icon: Icons.Settings },
-                { id: 'fiscal-certificate', title: 'Certificado digital A1', status: data.certificate_configured ? 'Instalado' : 'Aguardando instalação', icon: Icons.ShieldCheck },
+                { id: 'fiscal-certificate', title: 'Certificado digital A1', status: certificateLabel, icon: Icons.ShieldCheck },
             ].map(({ id, title, status, icon }) => <a key={id} href={`#${id}`} className="fiscal-setup-link">
                 <span className="fiscal-setup-icon" aria-hidden="true">{React.createElement(icon)}</span>
                 <span><strong>{title}</strong><small>{status}</small></span>
@@ -129,7 +163,7 @@ function FiscalSettings({ data, request, onSaved }) {
                     </div>
                     <div className="fiscal-settings-footer">
                         <p className="fiscal-muted">Números já reservados pelo Oryon não são reutilizados.</p>
-                        <Button type="submit" busy={busy}>{busy ? 'Salvando…' : 'Salvar configuração'}</Button>
+                        <Button type="submit" disabled={busy}>{'Salvar configuração'}</Button>
                     </div>
                 </Card>
             </form>
@@ -139,9 +173,9 @@ function FiscalSettings({ data, request, onSaved }) {
                     <SectionHeader title="Certificado digital A1" />
                 </div>
                 <div className="fiscal-certificate-status">
-                    <StatusBadge tone={data.certificate_configured ? 'success' : 'warning'}>{data.certificate_configured ? 'Instalado' : 'Pendente'}</StatusBadge>
+                    <StatusBadge tone={certificateTone}>{certificateLabel}</StatusBadge>
                     <p className="fiscal-muted">{data.certificate_configured
-                        ? (data.certificate_expires ? `Validade: ${new Date(data.certificate_expires).toLocaleDateString('pt-BR')}.` : 'Validade não informada.')
+                        ? (cert?.expiresAt ? `Vencimento em ${fiscalDate(cert.expiresAt)}.` : 'Validade não informada.')
                         : 'Salve os dados da empresa e instale o certificado do mesmo CNPJ.'}</p>
                 </div>
                 <FormField label={data.certificate_configured ? 'Substituir arquivo .pfx ou .p12' : 'Arquivo .pfx ou .p12'} className="fiscal-file-picker">
@@ -155,7 +189,19 @@ function FiscalSettings({ data, request, onSaved }) {
                     <Button variant="ghost" aria-label={passwordVisible ? 'Ocultar senha do certificado' : 'Mostrar senha do certificado'} aria-pressed={passwordVisible} onClick={() => setPasswordVisible(!passwordVisible)}>{passwordVisible ? 'Ocultar' : 'Mostrar'}</Button>
                 </div>
                 <p className="fiscal-muted">Arquivo e senha ficam criptografados no servidor e não são devolvidos ao navegador.</p>
-                <Button type="submit" disabled={!data.settings} busy={busy}>{busy ? 'Validando…' : 'Validar e instalar certificado'}</Button>
+                <Button type="submit" disabled={!data.settings || busy}>{data.certificate_configured ? 'Validar e substituir certificado' : 'Validar e instalar certificado'}</Button>
+                {data.certificate_history?.length > 0 && <details>
+                    <summary>Últimas instalações</summary>
+                    <ul>{data.certificate_history.map((entry, index) => <li key={index}>
+                        {fiscalDate(entry.installed_at.replace(' ', 'T') + 'Z')} · Validade até {fiscalDate(entry.expires_at)}
+                    </li>)}</ul>
+                </details>}
+                <SectionHeader title="Teste de conexão" description="Consulta de status da NF-e e acesso ao portal técnico da NFS-e. O teste não emite documentos." />
+                <div className="ds-actions">
+                    <Button type="button" variant="outline" disabled={busy || !certificateUsable(cert)} onClick={() => testConnection('nfe')}>Testar NF-e</Button>
+                    <Button type="button" variant="outline" disabled={busy || !certificateUsable(cert)} onClick={() => testConnection('nfse')}>Testar NFS-e</Button>
+                </div>
+                {connectionNotice && <Toast tone={connectionNotice.tone}>{connectionNotice.text}</Toast>}
             </Card>
         </div>
     </div>;
@@ -314,7 +360,9 @@ export default function Fiscal() {
         {settings && <Card className="fiscal-banner">
             <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{settings.settings?.ambiente === 'producao' ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
             <div className="fiscal-banner-copy">
-                <p>{!settings.settings ? 'Configure os dados fiscais para começar.' : !settings.certificate_configured ? 'Instale o certificado A1 para transmitir as notas.' : 'Certificado A1 instalado.'}</p>
+                <p>{!settings.settings ? 'Configure os dados fiscais para começar.' : settings.certificate?.status === 'expiring'
+                    ? `O certificado A1 vence em até ${settings.certificate.alertDays} ${settings.certificate.alertDays === 1 ? 'dia' : 'dias'}. Programe a renovação.`
+                    : certificateUsable(settings.certificate) ? 'Certificado A1 válido.' : 'Instale um certificado A1 válido para transmitir as notas.'}</p>
                 {!settings.production_enabled && <p className="fiscal-muted">A emissão real será habilitada após validação fiscal e teste de autorização.</p>}
             </div>
         </Card>}
@@ -331,7 +379,7 @@ export default function Fiscal() {
                         <td data-label="Valor" className="fiscal-amount">{currency(doc.total)}</td><td data-label="Situação"><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
                         <td data-label="Ações"><div className="fiscal-actions">
                             {!historyOnly && doc.status === 'rejected' && <Button disabled={busy} onClick={() => correct(doc)}>Corrigir</Button>}
-                            {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !settings?.certificate_configured} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
+                            {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !certificateUsable(settings?.certificate)} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
                             {!historyOnly && doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
                             {!historyOnly && doc.can_retire && <Button variant="outline" disabled={busy} onClick={() => setAction({kind:'retire', document:doc})}>Encerrar tentativa</Button>}
                             {!historyOnly && !doc.can_retire && ['processing','cancelling','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
