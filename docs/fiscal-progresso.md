@@ -46,3 +46,7 @@ Atalho condicionado a modo ativo, administrador e acesso financeiro. Busca por c
 ## 07 — Edição e revisão
 
 Revisão com dados do emitente, destinatário, itens, pagamento e totais. Apenas rascunhos podem ser editados e a versão revisada é obrigatória na API para emitir ou excluir. Atualizar clientes antigos. 31 testes fiscais e lint aprovados.
+
+## 08 — Histórico paginado
+
+25 documentos por página com busca e filtros de situação, ambiente, pedido e datas de criação em Fortaleza. Teste com 201 registros, 32 testes fiscais e lint aprovados.

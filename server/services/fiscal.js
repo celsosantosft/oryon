@@ -252,6 +252,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 access_key TEXT, dps_id TEXT, protocol TEXT, signed_xml TEXT, authorized_xml TEXT, event_xml TEXT,
                 message TEXT, created_by INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(tenant_key,request_key))`);
+            await run('CREATE INDEX IF NOT EXISTS fiscal_history ON fiscal_documents(tenant_key,type,id DESC)');
             // Install the replacement before removing the stricter legacy index.
             await run(`CREATE UNIQUE INDEX IF NOT EXISTS fiscal_current_order ON fiscal_documents(tenant_key,type,environment,order_id)
                 WHERE order_id IS NOT NULL AND status NOT IN ('cancelled','retired','corrected')`);
@@ -377,6 +378,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
     const summary = row => {
         const draft = JSON.parse(row.draft_json);
         return { id: row.id, type: row.type, environment: row.environment, status: row.status, order_id: row.order_id,
+            order_code: draft.orderCode || row.order_code || null,
             revision: row.status === 'draft' ? revision(row) : null,
             recipient: draft.recipient.nome, total: draftTotal(draft),
             number: row.type === 'nfse' ? serviceNumber(row.authorized_xml) : row.number,
@@ -425,6 +427,43 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
     async function list(type) {
         await ready();
         return (await all('SELECT * FROM fiscal_documents WHERE tenant_key=? AND type=? ORDER BY id DESC LIMIT 200', [tenantKey, choice(type, ['nfe','nfse'], 'o tipo')])).map(summary);
+    }
+    function historyFilter(input) {
+        const conditions = ['d.tenant_key=?','d.type=?'];
+        const args = [tenantKey, choice(input.type || 'nfe',['nfe','nfse'],'o tipo')];
+        const filter = (sql, ...values) => { conditions.push(sql); args.push(...values); };
+        if (input.environment) filter('d.environment=?',choice(input.environment,['homologacao','producao'],'o ambiente'));
+        if (input.status) filter('d.status=?',choice(input.status,
+            ['draft','preparing','processing','authorized','cancelling','cancelled','rejected','review','blocked','retired','corrected'],'a situação'));
+        if (input.orderId) filter('d.order_id=?',number(input.orderId,'o pedido',1,999999999,true));
+        for (const day of [input.from,input.to]) {
+            if (day && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day)) ||
+                new Date(day).toISOString().slice(0,10) !== day)) fail('Confira as datas.');
+        }
+        if (input.from && input.to && input.from > input.to) fail('Confira o período.');
+        if (input.from) filter("d.created_at>=datetime(?,'+3 hours')",input.from);
+        if (input.to) filter("d.created_at<datetime(?,'+1 day','+3 hours')",input.to);
+        const q = String(input.q || '').trim();
+        if (q) {
+            text(q,'a busca',100);
+            filter(`(instr(lower(json_extract(d.draft_json,'$.recipient.nome')),lower(?))
+                OR instr(lower(coalesce(json_extract(d.draft_json,'$.orderCode'),o.tracking_code)),lower(?))
+                OR instr(d.access_key,?) OR CAST(d.number AS TEXT)=? OR CAST(d.id AS TEXT)=?
+                OR (d.type='nfse' AND ? GLOB '[0-9]*' AND instr(d.authorized_xml,'nNFSe>'||?||'<')))`,q,q,q,q,q,q,q);
+        }
+        return { sql: 'FROM fiscal_documents d LEFT JOIN orders o ON o.id=d.order_id WHERE ' + conditions.join(' AND '), args };
+    }
+    async function history(input) {
+        await ready();
+        const { sql, args } = historyFilter(input);
+        const requested = number(input.page || 1,'a página',1,99999999,true);
+        const { total } = await get('SELECT count(*) AS total ' + sql,args);
+        const pageSize = 25;
+        const pages = Math.max(1, Math.ceil(total / pageSize));
+        const page = Math.min(requested,pages);
+        const rows = await all(`SELECT d.*,o.tracking_code AS order_code ${sql} ORDER BY d.id DESC LIMIT ? OFFSET ?`,
+            [...args,pageSize,(page-1)*pageSize]);
+        return { documents:rows.map(summary), page, pages, total };
     }
     async function orders(search = '') {
         await ready();
@@ -517,6 +556,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 fail('A quantidade de produtos diverge da grade do pedido.', 409);
             }
         }
+        draft.orderCode = order.code;
         draft.orderFingerprint = fingerprint;
         return current.snapshot;
     }
@@ -771,7 +811,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
-        profiles, saveProfile, list, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
+        profiles, saveProfile, list, history, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };

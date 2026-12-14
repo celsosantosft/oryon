@@ -5,7 +5,7 @@ import { appConfig } from '../config/appConfig';
 import { useAuth } from '../context/AuthContext';
 import { Icons } from '../components/Icons';
 import { formatMoney as currency } from '../utils/format';
-import { Button, Card, ConfirmDialog, MobileHeaderAction, DataTable, EmptyState, FormField, Input, Modal, PageHeader, ProgressBar, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
+import { Button, Card, ConfirmDialog, MobileHeaderAction, DataTable, EmptyState, FormField, Input, Modal, PageHeader, Pagination, ProgressBar, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
 import './Fiscal.css';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -412,12 +412,31 @@ function Review({ doc }) {
     </div>;
 }
 
+function HistoryFilters({ filters, apply }) {
+    const [values, setValues] = useState(filters);
+    const set = (key,value) => setValues(old => ({ ...old, [key]: value }));
+    return <form className="fiscal-stack" onSubmit={event => { event.preventDefault(); apply(values); }}>
+        <div className="fiscal-grid">
+            <Field label="Cliente, pedido, número ou chave" maxLength={100} value={values.q} onChange={v => set('q',v)} />
+            <Choice label="Situação" value={values.status} onChange={v => set('status',v)} options={Object.entries(statuses).map(([k,[v]]) => [k,v])} />
+            <Choice label="Ambiente" value={values.environment} onChange={v => set('environment',v)} options={[['homologacao','Homologação'],['producao','Produção']]} />
+            <Field label="Criada a partir de" type="date" max={values.to || undefined} value={values.from} onChange={v => set('from',v)} />
+            <Field label="Criada até" type="date" min={values.from || undefined} value={values.to} onChange={v => set('to',v)} />
+        </div>
+        <div className="fiscal-actions"><Button type="submit" variant="outline">Aplicar filtros</Button><Button variant="ghost" onClick={() => { setValues({}); apply({}); }}>Limpar filtros</Button></div>
+    </form>;
+}
+
 export default function Fiscal() {
     const [params, setParams] = useSearchParams();
     const sourceOrder = /^[1-9]\d{0,8}$/.test(params.get('pedido')) ? params.get('pedido') : '';
     const historyOnly = appConfig.fiscalMode === 'history';
     const { user, token, API_BASE_URL } = useAuth();
     const [type, setType] = useState('nfe');
+    const [filters, setFilters] = useState({});
+    const [page, setPage] = useState(1);
+    const [result, setResult] = useState(null);
+    const loadId = useRef(0);
     const [settings, setSettings] = useState(null);
     const [documents, setDocuments] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -434,13 +453,16 @@ export default function Fiscal() {
     }, [token, API_BASE_URL]);
     const load = useCallback(async signal => {
         if (user?.role !== 'admin') return;
+        const sequence = ++loadId.current;
         setLoading(true); setError('');
         try {
-            const [config, list] = await Promise.all([historyOnly ? null : request('get', '/settings', undefined, { signal }), request('get', `/documents?type=${type}`, undefined, { signal })]);
-            setSettings(config); setDocuments(list.documents);
-        } catch (e) { if (!signal?.aborted) setError(errorText(e)); }
-        finally { if (!signal?.aborted) setLoading(false); }
-    }, [request, type, user?.role, historyOnly]);
+            const [config, list] = await Promise.all([historyOnly ? null : request('get', '/settings', undefined, { signal }), request('get', '/documents', undefined, { signal, params: { ...filters, type, page, orderId: sourceOrder } })]);
+            if (sequence !== loadId.current || signal?.aborted) return;
+            setSettings(config); setDocuments(list.documents); setResult(list);
+        } catch (e) {
+            if (!signal?.aborted && sequence === loadId.current) { setError(errorText(e)); setDocuments([]); setResult(null); }
+        } finally { if (!signal?.aborted && sequence === loadId.current) setLoading(false); }
+    }, [request, type, user?.role, historyOnly, filters, page, sourceOrder]);
     useEffect(() => {
         const controller = new AbortController();
         Promise.resolve().then(() => { if (!controller.signal.aborted) load(controller.signal); });
@@ -499,7 +521,7 @@ export default function Fiscal() {
             {!configuration && <MobileHeaderAction ariaLabel="Novo rascunho"><Button icon={<Icons.Add />} disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button></MobileHeaderAction>}
         </>} />}
         {error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>}
-        {!!sourceOrder && !historyOnly && <Card className="fiscal-banner"><p className="fiscal-muted">Escolha produtos ou serviços e abra um novo rascunho para importar o pedido selecionado.</p><Button variant="ghost" onClick={() => setParams({})}>Remover vínculo</Button></Card>}
+        {!!sourceOrder && !historyOnly && <Card className="fiscal-banner"><p className="fiscal-muted">Escolha produtos ou serviços e abra um novo rascunho para importar o pedido selecionado.</p><Button variant="ghost" onClick={() => { setPage(1); setParams({}); }}>Ver todos os pedidos</Button></Card>}
         {settings && <Card className="fiscal-banner">
             <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{settings.settings?.ambiente === 'producao' ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
             <div className="fiscal-banner-copy">
@@ -511,13 +533,14 @@ export default function Fiscal() {
         </Card>}
         {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <><FiscalSettings data={settings} request={request} onSaved={setSettings} />{settings.settings && <ProfileManager key={settings.settings.cnpj} cnpj={settings.settings.cnpj} request={request} />}</> : <>
             <Card className="fiscal-history">
-                <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description="Últimas 200 notas deste tipo, incluindo homologação e produção." actions={<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button>} />
-                    <Tabs label="Tipo de nota" value={type} onChange={setType} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
+                <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description={`${result?.total ?? 0} registro(s) · Datas de criação no horário de Fortaleza`} actions={<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button>} />
+                    <HistoryFilters filters={filters} apply={v => { setPage(1); setFilters(v); }} />
+                    <Tabs label="Tipo de nota" value={type} onChange={v => { setPage(1); setType(v); }} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
                 </div>
-            {!error && !documents.length ? historyOnly ? <EmptyState title="Nenhum documento no histórico" /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
+            {!error && !documents.length ? historyOnly || Object.values(filters).some(Boolean) || sourceOrder ? <EmptyState title="Nenhum documento encontrado" description="Confira os filtros e o tipo de nota." /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
                 <DataTable className="fiscal-documents" tableClassName="fiscal-table" label="Histórico de notas fiscais"><thead><tr><th scope="col">Nota / pedido</th><th scope="col">Destinatário</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
                     {documents.map(doc => <tr key={doc.id}>
-                        <td data-label="Nota / pedido"><DocumentNumber doc={doc} /><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ' · Vinculada a pedido' : ''}</small></td>
+                        <td data-label="Nota / pedido"><DocumentNumber doc={doc} /><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ` · Pedido ${doc.order_code || '#' + doc.order_id}` : ''}</small></td>
                         <td data-label="Destinatário">{doc.recipient}{doc.correction_of && <small>Correção da tentativa #{doc.correction_of}</small>}{doc.message && <small>{doc.message}</small>}{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
                         <td data-label="Valor" className="fiscal-amount">{currency(doc.total)}</td><td data-label="Situação"><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
                         <td data-label="Ações"><div className="fiscal-actions">
@@ -532,6 +555,7 @@ export default function Fiscal() {
                         </div></td>
                     </tr>)}
                 </tbody></DataTable>}
+                {result?.pages > 1 && <Pagination page={result.page} totalPages={result.pages} onChange={setPage} />}
             </Card>
         </>}
         <Modal title={`${correction?.editing ? 'Editar' : correction ? 'Corrigir' : 'Novo rascunho de'} ${draftType === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={Boolean(editor)} onClose={() => setEditor(false)} manageFocus>

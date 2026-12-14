@@ -697,3 +697,22 @@ test('07: edição exige versão atual, preserva vínculo e impede emissão apó
         assert.equal(updated.number,null);
     }
 });
+
+test('08: páginas sem sobreposição, período local, filtros e acesso a notas além das 200 recentes', async t => {
+    const {service,db} = await setup(t);
+    const first = await service.create(nfe(),1);
+    await sql(db,`UPDATE fiscal_documents SET created_at='2026-03-02 02:59:59'`);
+    await sql(db,`WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM x WHERE n<200)
+        INSERT INTO fiscal_documents(tenant_key,request_key,type,environment,draft_json,settings_json,created_by,created_at)
+        SELECT tenant_key,'copy-'||n,type,environment,draft_json,settings_json,created_by,'2026-03-02 03:00:00' FROM fiscal_documents,x WHERE id=?`,[first.id]);
+    const page = await service.history({q:'teste',status:'draft',environment:'homologacao'});
+    assert.equal(page.total,201);
+    assert.equal(page.documents.length,25);
+    const last = await service.history({page:9});
+    assert.deepEqual(last.documents.map(d=>d.id),[first.id]);
+    assert.equal((await service.history({to:'2026-03-01'})).total,1);
+    assert.equal((await service.history({from:'2026-03-02'})).total,200);
+    assert.equal((await service.history({environment:'producao'})).total,0);
+    await assert.rejects(service.history({page:-1}),/página/);
+    await assert.rejects(service.history({from:'2026-02-30'}),/datas/);
+});

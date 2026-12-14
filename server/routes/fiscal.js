@@ -29,7 +29,7 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
     router.get('/fiscal/profiles', endpoint(async (_req, res) => res.json(await fiscal.profiles())));
     router.post('/fiscal/profiles', endpoint(async (req, res) => res.status(201).json(await fiscal.saveProfile(req.body, req.user.id))));
     router.put('/fiscal/profiles/:id', endpoint(async (req, res) => res.json(await fiscal.saveProfile(req.body, req.user.id, req.params.id))));
-    router.get('/fiscal/documents', endpoint(async (req, res) => res.json({ documents: await fiscal.list(req.query.type || 'nfe') })));
+    router.get('/fiscal/documents', endpoint(async (req, res) => res.json(await fiscal.history(req.query))));
     router.get('/fiscal/orders', endpoint(async (req, res) => res.json({ orders: await fiscal.orders(req.query.q) })));
     router.get('/fiscal/orders/:id', endpoint(async (req, res) => res.json(await fiscal.orderDetails(req.params.id))));
     router.post('/fiscal/documents', endpoint(async (req, res) => res.status(201).json(await fiscal.create(req.body, req.user.id))));
