@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useRef, useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
 import { Navigate } from 'react-router-dom';
 import { appConfig } from '../config/appConfig';
@@ -207,7 +207,79 @@ function FiscalSettings({ data, request, onSaved }) {
     </div>;
 }
 
+function TaxFields({ type, entry, change }) {
+    return type === 'nfse' ? <>
+                <Field label="Código nacional do serviço (6 dígitos)" required inputMode="numeric" pattern="[0-9]{6}" value={entry.codigoTributacaoNacional} onChange={v => change('codigoTributacaoNacional', v)} />
+                <Field label="IBGE do município da prestação" required inputMode="numeric" pattern="[0-9]{7}" value={entry.codigoMunicipioPrestacao} onChange={v => change('codigoMunicipioPrestacao', v)} />
+                <Field label="Total de tributos do Simples (%)" required type="number" min="0" max="100" step="0.01" value={entry.percentualTributos} onChange={v => change('percentualTributos', v)} />
+    </> : <>
+        <Field label="NCM (8 dígitos)" required inputMode="numeric" pattern="[0-9]{8}" value={entry.ncm} onChange={v => change('ncm', v)} />
+        <Field label="CFOP" required inputMode="numeric" pattern="[56][0-9]{3}" value={entry.cfop} onChange={v => change('cfop', v)} />
+        <Field label="Unidade" required maxLength={6} value={entry.unidade} onChange={v => change('unidade', v)} />
+        <Choice label="Origem da mercadoria" required value={entry.origem} onChange={v => change('origem', v)} options={[[0,'0 — Nacional'],[1,'1 — Estrangeira, importação direta'],[2,'2 — Estrangeira, adquirida no país'],[3,'3 — Nacional, importação acima de 40%'],[4,'4 — Nacional, processo produtivo básico'],[5,'5 — Nacional, importação até 40%'],[6,'6 — Importação direta, sem similar'],[7,'7 — Adquirida no país, sem similar'],[8,'8 — Nacional, importação acima de 70%']]} />
+        <Choice label="CSOSN do ICMS" required value={entry.csosn} onChange={v => change('csosn', v)} options={[[102,'102 — Sem permissão de crédito'],[103,'103 — Isenção por faixa de receita'],[300,'300 — Imune'],[400,'400 — Não tributada pelo Simples']]} />
+        {['pisCst','cofinsCst'].map(key => <Choice key={key} label={`CST ${key === 'pisCst' ? 'PIS' : 'COFINS'}`} required value={entry[key]} onChange={v => change(key, v)} options={[[ '04','04 — Monofásica, revenda a alíquota zero'],['06','06 — Alíquota zero'],['07','07 — Isenta'],['08','08 — Sem incidência'],['09','09 — Suspensão']]} />)}
+    </>;
+}
+
+function useProfiles(request, cnpj) {
+    const [profiles, setProfiles] = useState(null);
+    const [error, setError] = useState('');
+    useEffect(() => {
+        const controller = new AbortController();
+        request('get', '/profiles', undefined, { signal: controller.signal }).then(setProfiles)
+            .catch(e => { if (!controller.signal.aborted) setError(errorText(e)); });
+        return () => controller.abort();
+    }, [request, cnpj]);
+    return { profiles, setProfiles, error, setError };
+}
+
+function ProfileManager({ request, cnpj }) {
+    const { profiles, setProfiles, error, setError } = useProfiles(request, cnpj);
+    const [form, edit] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const lock = useRef(false);
+    async function save(event) {
+        event.preventDefault();
+        if (lock.current) return;
+        lock.current = true;
+        setBusy(true); setError('');
+        try {
+            setProfiles(await request(form.id ? 'put' : 'post', form.id ? '/profiles/' + form.id : '/profiles', { ...form, cnpj }));
+            edit(null);
+        } catch (e) { setError(errorText(e)); }
+        finally { lock.current = false; setBusy(false); }
+    }
+    return <Card className="fiscal-card">
+        <SectionHeader title="Perfis tributários" description="Cadastre os códigos confirmados pela contabilidade. Cada aplicação copia os campos para o rascunho. Alterações posteriores preservam as notas existentes." />
+        {error && <Toast tone="danger">{error}</Toast>}
+        {form ? <form className="fiscal-stack" onSubmit={save}>
+            <div className="fiscal-grid">
+                <Field label="Nome do perfil" required maxLength={80} value={form.name} onChange={name => edit({ ...form, name })} />
+                <Choice label="Tipo de nota" required disabled={!!form.id} options={noteOptions} value={form.type} onChange={type => edit({ ...form, type, fields: {} })} />
+                <Choice label="Disponibilidade" required value={form.active ? 'yes' : 'no'} options={[['yes','Ativo'],['no','Arquivado']]} onChange={v => edit({ ...form, active: v === 'yes' })} />
+                {form.type && <TaxFields type={form.type} entry={form.fields} change={(key, v) => edit({ ...form, fields: { ...form.fields, [key]: v } })} />}
+            </div>
+            <div className="fiscal-actions"><Button type="submit" busy={busy} busyLabel="Salvando…">Salvar perfil</Button><Button variant="ghost" disabled={busy} onClick={() => edit(null)}>Voltar</Button></div>
+        </form> : profiles ? <>
+            {!profiles.length && <p className="fiscal-muted">Nenhum perfil cadastrado. Você também pode informar os códigos diretamente no rascunho.</p>}
+            {profiles.map(p => <div key={p.id} className="fiscal-total"><span>{p.name} · {p.type === 'nfe' ? 'NF-e' : 'NFS-e'} · {p.active ? 'Ativo' : 'Arquivado'}</span>
+                <Button variant="outline" onClick={() => edit(p)} aria-label={'Editar ' + p.name}>Editar</Button></div>)}
+            <div><Button variant="outline" onClick={() => edit({ name: '', type: '', active: true, fields: {} })}>Novo perfil</Button></div>
+        </> : !error && <Skeleton label="Carregando perfis" />}
+    </Card>;
+}
+
+const noteOptions = [['nfe','Produtos · NF-e'],['nfse','Serviços · NFS-e']];
+function ApplyProfile({ profiles, apply }) {
+    if (!profiles.length) return null;
+    return <Choice label="Copiar dados tributários de um perfil" value="" options={profiles.map(p => [p.id,p.name])}
+        onChange={id => { if (id) apply(profiles.find(p => String(p.id) === id).fields); }} />;
+}
+
 function DraftForm({ type, request, onSaved, onClose, correction }) {
+    const { profiles, error: profileError } = useProfiles(request);
+    const available = (profiles || []).filter(p => p.active && p.type === type);
     const [form, setForm] = useState(() => ({ type, request_key: crypto.randomUUID(), orderId: '', description: '',
         recipient: { nome: '', document: '', endereco: blankAddress() }, items: [blankItem()], payment: '', presence: '',
         service: { codigoTributacaoNacional: '', codigoMunicipioPrestacao: '', valor: '', percentualTributos: '' },
@@ -232,6 +304,7 @@ function DraftForm({ type, request, onSaved, onClose, correction }) {
     };
     return <form onSubmit={save} className="fiscal-stack">
         {error && <Toast tone="danger">{error}</Toast>}
+        {profileError && <Toast tone="danger">{profileError}</Toast>}
         <p className="fiscal-muted">Salvar o rascunho não transmite a nota. Revise os dados antes de confirmar a emissão no histórico.</p>
         {correction ? <Card>
             <strong>Rejeição da tentativa #{correction.id}</strong>
@@ -253,13 +326,12 @@ function DraftForm({ type, request, onSaved, onClose, correction }) {
         {type === 'nfe' ? <>
             <p className="fiscal-muted">Escopo inicial: vendas nacionais a consumidor final, Simples Nacional, sem frete, descontos ou tributos destacados. Informe a classificação validada pelo contador.</p>
             {form.items.map((entry, index) => <fieldset key={index} className="fiscal-item"><legend>Produto {index + 1}</legend>
+                <ApplyProfile profiles={available} apply={fields => set('items', form.items.map((row, i) => i === index ? { ...row, ...fields } : row))} />
                 <div className="fiscal-grid">
-                    {[['codigo','Código'],['descricao','Descrição'],['ncm','NCM (8 dígitos)'],['cfop','CFOP'],['unidade','Unidade']].map(([key,label]) => <Field key={key} label={label} required value={entry[key]} onChange={v => item(index, key, v)} />)}
+                    {[['codigo','Código'],['descricao','Descrição']].map(([key,label]) => <Field key={key} label={label} required value={entry[key]} onChange={v => item(index, key, v)} />)}
                     <Field label="Quantidade" required type="number" min="0.0001" step="0.0001" value={entry.quantidade} onChange={v => item(index, 'quantidade', v)} />
                     <Field label="Valor unitário (R$)" required type="number" min="0.01" step="0.01" value={entry.valorUnitario} onChange={v => item(index, 'valorUnitario', v)} />
-                    <Choice label="Origem da mercadoria" required value={entry.origem} onChange={v => item(index, 'origem', v)} options={[[0,'0 — Nacional'],[1,'1 — Estrangeira, importação direta'],[2,'2 — Estrangeira, adquirida no país'],[3,'3 — Nacional, importação acima de 40%'],[4,'4 — Nacional, processo produtivo básico'],[5,'5 — Nacional, importação até 40%'],[6,'6 — Importação direta, sem similar'],[7,'7 — Adquirida no país, sem similar'],[8,'8 — Nacional, importação acima de 70%']]} />
-                    <Choice label="CSOSN do ICMS" required value={entry.csosn} onChange={v => item(index, 'csosn', v)} options={[[102,'102 — Sem permissão de crédito'],[103,'103 — Isenção por faixa de receita'],[300,'300 — Imune'],[400,'400 — Não tributada pelo Simples']]} />
-                    {['pisCst','cofinsCst'].map(key => <Choice key={key} label={`CST ${key === 'pisCst' ? 'PIS' : 'COFINS'}`} required value={entry[key]} onChange={v => item(index, key, v)} options={[[ '04','04 — Monofásica, revenda a alíquota zero'],['06','06 — Alíquota zero'],['07','07 — Isenta'],['08','08 — Sem incidência'],['09','09 — Suspensão']]} />)}
+                    <TaxFields type={type} entry={entry} change={(key,v) => item(index,key,v)} />
                 </div>
                 {form.items.length > 1 && <Button variant="ghost" onClick={() => set('items', form.items.filter((_, i) => i !== index))}>Remover produto {index + 1}</Button>}
             </fieldset>)}
@@ -271,11 +343,10 @@ function DraftForm({ type, request, onSaved, onClose, correction }) {
             <div className="fiscal-total"><span>Total dos produtos</span><strong>{currency(form.items.reduce((sum, entry) => sum + Math.round(Number(entry.quantidade || 0) * Number(entry.valorUnitario || 0) * 100) / 100, 0))}</strong></div>
         </> : <>
             <p className="fiscal-muted">Padrão nacional, ME/EPP optante pelo Simples, serviço tributável sem retenção de ISS. Confirme se o município atende este fluxo.</p>
+            <ApplyProfile profiles={available} apply={fields => set('service', { ...form.service, ...fields })} />
             <div className="fiscal-grid">
-                <Field label="Código nacional do serviço (6 dígitos)" required inputMode="numeric" pattern="[0-9]{6}" value={form.service.codigoTributacaoNacional} onChange={v => set('service', { ...form.service, codigoTributacaoNacional: v })} />
-                <Field label="IBGE do município da prestação" required inputMode="numeric" pattern="[0-9]{7}" value={form.service.codigoMunicipioPrestacao} onChange={v => set('service', { ...form.service, codigoMunicipioPrestacao: v })} />
+                <TaxFields type={type} entry={form.service} change={(key,v) => set('service', { ...form.service, [key]: v })} />
                 <Field label="Valor do serviço (R$)" required type="number" min="0.01" step="0.01" value={form.service.valor} onChange={v => set('service', { ...form.service, valor: v })} />
-                <Field label="Total de tributos do Simples (%)" required type="number" min="0" max="100" step="0.01" value={form.service.percentualTributos} onChange={v => set('service', { ...form.service, percentualTributos: v })} />
             </div>
         </>}
         <div className="ds-actions fiscal-form-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Voltar</Button><Button type="submit" busy={busy}>{busy ? 'Salvando…' : 'Salvar rascunho'}</Button></div>
@@ -366,7 +437,7 @@ export default function Fiscal() {
                 {!settings.production_enabled && <p className="fiscal-muted">A emissão real será habilitada após validação fiscal e teste de autorização.</p>}
             </div>
         </Card>}
-        {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <FiscalSettings data={settings} request={request} onSaved={setSettings} /> : <>
+        {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <><FiscalSettings data={settings} request={request} onSaved={setSettings} />{settings.settings && <ProfileManager key={settings.settings.cnpj} cnpj={settings.settings.cnpj} request={request} />}</> : <>
             <Card className="fiscal-history">
                 <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description="Últimas 200 notas deste tipo, incluindo homologação e produção." actions={<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button>} />
                     <Tabs label="Tipo de nota" value={type} onChange={setType} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />

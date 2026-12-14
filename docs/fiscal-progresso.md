@@ -34,3 +34,7 @@ Implementados indicadores de prontidão por documento, série e numeração prev
 ## Sequência posterior
 
 05 perfis tributários → 06 pedidos → 07 rascunhos editáveis e revisão → 08 histórico paginado → 09 eventos e rejeições → 10 painel → 11 contabilidade → 12 automações opcionais → 13 expansão por operação homologada.
+
+## 05 — Perfis tributários
+
+Configuração por empresa, CNPJ e documento. Administrador pode criar, revisar, arquivar e copiar campos para um produto ou serviço. Nenhum enquadramento automático. 29 testes fiscais, lint e build aprovados.

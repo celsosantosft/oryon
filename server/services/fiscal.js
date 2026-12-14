@@ -91,6 +91,29 @@ function loadCertificate(pfx, password) {
     }
 }
 
+function serviceTaxes(service) {
+    return {
+        codigoTributacaoNacional: digits(service?.codigoTributacaoNacional, 6, 'o código nacional do serviço'),
+        codigoMunicipioPrestacao: digits(service?.codigoMunicipioPrestacao, 7, 'o IBGE da prestação'),
+        percentualTributos: number(service?.percentualTributos, 'o percentual total de tributos do Simples', 0, 100)
+    };
+}
+function productTaxes(item) {
+    const ncm = digits(item.ncm, 8, 'o NCM');
+    const cfop = digits(item.cfop, 4, 'o CFOP');
+    if (!/^[56]\d{3}$/.test(cfop)) fail('Esta versão atende vendas nacionais de saída (CFOP 5xxx ou 6xxx).');
+    return { ncm, cfop, unidade: text(item.unidade, 'a unidade', 6),
+        icms: { origem: Number(choice(item.origem, ['0','1','2','3','4','5','6','7','8'], 'a origem')),
+            csosn: choice(item.csosn, ['102', '103', '300', '400'], 'o CSOSN') },
+        pis: { cst: choice(item.pisCst, ['04','06','07','08','09'], 'o CST do PIS') },
+        cofins: { cst: choice(item.cofinsCst, ['04','06','07','08','09'], 'o CST da COFINS') }
+    };
+}
+function profileValues(type, input) {
+    if (type === 'nfse') return serviceTaxes(input);
+    const { ncm, cfop, unidade, icms, pis, cofins } = productTaxes(input);
+    return { ncm, cfop, unidade, origem: icms.origem, csosn: icms.csosn, pisCst: pis.cst, cofinsCst: cofins.cst };
+}
 function normalizeDraft(body) {
     const type = choice(body.type, ['nfe', 'nfse'], 'o tipo de nota');
     const recipient = { ...document(body.recipient?.document), nome: text(body.recipient?.nome, 'o nome do destinatário'),
@@ -99,10 +122,8 @@ function normalizeDraft(body) {
         orderId: body.orderId ? number(body.orderId, 'o pedido', 1, 999999999, true) : null };
     if (type === 'nfse') return { ...base,
         service: {
-            codigoTributacaoNacional: digits(body.service?.codigoTributacaoNacional, 6, 'o código nacional do serviço'),
-            codigoMunicipioPrestacao: digits(body.service?.codigoMunicipioPrestacao, 7, 'o IBGE da prestação'),
-            valor: money(number(body.service?.valor, 'o valor do serviço', 0.01)),
-            percentualTributos: number(body.service?.percentualTributos, 'o percentual total de tributos do Simples', 0, 100)
+            ...serviceTaxes(body.service),
+            valor: money(number(body.service?.valor, 'o valor do serviço', 0.01))
         }
     };
     if (!Array.isArray(body.items) || !body.items.length || body.items.length > 100) fail('Informe de 1 a 100 produtos.');
@@ -112,18 +133,9 @@ function normalizeDraft(body) {
         if (Math.abs(quantidade * 10000 - Math.round(quantidade * 10000)) > 0.00001) fail('Use até quatro casas decimais na quantidade.');
         if (Math.abs(valorUnitario * 100 - Math.round(valorUnitario * 100)) > 0.00001) fail('Use até duas casas decimais no valor unitário.');
         if (money(quantidade * valorUnitario) <= 0) fail('O total de cada produto deve ser ao menos R$ 0,01.');
-        const ncm = digits(item.ncm, 8, 'o NCM');
-        const cfop = digits(item.cfop, 4, 'o CFOP');
-        if (!/^[56]\d{3}$/.test(cfop)) fail('Esta versão atende vendas nacionais de saída (CFOP 5xxx ou 6xxx).');
         return { numero: index + 1, codigo: text(item.codigo, 'o código do produto', 60),
-            descricao: text(item.descricao, 'a descrição do produto', 120), ncm, cfop,
-            unidade: text(item.unidade, 'a unidade', 6), quantidade, valorUnitario,
-            valorTotal: money(quantidade * valorUnitario),
-            icms: { origem: Number(choice(item.origem, ['0','1','2','3','4','5','6','7','8'], 'a origem')),
-                csosn: choice(item.csosn, ['102', '103', '300', '400'], 'o CSOSN') },
-            pis: { cst: choice(item.pisCst, ['04','06','07','08','09'], 'o CST do PIS') },
-            cofins: { cst: choice(item.cofinsCst, ['04','06','07','08','09'], 'o CST da COFINS') }
-        };
+            descricao: text(item.descricao, 'a descrição do produto', 120), ...productTaxes(item),
+            quantidade, valorUnitario, valorTotal: money(quantidade * valorUnitario) };
     });
     return { ...base, items, payment: choice(body.payment, ['01','02','03','04','05','15','16','17','18'], 'a forma de pagamento'),
         presence: Number(choice(body.presence, ['1','2','3','4','9'], 'a presença do comprador')) };
@@ -227,6 +239,11 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                     INSERT INTO fiscal_certificate_history(tenant_key,expires_at,actor_id)
                     VALUES(NEW.tenant_key,NEW.certificate_expires,NEW.certificate_updated_by);
                 END`);
+            await run(`CREATE TABLE IF NOT EXISTS fiscal_profiles (
+                id INTEGER PRIMARY KEY, tenant_key TEXT NOT NULL, cnpj TEXT NOT NULL, type TEXT NOT NULL,
+                name TEXT NOT NULL, name_key TEXT NOT NULL, fields TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1,
+                active INTEGER NOT NULL DEFAULT 1, updated_by INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(tenant_key,cnpj,type,name_key))`);
             await run(`CREATE TABLE IF NOT EXISTS fiscal_sequences (tenant_key TEXT, type TEXT, environment TEXT, cnpj TEXT, serie INTEGER,
                 last_number INTEGER NOT NULL, PRIMARY KEY (tenant_key,type,environment,cnpj,serie))`);
             await run(`CREATE TABLE IF NOT EXISTS fiscal_documents (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_key TEXT NOT NULL,
@@ -369,6 +386,36 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const row = await get('SELECT * FROM fiscal_documents WHERE id=? AND tenant_key=?', [id, tenantKey]);
         if (!row) fail('Nota não encontrada.', 404);
         return row;
+    }
+    async function profileOwner() {
+        const row = await settingsRow();
+        if (!row) fail('Configure os dados fiscais da empresa primeiro.');
+        return JSON.parse(row.settings_json).cnpj;
+    }
+    async function profiles() {
+        const rows = await all(`SELECT id,type,name,fields,active,version,updated_at FROM fiscal_profiles
+            WHERE tenant_key=? AND cnpj=? ORDER BY active DESC,name_key`, [tenantKey, await profileOwner()]);
+        return rows.map(row => ({ ...row, active: Boolean(row.active), fields: JSON.parse(row.fields) }));
+    }
+    async function saveProfile(body, userId, id) {
+        const owner = await profileOwner();
+        if (owner !== body.cnpj) fail('O emitente mudou. Atualize a página.', 409);
+        const type = choice(body.type, ['nfe','nfse'], 'o tipo');
+        const name = text(body.name, 'o nome do perfil', 80);
+        const values = [name, name.normalize('NFC').toLocaleLowerCase('pt-BR'), JSON.stringify(profileValues(type, body.fields || {})),
+            body.active === false ? 0 : 1, userId, tenantKey, owner, type];
+        try {
+            const result = id == null
+                ? await run('INSERT INTO fiscal_profiles(name,name_key,fields,active,updated_by,tenant_key,cnpj,type) VALUES(?,?,?,?,?,?,?,?)', values)
+                : await run(`UPDATE fiscal_profiles SET name=?,name_key=?,fields=?,active=?,updated_by=?,version=version+1,
+                    updated_at=CURRENT_TIMESTAMP WHERE tenant_key=? AND cnpj=? AND type=? AND id=? AND version=?`,
+                [...values,id,number(body.version,'a versão',1,999999999,true)]);
+            if (!result.changes) fail('Perfil alterado ou indisponível. Atualize a lista.', 409);
+        } catch (e) {
+            if (e.code === 'SQLITE_CONSTRAINT') fail('Já existe um perfil com esse nome para o tipo de nota.', 409);
+            throw e;
+        }
+        return profiles();
     }
     async function list(type) {
         await ready();
@@ -674,7 +721,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
-        list, orders, discard, retire, create, correction, emit, consult, cancel, download };
+        profiles, saveProfile, list, orders, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };

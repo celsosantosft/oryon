@@ -26,6 +26,9 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
     router.put('/fiscal/settings', endpoint(async (req, res) => res.json(await fiscal.saveSettings(req.body))));
     router.post('/fiscal/certificate', endpoint(async (req, res) => res.json(await fiscal.saveCertificate(req.body, req.user.id))));
     router.post('/fiscal/connection-test', endpoint(async (req, res) => res.json(await fiscal.testConnection(req.body.type))));
+    router.get('/fiscal/profiles', endpoint(async (_req, res) => res.json(await fiscal.profiles())));
+    router.post('/fiscal/profiles', endpoint(async (req, res) => res.status(201).json(await fiscal.saveProfile(req.body, req.user.id))));
+    router.put('/fiscal/profiles/:id', endpoint(async (req, res) => res.json(await fiscal.saveProfile(req.body, req.user.id, req.params.id))));
     router.get('/fiscal/documents', endpoint(async (req, res) => res.json({ documents: await fiscal.list(req.query.type || 'nfe') })));
     router.get('/fiscal/orders', endpoint(async (_req, res) => res.json({ orders: await fiscal.orders() })));
     router.post('/fiscal/documents', endpoint(async (req, res) => res.status(201).json(await fiscal.create(req.body, req.user.id))));

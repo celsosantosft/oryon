@@ -642,3 +642,23 @@ test('todas as rotas exigem administrador e erros de SDK nunca expõem dados sen
     const failed = await fetch(url + '/documents/1/emit', { method: 'POST', headers: { authorization: 'admin', 'content-type': 'application/json' }, body: '{}' });
     assert.equal(failed.status, 502); assert.doesNotMatch(await failed.text(), /password|secret/);
 });
+
+test('05: perfis isolados por empresa, sem substituir valores de notas anteriores', async t => {
+    const { service, options } = await setup(t);
+    const product = { cnpj: settings.cnpj, type:'nfe', name:'Saída', fields:nfe().items[0] };
+    const [saved] = await service.saveProfile(product, 1);
+    assert.equal(saved.fields.origem,0);
+    assert.equal(saved.fields.valorUnitario,undefined);
+    await assert.rejects(service.saveProfile({...product,name:' saída '},1),/Já existe/);
+    await assert.rejects(service.saveProfile({...product,fields:{...product.fields,csosn:'900'}},1),/CSOSN/);
+    const other = createFiscalService({...options,tenantKey:'other'});
+    await other.saveSettings(settings);
+    assert.deepEqual(await other.profiles(),[]);
+    await assert.rejects(other.saveProfile({...product,version:1},1,saved.id),/indisponível/);
+    const serviceProfile = { ...product,type:'nfse',fields:nfse().service };
+    const rows = await service.saveProfile(serviceProfile,1);
+    assert.equal(rows.find(p=>p.type==='nfse').fields.valor,undefined);
+    await service.saveProfile({...product,active:false,version:1},2,saved.id);
+    assert.equal((await service.profiles()).find(p=>p.id===saved.id).active,false);
+    await assert.rejects(service.saveProfile({...product,version:1},2,saved.id),/alterado/);
+});
