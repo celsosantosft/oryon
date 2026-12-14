@@ -457,7 +457,7 @@ test('F04: SDK real conserva envelopes e protocolo do cancelamento separados da 
     const reply = `<soap:Envelope><soap:Body><retEnvEvento><retEvento><infEvento><chNFe>${note.access_key}</chNFe><tpEvento>110111</tpEvento><cStat>135</cStat><nProt>987654321012345</nProt></infEvento></retEvento></retEnvEvento></soap:Body></soap:Envelope>`;
     NodeHttpSefazTransport.prototype.send = async () => ({ statusCode: 200, xml: reply });
     await real.cancel(id, "Teste d'água & revisão <local>", 8);
-    const event = await get(db, 'SELECT * FROM fiscal_events WHERE document_id=?', [id]);
+    const event = await get(db, "SELECT * FROM fiscal_events WHERE document_id=? AND kind='cancel'", [id]);
     assert.match(event.request_xml, /d'água &amp; revisão &lt;local&gt;/);
     assert.match(event.request_xml, /<Signature/);
     assert.equal(event.response_xml, reply);
@@ -641,4 +641,180 @@ test('todas as rotas exigem administrador e erros de SDK nunca expõem dados sen
     assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'no-store');
     const failed = await fetch(url + '/documents/1/emit', { method: 'POST', headers: { authorization: 'admin', 'content-type': 'application/json' }, body: '{}' });
     assert.equal(failed.status, 502); assert.doesNotMatch(await failed.text(), /password|secret/);
+});
+
+test('05: perfis isolados por empresa, sem substituir valores de notas anteriores', async t => {
+    const { service, options } = await setup(t);
+    const product = { cnpj: settings.cnpj, type:'nfe', name:'Saída', fields:nfe().items[0] };
+    const [saved] = await service.saveProfile(product, 1);
+    assert.equal(saved.fields.origem,0);
+    assert.equal(saved.fields.valorUnitario,undefined);
+    await assert.rejects(service.saveProfile({...product,name:' saída '},1),/Já existe/);
+    await assert.rejects(service.saveProfile({...product,fields:{...product.fields,csosn:'900'}},1),/CSOSN/);
+    const other = createFiscalService({...options,tenantKey:'other'});
+    await other.saveSettings(settings);
+    assert.deepEqual(await other.profiles(),[]);
+    await assert.rejects(other.saveProfile({...product,version:1},1,saved.id),/indisponível/);
+    const serviceProfile = { ...product,type:'nfse',fields:nfse().service };
+    const rows = await service.saveProfile(serviceProfile,1);
+    assert.equal(rows.find(p=>p.type==='nfse').fields.valor,undefined);
+    await service.saveProfile({...product,active:false,version:1},2,saved.id);
+    assert.equal((await service.profiles()).find(p=>p.id===saved.id).active,false);
+    await assert.rejects(service.saveProfile({...product,version:1},2,saved.id),/alterado/);
+});
+
+test('06: busca e importa linhas comerciais, preserva dados fiscais em branco e recusa pedido alterado', async t => {
+    const {db, service} = await setup(t);
+    await sql(db, "INSERT INTO orders(id,tracking_code,client_name,total_price,status) VALUES(42,'PV-123','Destinatário de teste',30.3,'Ativo')");
+    await sql(db, `INSERT INTO order_product_lines(order_id,product_type,sizes_json,unit_price) VALUES(42,'Camisa','{"M":1,"P":2}',10.1)`);
+    assert.equal((await service.orders('pv-12')).length,1);
+    assert.deepEqual(await service.orders('inexistente'),[]);
+    const order = await service.orderDetails(42);
+    assert.deepEqual(order.items,[{ descricao:'Camisa', quantidade:3, valorUnitario:10.1 }]);
+    await sql(db,"UPDATE orders SET product_type='Alterado'");
+    await assert.rejects(service.create({...nfe(),orderId:42,orderFingerprint:order.fingerprint},1),/alterado/);
+    await sql(db,"UPDATE orders SET status='Cancelado'");
+    await assert.rejects(service.orderDetails(42),/cancelado/);
+    assert.deepEqual(await service.orders(),[]);
+});
+
+test('07: edição exige versão atual, preserva vínculo e impede emissão após revisão desatualizada', async t => {
+    const { service } = await setup(t);
+    for (const input of [nfe(),nfse()]) {
+        const {id, revision} = await service.create(input,1);
+        const review = await service.detail(id);
+        assert.equal(review.issuer.cnpj, settings.cnpj);
+        assert.equal(review.revision, revision);
+        assert.doesNotMatch(JSON.stringify(review),/certificate|password/);
+        const change = {...review.form,revision,description:'Revisão'};
+        await assert.rejects(service.updateDraft(id,{...change,orderId:12}),/Preserve/);
+        const updated = await service.updateDraft(id,change);
+        assert.notEqual(updated.revision,revision);
+        assert.equal((await service.detail(id)).form.description,'Revisão');
+        await assert.rejects(service.updateDraft(id,change),/mudou/);
+        await assert.rejects(service.emit(id,'EMITIR TESTE',revision),/mudou/);
+        await assert.rejects(service.discard(id,revision),/mudou/);
+        assert.equal(updated.number,null);
+    }
+});
+
+test('08: páginas sem sobreposição, período local, filtros e acesso a notas além das 200 recentes', async t => {
+    const {service,db} = await setup(t);
+    const first = await service.create(nfe(),1);
+    await sql(db,`UPDATE fiscal_documents SET created_at='2026-03-02 02:59:59'`);
+    await sql(db,`WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM x WHERE n<200)
+        INSERT INTO fiscal_documents(tenant_key,request_key,type,environment,draft_json,settings_json,created_by,created_at)
+        SELECT tenant_key,'copy-'||n,type,environment,draft_json,settings_json,created_by,'2026-03-02 03:00:00' FROM fiscal_documents,x WHERE id=?`,[first.id]);
+    const page = await service.history({q:'teste',status:'draft',environment:'homologacao'});
+    assert.equal(page.total,201);
+    assert.equal(page.documents.length,25);
+    const last = await service.history({page:9});
+    assert.deepEqual(last.documents.map(d=>d.id),[first.id]);
+    assert.equal((await service.history({to:'2026-03-01'})).total,1);
+    assert.equal((await service.history({from:'2026-03-02'})).total,200);
+    assert.equal((await service.history({environment:'producao'})).total,0);
+    await assert.rejects(service.history({page:-1}),/página/);
+    await assert.rejects(service.history({from:'2026-02-30'}),/datas/);
+});
+
+test('09: eventos exibem a sequência da nota sem envelopes nem dados de outra empresa',async t => {
+    const {db,service,options} = await setup(t);
+    const {id} = await service.create(nfe(),7);
+    await sql(db,"UPDATE fiscal_documents SET status='rejected',message='Revisar item' WHERE id=?",[id]);
+    await sql(db,"INSERT INTO fiscal_events(tenant_key,document_id,kind,response_xml) VALUES('test',?,'consult_pending','privado')",[id]);
+    await sql(db,"INSERT INTO fiscal_events(tenant_key,document_id,kind,reason) VALUES('other',?,'cancel','privado')",[id]);
+    const doc = await service.detail(id);
+    assert.deepEqual(doc.events.map(e=>e.kind),['status:rejected','consult_pending']);
+    assert.equal(doc.events[0].reason,'Revisar item');
+    assert.doesNotMatch(JSON.stringify(doc),/privado|response_xml/);
+    await assert.rejects(createFiscalService({...options,tenantKey:'other'}).detail(id),{status:404});
+});
+
+test('10: painel separa ambientes e não soma canceladas ou rascunhos no valor autorizado',async t => {
+    const {db,service} = await setup(t);
+    for (const make of [nfe,nfse]) {
+        const {id} = await service.create(make(),1);
+        await sql(db,"UPDATE fiscal_documents SET status='authorized' WHERE id=?",[id]);
+        const cancelled = await service.create(make(),1);
+        await sql(db,"UPDATE fiscal_documents SET status='cancelled',environment='producao' WHERE id=?",[cancelled.id]);
+        await service.create(make(),1);
+        const {groups} = await service.history({type:make().type});
+        assert.equal(groups.length,3);
+        assert.equal(groups.find(r=>r.status==='authorized').cents,3030);
+        assert.equal(groups.find(r=>r.environment==='producao').cents,0);
+        assert.equal(groups.find(r=>r.status==='draft').cents,0);
+    }
+});
+
+test('11: pacote contábil separa ambientes e inclui índice, XML e cancelamento sem PFX ou rascunhos',async t => {
+    const {db,service} = await setup(t);
+    const params = {type:'nfe',environment:'homologacao',from:'2026-01-01',to:'2026-01-31'};
+    const {id} = await service.create(nfe(),1);
+    await sql(db,"UPDATE fiscal_documents SET status='cancelled',authorized_xml='<nota/>',event_xml='<protNFe/>',access_key='123',created_at='2026-01-03 12:00:00' WHERE id=?",[id]);
+    await service.create(nfe(),1);
+    await assert.rejects(service.accounting(params),/data fiscal/);
+    const incomplete = await service.accounting({...params,basis:'created'});
+    assert.equal(incomplete.length,2);
+    assert.match(incomplete[1].data,/Sem XML de evento/);
+    const reply = '<retEvento><chNFe>123</chNFe><tpEvento>110111</tpEvento><cStat>135</cStat></retEvento>';
+    await sql(db,"INSERT INTO fiscal_events(tenant_key,document_id,kind,result_code,response_xml) VALUES('test',?,'cancel','135',?)",[id,reply]);
+    const files = await service.accounting({...params,basis:'created'});
+    await sql(db,"UPDATE fiscal_documents SET authorized_xml='<infNFe><dhEmi>2026-02-01T23:00:00-03:00</dhEmi></infNFe>' WHERE id=?",[id]);
+    await assert.rejects(service.accounting(params),{status:404});
+    assert.equal((await service.accounting({...params,from:'2026-02-01',to:'2026-02-01'})).length,3);
+    assert.equal(files.length,3);
+    assert.deepEqual(files.slice(0,2).map(f=>f.data),['<nota/>',reply]);
+    assert.match(files[2].data,/Cancelada;Anexo/);
+    assert.doesNotMatch(JSON.stringify(files),/password|certificate|Destinatário/);
+    await assert.rejects(service.accounting({...params,environment:'producao'}),{status:404});
+    await assert.rejects(service.accounting({...params,to:''}),{status:400});
+});
+
+test('12: lembretes são opcionais, individuais, locais e limitados ao ambiente do emitente',async t => {
+    const {service,db} = await setup(t,async () => assert.fail('não deve acessar provedor'));
+    assert.deepEqual(await service.alerts(7),{enabled:false});
+    const {id} = await service.create(nfe(),1);
+    await sql(db,"UPDATE fiscal_documents SET created_at=datetime('now','-8 days') WHERE id=?",[id]);
+    await service.create(nfe(),7);
+    const pref = {cnpj:settings.cnpj,enabled:true};
+    assert.deepEqual((await service.alerts(7,pref)).pending,[{type:'nfe',status:'draft',count:1}]);
+    assert.deepEqual(await service.alerts(8),{enabled:false});
+    await assert.rejects(service.alerts(7,{...pref,cnpj:'outro'}),/empresa/);
+    await sql(db,"UPDATE fiscal_documents SET environment='producao'");
+    assert.deepEqual((await service.alerts(7)).pending,[]);
+    assert.deepEqual(await service.alerts(7,{...pref,enabled:false}),{enabled:false});
+});
+
+test('13: evidências locais exigem XML autorizado, homologação e mesmo município emissor',async t => {
+    const {service,db} = await setup(t);
+    const {id} = await service.create(nfe(),1);
+    await service.create(nfse(),1);
+    assert.deepEqual(await service.validationHistory(),[]);
+    await sql(db,"UPDATE fiscal_documents SET status='authorized',authorized_xml='<nota/>' WHERE id=?",[id]);
+    await sql(db,"INSERT INTO fiscal_events(tenant_key,document_id,kind) VALUES('test',?,'consult')",[id]);
+    const [row] = await service.validationHistory();
+    assert.equal(row.consulted,true);
+    assert.match(row.operations[0],/CFOP 5101/);
+    assert.doesNotMatch(JSON.stringify(row),/Destinatário|recipient|password/);
+    await sql(db,"UPDATE fiscal_documents SET environment='producao'");
+    assert.deepEqual(await service.validationHistory(),[]);
+    await sql(db,"UPDATE fiscal_documents SET environment='homologacao',settings_json=json_set(settings_json,'$.endereco.codigoMunicipio','2300000')");
+    assert.deepEqual(await service.validationHistory(),[]);
+});
+
+test('permissões: histórico apenas para leitura e novos endpoints negados quando desativado', async t => {
+    const {service} = await setup(t);
+    const {id} = await service.create(nfe(),1);
+    await assert.rejects(service.create({...nfe(),issuerCnpj:settings.cnpj,environment:'producao'},1),{status:409});
+    let mode = 'history';
+    const app = express();
+    app.use(createFiscalRouter({service,access:()=>mode,authenticateToken:(req,res,next)=>{req.user={id:1};next();},authorizeRole:()=> (req,res,next)=>next()}));
+    const server = await new Promise(resolve => { const s = app.listen(0,'127.0.0.1',()=>resolve(s)); });
+    t.after(()=>new Promise(resolve=>server.close(resolve)));
+    const status = async (path,method='GET') => (await fetch('http://127.0.0.1:'+server.address().port+'/fiscal/'+path,{method})).status;
+    assert.equal(await status('documents/'+id),200);
+    assert.equal(await status('documents/'+id,'PUT'),403);
+    for (const path of ['profiles','alerts','accounting','validation-history','orders/1','documents/1/correction']) assert.equal(await status(path),403);
+    mode='disabled';
+    for (const path of ['documents','documents/1','documents/1/download/xml','orders','settings']) assert.equal(await status(path),403);
 });

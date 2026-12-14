@@ -1,11 +1,11 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useRef, useCallback, useEffect, useState } from 'react';
 import axios from 'axios';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { appConfig } from '../config/appConfig';
 import { useAuth } from '../context/AuthContext';
 import { Icons } from '../components/Icons';
 import { formatMoney as currency } from '../utils/format';
-import { Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, Input, Modal, PageHeader, ProgressBar, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
+import { Button, Card, ConfirmDialog, DataTable, EmptyState, FormField, Input, KpiCard, Modal, PageHeader, Pagination, ProgressBar, SectionHeader, Select, Skeleton, StatusBadge, Tabs, Toast } from '../components/oryon/ui';
 import './Fiscal.css';
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -207,41 +207,151 @@ function FiscalSettings({ data, request, onSaved }) {
     </div>;
 }
 
-function DraftForm({ type, request, onSaved, onClose, correction }) {
-    const [form, setForm] = useState(() => ({ type, request_key: crypto.randomUUID(), orderId: '', description: '',
+function TaxFields({ type, entry, change }) {
+    return type === 'nfse' ? <>
+                <Field label="Código nacional do serviço (6 dígitos)" required inputMode="numeric" pattern="[0-9]{6}" value={entry.codigoTributacaoNacional} onChange={v => change('codigoTributacaoNacional', v)} />
+                <Field label="IBGE do município da prestação" required inputMode="numeric" pattern="[0-9]{7}" value={entry.codigoMunicipioPrestacao} onChange={v => change('codigoMunicipioPrestacao', v)} />
+                <Field label="Total de tributos do Simples (%)" required type="number" min="0" max="100" step="0.01" value={entry.percentualTributos} onChange={v => change('percentualTributos', v)} />
+    </> : <>
+        <Field label="NCM (8 dígitos)" required inputMode="numeric" pattern="[0-9]{8}" value={entry.ncm} onChange={v => change('ncm', v)} />
+        <Field label="CFOP" required inputMode="numeric" pattern="[56][0-9]{3}" value={entry.cfop} onChange={v => change('cfop', v)} />
+        <Field label="Unidade" required maxLength={6} value={entry.unidade} onChange={v => change('unidade', v)} />
+        <Choice label="Origem da mercadoria" required value={entry.origem} onChange={v => change('origem', v)} options={[[0,'0 — Nacional'],[1,'1 — Estrangeira, importação direta'],[2,'2 — Estrangeira, adquirida no país'],[3,'3 — Nacional, importação acima de 40%'],[4,'4 — Nacional, processo produtivo básico'],[5,'5 — Nacional, importação até 40%'],[6,'6 — Importação direta, sem similar'],[7,'7 — Adquirida no país, sem similar'],[8,'8 — Nacional, importação acima de 70%']]} />
+        <Choice label="CSOSN do ICMS" required value={entry.csosn} onChange={v => change('csosn', v)} options={[[102,'102 — Sem permissão de crédito'],[103,'103 — Isenção por faixa de receita'],[300,'300 — Imune'],[400,'400 — Não tributada pelo Simples']]} />
+        {['pisCst','cofinsCst'].map(key => <Choice key={key} label={`CST ${key === 'pisCst' ? 'PIS' : 'COFINS'}`} required value={entry[key]} onChange={v => change(key, v)} options={[[ '04','04 — Monofásica, revenda a alíquota zero'],['06','06 — Alíquota zero'],['07','07 — Isenta'],['08','08 — Sem incidência'],['09','09 — Suspensão']]} />)}
+    </>;
+}
+
+function useProfiles(request, cnpj) {
+    const [profiles, setProfiles] = useState(null);
+    const [error, setError] = useState('');
+    useEffect(() => {
+        const controller = new AbortController();
+        request('get', '/profiles', undefined, { signal: controller.signal }).then(setProfiles)
+            .catch(e => { if (!controller.signal.aborted) setError(errorText(e)); });
+        return () => controller.abort();
+    }, [request, cnpj]);
+    return { profiles, setProfiles, error, setError };
+}
+
+function ProfileManager({ request, cnpj }) {
+    const { profiles, setProfiles, error, setError } = useProfiles(request, cnpj);
+    const [form, edit] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const lock = useRef(false);
+    async function save(event) {
+        event.preventDefault();
+        if (lock.current) return;
+        lock.current = true;
+        setBusy(true); setError('');
+        try {
+            setProfiles(await request(form.id ? 'put' : 'post', form.id ? '/profiles/' + form.id : '/profiles', { ...form, cnpj }));
+            edit(null);
+        } catch (e) { setError(errorText(e)); }
+        finally { lock.current = false; setBusy(false); }
+    }
+    return <Card className="fiscal-card">
+        <SectionHeader title="Perfis tributários" description="Cadastre os códigos confirmados pela contabilidade. Cada aplicação copia os campos para o rascunho. Alterações posteriores preservam as notas existentes." />
+        {error && <Toast tone="danger">{error}</Toast>}
+        {form ? <form className="fiscal-stack" onSubmit={save}>
+            <div className="fiscal-grid">
+                <Field label="Nome do perfil" required maxLength={80} value={form.name} onChange={name => edit({ ...form, name })} />
+                <Choice label="Tipo de nota" required disabled={!!form.id} options={noteOptions} value={form.type} onChange={type => edit({ ...form, type, fields: {} })} />
+                <Choice label="Disponibilidade" required value={form.active ? 'yes' : 'no'} options={[['yes','Ativo'],['no','Arquivado']]} onChange={v => edit({ ...form, active: v === 'yes' })} />
+                {form.type && <TaxFields type={form.type} entry={form.fields} change={(key, v) => edit({ ...form, fields: { ...form.fields, [key]: v } })} />}
+            </div>
+            <div className="fiscal-actions"><Button type="submit" busy={busy} busyLabel="Salvando…">Salvar perfil</Button><Button variant="ghost" disabled={busy} onClick={() => edit(null)}>Voltar</Button></div>
+        </form> : profiles ? <>
+            {!profiles.length && <p className="fiscal-muted">Nenhum perfil cadastrado. Você também pode informar os códigos diretamente no rascunho.</p>}
+            {profiles.map(p => <div key={p.id} className="fiscal-total"><span>{p.name} · {p.type === 'nfe' ? 'NF-e' : 'NFS-e'} · {p.active ? 'Ativo' : 'Arquivado'}</span>
+                <Button variant="outline" onClick={() => edit(p)} aria-label={'Editar ' + p.name}>Editar</Button></div>)}
+            <div><Button variant="outline" onClick={() => edit({ name: '', type: '', active: true, fields: {} })}>Novo perfil</Button></div>
+        </> : !error && <Skeleton label="Carregando perfis" />}
+    </Card>;
+}
+
+const noteOptions = [['nfe','Produtos · NF-e'],['nfse','Serviços · NFS-e']];
+function ApplyProfile({ profiles, apply }) {
+    if (!profiles.length) return null;
+    return <Choice label="Copiar dados tributários de um perfil" value="" options={profiles.map(p => [p.id,p.name])}
+        onChange={id => { if (id) apply(profiles.find(p => String(p.id) === id).fields); }} />;
+}
+
+function DraftForm({ type, request, onSaved, onClose, correction, sourceOrder, issuer }) {
+    const { profiles, error: profileError } = useProfiles(request);
+    const available = (profiles || []).filter(p => p.active && p.type === type);
+    const [form, setForm] = useState(() => ({ type, issuerCnpj:issuer.cnpj, environment:issuer.ambiente, request_key: crypto.randomUUID(), orderId: '', description: '',
         recipient: { nome: '', document: '', endereco: blankAddress() }, items: [blankItem()], payment: '', presence: '',
         service: { codigoTributacaoNacional: '', codigoMunicipioPrestacao: '', valor: '', percentualTributos: '' },
         ...correction?.form }));
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
+    const saving = useRef(false);
     const [orders, setOrders] = useState([]);
+    const [search, setSearch] = useState('');
+    const [selected, select] = useState(sourceOrder || '');
+    const [order, showOrder] = useState(null);
+    const [importing, setImporting] = useState(Boolean(sourceOrder));
     useEffect(() => {
-        if (correction) return;
-        let active = true;
-        request('get', '/orders').then(result => { if (active) setOrders(result.orders); }).catch(e => { if (active) setError(errorText(e)); });
-        return () => { active = false; };
-    }, [request, correction]);
+        if (correction || sourceOrder) return;
+        const controller = new AbortController();
+        const timer = setTimeout(() => {
+            request('get', '/orders', undefined, { signal: controller.signal, params: { q: search } })
+                .then(result => setOrders(result.orders)).catch(e => { if (!controller.signal.aborted) setError(errorText(e)); });
+        }, 250);
+        return () => { clearTimeout(timer); controller.abort(); };
+    }, [request, correction, search, sourceOrder]);
+    useEffect(() => {
+        if (!selected) return;
+        const controller = new AbortController();
+        request('get', '/orders/' + selected, undefined, { signal: controller.signal }).then(data => {
+            if (controller.signal.aborted) return;
+            showOrder(data);
+            setForm(old => ({ ...old, orderId: data.id, orderFingerprint: data.fingerprint,
+                recipient: { nome: data.name, document: data.document, endereco: blankAddress() },
+                items: data.items.map(line => ({ ...blankItem(), ...line })),
+                service: { ...old.service, valor: data.total } }));
+        }).catch(e => { if (!controller.signal.aborted) setError(errorText(e)); })
+            .finally(() => { if (!controller.signal.aborted) setImporting(false); });
+        return () => controller.abort();
+    }, [request, selected]);
     const set = (key, value) => setForm(old => ({ ...old, [key]: value }));
     const recipient = (key, value) => setForm(old => ({ ...old, recipient: { ...old.recipient, [key]: value } }));
     const item = (index, key, value) => setForm(old => ({ ...old, items: old.items.map((entry, i) => i === index ? { ...entry, [key]: value } : entry) }));
     const save = async event => {
-        event.preventDefault(); setBusy(true); setError('');
-        try { await request('post', correction ? `/documents/${correction.id}/correction` : '/documents', form); onSaved(); }
+        event.preventDefault();
+        if (saving.current || (selected && (!order || (type === 'nfe' && Number(order.discount) > 0)))) return;
+        setBusy(true); setError('');
+        saving.current = true;
+        try {
+            if (correction?.editing) await request('put', '/documents/' + correction.id, { ...form, revision: correction.revision });
+            else await request('post', correction ? `/documents/${correction.id}/correction` : '/documents', form);
+            onSaved();
+        }
         catch (e) { setError(errorText(e)); }
-        finally { setBusy(false); }
+        finally { saving.current = false; setBusy(false); }
     };
     return <form onSubmit={save} className="fiscal-stack">
         {error && <Toast tone="danger">{error}</Toast>}
+        {profileError && <Toast tone="danger">{profileError}</Toast>}
         <p className="fiscal-muted">Salvar o rascunho não transmite a nota. Revise os dados antes de confirmar a emissão no histórico.</p>
-        {correction ? <Card>
+        {correction?.editing ? <p className="fiscal-muted">Editando rascunho #{correction.id}{form.orderId ? ' · Pedido vinculado' : ''}</p> : correction ? <Card>
             <strong>Rejeição da tentativa #{correction.id}</strong>
             <p>{correction.message}</p>
             <p>Revise os dados antes de salvar. A tentativa anterior ficará no histórico. A próxima emissão usará outra numeração.</p>
             {form.orderId && <small>O vínculo com o pedido será mantido.</small>}
-        </Card> : <Choice label="Vincular a um pedido (opcional — últimos 100)" value={form.orderId} onChange={v => {
-            const order = orders.find(entry => String(entry.id) === v);
-            setForm(old => ({ ...old, orderId: v, recipient: { ...old.recipient, nome: order?.client_name || old.recipient.nome } }));
-        }} options={orders.map(order => [order.id, `${order.tracking_code} · ${order.client_name} · ${currency(order.total_price)}`])} />}
+        </Card> : selected ? order ? <Card className="fiscal-card">
+            <strong>{order.code} · {order.name} · {currency(order.total)}</strong>
+            <p className="fiscal-muted">Confira os itens e complete os dados fiscais. O vínculo será mantido ao salvar.</p>
+            {Number(order.discount) > 0 && type === 'nfe' && <Toast tone="warning">O pedido tem desconto. A emissão com desconto ainda não está disponível.</Toast>}
+        </Card> : importing ? <Skeleton label="Importando pedido" /> : <p>Feche o rascunho e confira o pedido antes de tentar novamente.</p> : <>
+            <Field label="Buscar pedido por código ou cliente (opcional)" value={search} onChange={setSearch} />
+            <p className="fiscal-muted">Selecionar um pedido substitui o destinatário, os produtos e o valor do serviço pelos dados do pedido.</p>
+            <Choice label="Importar pedido (até 100 resultados)" value="" onChange={v => {
+                if (v) { setImporting(true); select(v); setError(''); }
+            }} options={orders.map(entry => [entry.id, `${entry.tracking_code} · ${entry.client_name} · ${currency(entry.total_price)}`])} />
+        </>}
+        <fieldset className="fiscal-stack fiscal-body" disabled={busy || (!!selected && !order)}>
         <fieldset className="fiscal-section"><legend>Destinatário</legend>
         <div className="fiscal-grid">
             <Field label="Nome ou razão social" required value={form.recipient.nome} onChange={v => recipient('nome', v)} />
@@ -253,13 +363,12 @@ function DraftForm({ type, request, onSaved, onClose, correction }) {
         {type === 'nfe' ? <>
             <p className="fiscal-muted">Escopo inicial: vendas nacionais a consumidor final, Simples Nacional, sem frete, descontos ou tributos destacados. Informe a classificação validada pelo contador.</p>
             {form.items.map((entry, index) => <fieldset key={index} className="fiscal-item"><legend>Produto {index + 1}</legend>
+                <ApplyProfile profiles={available} apply={fields => set('items', form.items.map((row, i) => i === index ? { ...row, ...fields } : row))} />
                 <div className="fiscal-grid">
-                    {[['codigo','Código'],['descricao','Descrição'],['ncm','NCM (8 dígitos)'],['cfop','CFOP'],['unidade','Unidade']].map(([key,label]) => <Field key={key} label={label} required value={entry[key]} onChange={v => item(index, key, v)} />)}
+                    {[['codigo','Código'],['descricao','Descrição']].map(([key,label]) => <Field key={key} label={label} required value={entry[key]} onChange={v => item(index, key, v)} />)}
                     <Field label="Quantidade" required type="number" min="0.0001" step="0.0001" value={entry.quantidade} onChange={v => item(index, 'quantidade', v)} />
                     <Field label="Valor unitário (R$)" required type="number" min="0.01" step="0.01" value={entry.valorUnitario} onChange={v => item(index, 'valorUnitario', v)} />
-                    <Choice label="Origem da mercadoria" required value={entry.origem} onChange={v => item(index, 'origem', v)} options={[[0,'0 — Nacional'],[1,'1 — Estrangeira, importação direta'],[2,'2 — Estrangeira, adquirida no país'],[3,'3 — Nacional, importação acima de 40%'],[4,'4 — Nacional, processo produtivo básico'],[5,'5 — Nacional, importação até 40%'],[6,'6 — Importação direta, sem similar'],[7,'7 — Adquirida no país, sem similar'],[8,'8 — Nacional, importação acima de 70%']]} />
-                    <Choice label="CSOSN do ICMS" required value={entry.csosn} onChange={v => item(index, 'csosn', v)} options={[[102,'102 — Sem permissão de crédito'],[103,'103 — Isenção por faixa de receita'],[300,'300 — Imune'],[400,'400 — Não tributada pelo Simples']]} />
-                    {['pisCst','cofinsCst'].map(key => <Choice key={key} label={`CST ${key === 'pisCst' ? 'PIS' : 'COFINS'}`} required value={entry[key]} onChange={v => item(index, key, v)} options={[[ '04','04 — Monofásica, revenda a alíquota zero'],['06','06 — Alíquota zero'],['07','07 — Isenta'],['08','08 — Sem incidência'],['09','09 — Suspensão']]} />)}
+                    <TaxFields type={type} entry={entry} change={(key,v) => item(index,key,v)} />
                 </div>
                 {form.items.length > 1 && <Button variant="ghost" onClick={() => set('items', form.items.filter((_, i) => i !== index))}>Remover produto {index + 1}</Button>}
             </fieldset>)}
@@ -271,26 +380,218 @@ function DraftForm({ type, request, onSaved, onClose, correction }) {
             <div className="fiscal-total"><span>Total dos produtos</span><strong>{currency(form.items.reduce((sum, entry) => sum + Math.round(Number(entry.quantidade || 0) * Number(entry.valorUnitario || 0) * 100) / 100, 0))}</strong></div>
         </> : <>
             <p className="fiscal-muted">Padrão nacional, ME/EPP optante pelo Simples, serviço tributável sem retenção de ISS. Confirme se o município atende este fluxo.</p>
+            <ApplyProfile profiles={available} apply={fields => set('service', { ...form.service, ...fields })} />
             <div className="fiscal-grid">
-                <Field label="Código nacional do serviço (6 dígitos)" required inputMode="numeric" pattern="[0-9]{6}" value={form.service.codigoTributacaoNacional} onChange={v => set('service', { ...form.service, codigoTributacaoNacional: v })} />
-                <Field label="IBGE do município da prestação" required inputMode="numeric" pattern="[0-9]{7}" value={form.service.codigoMunicipioPrestacao} onChange={v => set('service', { ...form.service, codigoMunicipioPrestacao: v })} />
+                <TaxFields type={type} entry={form.service} change={(key,v) => set('service', { ...form.service, [key]: v })} />
                 <Field label="Valor do serviço (R$)" required type="number" min="0.01" step="0.01" value={form.service.valor} onChange={v => set('service', { ...form.service, valor: v })} />
-                <Field label="Total de tributos do Simples (%)" required type="number" min="0" max="100" step="0.01" value={form.service.percentualTributos} onChange={v => set('service', { ...form.service, percentualTributos: v })} />
             </div>
         </>}
-        <div className="ds-actions fiscal-form-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Voltar</Button><Button type="submit" busy={busy}>{busy ? 'Salvando…' : 'Salvar rascunho'}</Button></div>
+        </fieldset>
+        <div className="ds-actions fiscal-form-actions"><Button variant="secondary" disabled={busy} onClick={onClose}>Voltar</Button><Button type="submit" disabled={!!selected && (!order || (type === 'nfe' && Number(order.discount) > 0))} busy={busy}>{busy ? 'Salvando…' : 'Salvar rascunho'}</Button></div>
+    </form>;
+}
+
+function Review({ doc }) {
+    const { form, issuer } = doc;
+    const { endereco: address } = form.recipient;
+    return <div className="fiscal-stack fiscal-review">
+        <strong>{doc.environment === 'producao' ? 'Produção' : 'Homologação'} · {doc.type === 'nfe' ? 'NF-e' : 'NFS-e'}</strong>
+        <div>Emitente · {issuer.razaoSocial} · {issuer.cnpj}</div>
+        <div>Destinatário · {form.recipient.nome} · {form.recipient.document}<br />
+            {address.logradouro}, {address.numero} · {address.bairro} · {address.municipio}/{address.uf} · CEP {address.cep} · IBGE {address.codigoMunicipio}</div>
+        <div>{form.description}</div>
+        {form.items ? <>
+            {form.items.map((item,i) => <div key={i} className="fiscal-item">
+                <strong>{item.codigo} · {item.descricao}</strong>
+                <div>{item.quantidade} {item.unidade} × {currency(item.valorUnitario)}</div>
+                <div className="fiscal-muted">NCM {item.ncm} · CFOP {item.cfop} · Origem {item.origem} · CSOSN {item.csosn} · PIS {item.pisCst} · COFINS {item.cofinsCst}</div>
+            </div>)}
+            <div>Pagamento {form.payment} · Presença {form.presence}</div>
+        </> : <div>Serviço {form.service.codigoTributacaoNacional} · IBGE {form.service.codigoMunicipioPrestacao} · Tributos {form.service.percentualTributos}%</div>}
+        <div className="fiscal-total">Total <strong>{currency(doc.total)}</strong></div>
+    </div>;
+}
+
+const eventTitles = { consult: 'Consulta realizada', consult_pending: 'Consulta pendente', cancel: 'Solicitação de cancelamento', retired: 'Encerramento manual' };
+const timestamp = value => new Date(value.replace(' ', 'T') + 'Z').toLocaleString('pt-BR', { timeZone: 'America/Fortaleza' });
+function Timeline({ doc }) {
+    return <div className="fiscal-stack">
+        <SectionHeader title="Histórico de eventos" description="Horário de Fortaleza. Registros antigos podem ter histórico parcial." />
+        <div>Rascunho criado em {timestamp(doc.created_at)}</div>
+        {doc.order_id && <div>Pedido {doc.order_code || '#' + doc.order_id}</div>}
+        {doc.correction_of && <div>Corrige a tentativa #{doc.correction_of}</div>}
+        {doc.corrected_by && <div>Correção registrada em #{doc.corrected_by}</div>}
+        {doc.events.map((event,index) => <div key={index} className="fiscal-item">
+            <strong>{eventTitles[event.kind] || statuses[event.kind.split(':')[1]]?.[0] || 'Evento registrado'}</strong>
+            <div className="fiscal-muted">{timestamp(event.created_at)}{event.created_by && ' · Usuário #' + event.created_by}</div>
+            {event.reason && <div>{event.reason}</div>}
+            {event.result_code && <div>Retorno · {event.result_code}</div>}
+            {event.protocol && <div>Protocolo do evento · {event.protocol}</div>}
+        </div>)}
+        <div><DocumentNumber doc={doc} /> · {statuses[doc.status]?.[0]}</div>
+        {doc.message && <div>{doc.message}</div>}
+        {doc.protocol && <div>Protocolo da nota · {doc.protocol}</div>}
+        {doc.access_key && <div className="fiscal-key">{doc.access_key}</div>}
+        {['review','processing','cancelling'].includes(doc.status) && <Toast tone="warning">Consulte a mesma nota antes de tentar outra operação.</Toast>}
+    </div>;
+}
+
+function saveFile(content, name) {
+    const url = URL.createObjectURL(content);
+    const link = document.createElement('a');
+    link.href = url; link.download = name; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function Accounting({ request, type }) {
+    const [params, setParams] = useState({ type, basis: 'document' });
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const lock = useRef(false);
+    async function download(event) {
+        event.preventDefault();
+        if (lock.current) return;
+        lock.current = true; setBusy(true); setError('');
+        try {
+            const content = await request('get','/accounting',undefined,{ params, responseType:'blob' });
+            saveFile(content, `${params.type}-${params.environment}-${params.from}-${params.to}.zip`);
+        } catch (e) {
+            try { setError(JSON.parse(await e.response.data.text()).message); }
+            catch { setError(errorText(e)); }
+        } finally { lock.current = false; setBusy(false); }
+    }
+    return <form className="fiscal-stack" onSubmit={download}>
+        <p className="fiscal-muted">Pacote ZIP com índice e XMLs autorizados e cancelados. Os filtros do histórico não se aplicam.</p>
+        <Choice label="Tipo de nota" required options={noteOptions} value={params.type} onChange={type => setParams({ ...params, type })} />
+        <Choice label="Ambiente" required options={[['homologacao','Homologação · sem valor fiscal'],['producao','Produção']]} value={params.environment} onChange={environment => setParams({ ...params, environment })} />
+        <Choice label="Referência do período" required options={[[ 'document',params.type === 'nfe' ? 'Emissão da NF-e no XML' : 'Competência da NFS-e no XML'],['created','Criação do rascunho em Fortaleza']]} value={params.basis} onChange={basis => setParams({ ...params, basis })} />
+        <div className="fiscal-grid">
+            <Field label="Data inicial" required type="date" max={params.to} value={params.from} onChange={from => setParams({ ...params, from })} />
+            <Field label="Data final" required type="date" min={params.from} value={params.to} onChange={to => setParams({ ...params, to })} />
+        </div>
+        <p className="fiscal-muted">Até 500 documentos e 20 MB por lote. Confira no índice os cancelamentos sem anexo. O arquivo contém dados pessoais e deve ser guardado em local seguro.</p>
+        {error && <Toast tone="danger">{error}</Toast>}
+        <Button type="submit" busy={busy} busyLabel="Preparando…">Baixar pacote ZIP</Button>
+    </form>;
+}
+
+function ValidationHistory({ request }) {
+    const [rows, setRows] = useState(null);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    async function load() {
+        setBusy(true); setError('');
+        try { setRows(await request('get','/validation-history')); }
+        catch (e) { setError(errorText(e)); }
+        finally { setBusy(false); }
+    }
+    return <Card className="fiscal-card">
+        <SectionHeader title="Testes de homologação" description="Até 50 testes autorizados com XML para este CNPJ e município emissor. A conferência é local e não libera produção." actions={<Button variant="outline" busy={busy} onClick={load}>Conferir testes</Button>} />
+        <p className="fiscal-muted">Antes de ampliar o uso, valide cada operação com a contabilidade. Confira a autorização, a consulta, o XML, o PDF e o cancelamento em homologação.</p>
+        {error && <Toast tone="danger">{error}</Toast>}
+        {rows && !rows.length && <EmptyState title="Nenhum teste autorizado encontrado" description="Confira certificado, ambiente, credenciamento e configuração antes de emitir um teste." />}
+        {rows?.map(row => <div key={row.id} className="fiscal-stack fiscal-item">
+            <strong>{row.type === 'nfe' ? 'NF-e' : 'NFS-e'} · Registro #{row.id} · Criado em {timestamp(row.created_at)}</strong>
+            {row.operations.map(operation => <div key={operation}>{operation}</div>)}
+            <div className="fiscal-actions"><StatusBadge tone="success">XML autorizado</StatusBadge>
+                <StatusBadge tone={row.consulted ? 'success' : 'neutral'}>{row.consulted ? 'Consulta registrada' : 'Sem registro de consulta'}</StatusBadge>
+                <StatusBadge tone={row.status === 'cancelled' ? 'success' : 'neutral'}>{row.status === 'cancelled' ? 'Cancelada' : 'Sem cancelamento'}</StatusBadge>
+            </div>
+        </div>)}
+    </Card>;
+}
+
+function FiscalAlerts({ request, cnpj, configure, show }) {
+    const [data, setData] = useState(null);
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const lock = useRef(false);
+    const refresh = useCallback(async (signal, enabled) => {
+        if (lock.current) return;
+        lock.current = true;
+        const save = enabled !== undefined;
+        if (save) setBusy(true);
+        try {
+            const next = await request(save ? 'put' : 'get', '/alerts', save ? { cnpj, enabled } : undefined, { signal });
+            if (!signal?.aborted) { setData(next); setError(''); }
+        } catch (e) { if (!signal?.aborted) setError(errorText(e)); }
+        finally { lock.current = false; if (save) setBusy(false); }
+    }, [request, cnpj]);
+    useEffect(() => {
+        const controller = new AbortController();
+        Promise.resolve().then(() => { if (!controller.signal.aborted) refresh(controller.signal); });
+        return () => controller.abort();
+    }, [refresh]);
+    useEffect(() => {
+        if (!data?.enabled) return;
+        const controller = new AbortController();
+        const timer = setInterval(() => { if (!document.hidden) refresh(controller.signal); }, 300000);
+        return () => { clearInterval(timer); controller.abort(); };
+    }, [refresh, data?.enabled]);
+    if (error) return <Toast tone="danger">{error}<Button variant="outline" onClick={() => refresh()}>Atualizar lembretes</Button></Toast>;
+    if (!configure && !data?.enabled) return null;
+    return <Card className="fiscal-card">
+        <SectionHeader title="Lembretes fiscais" description={configure ? 'A cada cinco minutos com esta tela visível, confira pendências locais e a validade do certificado. Preferência individual nesta empresa. Nenhuma transmissão ou consulta externa.' : 'Pendências da empresa no ambiente atual. Atualização a cada cinco minutos.'}
+            actions={configure && <Button variant="outline" aria-pressed={!!data?.enabled} disabled={!data} busy={busy} onClick={() => refresh(undefined,!data.enabled)}>{data?.enabled ? 'Desativar lembretes' : 'Ativar lembretes'}</Button>} />
+        {data?.enabled && <>
+            {data.certificate.status !== 'valid' && <p>Certificado A1 · {certificateLabels[data.certificate.status]?.[0]} {data.certificate.expiresAt && fiscalDate(data.certificate.expiresAt)}</p>}
+            {!data.pending.length ? <p className="fiscal-muted">Nenhuma nota pendente de acompanhamento.</p> : <div className="fiscal-actions">
+                {data.pending.map(row => <Button variant="outline" key={row.type+row.status} onClick={() => show(row, data.environment)}>{row.type === 'nfe' ? 'NF-e' : 'NFS-e'} · {row.status === 'draft' ? 'Rascunho com 7 dias ou mais' : statuses[row.status][0]} · {row.count}</Button>)}
+            </div>}
+        </>}
+    </Card>;
+}
+
+function FiscalOverview({ groups, select }) {
+    return [...new Set(groups.map(g => g.environment))].map(environment => {
+        const rows = groups.filter(g => g.environment === environment);
+        const count = key => rows.find(g => g.status === key)?.count || 0;
+        const authorized = rows.find(g => g.status === 'authorized');
+        const pending = ['rejected','review','blocked','processing','preparing','cancelling'];
+        return <section className="fiscal-stack" key={environment}>
+            <SectionHeader title={environment === 'producao' ? 'Produção' : 'Homologação · sem valor fiscal'} description="Totais do tipo e dos filtros aplicados em todas as páginas." />
+            <div className="fiscal-grid">
+                <KpiCard label="Valor autorizado" value={currency((authorized?.cents || 0) / 100)} detail={count('authorized') + ' autorizada(s)'} onClick={() => select(environment,'authorized')} />
+                <KpiCard label="Rascunhos" value={count('draft')} onClick={() => select(environment,'draft')} />
+                <KpiCard label="Acompanhar" value={pending.reduce((n,k) => n + count(k),0)} detail="Envios, cancelamentos em curso e pendências" />
+                <KpiCard label="Canceladas" value={count('cancelled')} onClick={() => select(environment,'cancelled')} />
+            </div>
+            {pending.some(count) && <div className="fiscal-actions">{pending.filter(count).map(k => <Button key={k} variant="outline" onClick={() => select(environment,k)}>{statuses[k][0]} · {count(k)}</Button>)}</div>}
+        </section>;
+    });
+}
+
+function HistoryFilters({ filters, apply }) {
+    const [values, setValues] = useState(filters);
+    const set = (key,value) => setValues(old => ({ ...old, [key]: value }));
+    return <form className="fiscal-stack" onSubmit={event => { event.preventDefault(); apply(values); }}>
+        <div className="fiscal-grid">
+            <Field label="Cliente, pedido, número ou chave" maxLength={100} value={values.q} onChange={v => set('q',v)} />
+            <Choice label="Situação" value={values.status} onChange={v => set('status',v)} options={Object.entries(statuses).map(([k,[v]]) => [k,v])} />
+            <Choice label="Ambiente" value={values.environment} onChange={v => set('environment',v)} options={[['homologacao','Homologação'],['producao','Produção']]} />
+            <Field label="Criada a partir de" type="date" max={values.to || undefined} value={values.from} onChange={v => set('from',v)} />
+            <Field label="Criada até" type="date" min={values.from || undefined} value={values.to} onChange={v => set('to',v)} />
+        </div>
+        <div className="fiscal-actions"><Button type="submit" variant="outline">Aplicar filtros</Button><Button variant="ghost" onClick={() => { setValues({}); apply({}); }}>Limpar filtros</Button></div>
     </form>;
 }
 
 export default function Fiscal() {
+    const [params, setParams] = useSearchParams();
+    const sourceOrder = /^[1-9]\d{0,8}$/.test(params.get('pedido')) ? params.get('pedido') : '';
     const historyOnly = appConfig.fiscalMode === 'history';
     const { user, token, API_BASE_URL } = useAuth();
     const [type, setType] = useState('nfe');
+    const [filters, setFilters] = useState({});
+    const [page, setPage] = useState(1);
+    const [result, setResult] = useState(null);
+    const loadId = useRef(0);
     const [settings, setSettings] = useState(null);
     const [documents, setDocuments] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [configuration, setConfiguration] = useState(false);
+    const [accounting, openAccounting] = useState(false);
     const [editor, setEditor] = useState(false);
     const [action, setAction] = useState(null);
     const [reason, setReason] = useState('');
@@ -302,23 +603,36 @@ export default function Fiscal() {
     }, [token, API_BASE_URL]);
     const load = useCallback(async signal => {
         if (user?.role !== 'admin') return;
+        const sequence = ++loadId.current;
         setLoading(true); setError('');
         try {
-            const [config, list] = await Promise.all([historyOnly ? null : request('get', '/settings', undefined, { signal }), request('get', `/documents?type=${type}`, undefined, { signal })]);
-            setSettings(config); setDocuments(list.documents);
-        } catch (e) { if (!signal?.aborted) setError(errorText(e)); }
-        finally { if (!signal?.aborted) setLoading(false); }
-    }, [request, type, user?.role, historyOnly]);
+            const [config, list] = await Promise.all([historyOnly ? null : request('get', '/settings', undefined, { signal }), request('get', '/documents', undefined, { signal, params: { ...filters, type, page, orderId: sourceOrder } })]);
+            if (sequence !== loadId.current || signal?.aborted) return;
+            setSettings(config); setDocuments(list.documents); setResult(list);
+        } catch (e) {
+            if (!signal?.aborted && sequence === loadId.current) { setError(errorText(e)); setDocuments([]); setResult(null); }
+        } finally { if (!signal?.aborted && sequence === loadId.current) setLoading(false); }
+    }, [request, type, user?.role, historyOnly, filters, page, sourceOrder]);
     useEffect(() => {
         const controller = new AbortController();
         Promise.resolve().then(() => { if (!controller.signal.aborted) load(controller.signal); });
         return () => controller.abort();
     }, [load]);
+    const inspect = async (doc, kind) => {
+        setBusy(true); setError('');
+        try {
+            const current = await request('get', '/documents/' + doc.id);
+            if (kind !== 'view' && current.status !== 'draft') { await load(); return; }
+            if (kind === 'edit') setEditor({ ...current, editing: true });
+            else setAction({ kind, document: current });
+        } catch (e) { setError(errorText(e)); }
+        finally { setBusy(false); }
+    };
     const execute = async () => {
         setBusy(true); setError('');
         try {
             await request(action.kind === 'discard' ? 'delete' : 'post', `/documents/${action.document.id}${action.kind === 'discard' ? '' : `/${action.kind}`}`, action.kind === 'emit'
-                ? { confirmation: action.document.environment === 'producao' ? 'EMITIR NOTA FISCAL' : 'EMITIR TESTE' } : { reason });
+                ? { revision: action.document.revision, confirmation: action.document.environment === 'producao' ? 'EMITIR NOTA FISCAL' : 'EMITIR TESTE' } : { reason, revision: action.document.revision });
             setAction(null); await load();
         } catch (e) { setError(errorText(e)); }
         finally { setBusy(false); }
@@ -343,8 +657,7 @@ export default function Fiscal() {
         setBusy(true); setError('');
         try {
             const content = await request('get', `/documents/${doc.id}/download/${format}`, undefined, { responseType: 'blob' });
-            const url = URL.createObjectURL(content); const link = document.createElement('a');
-            link.href = url; link.download = `${doc.number ? 'nota-' + doc.number : 'registro-' + doc.id}.${format}`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+            saveFile(content, `${doc.number ? 'nota-' + doc.number : 'registro-' + doc.id}.${format}`);
         } catch (e) {
             if (e.response?.data instanceof Blob) { try { setError(JSON.parse(await e.response.data.text()).message); } catch { setError(errorText(e)); } }
             else setError(errorText(e));
@@ -357,6 +670,7 @@ export default function Fiscal() {
             {!configuration && <Button icon={<Icons.Add />} disabled={!settings?.settings || loading} onClick={() => setEditor(true)}>Novo rascunho</Button>}
         </>} />}
         {error && <Toast tone="danger">{error}<Button variant="outline" onClick={() => load()}>Tentar novamente</Button></Toast>}
+        {!!sourceOrder && !historyOnly && <Card className="fiscal-banner"><p className="fiscal-muted">Escolha produtos ou serviços e abra um novo rascunho para importar o pedido selecionado.</p><Button variant="ghost" onClick={() => { setPage(1); setParams({}); }}>Ver todos os pedidos</Button></Card>}
         {settings && <Card className="fiscal-banner">
             <StatusBadge tone={settings.settings?.ambiente === 'producao' ? 'warning' : 'info'}>{settings.settings?.ambiente === 'producao' ? 'Produção — notas com valor fiscal' : 'Homologação — sem valor fiscal'}</StatusBadge>
             <div className="fiscal-banner-copy">
@@ -366,20 +680,26 @@ export default function Fiscal() {
                 {!settings.production_enabled && <p className="fiscal-muted">A emissão real será habilitada após validação fiscal e teste de autorização.</p>}
             </div>
         </Card>}
-        {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <FiscalSettings data={settings} request={request} onSaved={setSettings} /> : <>
+        {settings?.settings && !historyOnly && <FiscalAlerts key={settings.settings.cnpj + settings.settings.ambiente} request={request} cnpj={settings.settings.cnpj} configure={configuration}
+            show={(row, environment) => { setParams({}); setConfiguration(false); setType(row.type); setPage(1); setFilters({ status:row.status, environment }); }} />}
+        {loading ? <Skeleton label="Carregando notas fiscais" /> : configuration && settings ? <><FiscalSettings data={settings} request={request} onSaved={setSettings} />{settings.settings && <><ProfileManager key={settings.settings.cnpj} cnpj={settings.settings.cnpj} request={request} /><ValidationHistory key={settings.settings.cnpj + settings.settings.endereco.codigoMunicipio} request={request} /></>}</> : <>
             <Card className="fiscal-history">
-                <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description="Últimas 200 notas deste tipo, incluindo homologação e produção." actions={<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button>} />
-                    <Tabs label="Tipo de nota" value={type} onChange={setType} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
+                <div className="fiscal-history-heading"><SectionHeader title="Histórico de notas" description={`${result?.total ?? 0} registro(s) · Datas de criação no horário de Fortaleza`} actions={<>{!historyOnly && <Button variant="outline" disabled={busy} onClick={() => openAccounting(true)}>Contabilidade</Button>}<Button variant="outline" disabled={busy} onClick={() => load()}>Atualizar lista</Button></>} />
+                    <HistoryFilters filters={filters} apply={v => { setPage(1); setFilters(v); }} />
+                    <Tabs label="Tipo de nota" value={type} onChange={v => { setPage(1); setType(v); }} items={[{value:'nfe',label:'Produtos · NF-e'},{value:'nfse',label:'Serviços · NFS-e'}]} />
                 </div>
-            {!error && !documents.length ? historyOnly ? <EmptyState title="Nenhum documento no histórico" /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
+                {!!result?.groups?.length && <div className="fiscal-overview fiscal-stack"><FiscalOverview groups={result.groups} select={(environment,status) => { setPage(1); setFilters({ ...filters, environment, status }); }} /></div>}
+            {!error && !documents.length ? historyOnly || Object.values(filters).some(Boolean) || sourceOrder ? <EmptyState title="Nenhum documento encontrado" description="Confira os filtros e o tipo de nota." /> : <EmptyState title="Nenhuma nota cadastrada" description="Crie um rascunho para revisar os dados antes de transmitir a nota." action={<Button variant="outline" onClick={() => settings?.settings ? setEditor(true) : setConfiguration(true)}>{settings?.settings ? 'Criar rascunho' : 'Configurar empresa'}</Button>} /> : !!documents.length &&
                 <DataTable className="fiscal-documents" tableClassName="fiscal-table" label="Histórico de notas fiscais"><thead><tr><th scope="col">Nota / pedido</th><th scope="col">Destinatário</th><th scope="col">Valor</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead><tbody>
                     {documents.map(doc => <tr key={doc.id}>
-                        <td data-label="Nota / pedido"><DocumentNumber doc={doc} /><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ' · Vinculada a pedido' : ''}</small></td>
+                        <td data-label="Nota / pedido"><DocumentNumber doc={doc} /><small>{doc.environment === 'producao' ? 'Produção' : 'Homologação'}{doc.order_id ? ` · Pedido ${doc.order_code || '#' + doc.order_id}` : ''}</small></td>
                         <td data-label="Destinatário">{doc.recipient}{doc.correction_of && <small>Correção da tentativa #{doc.correction_of}</small>}{doc.message && <small>{doc.message}</small>}{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
                         <td data-label="Valor" className="fiscal-amount">{currency(doc.total)}</td><td data-label="Situação"><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
                         <td data-label="Ações"><div className="fiscal-actions">
+                            <Button variant="outline" disabled={busy} onClick={() => inspect(doc,'view')}>Detalhes</Button>
+                            {!historyOnly && doc.status === 'draft' && <Button variant="outline" disabled={busy} onClick={() => inspect(doc, 'edit')}>Editar</Button>}
                             {!historyOnly && doc.status === 'rejected' && <Button disabled={busy} onClick={() => correct(doc)}>Corrigir</Button>}
-                            {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !certificateUsable(settings?.certificate)} onClick={() => setAction({kind:'emit',document:doc})}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
+                            {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !certificateUsable(settings?.certificate)} onClick={() => inspect(doc,'emit')}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
                             {!historyOnly && doc.status === 'draft' && <Button variant="ghost" disabled={busy} onClick={() => setAction({kind:'discard',document:doc})}>Excluir rascunho</Button>}
                             {!historyOnly && doc.can_retire && <Button variant="outline" disabled={busy} onClick={() => setAction({kind:'retire', document:doc})}>Encerrar tentativa</Button>}
                             {!historyOnly && !doc.can_retire && ['processing','cancelling','review','authorized','cancelled'].includes(doc.status) && <Button variant="outline" disabled={busy} onClick={() => consult(doc)}>Consultar</Button>}
@@ -388,14 +708,21 @@ export default function Fiscal() {
                         </div></td>
                     </tr>)}
                 </tbody></DataTable>}
+                {result?.pages > 1 && <Pagination page={result.page} totalPages={result.pages} onChange={setPage} />}
             </Card>
         </>}
-        <Modal title={`${correction ? 'Corrigir' : 'Novo rascunho de'} ${draftType === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={Boolean(editor)} onClose={() => setEditor(false)} manageFocus>
-            {editor && <DraftForm type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
+        <Modal title={`${correction?.editing ? 'Editar' : correction ? 'Corrigir' : 'Novo rascunho de'} ${draftType === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={Boolean(editor)} onClose={() => setEditor(false)} manageFocus>
+            {editor && <DraftForm issuer={settings.settings} sourceOrder={correction ? null : sourceOrder} type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
         </Modal>
-        <ConfirmDialog title={{discard:'Excluir rascunho',cancel:'Cancelar nota fiscal',retire:'Encerrar tentativa sem envio'}[action?.kind] || 'Confirmar emissão'} isOpen={Boolean(action)} onClose={() => {if (!busy) setAction(null);}}
+        <Modal title="Exportar para a contabilidade" isOpen={accounting} onClose={() => openAccounting(false)} manageFocus>
+            {accounting && <Accounting request={request} type={type} />}
+        </Modal>
+        <Modal title="Detalhes da nota" isOpen={action?.kind === 'view'} onClose={() => setAction(null)} manageFocus>
+            {action?.kind === 'view' && <div className="fiscal-stack fiscal-review"><Timeline doc={action.document} /><Review doc={action.document} /></div>}
+        </Modal>
+        <ConfirmDialog title={{discard:'Excluir rascunho',cancel:'Cancelar nota fiscal',retire:'Encerrar tentativa sem envio'}[action?.kind] || 'Confirmar emissão'} isOpen={Boolean(action && action.kind !== 'view')} onClose={() => {if (!busy) setAction(null);}}
             onConfirm={execute} busy={busy} destructive={action?.kind !== 'emit'} confirmLabel={{discard:'Excluir rascunho',cancel:'Confirmar cancelamento',retire:'Encerrar tentativa'}[action?.kind] || (action?.document.environment === 'producao' ? 'Emitir nota fiscal real' : 'Emitir teste sem valor fiscal')}>
-            <p>{action?.document.recipient} · {currency(action?.document.total || 0)}</p>
+            {action?.kind === 'emit' ? <Review doc={action.document} /> : <p>{action?.document.recipient} · {currency(action?.document.total || 0)}</p>}
             {action?.kind === 'retire' ? <>
                 <DocumentNumber doc={action.document} />
                 <p>A tentativa ficará no histórico. Você poderá criar outro rascunho. O número reservado não será reutilizado. Confira com a contabilidade se é preciso regularizá-lo.</p>

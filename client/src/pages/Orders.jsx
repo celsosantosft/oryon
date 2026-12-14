@@ -1,11 +1,11 @@
 import { pluralize } from '../utils/format.js';
 import { formatMoney as formatBRL } from '../utils/format';
-import { PageHeader } from '../components/oryon/ui';
+import { Button, PageHeader } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import '../styles/OrdersPreview.css';
 import React, { useState, useEffect, useRef, useMemo, useCallback, useSyncExternalStore } from 'react';
 import axios from 'axios';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import Swal from '../utils/swal.jsx';
 import { useAuth } from '../context/AuthContext';
 import { appConfig } from '../config/appConfig';
@@ -1135,7 +1135,7 @@ const OrderSizeGroups = ({ sizes, itemIndex }) => {
     );
 };
 
-const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpenPortal, onCopyPortal, onUnlockClient, onRevertToQuote, API_BASE_URL, userRole, preview }) => (
+const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpenPortal, onCopyPortal, onUnlockClient, onRevertToQuote, onFiscal, API_BASE_URL, userRole, preview }) => (
     <Modal manageFocus={preview} isOpen={isOpen} onClose={onClose} title="Detalhes do Pedido">
         {order ? (
             <div style={styles.detailsContainer}>
@@ -1227,6 +1227,9 @@ const OrderDetailsModal = ({ isOpen, onClose, order, onReset, onExportTxt, onOpe
                 
                 {(userRole === 'admin' || (userRole === 'gerente' && canRevertOrderToQuote(order))) && (
                     <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', flexWrap: 'wrap', marginTop: '24px', borderTop: '1px solid var(--dark-border, #E2E8F0)', paddingTop: '16px' }}>
+                        {userRole === 'admin' && appConfig.fiscalMode === 'enabled' && order.id && !/cancelad|arquivad/i.test(order.status)
+                            && (appConfig.subscription?.modules === undefined || appConfig.subscription.modules?.finance_transactions === true)
+                            && <Button variant="outline" onClick={() => onFiscal(order.id)}>Notas fiscais</Button>}
                         {canRevertOrderToQuote(order) && (
                             <button onClick={() => onRevertToQuote(order)} className="premium-btn" style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--dark-active, var(--brand-soft, #EFF6FF))', color: 'var(--dark-link, var(--brand-link, #2563EB))', border: '1px solid var(--dark-active, var(--brand-border, #BFDBFE))', borderRadius: '8px', padding: '10px 16px', fontSize: '0.9rem', fontWeight: '600', cursor: 'pointer' }}>
                                 <Icons.Link />
@@ -1391,6 +1394,7 @@ const Orders = ({ preview: forcePreview = false }) => {
     const preview = forcePreview || isMobile;
     const { token, API_BASE_URL, user } = useAuth();
     const location = useLocation();
+    const navigate = useNavigate();
     const { orders, dbProducts, dbFabrics, dbClients, loading, error, auxiliaryError, retry, refreshOrders, quickAddClient, removeOrders } = useOrders(API_BASE_URL, token, preview);
     
     const [currentTab, setCurrentTab] = useState('active'); 
@@ -1767,7 +1771,7 @@ const Orders = ({ preview: forcePreview = false }) => {
 
             <OrderFormModal preview={preview} isOpen={modals.form} onClose={() => toggleModal('form', false)} orderToEdit={orderToEdit} API_BASE_URL={API_BASE_URL} token={token} auxData={{dbProducts, dbFabrics, dbClients}} onQuickClientAdd={quickAddClient} onRefresh={refreshOrders} />
             <StatusModal preview={preview} isOpen={modals.status} onClose={() => toggleModal('status', false)} orderToUpdate={orderToUpdateStatus} onUpdateStatus={handleUpdateStatus} />
-            <OrderDetailsModal preview={preview} isOpen={modals.details} onClose={() => toggleModal('details', false)} order={selectedOrderDetails} onReset={handleResetOrder} onExportTxt={handleExportTxt} onOpenPortal={handleOpenClientPortal} onCopyPortal={handleCopyClientPortalLink} onUnlockClient={handleUnlockClient} onRevertToQuote={handleRevertToQuote} API_BASE_URL={API_BASE_URL} userRole={user?.role} />
+            <OrderDetailsModal preview={preview} isOpen={modals.details} onClose={() => toggleModal('details', false)} order={selectedOrderDetails} onReset={handleResetOrder} onExportTxt={handleExportTxt} onOpenPortal={handleOpenClientPortal} onCopyPortal={handleCopyClientPortalLink} onUnlockClient={handleUnlockClient} onRevertToQuote={handleRevertToQuote} onFiscal={id => navigate('/fiscal?pedido=' + id)} API_BASE_URL={API_BASE_URL} userRole={user?.role} />
         </div>
     );
 };

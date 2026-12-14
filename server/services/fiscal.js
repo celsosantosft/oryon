@@ -91,6 +91,29 @@ function loadCertificate(pfx, password) {
     }
 }
 
+function serviceTaxes(service) {
+    return {
+        codigoTributacaoNacional: digits(service?.codigoTributacaoNacional, 6, 'o código nacional do serviço'),
+        codigoMunicipioPrestacao: digits(service?.codigoMunicipioPrestacao, 7, 'o IBGE da prestação'),
+        percentualTributos: number(service?.percentualTributos, 'o percentual total de tributos do Simples', 0, 100)
+    };
+}
+function productTaxes(item) {
+    const ncm = digits(item.ncm, 8, 'o NCM');
+    const cfop = digits(item.cfop, 4, 'o CFOP');
+    if (!/^[56]\d{3}$/.test(cfop)) fail('Esta versão atende vendas nacionais de saída (CFOP 5xxx ou 6xxx).');
+    return { ncm, cfop, unidade: text(item.unidade, 'a unidade', 6),
+        icms: { origem: Number(choice(item.origem, ['0','1','2','3','4','5','6','7','8'], 'a origem')),
+            csosn: choice(item.csosn, ['102', '103', '300', '400'], 'o CSOSN') },
+        pis: { cst: choice(item.pisCst, ['04','06','07','08','09'], 'o CST do PIS') },
+        cofins: { cst: choice(item.cofinsCst, ['04','06','07','08','09'], 'o CST da COFINS') }
+    };
+}
+function profileValues(type, input) {
+    if (type === 'nfse') return serviceTaxes(input);
+    const { ncm, cfop, unidade, icms, pis, cofins } = productTaxes(input);
+    return { ncm, cfop, unidade, origem: icms.origem, csosn: icms.csosn, pisCst: pis.cst, cofinsCst: cofins.cst };
+}
 function normalizeDraft(body) {
     const type = choice(body.type, ['nfe', 'nfse'], 'o tipo de nota');
     const recipient = { ...document(body.recipient?.document), nome: text(body.recipient?.nome, 'o nome do destinatário'),
@@ -99,10 +122,8 @@ function normalizeDraft(body) {
         orderId: body.orderId ? number(body.orderId, 'o pedido', 1, 999999999, true) : null };
     if (type === 'nfse') return { ...base,
         service: {
-            codigoTributacaoNacional: digits(body.service?.codigoTributacaoNacional, 6, 'o código nacional do serviço'),
-            codigoMunicipioPrestacao: digits(body.service?.codigoMunicipioPrestacao, 7, 'o IBGE da prestação'),
-            valor: money(number(body.service?.valor, 'o valor do serviço', 0.01)),
-            percentualTributos: number(body.service?.percentualTributos, 'o percentual total de tributos do Simples', 0, 100)
+            ...serviceTaxes(body.service),
+            valor: money(number(body.service?.valor, 'o valor do serviço', 0.01))
         }
     };
     if (!Array.isArray(body.items) || !body.items.length || body.items.length > 100) fail('Informe de 1 a 100 produtos.');
@@ -112,18 +133,9 @@ function normalizeDraft(body) {
         if (Math.abs(quantidade * 10000 - Math.round(quantidade * 10000)) > 0.00001) fail('Use até quatro casas decimais na quantidade.');
         if (Math.abs(valorUnitario * 100 - Math.round(valorUnitario * 100)) > 0.00001) fail('Use até duas casas decimais no valor unitário.');
         if (money(quantidade * valorUnitario) <= 0) fail('O total de cada produto deve ser ao menos R$ 0,01.');
-        const ncm = digits(item.ncm, 8, 'o NCM');
-        const cfop = digits(item.cfop, 4, 'o CFOP');
-        if (!/^[56]\d{3}$/.test(cfop)) fail('Esta versão atende vendas nacionais de saída (CFOP 5xxx ou 6xxx).');
         return { numero: index + 1, codigo: text(item.codigo, 'o código do produto', 60),
-            descricao: text(item.descricao, 'a descrição do produto', 120), ncm, cfop,
-            unidade: text(item.unidade, 'a unidade', 6), quantidade, valorUnitario,
-            valorTotal: money(quantidade * valorUnitario),
-            icms: { origem: Number(choice(item.origem, ['0','1','2','3','4','5','6','7','8'], 'a origem')),
-                csosn: choice(item.csosn, ['102', '103', '300', '400'], 'o CSOSN') },
-            pis: { cst: choice(item.pisCst, ['04','06','07','08','09'], 'o CST do PIS') },
-            cofins: { cst: choice(item.cofinsCst, ['04','06','07','08','09'], 'o CST da COFINS') }
-        };
+            descricao: text(item.descricao, 'a descrição do produto', 120), ...productTaxes(item),
+            quantidade, valorUnitario, valorTotal: money(quantidade * valorUnitario) };
     });
     return { ...base, items, payment: choice(body.payment, ['01','02','03','04','05','15','16','17','18'], 'a forma de pagamento'),
         presence: Number(choice(body.presence, ['1','2','3','4','9'], 'a presença do comprador')) };
@@ -227,6 +239,14 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                     INSERT INTO fiscal_certificate_history(tenant_key,expires_at,actor_id)
                     VALUES(NEW.tenant_key,NEW.certificate_expires,NEW.certificate_updated_by);
                 END`);
+            await run(`CREATE TABLE IF NOT EXISTS fiscal_alert_preferences (
+                tenant_key TEXT NOT NULL, cnpj TEXT NOT NULL, user_id INTEGER NOT NULL, enabled INTEGER NOT NULL,
+                PRIMARY KEY(tenant_key,cnpj,user_id))`);
+            await run(`CREATE TABLE IF NOT EXISTS fiscal_profiles (
+                id INTEGER PRIMARY KEY, tenant_key TEXT NOT NULL, cnpj TEXT NOT NULL, type TEXT NOT NULL,
+                name TEXT NOT NULL, name_key TEXT NOT NULL, fields TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1,
+                active INTEGER NOT NULL DEFAULT 1, updated_by INTEGER NOT NULL, updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(tenant_key,cnpj,type,name_key))`);
             await run(`CREATE TABLE IF NOT EXISTS fiscal_sequences (tenant_key TEXT, type TEXT, environment TEXT, cnpj TEXT, serie INTEGER,
                 last_number INTEGER NOT NULL, PRIMARY KEY (tenant_key,type,environment,cnpj,serie))`);
             await run(`CREATE TABLE IF NOT EXISTS fiscal_documents (id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_key TEXT NOT NULL,
@@ -235,6 +255,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 access_key TEXT, dps_id TEXT, protocol TEXT, signed_xml TEXT, authorized_xml TEXT, event_xml TEXT,
                 message TEXT, created_by INTEGER NOT NULL, created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 updated_at TEXT DEFAULT CURRENT_TIMESTAMP, UNIQUE(tenant_key,request_key))`);
+            await run('CREATE INDEX IF NOT EXISTS fiscal_history ON fiscal_documents(tenant_key,type,id DESC)');
             // Install the replacement before removing the stricter legacy index.
             await run(`CREATE UNIQUE INDEX IF NOT EXISTS fiscal_current_order ON fiscal_documents(tenant_key,type,environment,order_id)
                 WHERE order_id IS NOT NULL AND status NOT IN ('cancelled','retired','corrected')`);
@@ -261,6 +282,14 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_key TEXT NOT NULL, document_id INTEGER NOT NULL,
                 kind TEXT NOT NULL, created_by INTEGER, reason TEXT, request_xml TEXT, response_xml TEXT,
                 protocol TEXT, result_code TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
+            await run('CREATE INDEX IF NOT EXISTS fiscal_document_events ON fiscal_events(tenant_key,document_id,id)');
+            await run(`CREATE TRIGGER IF NOT EXISTS fiscal_status_log AFTER UPDATE OF status ON fiscal_documents
+                WHEN OLD.status <> NEW.status
+                BEGIN
+                    INSERT INTO fiscal_events(tenant_key,document_id,kind,reason)
+                    VALUES(NEW.tenant_key,NEW.id,'status:' || NEW.status,
+                        CASE WHEN NEW.message IS NOT OLD.message THEN NEW.message END);
+                END`);
             // Reserve and attach the number in the same SQLite statement. A crash
             // cannot advance the sequence without leaving a trace on the document.
             await run(`CREATE TRIGGER IF NOT EXISTS fiscal_reserve_number AFTER UPDATE OF status ON fiscal_documents
@@ -353,9 +382,15 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
             fail('Não foi possível acessar o serviço fiscal. Confira a conexão e a cadeia de certificados do servidor.', 502);
         }
     }
+    const revision = row => crypto.createHash('sha256').update(row.draft_json).update(row.settings_json).digest('hex');
+    function checkRevision(row, expected) {
+        if (expected !== revision(row)) fail('O rascunho mudou. Atualize a lista e revise novamente.', 409);
+    }
     const summary = row => {
         const draft = JSON.parse(row.draft_json);
         return { id: row.id, type: row.type, environment: row.environment, status: row.status, order_id: row.order_id,
+            order_code: draft.orderCode || row.order_code || null,
+            revision: row.status === 'draft' ? revision(row) : null,
             recipient: draft.recipient.nome, total: draftTotal(draft),
             number: row.type === 'nfse' ? serviceNumber(row.authorized_xml) : row.number,
             serie: row.type === 'nfe' ? row.serie : null,
@@ -370,17 +405,223 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         if (!row) fail('Nota não encontrada.', 404);
         return row;
     }
+    async function validationHistory() {
+        const row = await settingsRow();
+        if (!row) fail('Configure a empresa para conferir os testes.');
+        const config = JSON.parse(row.settings_json);
+        const recent = await all(`SELECT d.id,d.type,d.status,d.created_at,d.draft_json,
+            EXISTS(SELECT 1 FROM fiscal_events e WHERE e.tenant_key=d.tenant_key AND e.document_id=d.id AND e.kind='consult') AS consulted
+            FROM fiscal_documents d WHERE d.tenant_key=? AND d.environment='homologacao'
+            AND d.status IN ('authorized','cancelled') AND length(d.authorized_xml)>0
+            AND json_extract(d.settings_json,'$.cnpj')=? AND json_extract(d.settings_json,'$.endereco.codigoMunicipio')=?
+            ORDER BY d.id DESC LIMIT 50`,[tenantKey,config.cnpj,config.endereco.codigoMunicipio]);
+        return recent.map(({draft_json,consulted,...entry}) => {
+            const draft = JSON.parse(draft_json);
+            const operations = entry.type === 'nfe' ? draft.items.map(item =>
+                `UF ${draft.recipient.endereco.uf} · NCM ${item.ncm} · CFOP ${item.cfop} · CSOSN ${item.icms.csosn}`)
+                : [`Serviço ${draft.service.codigoTributacaoNacional} · IBGE ${draft.service.codigoMunicipioPrestacao}`];
+            return { ...entry, consulted:Boolean(consulted), operations:[...new Set(operations)] };
+        });
+    }
+    async function alerts(userId, preference) {
+        const row = await settingsRow();
+        if (!row) fail('Configure a empresa antes de ativar os lembretes.');
+        const { cnpj, ambiente } = JSON.parse(row.settings_json);
+        const key = [tenantKey,cnpj,userId];
+        if (preference !== undefined) {
+            if (preference?.cnpj !== cnpj || typeof preference.enabled !== 'boolean') fail('Confira a empresa e a opção de lembretes.');
+            await run(`INSERT INTO fiscal_alert_preferences(tenant_key,cnpj,user_id,enabled) VALUES(?,?,?,?)
+                ON CONFLICT(tenant_key,cnpj,user_id) DO UPDATE SET enabled=excluded.enabled`,[...key,Number(preference.enabled)]);
+        }
+        const pref = await get('SELECT enabled FROM fiscal_alert_preferences WHERE tenant_key=? AND cnpj=? AND user_id=?',key);
+        if (!pref?.enabled) return { enabled:false };
+        const pending = await all(`SELECT type,status,count(*) AS count FROM fiscal_documents WHERE tenant_key=?
+            AND environment=? AND json_extract(settings_json,'$.cnpj')=?
+            AND (status IN ('review','blocked','rejected') OR (status='draft' AND created_at <= datetime('now','-7 days'))
+                OR (status IN ('processing','preparing','cancelling') AND updated_at <= datetime('now','-2 minutes')))
+            GROUP BY type,status ORDER BY type,status`,[tenantKey,ambiente,cnpj]);
+        return { enabled:true, pending, environment:ambiente, certificate:certificateStatus(row) };
+    }
+    async function profileOwner() {
+        const row = await settingsRow();
+        if (!row) fail('Configure os dados fiscais da empresa primeiro.');
+        return JSON.parse(row.settings_json).cnpj;
+    }
+    async function profiles() {
+        const rows = await all(`SELECT id,type,name,fields,active,version,updated_at FROM fiscal_profiles
+            WHERE tenant_key=? AND cnpj=? ORDER BY active DESC,name_key`, [tenantKey, await profileOwner()]);
+        return rows.map(row => ({ ...row, active: Boolean(row.active), fields: JSON.parse(row.fields) }));
+    }
+    async function saveProfile(body, userId, id) {
+        const owner = await profileOwner();
+        if (owner !== body.cnpj) fail('O emitente mudou. Atualize a página.', 409);
+        const type = choice(body.type, ['nfe','nfse'], 'o tipo');
+        const name = text(body.name, 'o nome do perfil', 80);
+        const values = [name, name.normalize('NFC').toLocaleLowerCase('pt-BR'), JSON.stringify(profileValues(type, body.fields || {})),
+            body.active === false ? 0 : 1, userId, tenantKey, owner, type];
+        try {
+            const result = id == null
+                ? await run('INSERT INTO fiscal_profiles(name,name_key,fields,active,updated_by,tenant_key,cnpj,type) VALUES(?,?,?,?,?,?,?,?)', values)
+                : await run(`UPDATE fiscal_profiles SET name=?,name_key=?,fields=?,active=?,updated_by=?,version=version+1,
+                    updated_at=CURRENT_TIMESTAMP WHERE tenant_key=? AND cnpj=? AND type=? AND id=? AND version=?`,
+                [...values,id,number(body.version,'a versão',1,999999999,true)]);
+            if (!result.changes) fail('Perfil alterado ou indisponível. Atualize a lista.', 409);
+        } catch (e) {
+            if (e.code === 'SQLITE_CONSTRAINT') fail('Já existe um perfil com esse nome para o tipo de nota.', 409);
+            throw e;
+        }
+        return profiles();
+    }
     async function list(type) {
         await ready();
         return (await all('SELECT * FROM fiscal_documents WHERE tenant_key=? AND type=? ORDER BY id DESC LIMIT 200', [tenantKey, choice(type, ['nfe','nfse'], 'o tipo')])).map(summary);
     }
-    async function orders() {
-        await ready();
-        return all("SELECT id,tracking_code,client_name,total_price FROM orders WHERE status NOT IN ('Cancelado','Arte Arquivada') ORDER BY id DESC LIMIT 100");
+    function historyFilter(input) {
+        const conditions = ['d.tenant_key=?','d.type=?'];
+        const args = [tenantKey, choice(input.type || 'nfe',['nfe','nfse'],'o tipo')];
+        const filter = (sql, ...values) => { conditions.push(sql); args.push(...values); };
+        if (input.environment) filter('d.environment=?',choice(input.environment,['homologacao','producao'],'o ambiente'));
+        if (input.status) filter('d.status=?',choice(input.status,
+            ['draft','preparing','processing','authorized','cancelling','cancelled','rejected','review','blocked','retired','corrected'],'a situação'));
+        if (input.orderId) filter('d.order_id=?',number(input.orderId,'o pedido',1,999999999,true));
+        for (const day of [input.from,input.to]) {
+            if (day && (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(Date.parse(day)) ||
+                new Date(day).toISOString().slice(0,10) !== day)) fail('Confira as datas.');
+        }
+        if (input.from && input.to && input.from > input.to) fail('Confira o período.');
+        if (input.from) filter("d.created_at>=datetime(?,'+3 hours')",input.from);
+        if (input.to) filter("d.created_at<datetime(?,'+1 day','+3 hours')",input.to);
+        const q = String(input.q || '').trim();
+        if (q) {
+            text(q,'a busca',100);
+            filter(`(instr(lower(json_extract(d.draft_json,'$.recipient.nome')),lower(?))
+                OR instr(lower(coalesce(json_extract(d.draft_json,'$.orderCode'),o.tracking_code)),lower(?))
+                OR instr(d.access_key,?) OR CAST(d.number AS TEXT)=? OR CAST(d.id AS TEXT)=?
+                OR (d.type='nfse' AND ? GLOB '[0-9]*' AND instr(d.authorized_xml,'nNFSe>'||?||'<')))`,q,q,q,q,q,q,q);
+        }
+        return { sql: 'FROM fiscal_documents d LEFT JOIN orders o ON o.id=d.order_id WHERE ' + conditions.join(' AND '), args };
     }
-    async function discard(id) {
-        await find(id);
-        const result = await run("DELETE FROM fiscal_documents WHERE id=? AND tenant_key=? AND status='draft'", [id, tenantKey]);
+    async function history(input) {
+        await ready();
+        const { sql, args } = historyFilter(input);
+        const requested = number(input.page || 1,'a página',1,99999999,true);
+        const groups = await all(`SELECT d.environment,d.status,count(*) AS count,
+            SUM(CASE WHEN d.status='authorized' THEN CASE WHEN d.type='nfe'
+                THEN (SELECT SUM(round(json_extract(value,'$.valorTotal')*100)) FROM json_each(d.draft_json,'$.items'))
+                ELSE round(json_extract(d.draft_json,'$.service.valor')*100) END ELSE 0 END) AS cents
+            ${sql} GROUP BY d.environment,d.status ORDER BY d.environment`,args);
+        const total = groups.reduce((sum,group) => sum + group.count,0);
+        const pageSize = 25;
+        const pages = Math.max(1, Math.ceil(total / pageSize));
+        const page = Math.min(requested,pages);
+        const rows = await all(`SELECT d.*,o.tracking_code AS order_code ${sql} ORDER BY d.id DESC LIMIT ? OFFSET ?`,
+            [...args,pageSize,(page-1)*pageSize]);
+        return { documents:rows.map(summary), page, pages, total, groups };
+    }
+    async function accounting({type,environment,from,to,basis='document'}) {
+        await ready();
+        if (!type || !environment || !from || !to) fail('Selecione tipo, ambiente e período para exportar.');
+        const validated = historyFilter({type,environment,from,to});
+        choice(basis,['document','created'],'a referência do período');
+        const tag = type === 'nfe' ? 'dhEmi>' : 'dCompet>';
+        // Keep the calendar day printed in the XML, including time zone offsets.
+        const field = `CASE WHEN instr(d.authorized_xml,'${tag}')>0 THEN
+            substr(d.authorized_xml,instr(d.authorized_xml,'${tag}')+${tag.length},10) END`;
+        const byDate = basis === 'document';
+        const {sql,args} = byDate ? historyFilter({type,environment}) : validated;
+        const base = sql + " AND d.status IN ('authorized','cancelled') AND d.authorized_xml IS NOT NULL";
+        const scope = base + (byDate ? ` AND (${field}) BETWEEN ? AND ?` : '');
+        if (byDate) {
+            const missing = await get(`SELECT 1 ${base} AND (date(${field}) IS NULL OR date(${field})<>(${field})) LIMIT 1`,args);
+            if (missing) fail('Há XML sem data fiscal identificável neste ambiente. Exporte por criação e confira os documentos com a contabilidade.',409);
+            args.push(from,to);
+        }
+        const limit = 20 * 1024 * 1024;
+        // NF-e event_xml may still hold protNFe from the authorization, even for a cancelled note.
+        const event = `CASE WHEN d.status='cancelled' AND length(d.access_key)>0 THEN
+            CASE WHEN d.type='nfse' AND instr(d.event_xml,d.access_key)>0 AND instr(d.event_xml,'e101101')>0 THEN d.event_xml
+            WHEN d.type='nfe' THEN (SELECT e.response_xml FROM fiscal_events e
+                WHERE e.tenant_key=d.tenant_key AND e.document_id=d.id AND e.kind='cancel' AND e.result_code='135'
+                AND instr(e.response_xml,'<chNFe>'||d.access_key||'</chNFe>')>0
+                AND instr(e.response_xml,'<tpEvento>110111</tpEvento>')>0
+                AND instr(e.response_xml,'<cStat>135</cStat>')>0 ORDER BY e.id DESC LIMIT 1)
+            END END`;
+        const {count,bytes} = await get(`SELECT count(*) count,sum(length(CAST(d.authorized_xml AS BLOB))
+            + coalesce(length(CAST((${event}) AS BLOB)),0)) bytes ${scope}`,args);
+        if (!count) fail('Nenhum XML autorizado ou cancelado no período selecionado.',404);
+        if (count > 500 || bytes > limit) fail('Lote muito grande. Reduza o período para até 500 documentos e 20 MB.',413);
+        const rows = await all(`SELECT d.id,d.type,d.status,d.created_at,d.number,d.serie,d.authorized_xml,(${field}) AS document_date,
+            json_extract(d.settings_json,'$.cnpj') AS cnpj,(${event}) AS cancellation
+            ${scope} ORDER BY d.id LIMIT 501`,args);
+        if (rows.length !== count || rows.reduce((sum,r) => sum + Buffer.byteLength(r.authorized_xml) +
+            Buffer.byteLength(r.cancellation || ''),0) > limit) fail('Lote alterado. Repita a exportação.',409);
+        const files = [];
+        const manifest = [`Registro;CNPJ;Tipo;Ambiente;Criado em UTC;${type === 'nfe' ? 'Emissão' : 'Competência'};Número oficial;Série NF-e;DPS;Situação;Cancelamento`];
+        for (const row of rows) {
+            const name = `${row.cnpj}/${type}-${row.id}`;
+            const cancelled = row.status === 'cancelled';
+            files.push({ name:name+'.xml', data:row.authorized_xml });
+            if (row.cancellation) files.push({name:name+'-cancelamento.xml',data:row.cancellation});
+            manifest.push([row.id,row.cnpj,type,environment,row.created_at,/^\d{4}-\d{2}-\d{2}$/.test(row.document_date) ? row.document_date : '',type === 'nfe' ? row.number : serviceNumber(row.authorized_xml),
+                type === 'nfe' ? row.serie : '',type === 'nfse' ? row.number : '',cancelled ? 'Cancelada' : 'Autorizada',
+                cancelled ? (row.cancellation ? 'Anexo' : 'Sem XML de evento disponível') : ''].join(';'));
+        }
+        files.push({ name:'indice.csv',data:'\uFEFF'+manifest.join('\r\n') });
+        return files;
+    }
+    async function orders(search = '') {
+        await ready();
+        const q = String(search).trim().slice(0, 100);
+        return all(`SELECT id,tracking_code,client_name,total_price FROM orders
+            WHERE status NOT LIKE '%cancelad%' AND status NOT LIKE '%arquivad%'
+            AND (instr(lower(tracking_code),lower(?)) OR instr(lower(client_name),lower(?)))
+            ORDER BY id DESC LIMIT 100`, [q,q]);
+    }
+    async function orderDetails(id) {
+        await ready();
+        id = number(id, 'o pedido', 1, 999999999, true);
+        const result = await get(orderSnapshot, [id]);
+        if (!result) fail('Pedido inexistente, cancelado ou arquivado.', 404);
+        const order = JSON.parse(result.snapshot);
+        const lines = order.lines.length ? order.lines : [{ product:order.product, sizes:order.sizes_json, price:order.unit_price }];
+        const items = lines.map(line => {
+            let sizes;
+            try { sizes = JSON.parse(line.sizes || '{}'); } catch { fail('Revise a grade do pedido.', 409); }
+            const quantidade = Object.values(sizes || {}).reduce((n, v) => n + (Number(v) || 0), 0);
+            return { descricao: line.product || '', quantidade: quantidade || '', valorUnitario: line.price || '' };
+        });
+        return { id, code:order.code, name:order.client_name, document:order.document || '', total:order.total_price,
+            discount:order.discount, items, fingerprint:crypto.createHash('sha256').update(result.snapshot).digest('hex') };
+    }
+    async function detail(id) {
+        const row = await find(id);
+        const { cnpj, razaoSocial } = JSON.parse(row.settings_json);
+        const events = await all(`SELECT kind,reason,protocol,result_code,created_at,created_by FROM fiscal_events
+            WHERE tenant_key=? AND document_id=? ORDER BY id`,[tenantKey,id]);
+        const successor = row.status === 'corrected' && await get(`SELECT id FROM fiscal_documents
+            WHERE tenant_key=? AND json_extract(draft_json,'$.correctionOf')=?`,[tenantKey,row.id]);
+        return { ...summary(row), events, corrected_by:successor?.id || null, form: correctionForm(row), issuer:{ cnpj, razaoSocial }, protocol:row.protocol };
+    }
+    async function updateDraft(id, body) {
+        const row = await find(id);
+        if (row.status !== 'draft') fail('Somente rascunhos podem ser alterados.', 409);
+        checkRevision(row, body.revision);
+        const draft = normalizeDraft(body);
+        if (row.type !== draft.type || row.order_id !== draft.orderId) fail('Preserve o tipo e o pedido do rascunho.', 409);
+        const original = JSON.parse(row.draft_json);
+        if (original.correctionOf) draft.correctionOf = original.correctionOf;
+        if ((await settingsRow())?.settings_json !== row.settings_json) fail('Configuração alterada. Recrie o rascunho.', 409);
+        draft.orderFingerprint = original.orderFingerprint;
+        await checkOrder(draft);
+        const result = await run(`UPDATE fiscal_documents SET draft_json=?,updated_at=CURRENT_TIMESTAMP
+            WHERE tenant_key=? AND id=? AND status='draft' AND draft_json=?`, [JSON.stringify(draft),tenantKey,id,row.draft_json]);
+        if (!result.changes) fail('Rascunho alterado. Atualize a lista.', 409);
+        return summary(await find(id));
+    }
+    async function discard(id, expected) {
+        const row = await find(id);
+        if (expected !== undefined) checkRevision(row, expected);
+        const result = await run("DELETE FROM fiscal_documents WHERE id=? AND tenant_key=? AND status='draft' AND draft_json=?", [id, tenantKey, row.draft_json]);
         if (!result.changes) fail('Somente rascunhos não enviados podem ser excluídos.', 409);
         return { message: 'Rascunho excluído.' };
     }
@@ -412,6 +653,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         }
         if (money(order.total_price) !== draftTotal(draft)) fail('O valor da nota diverge do pedido. Emissão parcial ainda não disponível.', 409);
         if (draft.type === 'nfe') {
+            if (Number(order.discount) > 0) fail('Emissão com desconto ainda não disponível.', 409);
             const quantities = order.lines.length ? order.lines.map(line => line.sizes) : [order.sizes_json];
             const total = quantities.reduce((sum, sizes) => {
                 let grade;
@@ -422,6 +664,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 fail('A quantidade de produtos diverge da grade do pedido.', 409);
             }
         }
+        draft.orderCode = order.code;
         draft.orderFingerprint = fingerprint;
         return current.snapshot;
     }
@@ -448,12 +691,16 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const settings = await settingsRow();
         if (!settings) fail('Configure os dados fiscais da empresa primeiro.');
         const config = JSON.parse(settings.settings_json);
+        if (body.issuerCnpj && (config.cnpj !== body.issuerCnpj || config.ambiente !== body.environment)) {
+            fail('O emitente ou ambiente mudou. Atualize a página antes de criar a nota.',409);
+        }
         if (correctionId != null) {
             const original = await correction(correctionId, config);
             if (original.type !== draft.type || (original.orderId || null) !== draft.orderId) fail('Preserve o tipo e o pedido da nota rejeitada.', 409);
             draft.correctionOf = Number(correctionId);
         }
         await checkOrder(draft, true);
+        if (body.orderFingerprint && body.orderFingerprint !== draft.orderFingerprint) fail('Pedido alterado. Importe novamente os dados.', 409);
         try {
             const result = await run(`INSERT INTO fiscal_documents(tenant_key,request_key,type,environment,order_id,draft_json,settings_json,created_by)
                 VALUES(?,?,?,?,?,?,?,?)`, [tenantKey, requestKey, draft.type, config.ambiente, draft.orderId, JSON.stringify(draft), settings.settings_json, userId]);
@@ -501,9 +748,10 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 return response;
             } } });
     }
-    async function emit(id, confirmation) {
+    async function emit(id, confirmation, expected) {
         const row = await find(id);
         if (row.status !== 'draft') fail('Nota já enviada ou em conferência. Consulte o status antes de qualquer nova emissão.', 409);
+        if (expected !== undefined) checkRevision(row, expected);
         if (confirmation !== (row.environment === 'producao' ? 'EMITIR NOTA FISCAL' : 'EMITIR TESTE')) fail('Confirme o ambiente antes de emitir.');
         const settings = JSON.parse(row.settings_json);
         if (row.environment === 'producao' && !productionEnabled) fail('Produção não habilitada.');
@@ -513,7 +761,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         const cert = await certificate(settings);
         const snapshot = await checkOrder(draft);
         const serie = row.type === 'nfe' ? settings.nfeSerie : settings.nfseSerie;
-        const lock = await run("UPDATE fiscal_documents SET status='preparing',serie=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='draft'", [serie,id,tenantKey])
+        const lock = await run("UPDATE fiscal_documents SET status='preparing',serie=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND tenant_key=? AND status='draft' AND draft_json=?", [serie,id,tenantKey,row.draft_json])
             .catch(error => {
                 if (error.message.includes('fiscal_sequence_limit')) fail('Limite de numeração atingido. Configure outra série com o contador.');
                 throw error;
@@ -596,6 +844,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 VALUES(?,?,'consult_pending',?,?,?)`, [tenantKey,id,userId,reason,code]);
             fail(reason + ' Aguarde e consulte novamente. Não repita o envio.', 409);
         }
+        await run("INSERT INTO fiscal_events(tenant_key,document_id,kind,created_by) VALUES(?,?,'consult',?)",[tenantKey,id,userId]);
         return summary(await find(id));
     }
     async function reconcile(row, cert) {
@@ -674,7 +923,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         return row.type === 'nfe' ? NFeCore.create({}).danfe(row.authorized_xml) : NFSeCore.create({}).danfseLocal(row.authorized_xml);
     }
     return { ready, getSettings: async () => safeSettings(await settingsRow()), saveSettings, saveCertificate, testConnection,
-        list, orders, discard, retire, create, correction, emit, consult, cancel, download };
+        validationHistory, alerts, profiles, saveProfile, list, history, accounting, orders, orderDetails, detail, updateDraft, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
 module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };

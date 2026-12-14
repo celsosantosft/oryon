@@ -2,7 +2,7 @@
 
 ## Retomada
 
-Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A, 03B e 04 implementadas. 03C validada localmente, com homologação externa pendente. Próxima etapa de desenvolvimento 05, perfis tributários. Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
+Em 14/12/2026, etapas 01 a 12 implementadas e parte local da 13 validada. Continuar pela homologação externa da 03C/13 com credenciamento e A1 da empresa. Não ativar emissão ou autorizar notas automaticamente. A referência de código é origin/main. O checkout `D:\oryon` em codex/correcoes-financeiro tem alterações comerciais divergentes. Consultar [escopo técnico](fiscal.md).
 
 ## 02 — módulo opcional por empresa
 
@@ -29,8 +29,44 @@ Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A, 03B e 04 implemen
 
 ## 04 — configuração e certificado
 
-Implementados indicadores de prontidão por documento, série e numeração previstas, alertas dentro do módulo, histórico de instalações e teste de conexão sem emissão. Testes locais com transportes controlados. Credenciamento e autorização com certificado da empresa seguem na homologação externa. Próxima etapa de desenvolvimento 05.
+Implementados indicadores de prontidão por documento, série e numeração previstas, alertas dentro do módulo, histórico de instalações e teste de conexão sem emissão. Testes locais com transportes controlados. Credenciamento e autorização com certificado da empresa seguem na homologação externa.
 
-## Sequência posterior
+## Sequência do plano
 
 05 perfis tributários → 06 pedidos → 07 rascunhos editáveis e revisão → 08 histórico paginado → 09 eventos e rejeições → 10 painel → 11 contabilidade → 12 automações opcionais → 13 expansão por operação homologada.
+
+## 05 — Perfis tributários
+
+Configuração por empresa, CNPJ e documento. Administrador pode criar, revisar, arquivar e copiar campos para um produto ou serviço. Nenhum enquadramento automático. 29 testes fiscais, lint e build aprovados.
+
+## 06 — Pedidos vinculados
+
+Atalho condicionado a modo ativo, administrador e acesso financeiro. Busca por código ou cliente, importação explícita da grade, valores e identificação. Revisar endereço e códigos. Desconto em NF-e e alterações desde a importação são bloqueados. 30 testes fiscais e lint.
+
+## 07 — Edição e revisão
+
+Revisão com dados do emitente, destinatário, itens, pagamento e totais. Apenas rascunhos podem ser editados e a versão revisada é obrigatória na API para emitir ou excluir. Atualizar clientes antigos. 31 testes fiscais e lint aprovados.
+
+## 08 — Histórico paginado
+
+25 documentos por página com busca e filtros de situação, ambiente, pedido e datas de criação em Fortaleza. Teste com 201 registros, 32 testes fiscais e lint aprovados.
+
+## 09 — Eventos e rejeições
+
+Linha do tempo, protocolos, mensagens de retorno e vínculo com a correção. Histórico antigo parcial. O modo histórico pode ler detalhes, sem acesso à correção. 33 testes fiscais e lint aprovados.
+
+## 10 — Painel por ambiente
+
+Indicadores de todas as páginas, com filtros rápidos e valores autorizados calculados em centavos por documento e ambiente. 34 testes fiscais e lint aprovados.
+
+## 11 — Pacote contábil
+
+Download ZIP por ambiente e tipo, com índice CSV, XMLs e cancelamentos disponíveis. Por padrão usa dhEmi da NF-e ou dCompet da NFS-e. A opção por criação é separada. Até 500 documentos e 20 MB. 35 testes fiscais e lint aprovados.
+
+## 12 — Lembretes opcionais
+
+Preferência desligada por padrão, separada por administrador, empresa e CNPJ. Consulta somente o banco local a cada cinco minutos com tela visível. Nenhuma emissão ou comunicação externa automática. 36 testes fiscais e lint aprovados.
+
+## 13 — Evidências de homologação e validação local
+
+Conferência de até 50 documentos autorizados de teste por emitente e município. Aprovados 138 testes do servidor (38 fiscais), 145 do cliente, lint direcionado, build e 14 XMLs com XSD e assinatura. Edge com SQLite temporário verificou os dois temas em 360, 390, 430, 768, 1280 e 1920 px, teclado, edição, perfil, importação, lembretes, ZIP, histórico e módulo desligado. Nenhum envio real. Falta homologar operações com A1 e credenciamento, conferir em aparelho físico e validar com a contabilidade antes de expandir regimes ou liberar produção.
