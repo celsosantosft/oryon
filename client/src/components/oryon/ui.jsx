@@ -24,12 +24,13 @@ export function PageContainer({ as = 'div', className, ...props }) {
     return React.createElement(as, { ...props, className: classes('ds-page-container', className) });
 }
 
-export function PageHeader({ title, description, icon = <Icons.Home />, actions, children, className }) {
+export function PageHeader({ title, mobileTitle, description, icon = <Icons.Home />, actions, children, className }) {
     const mobileHeaderSlot = React.useContext(MobileHeaderSlotContext);
+    const mobileHeading = mobileTitle || title;
     return (
         <>
         {mobileHeaderSlot && createPortal(
-            <h1 className="ds-mobile-page-heading"><span className="ds-page-icon" aria-hidden="true">{icon}</span><span title={typeof title === 'string' ? title : undefined}>{title}</span></h1>,
+            <h1 className="ds-mobile-page-heading"><span className="ds-page-icon" aria-hidden="true">{icon}</span><span title={typeof title === 'string' ? title : undefined}>{mobileHeading}</span></h1>,
             mobileHeaderSlot
         )}
         <header className={classes('ds-page-header', mobileHeaderSlot && 'ds-page-header--mobile', className)}>

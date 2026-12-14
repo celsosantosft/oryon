@@ -240,7 +240,7 @@ const Clients = () => {
             {/* INJEÇÃO DE MICROINTERAÇÕES E ESTILOS PREMIUM */}
             <style>{`
                 .premium-input { transition: all 0.2s ease-in-out; }
-                .clients-page .premium-input:focus { outline: none !important; border-color: var(--oryon-focus) !important; box-shadow: 0 0 0 3px var(--oryon-accent-bg) !important; background-color: var(--oryon-surface) !important; }
+                .clients-page .premium-input:not(.ds-embedded-field):focus { outline: none !important; border-color: var(--oryon-focus) !important; box-shadow: 0 0 0 3px var(--oryon-accent-bg) !important; background-color: var(--oryon-surface) !important; }
                 
                 /* NOVOS BOTÕES PADRÃO "APROVAR ORÇAMENTO" PARA O MODAL */
                 .premium-btn-solid-green {
@@ -273,13 +273,13 @@ const Clients = () => {
 
             {/* BARRA DE PESQUISA E FILTROS */}
             <div className="mobile-list-filters clients-filters" style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
-                <div style={styles.searchBox}>
+                <div className="ds-embedded-box" style={styles.searchBox}>
                     <span aria-hidden="true" style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span>
-                    <input type="search" aria-label="Buscar por nome ou WhatsApp" className="premium-input" placeholder="Nome ou WhatsApp" value={searchTerm} onChange={handleSearchChange} style={styles.searchInput} />
+                    <input type="search" aria-label="Buscar por nome ou WhatsApp" className="premium-input ds-embedded-field" placeholder="Nome ou WhatsApp" value={searchTerm} onChange={handleSearchChange} style={styles.searchInput} />
                 </div>
-                <div className={`mobile-select-filter${filterSegment ? ' is-active' : ''}`} style={styles.filterBox}>
+                <div className={`mobile-select-filter ds-embedded-box${filterSegment ? ' is-active' : ''}`} style={styles.filterBox}>
                     <span className="mobile-select-filter-icon" aria-hidden="true"><Icons.Filter /> Segmento</span>
-                    <select aria-label="Filtrar por segmento" className="premium-input" value={filterSegment} onChange={(e) => setFilterSegment(e.target.value)} style={styles.filterSelect}>
+                    <select aria-label="Filtrar por segmento" className="premium-input ds-embedded-field" value={filterSegment} onChange={(e) => setFilterSegment(e.target.value)} style={styles.filterSelect}>
                         <option value="">Todos os Segmentos</option>
                         {SEGMENTS.map(s => <option key={s} value={s}>{s}</option>)}
                     </select>
@@ -400,8 +400,8 @@ const Clients = () => {
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px' }}>
                         <div style={styles.formGroup}>
                             <label htmlFor="client-form-cep" style={styles.label}>CEP <span style={{fontSize: '0.65rem', color: "var(--oryon-muted)", fontWeight: '400'}}>(Automático)</span></label>
-                            <div style={{ display: 'flex', width: '100%', border: "1px solid var(--oryon-border)", borderRadius: '8px', overflow: 'hidden', backgroundColor: "var(--oryon-surface-subtle)" }}>
-                                <input id="client-form-cep" inputMode="numeric" className="premium-input" name="cep" value={formData.cep || ''} onChange={handleFormChange} style={{...styles.input, border: 'none', borderRadius: '0', flex: 1, backgroundColor: 'transparent'}} placeholder="00000-000" />
+                            <div className="ds-embedded-box" style={{ display: 'flex', width: '100%', border: "1px solid var(--oryon-border)", borderRadius: '8px', overflow: 'hidden', backgroundColor: "var(--oryon-surface-subtle)" }}>
+                                <input id="client-form-cep" inputMode="numeric" className="premium-input ds-embedded-field" name="cep" value={formData.cep || ''} onChange={handleFormChange} style={{...styles.input, border: 'none', borderRadius: '0', flex: 1, backgroundColor: 'transparent'}} placeholder="00000-000" />
                                 <div style={{ display: 'flex', alignItems: 'center', padding: '0 12px', color: isCepLoading ? 'var(--dark-link, var(--brand-link, #2563EB))' : 'var(--dark-muted, #94A3B8)' }}>
                                     {isCepLoading ? '...' : Icons.MapPin()}
                                 </div>

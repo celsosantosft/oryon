@@ -27,7 +27,31 @@
     min-height: 44px;
     margin-top: 6px;
 }
+@media (min-width: 1000px) and (max-height: 899px) {
+    .shell-sidebar .theme-toggle {
+        min-height: 36px;
+        padding-block: 6px;
+        margin-top: 4px;
+    }
+}
 .ds-sidebar:not(.shell-sidebar) .theme-toggle:hover { color: #fff; }
+@media (min-width: 1024px) {
+    .ds-sidebar:not(.shell-sidebar) .theme-toggle {
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 12px 16px;
+        font-weight: 600;
+    }
+}
+.ds-embedded-box:focus-within {
+    border-color: var(--oryon-focus) !important;
+    box-shadow: 0 0 0 3px var(--oryon-accent-bg);
+}
+.ds-embedded-field:is(:focus, :focus-visible) {
+    outline: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+}
 html.dark { --stage-opacity: 1; }
 html.dark #root, html.dark body { background: var(--oryon-background); color: var(--oryon-ink); }
 html.dark .ds-sidebar { background: var(--oryon-surface) !important; }
@@ -44,11 +68,17 @@ html.dark .ds-button:disabled:not([aria-busy="true"]) {
 html.dark .ds-button[aria-busy="true"] { opacity: 1; }
 html.dark .ds-button--destructive { --ds-button-bg: #b91c1c; }
 html.dark .ds-button--primary { box-shadow: inset 0 0 0 1px var(--oryon-accent-border); }
-html.dark :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden]), select, textarea, option) {
+html.dark :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=hidden],.ds-embedded-field), select:not(.ds-embedded-field), textarea:not(.ds-embedded-field), option) {
     @apply bg-slate-800 text-slate-100 border-slate-700 !important;
 }
+html.dark .ds-embedded-field {
+    background-color: transparent !important;
+    border-color: transparent !important;
+    color: var(--oryon-ink) !important;
+    box-shadow: none !important;
+}
 html.dark :is(input,textarea)::placeholder { @apply text-slate-400 !important; }
-html.dark :is(input,select,textarea):focus {
+html.dark :is(input:not(.ds-embedded-field),select:not(.ds-embedded-field),textarea:not(.ds-embedded-field)):focus {
     border-color: var(--oryon-focus) !important;
     box-shadow: 0 0 0 3px var(--oryon-accent-bg) !important;
 }

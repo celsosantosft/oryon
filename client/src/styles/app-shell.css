@@ -184,35 +184,55 @@
  .shell-logout { margin-top: 4px; }
 }
 
-/* Subtle separators preserve the existing group spacing and hidden scrollbar. */
+/* Subtle separators preserve the existing group spacing while keeping a clear thin scrollbar on overflow. */
 .shell-nav-section-label { display: none; }
 .oryon-shell .shell-nav-section + .shell-nav-section { margin-top: 4px; padding-top: 3px; border-top: 1px solid var(--shell-sidebar-border, var(--oryon-border)); }
 .shell-nav-section::before { display: none; }
-.shell-sidebar-footer { border-top: 0; }
-.shell-nav { scrollbar-width: none; scrollbar-gutter: auto; }
-.shell-nav::-webkit-scrollbar { display: none; width: 0; }
+.shell-sidebar-footer { border-top: 1px solid var(--shell-sidebar-border, var(--oryon-border)); }
+.shell-nav {
+ scrollbar-width: thin;
+ scrollbar-gutter: auto;
+ scrollbar-color: color-mix(in srgb, var(--shell-sidebar-scrollbar, #94a3b8) 55%, transparent) transparent;
+}
+.shell-nav::-webkit-scrollbar { display: block; width: 4px; }
+.shell-nav::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--shell-sidebar-scrollbar, #94a3b8) 55%, transparent); border-radius: 8px; }
+.shell-nav::-webkit-scrollbar-track { background: transparent; }
 @media (min-width: 1000px) {
- .shell-nav-item { min-height: 36px; padding-block: 8px; }
+ .shell-nav-item { min-height: 35px; padding-block: 6px; }
  .shell-nav li + li { margin-top: 2px; }
 }
 
-/* Give the navigation more presence while keeping compact laptop heights usable. */
+/* Give the navigation more presence on tall displays while keeping 13 items unclipped on standard laptops. */
 .shell-nav-item { font-size: 15px; }
-@media (min-width: 1000px) and (min-height: 820px) {
+@media (min-width: 1000px) and (min-height: 900px) {
  .shell-nav-item { min-height: 40px; padding-block: 10px; }
 }
 
-/* Keep a 25px breathing space below the artwork in either desktop state. */
+/* Keep a clean breathing space below the brand artwork in either desktop state. */
 .shell-brand-row { min-height: 0; height: 57px; padding-bottom: 12px; margin-bottom: 0; border-bottom: 1px solid var(--shell-sidebar-border, var(--oryon-border)); transition: height var(--shell-motion) var(--shell-ease), gap 200ms var(--shell-ease), padding var(--shell-motion) var(--shell-ease); }
 .is-collapsed .shell-brand-row { height: 45px; }
 .shell-brand { border-radius: 8px; overflow: hidden; }
 .shell-brand img { transition: height var(--shell-motion) var(--shell-ease); }
-.shell-nav { padding-top: 12px; }
+.shell-nav { padding-top: 10px; padding-bottom: 8px; }
 
-@media (min-width: 1000px) and (max-height: 819px) {
+@media (min-width: 1000px) and (max-height: 899px) {
  .shell-user { padding-block: 4px 6px; }
  .shell-plan-card { min-height: 44px; padding-block: 6px; }
  .shell-sidebar-footer { padding-top: 6px; }
  .shell-logout { margin-top: 2px; }
- .shell-nav { padding-bottom: 3px; }
+ .shell-nav { padding-top: 8px; padding-bottom: 4px; }
+}
+
+@media (max-width: 999px) {
+ .shell-nav li + li { margin-top: 2px; }
+ .shell-nav-item { padding-block: 8px; }
+ .shell-sidebar-footer { padding-top: 8px; }
+ .shell-user { padding: 4px 8px 8px; }
+ .shell-plan-card { min-height: 48px; padding-block: 8px; }
+ .shell-sidebar .theme-toggle { margin-top: 4px; }
+ .shell-logout { margin-top: 4px; }
+}
+
+@media (min-width: 1024px) {
+ .whatsapp-shell .whatsapp-back-source { display: none !important; }
 }

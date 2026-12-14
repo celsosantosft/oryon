@@ -179,6 +179,18 @@ styleSheet.innerText = `
         to { opacity: 1; transform: translateY(0) scale(1); } 
     }
 
+    .oryon-modal-footer {
+        flex-shrink: 0;
+        padding: 16px 24px;
+        border-top: 1px solid var(--oryon-border);
+        background: var(--oryon-surface);
+        border-radius: 0 0 16px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+
     @media (max-width: 640px) {
         .oryon-modal-overlay {
             align-items: flex-end !important;
@@ -203,6 +215,11 @@ styleSheet.innerText = `
 
         .oryon-modal-body {
             padding: 16px !important;
+        }
+
+        .oryon-modal-footer {
+            padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+            border-radius: 0;
         }
     }
 `;

@@ -487,9 +487,9 @@ const FinanceTransactions = () => {
                 </div>
                 
                 <div style={styles.filtersContainer}>
-                    <div style={styles.searchBox}>
+                    <div className="ds-embedded-box" style={styles.searchBox}>
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Search()}</span>
-                        <input type="text" placeholder={activeTab === 'A Receber' ? "Buscar Cliente ou Pedido..." : "Buscar descrição..."} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInput} />
+                        <input className="ds-embedded-field" type="text" placeholder={activeTab === 'A Receber' ? "Buscar Cliente ou Pedido..." : "Buscar descrição..."} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} style={styles.searchInput} />
                     </div>
                     
                     {activeTab === 'Histórico' && (
@@ -501,9 +501,9 @@ const FinanceTransactions = () => {
                     )}
 
                     {activeTab === 'Histórico' && (
-                        <div style={styles.monthFilterBox}>
+                        <div className="ds-embedded-box" style={styles.monthFilterBox}>
                             <span style={{ fontSize: '0.85rem', fontWeight: '600', color: "var(--oryon-muted)" }}>Mês:</span>
-                            <input type="month" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} style={{ border: 'none', outline: 'none', backgroundColor: 'transparent', fontWeight: '700', color: "var(--oryon-ink)", cursor: 'pointer' }} />
+                            <input className="ds-embedded-field" type="month" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} style={{ border: 'none', outline: 'none', backgroundColor: 'transparent', fontWeight: '700', color: "var(--oryon-ink)", cursor: 'pointer' }} />
                         </div>
                     )}
                 </div>

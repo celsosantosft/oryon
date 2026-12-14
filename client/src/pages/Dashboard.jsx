@@ -75,7 +75,7 @@ const Dashboard = ({ preview = false }) => {
             return next;
         });
     };
-    const header = <PageHeader title="Painel de Controle" description="Visão geral das operações" icon={<Icons.Dashboard />}
+    const header = <PageHeader title="Painel de Controle" mobileTitle="Painel" description="Visão geral das operações" icon={<Icons.Dashboard />}
         actions={<div className="overview-actions" role="group" aria-label="Ações do painel">
             <span className="overview-period" title="Indicadores consolidados de todos os pedidos"><Icons.Calendar />Todo o período</span>
             <IconButton label={amountsHidden ? 'Mostrar valores monetários' : 'Ocultar valores monetários'}

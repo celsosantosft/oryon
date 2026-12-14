@@ -449,7 +449,7 @@ const ProductsManager = () => {
     return (
         <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '20px', gap: '12px', flexWrap: 'wrap' }}>
-                <div style={styles.searchBox}><span style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span><input placeholder="Buscar produto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyUp={e => e.key === 'Enter' && fetchProducts(searchTerm)} style={styles.searchInput} /></div>
+                <div className="ds-embedded-box" style={styles.searchBox}><span style={{marginRight:'10px', color:"var(--oryon-muted)"}}>{Icons.Search()}</span><input className="ds-embedded-field" placeholder="Buscar produto..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyUp={e => e.key === 'Enter' && fetchProducts(searchTerm)} style={styles.searchInput} /></div>
                 <MobileHeaderAction ariaLabel="Novo produto"><button onClick={() => { setProductToEdit(null); setIsModalOpen(true); }} style={styles.addButton}><span style={{marginRight:'8px', display:'flex'}}>{Icons.Plus()}</span> Novo Produto</button></MobileHeaderAction>
             </div>
             <div className="hidden md:block" style={styles.tableContainer}>

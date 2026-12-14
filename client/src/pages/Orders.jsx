@@ -737,8 +737,24 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
     };
 
     return (
-        <Modal manageFocus isOpen={isOpen} closeDisabled={isSubmitting} onClose={onClose} title={isEditMode ? "Revisar e Aprovar Pedido" : "Novo Pedido"}>
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
+        <Modal
+            manageFocus
+            isOpen={isOpen}
+            closeDisabled={isSubmitting}
+            onClose={onClose}
+            title={isEditMode ? "Revisar e Aprovar Pedido" : "Novo Pedido"}
+            footer={
+                <>
+                    <Button variant="secondary" disabled={isSubmitting} onClick={onClose}>
+                        Cancelar
+                    </Button>
+                    <Button type="submit" form="order-form-modal" className={preview ? 'orders-primary-button' : undefined} busy={isSubmitting} busyLabel="Salvando…">
+                        {isEditMode ? 'Salvar Alterações e Lançar' : 'Salvar Pedido'}
+                    </Button>
+                </>
+            }
+        >
+            <form id="order-form-modal" onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: "var(--oryon-muted)", textTransform: 'uppercase', letterSpacing: '0.05em', borderBottom: "1px solid var(--oryon-border)", paddingBottom: '8px' }}>Informações Básicas</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
@@ -804,8 +820,8 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
 
                 <div style={{ borderTop: "2px dashed var(--oryon-border)", margin: '4px 0' }}></div>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: '32px' }}>
-                    <div style={{ flex: 1, minWidth: '320px', maxWidth: '400px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-start', alignItems: 'flex-start', gap: '24px' }}>
+                    <div style={{ flex: '1 1 320px', maxWidth: '420px', minWidth: 0, width: '100%' }}>
                         <FinancialSummary
                             subtotal={subtotal}
                             totalCost={totalCost}
@@ -814,12 +830,6 @@ const OrderFormModal = ({ isOpen, onClose, orderToEdit, API_BASE_URL, token, aux
                             amountPaid={orderData.amount_paid}
                             onAmountPaidChange={handleAmountPaidChange}
                         />
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', minHeight: '175px', flex: 1, minWidth: '250px', maxWidth: '350px' }}>
-                        <Button type="submit" className={preview ? 'orders-primary-button' : undefined} busy={isSubmitting} busyLabel="Salvando…" style={{ width: '100%', padding: '16px', fontSize: '1.05rem' }}>
-                            {isEditMode ? 'Salvar Alterações e Lançar' : 'Salvar Pedido'}
-                        </Button>
                     </div>
                 </div>
             </form>
@@ -1609,13 +1619,13 @@ const Orders = ({ preview: forcePreview = false }) => {
                     <button className={preview ? 'orders-tab' : undefined} aria-pressed={preview ? currentTab === 'history' : undefined} onClick={() => { setCurrentTab('history'); clearFilters(); }} style={currentTab === 'history' ? styles.tabActive : styles.tabInactive}>Histórico</button>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }} className="orders-filters">
-                    <div className="orders-search-filter" style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
+                    <div className="orders-search-filter ds-embedded-box" style={isMobile ? { ...styles.searchBox, width: '100%' } : styles.searchBox}>
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Search()}</span>
-                        <input aria-label="Buscar pedidos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
+                        <input className="ds-embedded-field" aria-label="Buscar pedidos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
                     </div>
-                    <div className={`orders-status-filter${filterStatus ? ' is-active' : ''}`} style={styles.selectBox}>
+                    <div className={`orders-status-filter ds-embedded-box${filterStatus ? ' is-active' : ''}`} style={styles.selectBox}>
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Filter()}</span>
-                        <select aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
+                        <select className="ds-embedded-field" aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
                     </div>
                     {!isMobile && <div style={styles.dateBox}>
                         <span style={{ color: "var(--oryon-muted)", fontSize: '0.8rem', marginRight: '5px', fontWeight: '500' }}>Entrega:</span>
@@ -1690,7 +1700,7 @@ const styles = {
     productLineSubtitle: { margin: '4px 0 0 0', fontSize: '0.88rem', color: "var(--oryon-muted)" },
     productLinePreviewText: { margin: '8px 0 0 0', fontSize: '0.82rem', color: 'var(--dark-link, var(--brand-link, #1D4ED8))', fontWeight: '700', lineHeight: 1.5 },
     removeLineButton: { display: 'inline-flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--dark-red-bg, #FEF2F2)', color: 'var(--dark-red, #DC2626)', border: '1px solid var(--dark-red-bg, #FECACA)', borderRadius: '10px', padding: '9px 14px', fontWeight: '700', cursor: 'pointer' },
-    productLineFields: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '18px' },
+    productLineFields: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(145px, 1fr))', gap: '14px' },
     productLineContent: { display: 'grid', gridTemplateColumns: '1.3fr 0.9fr', gap: '20px', alignItems: 'start' },
     productLineEnhancementsCard: { border: "1px solid var(--oryon-border)", borderRadius: '16px', backgroundColor: "var(--oryon-surface)", padding: '16px', display: 'grid', gap: '12px' },
     productLineEnhancementsHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' },

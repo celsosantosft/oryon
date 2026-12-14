@@ -322,10 +322,10 @@ const DesignShelf = ({ stage, orders, onDragOver, onDropOnShelf, onDropOnCard, o
                 transition: 'all 0.2s ease'
             }}
         >
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px', paddingLeft: '4px' }}>
-                <div style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: stage.color }} />
+            <div className="design-shelf-header" style={{ display: 'flex', alignItems: 'center', marginBottom: '12px', gap: '8px', paddingLeft: '4px' }}>
+                <div style={{ width: '8px', height: '8px', flexShrink: 0, borderRadius: '50%', backgroundColor: stage.color }} />
                 <h4 id={`${id}-title`} style={{ fontSize: '11px', fontWeight: 600, color: THEME.colors.text.secondary, margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</h4>
-                <span style={{ backgroundColor: "var(--oryon-surface)", color: THEME.colors.text.secondary, borderRadius: '9999px', padding: '2px 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: THEME.shadows.sm }}>{stageOrders.length}</span>
+                <span style={{ backgroundColor: "var(--oryon-surface)", color: THEME.colors.text.secondary, borderRadius: '9999px', padding: '2px 8px', fontSize: '0.7rem', fontWeight: '700', boxShadow: THEME.shadows.sm, flexShrink: 0 }}>{stageOrders.length}</span>
             </div>
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', flex: 1 }}>

@@ -184,9 +184,9 @@ const Login = () => {
 
 // --- ESTILOS ORIGINAIS ---
 const styles = {
-    container: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'linear-gradient(135deg, #091A2D 0%, #0D1F33 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", zIndex: 1 },
+    container: { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, padding: '16px', boxSizing: 'border-box', overflowY: 'auto', background: 'linear-gradient(135deg, #091A2D 0%, #0D1F33 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: "'Inter', sans-serif", zIndex: 1 },
     glowEffect: { position: 'absolute', width: '600px', height: '600px', background: 'radial-gradient(circle, color-mix(in srgb, var(--dark-link, var(--brand, rgb(37, 99, 235))) 8%, transparent) 0%, rgba(0,0,0,0) 70%)', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: -1, pointerEvents: 'none' },
-    card: { backgroundColor: 'var(--dark-surface, #ffffff)', padding: '44px 40px', borderRadius: '12px', border: '1px solid var(--dark-glass, rgba(226, 232, 240, 0.9))', boxShadow: '0 18px 36px -16px rgba(0, 0, 0, 0.35), 0 8px 18px -14px rgba(0, 0, 0, 0.28)', width: '100%', maxWidth: '420px', boxSizing: 'border-box', position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'stretch' },
+    card: { backgroundColor: 'var(--dark-surface, #ffffff)', padding: 'clamp(28px, 6vw, 44px) clamp(20px, 6vw, 40px)', borderRadius: '12px', border: '1px solid var(--dark-glass, rgba(226, 232, 240, 0.9))', boxShadow: '0 18px 36px -16px rgba(0, 0, 0, 0.35), 0 8px 18px -14px rgba(0, 0, 0, 0.28)', width: '100%', maxWidth: '420px', boxSizing: 'border-box', position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'stretch' },
     logoHeader: { display: 'grid', placeItems: 'center', width: '100%', textAlign: 'center', marginBottom: '32px' },
     logoFrame: { width: '120px', height: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 10px auto' },
     logo: { display: 'block', width: '120px', height: '120px', maxWidth: '100%', objectFit: 'contain', objectPosition: 'center', margin: 0 },

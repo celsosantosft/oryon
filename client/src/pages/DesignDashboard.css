@@ -29,6 +29,7 @@
 
 .design-board, .design-archive-grid { display: grid; gap: 20px; }
 .design-board { grid-template-columns: repeat(5, 1fr); overflow-x: auto; padding-bottom: 20px; }
+.design-shelf-header { min-height: 36px; }
 .design-archive-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
 .design-stage-picker, .design-mobile-label, .design-mobile-move { display: none; }
 .design-notifications .oryon-modal-card { max-width: 480px !important; }
@@ -107,6 +108,7 @@
         height: auto !important;
         scroll-margin-block-start: 68px;
     }
+    .design-shelf-header { min-height: 0; }
     .design-shelf:focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: -2px; }
     .design-stage-empty { height: 36px !important; }
     .design-card-client { white-space: normal !important; overflow-wrap: anywhere; }

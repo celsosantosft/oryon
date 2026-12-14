@@ -26,6 +26,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+.oryon-shell .cutter-preview {
+  min-height: 0;
+}
+
 .cutter-preview .cutter-workspace {
   width: 100%;
   max-width: 100%;

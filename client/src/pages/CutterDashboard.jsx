@@ -662,7 +662,7 @@ export default function CutterDashboard({ preview = false, modern = false }) {
     };
 
     return (
-        <main className={`${useModernCutting ? `cutter-preview ${previewTheme}` : ''} min-h-screen bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 ${cuttingPlan ? 'pb-44' : ''}`}>
+        <div className={`${useModernCutting ? `cutter-preview ${previewTheme}` : ''} bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 ${cuttingPlan ? 'pb-44' : ''}`}>
             <div className="cutter-workspace">
                 <PageHeader title="Corte PCP" description="Planejamento e acompanhamento da fila de corte" icon={<Icons.Cutter />} actions={<>{preview && <span className="cutter-preview-badge">Ambiente de teste</span>}</>} />
 
@@ -938,6 +938,6 @@ export default function CutterDashboard({ preview = false, modern = false }) {
                 onClose={() => setSelectedOrder(null)}
                 onComplete={completeOrder}
             />
-        </main>
+        </div>
     );
 }

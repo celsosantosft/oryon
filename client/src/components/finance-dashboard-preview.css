@@ -92,9 +92,17 @@
 @media (max-width: 767px) {
     .cash-workspace { gap: 12px; }
     .cash-workspace .ds-card { padding: 16px; }
-    .cash-workspace .ds-finance-period-filter--compact { padding: 4px; }
-    .cash-workspace .ds-finance-period-filter--compact .ds-tabs { display: flex; flex-wrap: wrap; width: 100%; }
-    .cash-workspace .ds-finance-period-filter--compact .ds-tabs > button { flex: 1 1 auto; }
+    .cash-workspace .ds-finance-period-filter--compact { padding: 4px 8px; }
+    .cash-workspace .ds-finance-period-filter--compact .ds-tabs {
+        display: flex;
+        flex-wrap: nowrap;
+        width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+    .cash-workspace .ds-finance-period-filter--compact .ds-tabs::-webkit-scrollbar { display: none; }
+    .cash-workspace .ds-finance-period-filter--compact .ds-tabs > button { flex: 0 0 auto; white-space: nowrap; }
     .cash-kpis { gap: 8px; }
     .cash-kpis .ds-metric { padding: 16px; }
     .cash-kpis .cash-kpi-primary { grid-column: 1 / -1; padding-top: 14px; }

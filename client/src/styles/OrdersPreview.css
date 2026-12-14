@@ -53,7 +53,7 @@
     cursor: not-allowed;
 }
 
-.orders-preview :is(button, input, select, textarea, a):focus-visible {
+.orders-preview :is(button, input:not(.ds-embedded-field), select:not(.ds-embedded-field), textarea:not(.ds-embedded-field), a):focus-visible {
     outline: 2px solid var(--orders-accent) !important;
     outline-offset: 2px;
 }
