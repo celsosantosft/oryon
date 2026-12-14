@@ -2,20 +2,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const sqlite3 = require('sqlite3');
 const express = require('express');
-const { createFiscalService, normalizeDraft, normalizeSettings, buildPayload, buildNfeXml } = require('../services/fiscal');
+const { createFiscalService, normalizeDraft, normalizeSettings, buildPayload, buildNfeXml, buildDpsXml, serviceLayout } = require('../services/fiscal');
 const { createFiscalRouter } = require('../routes/fiscal');
 const { DefaultXmlBuilder } = require('@brasil-fiscal/nfe');
-const { DefaultNFSeXmlBuilder } = require('@brasil-fiscal/nfse');
 
-const addr = { logradouro: 'Rua de teste', numero: '10', bairro: 'Centro', municipio: 'Fortaleza', codigoMunicipio: '2304400', uf: 'CE', cep: '60000000' };
-const settings = { cnpj: '11222333000181', razaoSocial: 'Empresa de teste', inscricaoEstadual: '123456789', inscricaoMunicipal: '1234',
-    regimeTributario: 1, optanteSimplesNacional: 3, endereco: addr, nfeSerie: 1, nfseSerie: 1,
-    nfeNextNumber: 31, nfseNextNumber: 51, ambiente: 'homologacao' };
-const nfe = () => ({ type: 'nfe', request_key: crypto.randomUUID(), description: 'Venda de mercadoria',
-    recipient: { nome: 'Destinatário de teste', document: '52998224725', endereco: addr },
-    items: [{ codigo: 'A', descricao: 'Item de teste', ncm: '61091000', cfop: '5101', unidade: 'UN', quantidade: 3, valorUnitario: 10.10,
-        origem: 0, csosn: '102', pisCst: '08', cofinsCst: '08' }], payment: '17', presence: '2' });
-const nfse = () => ({ ...nfe(), type: 'nfse', service: { codigoTributacaoNacional: '010501', codigoMunicipioPrestacao: '2304400', valor: 30.30, percentualTributos: 6 } });
+const { addr, settings, nfe, nfse } = require('./fiscalFixtures');
 const cert = { cnpj: settings.cnpj, pfx: Buffer.from('test-only'), password: 'test-password', notAfter: new Date('2099-01-01') };
 const sql = (db, query, params = []) => new Promise((resolve, reject) => db.run(query, params, error => error ? reject(error) : resolve()));
 const get = (db, query, params = []) => new Promise((resolve, reject) => db.get(query, params, (error, row) => error ? reject(error) : resolve(row)));
@@ -76,7 +67,7 @@ test('gera XML real das duas bibliotecas, valida classificação e arredonda val
         assert.ok(grouped.includes(`<CSOSN>${code}</CSOSN>`));
         assert.doesNotMatch(grouped, /<ICMSSN(?:103|300|400)>/);
     }
-    const dps = new DefaultNFSeXmlBuilder().build(buildPayload(normalizeDraft(nfse()), config, { serie: 1, numero: 51 }));
+    const dps = buildDpsXml(buildPayload(normalizeDraft(nfse()), config, { serie: 1, numero: 51 }));
     assert.match(dps, /Id="DPS\d+"/);
     assert.match(dps, /<nDPS>51<\/nDPS>/);
     assert.match(dps, /<tpAmb>2<\/tpAmb>/);
@@ -204,6 +195,21 @@ test('integra SDK NF-e real: assina a chave persistida, guarda protocolo e gera 
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
 });
 
+test('03C: DPS 1.02 preserva competência local, finalidade e versão dos documentos anteriores', () => {
+    const payload = buildPayload(normalizeDraft(nfse()), settings, { serie: 1, numero: 51 });
+    const dataEmissao = new Date('2026-12-14T00:30:00Z');
+    const xml = buildDpsXml({ ...payload, dataEmissao });
+    assert.match(xml, /<DPS [^>]*versao="1\.02"/);
+    assert.match(xml, /<dCompet>2026-12-13<\/dCompet>/);
+    assert.match(xml, /<finNFSe>0<\/finNFSe>/);
+    assert.match(xml, /<indDest>0<\/indDest>/);
+    assert.match(buildDpsXml({ ...payload, competencia: '2026-12-01' }), /<dCompet>2026-12-01</);
+    assert.equal(serviceLayout('producao', xml), '1.02');
+    assert.equal(serviceLayout('producao', '<DPS versao="1.00">'), '1.01');
+    assert.equal(serviceLayout('homologacao', '<DPS versao="1.00">'), '1.02');
+    assert.throws(() => normalizeDraft({ ...nfe(), recipient: { ...nfe().recipient, document: 'ABC52998224725' } }), /alfanumérico/);
+});
+
 test('integra SDK NFS-e real: assina a DPS persistida e envia somente para homologação', async t => {
     const { NFSeHttpTransport, gzipBase64, gunzipBase64 } = require('@brasil-fiscal/nfse');
     const { generateKeyPairSync } = require('node:crypto');
@@ -215,9 +221,18 @@ test('integra SDK NFS-e real: assina a DPS persistida e envia somente para homol
     const original = NFSeHttpTransport.prototype.postJson;
     t.after(() => { NFSeHttpTransport.prototype.postJson = original; });
     NFSeHttpTransport.prototype.postJson = async (url, body) => {
+        if (body.pedidoRegistroEventoXmlGZipB64) {
+            assert.equal(url, 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional/nfse/' + '1'.repeat(50) + '/eventos');
+            const event = gunzipBase64(body.pedidoRegistroEventoXmlGZipB64);
+            assert.match(event, /<pedRegEvento [^>]*versao="1\.02"/);
+            assert.match(event, /d'água &amp; revisão/);
+            assert.match(event, /<Signature\b/);
+            return { statusCode: 201, body: JSON.stringify({ eventoXmlGZipB64: gzipBase64('<evento/>') }) };
+        }
         assert.equal(url, 'https://sefin.producaorestrita.nfse.gov.br/SefinNacional/nfse');
         const stored = await get(db, 'SELECT dps_id FROM fiscal_documents');
         const xml = gunzipBase64(body.dpsXmlGZipB64);
+        assert.match(xml, /<DPS [^>]*versao="1\.02"/);
         assert.ok(xml.includes(`Id="${stored.dps_id}"`));
         assert.match(xml, /<Signature\b/);
         assert.match(xml, /<tpAmb>2<\/tpAmb>/);
@@ -227,6 +242,7 @@ test('integra SDK NFS-e real: assina a DPS persistida e envia somente para homol
     const draft = await service.create(nfse(), 7);
     assert.equal((await service.emit(draft.id, 'EMITIR TESTE')).status, 'authorized');
     assert.match(await service.download(draft.id, 'xml'), /documento de teste controlado/);
+    assert.equal((await service.cancel(draft.id, "Teste d'água & revisão", 7)).status, 'cancelled');
 });
 
 test('rascunho com configuração antiga não consome número e nunca retrocede a sequência', async t => {
@@ -412,8 +428,9 @@ test('F04: SDK real conserva envelopes e protocolo do cancelamento separados da 
     t.after(() => { NodeHttpSefazTransport.prototype.send = original; });
     const reply = `<soap:Envelope><soap:Body><retEnvEvento><retEvento><infEvento><chNFe>${note.access_key}</chNFe><tpEvento>110111</tpEvento><cStat>135</cStat><nProt>987654321012345</nProt></infEvento></retEvento></retEnvEvento></soap:Body></soap:Envelope>`;
     NodeHttpSefazTransport.prototype.send = async () => ({ statusCode: 200, xml: reply });
-    await real.cancel(id, 'Justificativa de teste controlado', 8);
+    await real.cancel(id, "Teste d'água & revisão <local>", 8);
     const event = await get(db, 'SELECT * FROM fiscal_events WHERE document_id=?', [id]);
+    assert.match(event.request_xml, /d'água &amp; revisão &lt;local&gt;/);
     assert.match(event.request_xml, /<Signature/);
     assert.equal(event.response_xml, reply);
     assert.equal(event.protocol, '987654321012345');

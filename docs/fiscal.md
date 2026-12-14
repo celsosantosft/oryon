@@ -1,6 +1,6 @@
-# Emissão fiscal no Oryon
+# Emissão fiscal no Tudo no Verde
 
-O módulo `/fiscal` aparece como **Notas fiscais** no menu de administradores. Usa `@brasil-fiscal/nfe` 2.0.7, `@brasil-fiscal/nfse` 1.3.6 e `@brasil-fiscal/core` 1.6.0 (MIT), com PDF local por `pdfkit` 0.17.2. Código e licenças: [NF-e](https://github.com/brasil-fiscal/nfe), [NFS-e](https://github.com/brasil-fiscal/nfse), [core](https://github.com/brasil-fiscal/core).
+O módulo `/fiscal` usa `@brasil-fiscal/nfe` 2.0.9, `@brasil-fiscal/nfse` 1.4.0 e `@brasil-fiscal/core` 1.9.0 (MIT), com PDF local por `pdfkit` 0.17.2. Código e licenças em [NF-e](https://github.com/brasil-fiscal/nfe), [NFS-e](https://github.com/brasil-fiscal/nfse) e [core](https://github.com/brasil-fiscal/core).
 
 ## Disponibilidade por empresa
 
@@ -28,7 +28,7 @@ Recarregue a página para atualizar o menu. O servidor verifica o acesso nas nov
 - NF-e modelo 55: venda nacional a consumidor final não contribuinte, CRT 1, CSOSN 102/103/300/400 e CST PIS/COFINS 04/06/07/08/09. Sem frete, desconto, IPI ou tributos destacados. Não atribui NCM/CFOP/CSOSN/CST automaticamente nem calcula enquadramento. Operações fora desse escopo precisam de ampliação e validação fiscal antes do uso.
 - NFS-e: emissão no padrão nacional, ME/EPP optante pelo Simples, serviço tributável sem retenção de ISS. Não implementa provedores municipais próprios. A adesão e disponibilidade do emissor nacional para o município devem ser verificadas. Não implementar retenções, regimes ou campos adicionais atribuindo valores fictícios para contornar rejeições.
 - Interface: configuração, certificado, rascunhos, transmissão confirmada, consulta manual, cancelamento e download do XML autorizado/DANFE/DANFSe. Histórico exibe as últimas 200 notas de cada tipo. Rascunhos podem ser excluídos; documentos enviados preservam histórico. Não cria nem dá baixa em lançamentos financeiros.
-- Sem certificado ou configuração válida, o rascunho pode ser salvo; a transmissão fica bloqueada com orientação explícita.
+- O rascunho exige configuração da empresa. A transmissão também exige certificado válido. Suporte atual restrito a CNPJ numérico.
 
 ## Persistência e recuperação
 
@@ -62,4 +62,19 @@ Validação em 02/12/2026: 109 testes de servidor e 126 de frontend passaram; li
 
 A conferência no Chrome com banco isolado cobriu configuração persistida, criação/exclusão de rascunho de produto, bloqueio sem certificado, abertura do formulário de serviço e fechamento por Escape. Configuração e modal passaram por 24 verificações de reflow em Atos/PD nas larguras 360, 390, 430, 768, 1280 e 1920 px. Aparelho físico e autorização com certificado da empresa permanecem pendentes.
 
-XMLs de NF-e dos quatro CSOSNs disponíveis passaram na validação estrutural contra o XSD distribuído pelo pacote instalado. O adaptador corrige o agrupamento XML de CSOSN 103/300/400 em `ICMSSN102`, incorreto no builder 2.0.7. A classificação selecionada é preservada. Isso não valida regras tributárias da operação nem substitui a homologação do leiaute vigente.
+### Etapa 03C — verificação local em 13/12/2026
+
+Novas DPS usam o leiaute 1.02. Em produção, a biblioteca usa a rota v2 para documentos novos e mantém a rota anterior para DPS armazenadas com versão 1.00 ou 1.01. Em produção restrita, os eventos usam 1.02. A competência padrão segue a data da emissão em UTC−03. Confirmar se a competência e o fuso atendem à operação. O SDK atualizado já agrupa os quatro CSOSNs suportados.
+
+Para reproduzir a validação, usar Node com as dependências travadas do servidor, OpenSSL no PATH ou em `OPENSSL_PATH`, Python com `lxml` e `cryptography`. Obter os ZIPs oficiais sem alterar seu conteúdo.
+
+- [NF-e PL 010h v1.03](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=YhWikFoTxUo=) para NF-e 4.00.
+- [NFS-e 1.02 de 08/12/2026](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/esquemas-xsd-v1.02-20261208.zip). O [pacote de produção restrita](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/producao-restrita/esquemas-xsd-producao-restrita-20261208.zip) apresentou o mesmo SHA-256.
+
+```sh
+python server/test/validateFiscal.py NFE_010h.zip NFSE_102.zip
+```
+
+O verificador confere os hashes antes de extrair os XSD. Gera certificados sintéticos em memória e valida carga, senha incorreta, vencimento e arquivo inválido. Verifica XSD, digest e assinatura RSA de 14 amostras locais, incluindo NF-e, DPS e pedido de cancelamento de NFS-e. Nenhuma requisição é enviada. As duas amostras de IBS/CBS exercitam o gerador com dados exclusivos de teste. O ERP ainda não calcula nem define CST, classificação, alíquotas ou incidência de IBS/CBS por operação.
+
+Antes da liberação, confirmar o certificado A1 da instalação, a cadeia TLS e o credenciamento da UF e município. Em homologação, validar autorização, consulta da mesma chave/DPS, XML protocolado, PDF e cancelamento. Registrar resultados sem anexar dados sensíveis. Conferir regras tributárias com o responsável contábil e as [versões oficiais da NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/). Não habilitar produção com base apenas nos testes locais.

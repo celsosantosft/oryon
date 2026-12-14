@@ -2,7 +2,7 @@
 
 ## Retomada
 
-Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A e 03B implementadas no código. Próxima etapa 03C, compatibilidade de leiautes e homologação técnica. Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
+Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A e 03B implementadas. 03C validada localmente, com homologação externa pendente. Próxima etapa de desenvolvimento 04, configuração e certificado. Consultar [escopo técnico](fiscal.md) e verificar apenas mudanças relevantes.
 
 ## 02 — módulo opcional por empresa
 
@@ -25,7 +25,7 @@ Auditoria local de 13/12/2026 sobre `0645c26`. Etapas 02, 03A e 03B implementada
 
 ## Evidências e limites
 
-DPS gerada com versão 1.00. Conferir esquemas vigentes e IBS/CBS nos portais oficiais de [NFS-e](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/) e [NF-e](https://www.nfe.fazenda.gov.br/) antes de homologar. Pendentes testes com certificado, homologação oficial, regressão completa, carga, restauração e aparelho físico.
+03C em 13/12/2026. Bibliotecas atualizadas, novas DPS 1.02, competência local e correção da assinatura de textos com aspas. Aprovados 27 testes fiscais, 12 complementares e 14 XMLs assinados comparados com os XSD oficiais. OpenSSL temporário e PFX sintético. Reprodução em `docs/fiscal.md`. IBS/CBS apenas em amostras estruturais, sem perfis fiscais reais. Pendentes credenciamento, certificado real, TLS e autorização no ambiente oficial, implantação, carga, restauração e aparelho físico.
 
 ## Sequência posterior
 
