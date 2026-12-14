@@ -457,7 +457,7 @@ test('F04: SDK real conserva envelopes e protocolo do cancelamento separados da 
     const reply = `<soap:Envelope><soap:Body><retEnvEvento><retEvento><infEvento><chNFe>${note.access_key}</chNFe><tpEvento>110111</tpEvento><cStat>135</cStat><nProt>987654321012345</nProt></infEvento></retEvento></retEnvEvento></soap:Body></soap:Envelope>`;
     NodeHttpSefazTransport.prototype.send = async () => ({ statusCode: 200, xml: reply });
     await real.cancel(id, "Teste d'água & revisão <local>", 8);
-    const event = await get(db, 'SELECT * FROM fiscal_events WHERE document_id=?', [id]);
+    const event = await get(db, "SELECT * FROM fiscal_events WHERE document_id=? AND kind='cancel'", [id]);
     assert.match(event.request_xml, /d'água &amp; revisão &lt;local&gt;/);
     assert.match(event.request_xml, /<Signature/);
     assert.equal(event.response_xml, reply);
@@ -715,4 +715,17 @@ test('08: páginas sem sobreposição, período local, filtros e acesso a notas 
     assert.equal((await service.history({environment:'producao'})).total,0);
     await assert.rejects(service.history({page:-1}),/página/);
     await assert.rejects(service.history({from:'2026-02-30'}),/datas/);
+});
+
+test('09: eventos exibem a sequência da nota sem envelopes nem dados de outra empresa',async t => {
+    const {db,service,options} = await setup(t);
+    const {id} = await service.create(nfe(),7);
+    await sql(db,"UPDATE fiscal_documents SET status='rejected',message='Revisar item' WHERE id=?",[id]);
+    await sql(db,"INSERT INTO fiscal_events(tenant_key,document_id,kind,response_xml) VALUES('test',?,'consult_pending','privado')",[id]);
+    await sql(db,"INSERT INTO fiscal_events(tenant_key,document_id,kind,reason) VALUES('other',?,'cancel','privado')",[id]);
+    const doc = await service.detail(id);
+    assert.deepEqual(doc.events.map(e=>e.kind),['status:rejected','consult_pending']);
+    assert.equal(doc.events[0].reason,'Revisar item');
+    assert.doesNotMatch(JSON.stringify(doc),/privado|response_xml/);
+    await assert.rejects(createFiscalService({...options,tenantKey:'other'}).detail(id),{status:404});
 });

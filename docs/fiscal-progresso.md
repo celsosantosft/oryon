@@ -50,3 +50,7 @@ Revisão com dados do emitente, destinatário, itens, pagamento e totais. Apenas
 ## 08 — Histórico paginado
 
 25 documentos por página com busca e filtros de situação, ambiente, pedido e datas de criação em Fortaleza. Teste com 201 registros, 32 testes fiscais e lint aprovados.
+
+## 09 — Eventos e rejeições
+
+Linha do tempo, protocolos, mensagens de retorno e vínculo com a correção. Histórico antigo parcial. O modo histórico pode ler detalhes, sem acesso à correção. 33 testes fiscais e lint aprovados.

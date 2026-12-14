@@ -7,7 +7,7 @@ function createFiscalRouter({ db, authenticateToken, authorizeRole, tenantKey, e
     router.use('/fiscal', async (req, res, next) => {
         res.set('Cache-Control', 'no-store');
         const mode = await access();
-        const history = req.method === 'GET' && /^\/documents(?:\/\d+\/download\/(?:xml|pdf))?\/?$/.test(req.path);
+        const history = req.method === 'GET' && /^\/documents(?:\/\d+(?:\/download\/(?:xml|pdf))?)?\/?$/.test(req.path);
         if (mode !== 'enabled' && !(mode === 'history' && history)) {
             return res.status(403).json({ message: 'Operação fiscal indisponível para esta empresa. Atualize a página.' });
         }

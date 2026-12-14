@@ -279,6 +279,14 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 id INTEGER PRIMARY KEY AUTOINCREMENT, tenant_key TEXT NOT NULL, document_id INTEGER NOT NULL,
                 kind TEXT NOT NULL, created_by INTEGER, reason TEXT, request_xml TEXT, response_xml TEXT,
                 protocol TEXT, result_code TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
+            await run('CREATE INDEX IF NOT EXISTS fiscal_document_events ON fiscal_events(tenant_key,document_id,id)');
+            await run(`CREATE TRIGGER IF NOT EXISTS fiscal_status_log AFTER UPDATE OF status ON fiscal_documents
+                WHEN OLD.status <> NEW.status
+                BEGIN
+                    INSERT INTO fiscal_events(tenant_key,document_id,kind,reason)
+                    VALUES(NEW.tenant_key,NEW.id,'status:' || NEW.status,
+                        CASE WHEN NEW.message IS NOT OLD.message THEN NEW.message END);
+                END`);
             // Reserve and attach the number in the same SQLite statement. A crash
             // cannot advance the sequence without leaving a trace on the document.
             await run(`CREATE TRIGGER IF NOT EXISTS fiscal_reserve_number AFTER UPDATE OF status ON fiscal_documents
@@ -492,7 +500,11 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
     async function detail(id) {
         const row = await find(id);
         const { cnpj, razaoSocial } = JSON.parse(row.settings_json);
-        return { ...summary(row), form: correctionForm(row), issuer:{ cnpj, razaoSocial }, protocol:row.protocol };
+        const events = await all(`SELECT kind,reason,protocol,result_code,created_at,created_by FROM fiscal_events
+            WHERE tenant_key=? AND document_id=? ORDER BY id`,[tenantKey,id]);
+        const successor = row.status === 'corrected' && await get(`SELECT id FROM fiscal_documents
+            WHERE tenant_key=? AND json_extract(draft_json,'$.correctionOf')=?`,[tenantKey,row.id]);
+        return { ...summary(row), events, corrected_by:successor?.id || null, form: correctionForm(row), issuer:{ cnpj, razaoSocial }, protocol:row.protocol };
     }
     async function updateDraft(id, body) {
         const row = await find(id);
@@ -733,6 +745,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 VALUES(?,?,'consult_pending',?,?,?)`, [tenantKey,id,userId,reason,code]);
             fail(reason + ' Aguarde e consulte novamente. Não repita o envio.', 409);
         }
+        await run("INSERT INTO fiscal_events(tenant_key,document_id,kind,created_by) VALUES(?,?,'consult',?)",[tenantKey,id,userId]);
         return summary(await find(id));
     }
     async function reconcile(row, cert) {

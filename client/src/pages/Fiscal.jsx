@@ -412,6 +412,30 @@ function Review({ doc }) {
     </div>;
 }
 
+const eventTitles = { consult: 'Consulta realizada', consult_pending: 'Consulta pendente', cancel: 'Solicitação de cancelamento', retired: 'Encerramento manual' };
+const timestamp = value => new Date(value.replace(' ', 'T') + 'Z').toLocaleString('pt-BR', { timeZone: 'America/Fortaleza' });
+function Timeline({ doc }) {
+    return <div className="fiscal-stack">
+        <SectionHeader title="Histórico de eventos" description="Horário de Fortaleza. Registros antigos podem ter histórico parcial." />
+        <div>Rascunho criado em {timestamp(doc.created_at)}</div>
+        {doc.order_id && <div>Pedido {doc.order_code || '#' + doc.order_id}</div>}
+        {doc.correction_of && <div>Corrige a tentativa #{doc.correction_of}</div>}
+        {doc.corrected_by && <div>Correção registrada em #{doc.corrected_by}</div>}
+        {doc.events.map((event,index) => <div key={index} className="fiscal-item">
+            <strong>{eventTitles[event.kind] || statuses[event.kind.split(':')[1]]?.[0] || 'Evento registrado'}</strong>
+            <div className="fiscal-muted">{timestamp(event.created_at)}{event.created_by && ' · Usuário #' + event.created_by}</div>
+            {event.reason && <div>{event.reason}</div>}
+            {event.result_code && <div>Retorno · {event.result_code}</div>}
+            {event.protocol && <div>Protocolo do evento · {event.protocol}</div>}
+        </div>)}
+        <div><DocumentNumber doc={doc} /> · {statuses[doc.status]?.[0]}</div>
+        {doc.message && <div>{doc.message}</div>}
+        {doc.protocol && <div>Protocolo da nota · {doc.protocol}</div>}
+        {doc.access_key && <div className="fiscal-key">{doc.access_key}</div>}
+        {['review','processing','cancelling'].includes(doc.status) && <Toast tone="warning">Consulte a mesma nota antes de tentar outra operação.</Toast>}
+    </div>;
+}
+
 function HistoryFilters({ filters, apply }) {
     const [values, setValues] = useState(filters);
     const set = (key,value) => setValues(old => ({ ...old, [key]: value }));
@@ -544,6 +568,7 @@ export default function Fiscal() {
                         <td data-label="Destinatário">{doc.recipient}{doc.correction_of && <small>Correção da tentativa #{doc.correction_of}</small>}{doc.message && <small>{doc.message}</small>}{doc.access_key && <small className="fiscal-key">{doc.access_key}</small>}</td>
                         <td data-label="Valor" className="fiscal-amount">{currency(doc.total)}</td><td data-label="Situação"><StatusBadge tone={statuses[doc.status]?.[1]}>{statuses[doc.status]?.[0] || doc.status}</StatusBadge></td>
                         <td data-label="Ações"><div className="fiscal-actions">
+                            <Button variant="outline" disabled={busy} onClick={() => inspect(doc,'view')}>Detalhes</Button>
                             {!historyOnly && doc.status === 'draft' && <Button variant="outline" disabled={busy} onClick={() => inspect(doc, 'edit')}>Editar</Button>}
                             {!historyOnly && doc.status === 'rejected' && <Button disabled={busy} onClick={() => correct(doc)}>Corrigir</Button>}
                             {!historyOnly && doc.status === 'draft' && <Button disabled={busy || !certificateUsable(settings?.certificate)} onClick={() => inspect(doc,'emit')}>Emitir {doc.environment === 'producao' ? 'nota' : 'teste'}</Button>}
@@ -561,7 +586,10 @@ export default function Fiscal() {
         <Modal title={`${correction?.editing ? 'Editar' : correction ? 'Corrigir' : 'Novo rascunho de'} ${draftType === 'nfe' ? 'NF-e de produtos' : 'NFS-e de serviços'}`} isOpen={Boolean(editor)} onClose={() => setEditor(false)} manageFocus>
             {editor && <DraftForm sourceOrder={correction ? null : sourceOrder} type={draftType} correction={correction} request={request} onClose={() => setEditor(false)} onSaved={() => {setEditor(false);load();}} />}
         </Modal>
-        <ConfirmDialog title={{discard:'Excluir rascunho',cancel:'Cancelar nota fiscal',retire:'Encerrar tentativa sem envio'}[action?.kind] || 'Confirmar emissão'} isOpen={Boolean(action)} onClose={() => {if (!busy) setAction(null);}}
+        <Modal title="Detalhes da nota" isOpen={action?.kind === 'view'} onClose={() => setAction(null)} manageFocus>
+            {action?.kind === 'view' && <div className="fiscal-stack fiscal-review"><Timeline doc={action.document} /><Review doc={action.document} /></div>}
+        </Modal>
+        <ConfirmDialog title={{discard:'Excluir rascunho',cancel:'Cancelar nota fiscal',retire:'Encerrar tentativa sem envio'}[action?.kind] || 'Confirmar emissão'} isOpen={Boolean(action && action.kind !== 'view')} onClose={() => {if (!busy) setAction(null);}}
             onConfirm={execute} busy={busy} destructive={action?.kind !== 'emit'} confirmLabel={{discard:'Excluir rascunho',cancel:'Confirmar cancelamento',retire:'Encerrar tentativa'}[action?.kind] || (action?.document.environment === 'producao' ? 'Emitir nota fiscal real' : 'Emitir teste sem valor fiscal')}>
             {action?.kind === 'emit' ? <Review doc={action.document} /> : <p>{action?.document.recipient} · {currency(action?.document.total || 0)}</p>}
             {action?.kind === 'retire' ? <>
