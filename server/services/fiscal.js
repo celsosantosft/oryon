@@ -1,11 +1,13 @@
 const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 const { NFeCore, DefaultXmlBuilder, NodeHttpSefazTransport } = require('@brasil-fiscal/nfe');
-const { NFSeCore, DefaultNFSeXmlBuilder, gunzipBase64 } = require('@brasil-fiscal/nfse');
+const { NFSeCore, DefaultNFSeXmlBuilder, gunzipBase64, CancelamentoEventoBuilder,
+    RegistrarEventoNFSeUseCase, NFSeXmlSigner, getAdnBaseUrl } = require('@brasil-fiscal/nfse');
 const { TimedNFSeTransport } = require('./fiscalTransport');
-const { isValidCnpj, isValidCpf, UF_CODES } = require('@brasil-fiscal/core');
+const { isValidCnpj, isValidCpf, UF_CODES, formatDate, escapeXml } = require('@brasil-fiscal/core');
 const { encryptCredential, decryptCredential } = require('./googleCalendarClient');
 const { transmissionFailure, correctionForm } = require('./fiscalRecovery');
+const { dependencies } = require('../package.json');
 
 function fail(message, status = 400) { throw Object.assign(new Error(message), { status, fiscalPublic: true }); }
 function text(value, label, max = 200) {
@@ -39,12 +41,14 @@ function address(value = {}) {
     };
 }
 function document(value) {
+    if (/[a-z]/i.test(String(value))) fail('CNPJ alfanumérico ainda não suportado neste fluxo fiscal.');
     const doc = String(value ?? '').replace(/\D/g, '');
     if (doc.length === 14 && isValidCnpj(doc)) return { cnpj: doc };
     if (doc.length === 11 && isValidCpf(doc)) return { cpf: doc };
     fail('Informe um CPF ou CNPJ válido para o destinatário.');
 }
 function normalizeSettings(body) {
+    if (/[a-z]/i.test(String(body.cnpj))) fail('CNPJ alfanumérico ainda não suportado neste fluxo fiscal.');
     const cnpj = digits(body.cnpj, 14, 'o CNPJ');
     if (!isValidCnpj(cnpj)) fail('CNPJ do emitente inválido.');
     return {
@@ -153,9 +157,31 @@ function buildPayload(draft, settings, sequence) {
     };
 }
 
+// The SDK escapes quotes even in text nodes, but its signer hashes the
+// literal entities. XML C14N uses literal quotes in text, never in attributes.
+const literalQuotes = value => value.replaceAll('&apos;', "'").replaceAll('&quot;', '"');
+function canonicalText(xml) {
+    return xml.normalize('NFC').replace(/\uFEFF/g, '').replace(/>[^<]*</g, literalQuotes);
+}
 function buildNfeXml(payload) {
-    // In 2.0.7 these CSOSNs incorrectly get separate XML groups; SEFAZ groups them under ICMSSN102.
-    return new DefaultXmlBuilder().build(payload).replace(/(<\/?)ICMSSN(?:103|300|400)>/g, '$1ICMSSN102>');
+    return canonicalText(new DefaultXmlBuilder().build(payload));
+}
+
+// Previously stored production DPS documents still belong to the legacy API.
+function serviceLayout(environment, storedXml) {
+    choice(environment, ['homologacao', 'producao'], 'o ambiente');
+    if (environment === 'producao' && /<DPS\b[^>]*\bversao=["']1\.0[01]["']/.test(storedXml || '')) return '1.01';
+    return '1.02';
+}
+function buildDpsXml(payload) {
+    const leiaute = serviceLayout(choice(payload.ambiente, ['1','2'], 'o ambiente') === '2' ? 'homologacao' : 'producao');
+    const dataEmissao = payload.dataEmissao ?? new Date();
+    // The builder otherwise derives dCompet in UTC while dhEmi uses -03:00.
+    const competencia = payload.competencia ?? formatDate(dataEmissao).slice(0, 10);
+    return canonicalText(new DefaultNFSeXmlBuilder({ leiaute }).build({ ...payload, dataEmissao, competencia }));
+}
+function buildServiceCancellation(input, layout) {
+    return canonicalText(new CancelamentoEventoBuilder(layout).build(input));
 }
 
 // Read the official number from the immutable authorized XML, including legacy
@@ -244,7 +270,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
     function safeSettings(row) {
         return { settings: row ? JSON.parse(row.settings_json) : null, certificate_configured: Boolean(row?.certificate_encrypted),
             certificate_expires: row?.certificate_expires || null, production_enabled: productionEnabled,
-            libraries: { nfe: 'Brasil Fiscal 2.0.7', nfse: 'Brasil Fiscal 1.3.6' } };
+            libraries: { nfe: 'Brasil Fiscal ' + dependencies['@brasil-fiscal/nfe'], nfse: 'Brasil Fiscal ' + dependencies['@brasil-fiscal/nfse'] } };
     }
     async function saveSettings(body) {
         const settings = normalizeSettings(body);
@@ -401,7 +427,15 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 await hooks.beforeSend(gunzipBase64(body.dpsXmlGZipB64 || body.pedidoRegistroEventoXmlGZipB64));
                 return post(url, body, credentials);
             };
-            return NFSeCore.create({ ...common, transport, codigoMunicipio: settings.endereco.codigoMunicipio,
+            const leiaute = serviceLayout(row.environment, row.signed_xml);
+            if (hooks.cancellation) {
+                const register = new RegistrarEventoNFSeUseCase({ certificate: common.certificate, transport,
+                    signer: new NFSeXmlSigner('infPedReg', 'pedRegEvento'), baseUrl: getAdnBaseUrl(row.environment, leiaute) });
+                return { cancelar: input => register.execute(input.chaveAcesso, buildServiceCancellation({
+                    ...input, ambiente: row.environment === 'producao' ? 1 : 2
+                }, leiaute)) };
+            }
+            return NFSeCore.create({ ...common, transport, leiaute, codigoMunicipio: settings.endereco.codigoMunicipio,
                 ...(hooks.xml ? { xmlBuilder: { build: () => hooks.xml } } : {}) });
         }
         const transport = new NodeHttpSefazTransport({ rejectUnauthorized: true, timeout: 30000 });
@@ -444,7 +478,7 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 signedXml = buildNfeXml(payload);
                 accessKey = signedXml.match(/Id="NFe(\d{44})"/)?.[1];
             } else {
-                signedXml = new DefaultNFSeXmlBuilder().build(payload);
+                signedXml = buildDpsXml(payload);
                 dpsId = signedXml.match(/Id="(DPS[^"]+)"/)?.[1];
             }
             if (row.type === 'nfe' ? !accessKey : !dpsId) throw new Error('Identificador ausente');
@@ -556,11 +590,14 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
                 VALUES(?,?,'cancel',?,?)`, [tenantKey,id,userId,justification]);
             // Capture exact SOAP envelopes before the SDK reduces them to status fields.
             const engine = await client(row, cert, {
+                cancellation: true,
                 beforeSend: xml => run('UPDATE fiscal_events SET request_xml=? WHERE tenant_key=? AND id=?', [xml,tenantKey,event.id]),
                 afterSend: xml => run('UPDATE fiscal_events SET response_xml=? WHERE tenant_key=? AND id=?', [xml,tenantKey,event.id])
             });
             const result = row.type === 'nfe'
-                ? await engine.cancelar({ chaveAcesso: row.access_key, cnpj: settings.cnpj, protocolo: row.protocol, justificativa: justification })
+                // The NF-e SDK interpolates xJust directly into XML.
+                ? await engine.cancelar({ chaveAcesso: row.access_key, cnpj: settings.cnpj, protocolo: row.protocol,
+                    justificativa: literalQuotes(escapeXml(justification.normalize('NFC'))) })
                 : await engine.cancelar({ chaveAcesso: row.access_key, autorCnpj: settings.cnpj, cMotivo: 9, xMotivo: justification });
             await run(`UPDATE fiscal_events SET response_xml=COALESCE(response_xml,?),protocol=?,result_code=?
                 WHERE tenant_key=? AND id=?`, [result.xmlEvento || null, result.nProt || result.protocolo || null,
@@ -587,4 +624,4 @@ function createFiscalService({ db, tenantKey, encryptionKey, certificateLoader =
         list, orders, discard, retire, create, correction, emit, consult, cancel, download };
 }
 
-module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, loadCertificate };
+module.exports = { createFiscalService, normalizeSettings, normalizeDraft, buildPayload, buildNfeXml, buildDpsXml, buildServiceCancellation, serviceLayout, loadCertificate };
