@@ -78,18 +78,25 @@ function dayDiff(fromIso, toIso) {
     return Math.round((Date.parse(`${toIso}T12:00:00Z`) - Date.parse(`${fromIso}T12:00:00Z`)) / 86400000);
 }
 
+function shortDateLabel(isoDate) {
+    return `${isoDate.slice(8, 10)}/${isoDate.slice(5, 7)}`;
+}
+
 export function planExpiryProgress(planStatus, now = today()) {
     const subscription = planStatus?.subscription;
     if (!subscription || subscription.billing_status !== 'active' || !ISO_DATE_RE.test(now)) return null;
 
     const invoice = planStatus?.invoice;
     const lastPaid = planStatus?.lastPaidInvoice;
+    const hasOpenInvoice = Boolean(invoice);
     let dueDate = '';
     let cycleStart = '';
 
-    if (invoice?.due_date && ISO_DATE_RE.test(String(invoice.due_date).slice(0, 10))) {
+    if (hasOpenInvoice) {
+        const rawDueDate = String(invoice.due_date || '').slice(0, 10);
+        if (!ISO_DATE_RE.test(rawDueDate)) return null;
         const months = billingCycle(invoice.billing_cycle || subscription.billing_cycle).months;
-        dueDate = String(invoice.due_date).slice(0, 10);
+        dueDate = rawDueDate;
         cycleStart = shiftIsoMonths(dueDate, -months);
     } else if (lastPaid?.period && ISO_PERIOD_RE.test(lastPaid.period)) {
         const months = billingCycle(lastPaid.billing_cycle || subscription.billing_cycle).months;
@@ -126,6 +133,19 @@ export function planExpiryProgress(planStatus, now = today()) {
 
     const daysLeft = dayDiff(now, dueDate);
     const totalDays = Math.max(1, dayDiff(cycleStart, dueDate));
+
+    if (!hasOpenInvoice) {
+        const elapsed = Math.max(0, totalDays - daysLeft);
+        const percent = daysLeft === 0 ? 100 : Math.max(6, Math.min(96, Math.round((elapsed / totalDays) * 100)));
+        return {
+            dueDate,
+            daysLeft,
+            percent,
+            tone: 'success',
+            color: '#22c55e',
+            label: `Próxima cobrança prevista para ${shortDateLabel(dueDate)}`
+        };
+    }
 
     if (daysLeft < 0) {
         const overdueDays = Math.abs(daysLeft);

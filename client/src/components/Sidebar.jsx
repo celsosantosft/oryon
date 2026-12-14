@@ -151,6 +151,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
             : { label: 'Pagamento em dia', color: '#4ade80' };
     }
     const planProgress = planExpiryProgress(planStatus);
+    const planStatusLabel = planProgress ? planProgress.label : indicator.label;
 
     const visibleMenu = activeMenu.filter(item => item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal')));
     const operationPaths = ['/', '/design', '/production', '/corte', '/orders', '/deliveries'];
@@ -206,8 +207,8 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
             </div>
             {canOpenPlan ? <Link to={planPath} onClick={handleLinkClick} data-sidebar-plan data-has-plan={Boolean(resolvedPlanName) || undefined}
                 className={`shell-plan-card${isPlanActive ? ' is-active' : ''}${planProgress ? ' has-progress' : ''}`}
-                aria-current={isPlanActive ? 'page' : undefined} aria-label={`Plano atual: ${currentPlanName}. ${planProgress ? planProgress.label : indicator.label}`}
-                title={collapsed ? `${currentPlanName} · ${planProgress ? planProgress.label : indicator.label}` : undefined}>
+                aria-current={isPlanActive ? 'page' : undefined} aria-label={`Plano atual: ${currentPlanName}. ${planStatusLabel}`}
+                title={collapsed ? `${currentPlanName} · ${planStatusLabel}` : undefined}>
                 <span className="shell-plan-top">
                     <span className="shell-plan-collapsed-icon" aria-hidden="true"><Icons.Wallet /></span>
                     <span className="shell-plan-copy"><span>Plano atual</span><strong>{currentPlanName}</strong></span>

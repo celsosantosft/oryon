@@ -51,8 +51,10 @@ test('preços do catálogo distinguem valor zero de preço não definido', () =>
     assert.equal(planPrice(undefined, 'monthly'), null);
 });
 
-test('progresso de vencimento do plano calcula dias restantes, alerta, atraso e ciclos pagos sem dados fictícios', () => {
+test('progresso de vencimento do plano distingue fatura em aberto de previsão após paga ou pelo calendário', () => {
     const activeMonthly = { billing_status: 'active', billing_cycle: 'monthly', due_day: 26, plan_name: 'Smart' };
+
+    // Cenário 1: fatura em aberto mantém textos de vencimento
     const twelveDays = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-26', billing_cycle: 'monthly' } }, '2026-12-14');
     assert.equal(twelveDays.daysLeft, 12);
     assert.equal(twelveDays.percent, 60);
@@ -63,16 +65,26 @@ test('progresso de vencimento do plano calcula dias restantes, alerta, atraso e 
     assert.equal(warning.tone, 'warning');
     assert.equal(warning.label, 'Faltam 4 dias para vencer');
 
+    const oneDayLeft = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-15', billing_cycle: 'monthly' } }, '2026-12-14');
+    assert.equal(oneDayLeft.tone, 'warning');
+    assert.equal(oneDayLeft.label, 'Falta 1 dia para vencer');
+
     const dueToday = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-14', billing_cycle: 'monthly' } }, '2026-12-14');
     assert.equal(dueToday.percent, 100);
     assert.equal(dueToday.tone, 'warning');
     assert.equal(dueToday.label, 'Vence hoje');
+
+    const overdueOne = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-13', billing_cycle: 'monthly' } }, '2026-12-14');
+    assert.equal(overdueOne.percent, 100);
+    assert.equal(overdueOne.tone, 'danger');
+    assert.equal(overdueOne.label, 'Venceu há 1 dia');
 
     const overdue = planExpiryProgress({ subscription: activeMonthly, invoice: { due_date: '2026-12-11', billing_cycle: 'monthly' } }, '2026-12-14');
     assert.equal(overdue.percent, 100);
     assert.equal(overdue.tone, 'danger');
     assert.equal(overdue.label, 'Venceu há 3 dias');
 
+    // Cenário 2: sem fatura em aberto, previsão após a última fatura paga
     const paidCurrentMonth = planExpiryProgress({
         subscription: { billing_status: 'active', billing_cycle: 'monthly', due_day: 10 },
         invoice: null,
@@ -81,12 +93,36 @@ test('progresso de vencimento do plano calcula dias restantes, alerta, atraso e 
     assert.equal(paidCurrentMonth.dueDate, '2027-01-10');
     assert.equal(paidCurrentMonth.daysLeft, 27);
     assert.equal(paidCurrentMonth.tone, 'success');
-    assert.equal(paidCurrentMonth.label, 'Faltam 27 dias para vencer');
+    assert.equal(paidCurrentMonth.label, 'Próxima cobrança prevista para 10/01');
 
+    // Cenário 3: sem fatura em aberto, previsão pelo calendário do plano (mensal e ciclo multimês)
     const scheduledNoInvoice = planExpiryProgress({ subscription: activeMonthly, invoice: null, lastPaidInvoice: null }, '2026-12-14');
     assert.equal(scheduledNoInvoice.dueDate, '2026-12-26');
     assert.equal(scheduledNoInvoice.daysLeft, 12);
+    assert.equal(scheduledNoInvoice.percent, 60);
+    assert.equal(scheduledNoInvoice.tone, 'success');
+    assert.equal(scheduledNoInvoice.label, 'Próxima cobrança prevista para 26/12');
 
+    const scheduledTodayNoInvoice = planExpiryProgress({
+        subscription: { billing_status: 'active', billing_cycle: 'monthly', due_day: 14 },
+        invoice: null,
+        lastPaidInvoice: null
+    }, '2026-12-14');
+    assert.equal(scheduledTodayNoInvoice.percent, 100);
+    assert.equal(scheduledTodayNoInvoice.tone, 'success');
+    assert.equal(scheduledTodayNoInvoice.label, 'Próxima cobrança prevista para 14/12');
+
+    const scheduledQuarterly = planExpiryProgress({
+        subscription: { billing_status: 'active', billing_cycle: 'quarterly', billing_start_period: '2026-10', due_day: 15 },
+        invoice: null,
+        lastPaidInvoice: null
+    }, '2026-12-14');
+    assert.equal(scheduledQuarterly.dueDate, '2027-01-15');
+    assert.equal(scheduledQuarterly.tone, 'success');
+    assert.equal(scheduledQuarterly.label, 'Próxima cobrança prevista para 15/01');
+
+    // Sem data calculável: retorna null para preservar comportamento atual do cartão
+    assert.equal(planExpiryProgress({ subscription: { billing_status: 'active', billing_cycle: 'quarterly', due_day: 15 }, invoice: null, lastPaidInvoice: null }, '2026-12-14'), null);
     assert.equal(planExpiryProgress({ subscription: { ...activeMonthly, billing_status: 'exempt' } }, '2026-12-14'), null);
     assert.equal(planExpiryProgress({ subscription: { ...activeMonthly, billing_status: 'trial' } }, '2026-12-14'), null);
     assert.equal(planExpiryProgress({ subscription: { ...activeMonthly, billing_status: 'cancelled' } }, '2026-12-14'), null);
