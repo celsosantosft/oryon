@@ -22,7 +22,7 @@ jobs:
           printf '%s\n' "$KEY" > "$tmp/key"
           ssh-keyscan -T 8 -t ed25519 -p "${PORT:-22}" "$HOST" > "$tmp/hosts"
           test "$(ssh-keygen -lf "$tmp/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' <<'REMOTE'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' > "$tmp/results" 2>&1 <<'REMOTE'
           set -eu
           uri='/api/uploads/1795551435716-98fdc54f20201d40fa644685.jpeg'
           date -u
@@ -38,3 +38,5 @@ jobs:
               tail -n 3000 "$log" | grep -F "$uri" | sed -E 's/, client:.*//; s/^[0-9/ :]+ \[(crit|error|warn)\] [0-9#]+: \*[0-9]+ /\1 /' | sort | uniq -c || true
           done
           REMOTE
+          while IFS= read -r line; do printf '::notice::%s\n' "${line//%/%25}"; done < "$tmp/results"
+          rm -f "$tmp/results"
