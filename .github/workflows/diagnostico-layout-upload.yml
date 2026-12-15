@@ -26,7 +26,7 @@ jobs:
           set -eu
           lsblk -b -o NAME,SIZE,FSTYPE,TYPE,MOUNTPOINTS /dev/xvda
           df -h /
-          if command -v growpart >/dev/null; then growpart -N /dev/xvda 4 || true; fi
+          find /var/backups/oryon -mindepth 3 -maxdepth 3 -type f -name oryon-backup-release.tar.gz | wc -l
           REMOTE
           while IFS= read -r line; do printf '::notice::%s\n' "${line//%/%25}"; done < "$tmp/results"
           rm -f "$tmp/results"
