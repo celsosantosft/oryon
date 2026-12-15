@@ -94,7 +94,7 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 
 ## Entregas da Semana
 
-- A tabela de sete colunas aparece a partir de 1000 px, mesmo com a barra lateral aberta. Os dois botões ficam lado a lado. Validação no Chrome nos temas Atos e PD em 1000, 1024, 1280 e 1920 px, com os cartões conferidos separadamente de 320 a 768 px.
+- A tabela respeita a largura disponível na área de conteúdo. Sua tipografia acompanha Pedidos no cabeçalho, nos dados, no status e nos valores.
 
 - `WeeklyDeliveries.jsx` reaproveita a estrutura dos cartões de Pedidos com os estilos compartilhados de `OrdersPreview.css`. `WeeklyDeliveries.css` ajusta a distribuição do prazo, do produto, do saldo e das ações. Em telas amplas, os mesmos dados e controles aparecem na tabela.
 - O período inicial inclui atrasos e entregas até sete dias à frente. A busca filtra o período selecionado por cliente ou código. A confirmação da entrega identifica o pedido e o cliente.

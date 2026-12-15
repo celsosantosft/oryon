@@ -109,11 +109,14 @@
 .weekly-delivery-results .orders-card-actions > div > button { padding-inline: 8px; }
 .weekly-delivery-results .orders-card-actions > div > button:first-child { color: var(--oryon-primary-text); }
 
-@media (min-width: 1000px) {
-    .orders-preview.weekly-delivery-results { container-type: normal; }
-    .weekly-table-surface { overflow-x: auto; }
-    .weekly-delivery-results .weekly-table-surface .orders-card-actions > div { flex-wrap: nowrap; gap: 4px; }
-    .weekly-delivery-results .orders-card-actions > div > button { white-space: nowrap; }
+@container (width > 880px) {
+    .weekly-table-surface th { font-weight: 500; }
+    .weekly-table-surface td { font-size: .95rem; font-variant-numeric: tabular-nums; }
+    .weekly-client-link { font-size: inherit; font-variant-numeric: inherit; }
+    .weekly-client-link > strong { font-weight: 600; }
+    .weekly-status { font-weight: 500; }
+    .weekly-delivery-results .weekly-table-surface .orders-card-deadline > strong { font-size: inherit; font-weight: 600; }
+    .weekly-balance strong { font-size: inherit; font-weight: 800; }
 }
 
 @container (max-width: 880px) {
