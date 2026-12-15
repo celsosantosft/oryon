@@ -72,6 +72,42 @@ jobs:
                 if (($0 ~ /^2026-12-(0[1-9]|1[0-2])T/ || $0 ~ /^Dec [ 0-9]( |[0-2] )/)) before[fingerprint]++
               }
               END { for(fingerprint in seen) { count++; historical+=before[fingerprint] } printf "Chaves distintas no periodo=%d; acessos anteriores das mesmas chaves desde 01/12=%d\n", count,historical }'
+          echo '=== Correlacao dos dois acessos SSH ==='
+          python3 - "$1" <<'PY'
+          import glob, gzip, ipaddress, json, os, re, subprocess, sys, urllib.request
+          deploy=sys.argv[1]
+          pattern=re.compile(r'Accepted publickey for (\S+) from (\S+) port \d+ ssh2: (\S+)(?: (SHA256:[A-Za-z0-9+/]+))?')
+          keys, source_deploy, unknown = set(), set(), set()
+          config=subprocess.run(['sshd','-T'],capture_output=True,text=True).stdout
+          for line in config.splitlines():
+              if line.startswith(('authorizedkeysfile ', 'authorizedkeyscommand ', 'trustedusercakeys ')):
+                  print(line)
+          for filename in ('/root/.ssh/authorized_keys','/root/.ssh/authorized_keys2'):
+              if os.path.isfile(filename):
+                  result=subprocess.run(['ssh-keygen','-lf',filename],capture_output=True,text=True).stdout
+                  keys.update(re.findall(r'SHA256:[A-Za-z0-9+/]+',result))
+          for filename in glob.glob('/var/log/auth.log*'):
+              opener=gzip.open if filename.endswith('.gz') else open
+              with opener(filename,'rt',errors='replace') as log:
+                  for line in log:
+                      match=pattern.search(line)
+                      if not match:
+                          continue
+                      login, source, kind, key=match.groups()
+                      if key == deploy:
+                          source_deploy.add(source)
+                      elif re.match(r'2026-12-14T0[01]:',line):
+                          unknown.add((line.split()[0], login, source, kind, key))
+          try:
+              with urllib.request.urlopen('https://api.github.com/meta',timeout=8) as response:
+                  action_nets=[ipaddress.ip_network(net) for net in json.load(response)['actions']]
+          except Exception:
+              action_nets=None
+          for time,login,source,kind,key in sorted(unknown):
+              address=ipaddress.ip_address(source)
+              github=any(address in net for net in action_nets) if action_nets is not None else 'indisponivel'
+              print(f'{time} conta={"admin" if login=="root" else "outra"} tipo={kind} origem_automacao={github} ip_tambem_usado_pelo_deploy={source in source_deploy} chave_ativa_local={key in keys} tem_fingerprint={bool(key)}')
+          PY
           echo '=== Erros de disco do Nginx (logs atuais) ==='
           { grep -h 'No space left on device' /var/log/nginx/*error*.log 2>/dev/null || true; } | awk '
               /\/api\/uploads\// { image++ }
