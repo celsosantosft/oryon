@@ -43,6 +43,18 @@ jobs:
           sshd -T 2>/dev/null | awk '/^(passwordauthentication|permitrootlogin|kbdinteractiveauthentication) / {printf "%s=%s ",$1,$2} END { print "" }'
           printf 'Fail2ban: '
           systemctl is-active fail2ban || true
+          echo '=== Autenticacao dos dias 13 e 14/12 nos arquivos do sistema ==='
+          for logfile in /var/log/auth.log /var/log/auth.log.[1-4] /var/log/auth.log.[1-4].gz; do
+              [ -f "$logfile" ] || continue
+              zcat -f -- "$logfile"
+          done | awk -v deploy="$1" '
+              ($0 ~ /^2026-12-(13|14)T/ || $0 ~ /^Dec (13|14) /) && /sshd/ {
+                messages++
+                if (/Accepted publickey/) { public++; if (index($0,deploy)) automation++; else other++ }
+                if (/Accepted password|Accepted keyboard-interactive/) password++
+                if (/Failed password|Failed publickey|Invalid user/) refused++
+              }
+              END { printf "Registros SSH=%d; acessos com chave=%d; chave do deploy=%d; outras chaves=%d; senha ou interativo=%d; linhas de recusa=%d\n", messages,public,automation,other,password,refused }'
           echo '=== Erros de disco do Nginx (logs atuais) ==='
           { grep -h 'No space left on device' /var/log/nginx/*error*.log 2>/dev/null || true; } | awk '
               /\/api\/uploads\// { image++ }
