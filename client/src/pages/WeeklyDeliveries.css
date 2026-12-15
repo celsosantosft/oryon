@@ -257,6 +257,57 @@
     box-shadow: var(--oryon-shadow-overlay);
 }
 
+.weekly-details-modal .oryon-modal-header { gap: 8px; }
+.weekly-details-modal .oryon-modal-header-actions { margin-inline-start: auto; }
+.weekly-history-action { position: relative; }
+.weekly-history-action .ds-button {
+    min-height: 36px;
+    font-weight: 600;
+    color: var(--oryon-accent);
+    --ds-button-hover: var(--oryon-accent-bg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .weekly-history-action .ds-button:hover { border-color: var(--oryon-accent); }
+}
+
+.weekly-history-preview {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 1;
+    width: min(340px, calc(100vw - 108px));
+    padding-top: 8px;
+    animation: fadeIn var(--oryon-motion-fast) var(--oryon-ease-out);
+}
+
+.weekly-history-preview > div {
+    padding: 16px;
+    border: 1px solid var(--oryon-border);
+    border-radius: var(--oryon-radius);
+    background: var(--oryon-surface);
+    box-shadow: var(--oryon-shadow-overlay);
+    max-height: min(50dvh, 340px);
+    overflow: auto;
+    overflow-wrap: anywhere;
+}
+
+.weekly-history-preview h4 { margin: 0 0 12px; font-size: .875rem; font-weight: 600; }
+.weekly-history-preview li:not(:last-child) { padding-bottom: 12px; }
+.weekly-history-preview li > div { margin-top: 2px; }
+.weekly-history-preview .ds-empty { padding: 8px; }
+
+@media (max-width: 560px) {
+    .weekly-details-modal .oryon-modal-header {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .weekly-details-modal .oryon-modal-header-actions { grid-row: 2; margin: 0; }
+    .weekly-details-modal .oryon-modal-header > button { grid-area: 1 / 2; }
+    .weekly-history-action .ds-button { min-height: 44px; }
+    .weekly-history-preview { left: 0; right: auto; width: min(340px, calc(100vw - 52px)); }
+}
+
 .weekly-details { overflow-wrap: anywhere; }
 .weekly-details-heading { margin-bottom: 16px; }
 .weekly-details-heading h4 { margin: 0; font-size: 1rem; font-weight: 600; }
@@ -267,7 +318,6 @@
     display: grid;
     align-items: start;
     gap: 20px;
-    margin-bottom: 24px;
 }
 
 @media (min-width: 768px) {

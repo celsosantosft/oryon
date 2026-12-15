@@ -1,0 +1,8 @@
+.order-details-timeline { padding: 4px 0 0 12px; margin: 0; list-style: none; }
+.order-details-timeline li { position: relative; padding: 0 0 24px 24px; border-left: 1px solid var(--oryon-border); }
+.order-details-timeline li:last-child { padding-bottom: 0; border-left-color: transparent; }
+.order-details-event-dot { position: absolute; top: 5px; left: -5px; width: 9px; height: 9px; border-radius: 50%; background: var(--oryon-border-strong); }
+.order-details-timeline li:first-child .order-details-event-dot { background: var(--dark-link, var(--oryon-primary)); box-shadow: 0 0 0 4px var(--oryon-accent-bg); }
+.order-details-timeline strong { font-size: 14px; font-weight: 600; line-height: 1.5; }
+.order-details-timeline li > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 8px; color: var(--oryon-muted); font-size: 12px; line-height: 1.6; }
+.order-details-timeline time { font-variant-numeric: tabular-nums; }

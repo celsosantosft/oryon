@@ -1,8 +1,9 @@
 import { Button, ConfirmDialog, EmptyState, PageHeader, SearchInput, Skeleton, Tabs, Toast } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import Modal from '../components/Modal';
+import OrderHistory from '../components/OrderHistory';
 import { useAuth } from '../context/AuthContext';
 import { formatMoney } from '../utils/helpers';
 import { buildWeeklyDeliveryView, getDeliveryFinancialSummary } from '../utils/weeklyDeliveries';
@@ -257,11 +258,7 @@ const WeeklyDeliveries = () => {
                 <p>O pedido sairá da lista de entregas pendentes.</p>
             </ConfirmDialog>
 
-            {detailCode && (
-                <Modal manageFocus isOpen onClose={() => setDetailCode(null)} title="Detalhes da entrega">
-                    <DeliveryDetails code={detailCode} />
-                </Modal>
-            )}
+            {detailCode && <DeliveryDetails code={detailCode} onClose={() => setDetailCode(null)} />}
 
             {notice && (
                 <div className="weekly-notice">
@@ -272,7 +269,14 @@ const WeeklyDeliveries = () => {
     );
 };
 
-function DeliveryDetails({ code }) {
+function DeliveryDetails({ code, onClose }) {
+    const [showHistory, setShowHistory] = useState(false);
+    const detailsRef = useRef(null);
+
+    useLayoutEffect(() => {
+        if (detailsRef.current) detailsRef.current.parentElement.scrollTop = 0;
+    }, [showHistory]);
+
     const { token, API_BASE_URL } = useAuth();
     const [selectedOrder, setSelectedOrder] = useState(null);
     const [failed, setFailed] = useState(false);
@@ -289,80 +293,113 @@ function DeliveryDetails({ code }) {
         return () => request.abort();
     }, [API_BASE_URL, code, token, attempt]);
 
-    if (failed) return (
-        <div className="weekly-delivery-feedback">
-            <p role="alert">Não foi possível carregar os detalhes de {code}.</p>
-            <Button variant="outline" onClick={() => {
-                setFailed(false);
-                setAttempt(current => current + 1);
-            }}>Tentar novamente</Button>
-        </div>
-    );
-    if (!selectedOrder) return <Skeleton label="Carregando detalhes da entrega" />;
-
-    const financialSummary = getDeliveryFinancialSummary(selectedOrder);
+    const history = [...(selectedOrder?.history ?? [])].reverse();
     return (
-        <div className="weekly-details">
-            <div className="weekly-details-heading">
-                <h4>{selectedOrder.client_name} · {selectedOrder.tracking_code}</h4>
-                {selectedOrder.product_type && <p>{selectedOrder.product_type}</p>}
-            </div>
-            <div className="weekly-details-summary">
-                {selectedOrder.layout_path && (
-                    <a className="weekly-layout" href={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`}
-                        target="_blank" rel="noreferrer">
-                        <img src={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} alt="Layout do pedido" />
-                        Ver imagem original
-                    </a>
-                )}
-                <div className="weekly-details-info">
-                    <div className="weekly-official-date">
-                        <Icons.Clock /> Prazo oficial · {formatDateSafe(selectedOrder.delivery_date)}
+        <Modal manageFocus isOpen onClose={onClose} className="weekly-details-modal"
+            title={showHistory ? 'Histórico de status' : 'Detalhes da entrega'}
+            headerActions={selectedOrder && (
+                <HistoryButton history={history} expanded={showHistory} onToggle={() => setShowHistory(current => !current)} />
+            )}>
+            {failed && (
+                <div className="weekly-delivery-feedback">
+                    <p role="alert">Não foi possível carregar os detalhes de {code}.</p>
+                    <Button variant="outline" onClick={() => {
+                        setFailed(false);
+                        setAttempt(current => current + 1);
+                    }}>Tentar novamente</Button>
+                </div>
+            )}
+            {!failed && !selectedOrder && <Skeleton label="Carregando detalhes da entrega" />}
+            {selectedOrder && (
+                <div className="weekly-details" ref={detailsRef}>
+                    <div className="weekly-details-heading">
+                        <h4>{selectedOrder.client_name} · {selectedOrder.tracking_code}</h4>
+                        {selectedOrder.product_type && <p>{selectedOrder.product_type}</p>}
                     </div>
+                    {showHistory
+                        ? <OrderHistory history={history} formatDateTime={formatDateTime} />
+                        : <DeliverySummary selectedOrder={selectedOrder} apiBaseUrl={API_BASE_URL} />}
+                </div>
+            )}
+        </Modal>
+    );
+}
+
+function HistoryButton({ history, expanded, onToggle }) {
+    const [preview, setPreview] = useState(false);
+
+    useEffect(() => {
+        if (!preview) return;
+        const dismiss = event => {
+            if (event.key !== 'Escape') return;
+            event.stopPropagation();
+            setPreview(false);
+        };
+        document.addEventListener('keydown', dismiss, true);
+        return () => document.removeEventListener('keydown', dismiss, true);
+    }, [preview]);
+
+    return (
+        <div className="weekly-history-action"
+            onPointerEnter={event => {
+                if (!expanded && event.pointerType === 'mouse' && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                    setPreview(true);
+                }
+            }}
+            onPointerLeave={() => setPreview(false)}
+            onBlur={() => setPreview(false)}>
+            <Button variant="outline" icon={expanded ? <Icons.Back /> : <Icons.History />}
+                onClick={() => {
+                    setPreview(false);
+                    onToggle();
+                }}>
+                {expanded ? 'Voltar aos detalhes' : 'Histórico'}
+            </Button>
+            {preview && !expanded && (
+                <div className="weekly-history-preview">
                     <div>
-                        <h5>Grade solicitada</h5>
-                        <div className="weekly-sizes">
-                            {Object.entries(selectedOrder.sizes_json ?? {}).map(([size, quantity]) => quantity > 0 && (
-                                <span key={size}><b>{size}</b> × {quantity}</span>
-                            ))}
-                        </div>
+                        <h4>Últimas atualizações</h4>
+                        <OrderHistory history={history.slice(0, 3)} formatDateTime={formatDateTime} />
                     </div>
-                    <dl className="weekly-financial">
-                        <div><dt>Valor total</dt><dd>{formatMoney(financialSummary.total)}</dd></div>
-                        <div><dt>Valor pago</dt><dd>{formatMoney(financialSummary.paid)}</dd></div>
-                        <div data-pending={financialSummary.remaining > 0}>
-                            <dt>Falta pagar</dt><dd>{formatMoney(financialSummary.remaining)}</dd>
-                        </div>
-                    </dl>
                 </div>
-            </div>
-            <h5>Histórico de status</h5>
-            <div style={styles.actionsContainer}>
-                <div style={styles.historyTimeline}>
-                    {selectedOrder.history?.map((item, index) => (
-                        <div key={index} style={styles.historyItem}>
-                            <div style={styles.historyDot}></div>
-                            <div style={styles.historyContent}>
-                                <p style={styles.historyStatus}>{item.status_text}</p>
-                                <p style={styles.historyInfo}>{item.changed_by_name}</p>
-                                <p style={styles.historyDate}>{formatDateTime(item.change_timestamp)}</p>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            )}
         </div>
     );
 }
 
-const styles = {
-    actionsContainer: { backgroundColor: "var(--oryon-surface-subtle)", padding: 'clamp(14px, 4vw, 24px)', borderRadius: '12px', marginBottom: '24px', border: "1px solid var(--oryon-border)" },
-    historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid var(--dark-border, #cbd5e1)', marginLeft: '10px' },
-    historyItem: { marginBottom: '28px', position: 'relative' },
-    historyDot: { position: 'absolute', left: '-31px', top: '4px', width: '12px', height: '12px', backgroundColor: 'var(--brand, #3b82f6)', borderRadius: '50%', border: '2px solid white', boxShadow:"var(--oryon-shadow)" },
-    historyStatus: { fontWeight: '800', margin: '0 0 4px 0', color: "var(--oryon-ink)", fontSize: '0.95rem' },
-    historyInfo: { margin: 0, fontSize: '0.85rem', color: "var(--oryon-muted)", fontWeight: '500' },
-    historyDate: { margin: '4px 0 0 0', fontSize: '0.75rem', color: "var(--oryon-muted)", fontWeight: '600' }
-};
+function DeliverySummary({ selectedOrder, apiBaseUrl }) {
+    const financialSummary = getDeliveryFinancialSummary(selectedOrder);
+    return (
+        <div className="weekly-details-summary">
+            {selectedOrder.layout_path && (
+                <a className="weekly-layout" href={`${apiBaseUrl}/uploads/${selectedOrder.layout_path}`}
+                    target="_blank" rel="noreferrer">
+                    <img src={`${apiBaseUrl}/uploads/${selectedOrder.layout_path}`} alt="Layout do pedido" />
+                    Ver imagem original
+                </a>
+            )}
+            <div className="weekly-details-info">
+                <div className="weekly-official-date">
+                    <Icons.Clock /> Prazo oficial · {formatDateSafe(selectedOrder.delivery_date)}
+                </div>
+                <div>
+                    <h5>Grade solicitada</h5>
+                    <div className="weekly-sizes">
+                        {Object.entries(selectedOrder.sizes_json ?? {}).map(([size, quantity]) => quantity > 0 && (
+                            <span key={size}><b>{size}</b> × {quantity}</span>
+                        ))}
+                    </div>
+                </div>
+                <dl className="weekly-financial">
+                    <div><dt>Valor total</dt><dd>{formatMoney(financialSummary.total)}</dd></div>
+                    <div><dt>Valor pago</dt><dd>{formatMoney(financialSummary.paid)}</dd></div>
+                    <div data-pending={financialSummary.remaining > 0}>
+                        <dt>Falta pagar</dt><dd>{formatMoney(financialSummary.remaining)}</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    );
+}
 
 export default WeeklyDeliveries;

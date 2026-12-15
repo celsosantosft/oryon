@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { canVisit } from '../utils/moduleAccess';
 import { appConfig } from '../config/appConfig';
 import Modal from './Modal';
+import OrderHistory from './OrderHistory';
 import { Icons } from './Icons';
 import { Button, EmptyState, SearchInput, Skeleton, StatusBadge } from './oryon/ui';
 import { formatMoney } from '../utils/format';
@@ -103,7 +104,7 @@ export default function OrderDetailsModal({ isOpen, onClose, order, onReset, onE
                             {visibleItems.length ? <div className="order-details-shirt-grid">{visibleItems.map(({ item, sequence }, index) => <article key={item.id || sequence} className="order-detail-shirt"><div><span>#{String(index + 1).padStart(2, '0')}</span>{item.size && <b>{normalizeOrderDetailSize(item.size)}</b>}</div><strong>{item.player_name || 'Sem nome informado'}</strong>{hasShirtNumber(item.player_number) && <p>Nº {item.player_number}</p>}</article>)}</div> : <EmptyState title="Nenhuma peça encontrada" description="Tente outro nome, número ou tamanho." action={<Button variant="ghost" onClick={() => { setQuery(''); setSize(''); }}>Limpar filtros</Button>} />}
                         </> : <div className="order-details-empty"><EmptyState title="Lista ainda não preenchida" description="Os nomes, números e tamanhos aparecem aqui após o preenchimento pelo cliente." /></div>}
                     </>}
-                    {tab.key === 'history' && (history.length ? <ol className="order-details-timeline">{history.map((event, index) => <li key={event.id || `${event.change_timestamp}-${index}`}><span className="order-details-event-dot" aria-hidden="true" /><strong>{event.status_text}</strong><div><span>{event.changed_by_name}</span><time dateTime={event.change_timestamp || undefined}>{formatDateTime(event.change_timestamp)}</time></div></li>)}</ol> : <EmptyState title="Sem eventos no histórico" description="As mudanças de status deste pedido aparecem aqui." />)}
+                    {tab.key === 'history' && <OrderHistory history={history} formatDateTime={formatDateTime} />}
                 </section>)}
             </div>
         </> : <div className="order-details-content"><Skeleton label="Carregando detalhes do pedido" /></div>}
