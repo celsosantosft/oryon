@@ -1,10 +1,9 @@
-import { Button, EmptyState, PageHeader, SearchInput, Skeleton, Tabs } from '../components/oryon/ui';
+import { Button, ConfirmDialog, EmptyState, PageHeader, SearchInput, Skeleton, Tabs, Toast } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import axios from 'axios';
 import Modal from '../components/Modal';
 import { useAuth } from '../context/AuthContext';
-import Swal from '../utils/swal.jsx';
 import { formatMoney } from '../utils/helpers';
 import { buildWeeklyDeliveryView, getDeliveryFinancialSummary } from '../utils/weeklyDeliveries';
 import GoogleCalendarIntegrationPanel from '../components/GoogleCalendarIntegrationPanel';
@@ -73,26 +72,23 @@ const getStatusStyle = (s) => {
 // ============================================================================
 // --- COMPONENTES SECUNDÁRIOS ---
 // ============================================================================
-const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails, pendingAction }) => {
+const columnClasses = { 'Código': 'weekly-desktop-code', Produto: 'weekly-product' };
+
+const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails, registering }) => {
     const status = getStatusStyle(order.status);
     const deadline = getRelativeDateText(order.delivery_date);
     const { remaining } = getDeliveryFinancialSummary(order);
     const code = order.tracking_code;
-    const view = () => onViewDetails(code);
-    const isPending = pendingAction?.code === code;
-
     return (
-        <tr role="row" className="orders-preview-row" onClick={event => {
-            if (!pendingAction && !event.target.closest('button')) view();
-        }}>
+        <tr role="row" className="orders-preview-row">
             <td role="cell" className="orders-card-client">
-                <button type="button" className="weekly-client-link" onClick={view} disabled={Boolean(pendingAction)}>
+                <div className="weekly-client">
                     <strong>{order.client_name}</strong>
                     <span className="weekly-mobile-meta">
                         <span>{code}</span>
                         {order.product_type && <span className="weekly-mobile-product">{order.product_type}</span>}
                     </span>
-                </button>
+                </div>
             </td>
             <td role="cell" className="weekly-desktop-code">{code}</td>
             <td role="cell" className="weekly-status-cell">
@@ -109,13 +105,20 @@ const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails, pending
                 <span className="weekly-mobile-label">Saldo pendente</span>
                 <strong>{formatMoney(remaining)}</strong>
             </td>
-            <td role="cell" className="orders-card-actions">
+            <td role="cell" className="weekly-actions">
                 <div>
-                    <Button onClick={view} icon={<Icons.Eye />} disabled={Boolean(pendingAction)}
-                        busy={isPending && pendingAction.type === 'details'} busyLabel="Abrindo…">Visualizar</Button>
-                    <Button variant="outline" onClick={() => onMarkDelivered(order)} icon={<Icons.Check />} disabled={Boolean(pendingAction)}
-                        aria-label={`Marcar ${code} como entregue`}
-                        busy={isPending && pendingAction.type === 'delivery'} busyLabel="Registrando…">Entregue</Button>
+                    <Button variant="ghost" className="weekly-view" onClick={() => onViewDetails(code)}
+                        icon={<Icons.Eye />} disabled={registering}>
+                        <span className="weekly-wide-label">Ver detalhes</span>
+                        <span className="weekly-card-label">Visualizar</span>
+                        <span className="weekly-action-code">{code}</span>
+                    </Button>
+                    <Button variant="outline" className="weekly-register" onClick={() => onMarkDelivered(order)}
+                        icon={<Icons.Check />} aria-label={registering ? `Registrando entrega de ${code}` : `Marcar como entregue ${code}`}
+                        busy={registering} busyLabel="Registrando…">
+                        <span className="weekly-wide-label">Marcar como entregue</span>
+                        <span className="weekly-card-label">Entregue</span>
+                    </Button>
                 </div>
             </td>
         </tr>
@@ -131,55 +134,57 @@ const WeeklyDeliveries = () => {
     const [loadError, setLoadError] = useState(false);
     const [period, setPeriod] = useState('week');
     const [searchTerm, setSearchTerm] = useState('');
-    const [selectedOrder, setSelectedOrder] = useState(null);
-    const [pendingAction, setPendingAction] = useState(null);
-    const actionLock = useRef(false);
+    const [detailCode, setDetailCode] = useState(null);
+    const [confirmation, setConfirmation] = useState(null);
+    const [registering, setRegistering] = useState([]);
+    const [notice, setNotice] = useState(null);
+    const listRequest = useRef(null);
+
+    useEffect(() => {
+        if (!notice || notice.tone === 'danger') return;
+        const timeout = setTimeout(() => setNotice(null), 4000);
+        return () => clearTimeout(timeout);
+    }, [notice]);
 
     const fetchOrders = useCallback(async () => {
+        listRequest.current?.abort();
+        const request = new AbortController();
+        listRequest.current = request;
         setLoading(true);
         setLoadError(false);
         try {
-            const response = await axios.get(`${API_BASE_URL}/api/orders/upcoming?all=true`, { headers: { Authorization: `Bearer ${token}` } });
-            setOrders(response.data.orders);
+            const response = await axios.get(`${API_BASE_URL}/api/orders/upcoming?all=true`, { signal: request.signal, headers: { Authorization: `Bearer ${token}` } });
+            if (!request.signal.aborted) setOrders(response.data.orders);
         } catch {
-            setLoadError(true);
+            if (!request.signal.aborted) setLoadError(true);
         } finally {
-            setLoading(false);
+            if (!request.signal.aborted) setLoading(false);
         }
     }, [API_BASE_URL, token]);
 
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    useEffect(() => { fetchOrders(); }, [fetchOrders]);
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        fetchOrders();
+        return () => listRequest.current?.abort();
+    }, [fetchOrders]);
 
-    const handleMarkAsDelivered = async (order) => {
-        if (actionLock.current) return;
-        actionLock.current = true;
-        const code = order.tracking_code;
+    const handleMarkAsDelivered = async () => {
+        const code = confirmation.tracking_code;
+        setConfirmation(null);
+        setNotice(null);
+        setRegistering(current => [...current, code]);
         try {
-            const result = await Swal.fire({
-                title: 'Confirmar entrega?',
-                text: `${code} · ${order.client_name}`,
-                icon: 'question',
-                showCancelButton: true,
-                reverseButtons: true,
-                focusCancel: true,
-                confirmButtonText: 'Confirmar entrega',
-                cancelButtonText: 'Voltar'
-            });
-            if (!result.isConfirmed) return;
-            setPendingAction({ code, type: 'delivery' });
             await axios.post(`${API_BASE_URL}/api/orders/${encodeURIComponent(code)}/status`,
                 { new_status: 'Entregue/Concluído' },
                 { headers: { Authorization: `Bearer ${token}` } }
             );
             setOrders(current => current.filter(item => item.tracking_code !== code));
-            await fetchOrders();
-            Swal.fire({ title: 'Entrega confirmada', text: `Pedido ${code} marcado como entregue.`, icon: 'success', timer: 2500, showConfirmButton: false });
+            setNotice({ tone: 'success', message: `Entrega de ${code} confirmada.` });
+            fetchOrders();
         } catch {
-            Swal.fire('Falha na atualização', 'Não foi possível marcar o pedido como entregue. Tente novamente.', 'error');
+            setNotice({ tone: 'danger', message: `Não foi possível registrar a entrega de ${code}. Tente novamente.` });
         } finally {
-            actionLock.current = false;
-            setPendingAction(null);
+            setRegistering(current => current.filter(item => item !== code));
         }
     };
 
@@ -191,24 +196,6 @@ const WeeklyDeliveries = () => {
     const visibleOrders = deliveryView.orders.filter(order =>
         [order.client_name, order.tracking_code].some(value => String(value ?? '').toLocaleLowerCase('pt-BR').includes(query))
     );
-    const financialSummary = getDeliveryFinancialSummary(selectedOrder);
-
-    const handleViewDetails = async (code) => {
-        if (actionLock.current) return;
-        actionLock.current = true;
-        setPendingAction({ code, type: 'details' });
-        try {
-            const { data } = await axios.get(`${API_BASE_URL}/api/orders/${encodeURIComponent(code)}/history`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-            setSelectedOrder(data);
-        } catch {
-            Swal.fire('Erro', 'Não foi possível carregar os detalhes.', 'error');
-        } finally {
-            actionLock.current = false;
-            setPendingAction(null);
-        }
-    };
 
     return (
         <div className="weekly-deliveries">
@@ -249,14 +236,14 @@ const WeeklyDeliveries = () => {
                             <thead role="rowgroup">
                                 <tr role="row">
                                     {['Cliente', 'Código', 'Status', 'Prazo', 'Produto', 'Saldo pendente', 'Ações'].map(label => (
-                                        <th key={label} role="columnheader" scope="col" className={label === 'Código' ? 'weekly-desktop-code' : undefined}>{label}</th>
+                                        <th key={label} role="columnheader" scope="col" className={columnClasses[label]}>{label}</th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody role="rowgroup">
                                 {visibleOrders.map(order => (
-                                    <DeliveryRow key={order.id} order={order} onViewDetails={handleViewDetails}
-                                        onMarkDelivered={handleMarkAsDelivered} pendingAction={pendingAction} />
+                                    <DeliveryRow key={order.id} order={order} onViewDetails={setDetailCode}
+                                        onMarkDelivered={setConfirmation} registering={registering.includes(order.tracking_code)} />
                                 ))}
                             </tbody>
                         </table>
@@ -264,77 +251,111 @@ const WeeklyDeliveries = () => {
                 </div>
             )}
 
-            <Modal manageFocus isOpen={Boolean(selectedOrder)} onClose={() => setSelectedOrder(null)} title="Detalhes da entrega">
-                {selectedOrder ? (
-                    <div style={styles.detailsContainer}>
-                        <h4 style={{fontSize:'14px', fontWeight:600, marginBottom:'4px'}}>{selectedOrder.client_name} - {selectedOrder.tracking_code}</h4>
-                        {selectedOrder.product_type && <p style={{ margin: '0 0 12px', color: 'var(--oryon-muted)', fontSize: 14 }}>{selectedOrder.product_type}</p>}
-                        
-                        <div style={{marginBottom:'20px', padding:'16px', background:'var(--dark-orange-bg, #FFF7ED)', borderRadius:'8px', border:'1px solid var(--dark-orange-bg, #FED7AA)', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                            <span style={{color: 'var(--dark-amber, #B45309)'}}>{Icons.Clock()}</span>
-                            <p style={{fontWeight:'700', color:'var(--dark-amber, #B45309)', margin:0}}>PRAZO OFICIAL: {formatDateSafe(selectedOrder.delivery_date)}</p>
-                        </div>
+            <ConfirmDialog title="Confirmar entrega?" isOpen={Boolean(confirmation)}
+                onClose={() => setConfirmation(null)} onConfirm={handleMarkAsDelivered} confirmLabel="Confirmar entrega">
+                <strong>{confirmation?.client_name} · {confirmation?.tracking_code}</strong>
+                <p>O pedido sairá da lista de entregas pendentes.</p>
+            </ConfirmDialog>
 
-                        {selectedOrder.layout_path && (
-                            <div style={{marginBottom:'20px', border:"1px solid var(--oryon-border)", borderRadius:'8px', padding:'10px'}}>
-                                <p style={{fontWeight:'600', color:"var(--oryon-muted)", marginBottom:'5px', fontSize:'0.8rem'}}>LAYOUT EM ANEXO:</p>
-                                <img src={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} alt="Layout" style={{maxWidth:'100%', borderRadius:'4px', maxHeight:'300px', objectFit:'contain'}} />
-                                <a href={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} target="_blank" rel="noreferrer" style={{display:'block', marginTop:'5px', color:'var(--dark-link, var(--brand-link, #2563EB))', fontSize:'0.8rem', fontWeight: '600'}}>Ver imagem original</a>
-                            </div>
-                        )}
-                        
-                        <div style={{marginBottom:'20px'}}>
-                            <p style={{fontWeight:'600', marginBottom:'5px', color: "var(--oryon-muted)", fontSize: '0.85rem', textTransform: 'uppercase'}}>Grade Solicitada:</p>
-                            <div style={{display:'flex', flexWrap:'wrap', gap:'6px'}}>
-                                {Object.entries(selectedOrder.sizes_json ?? {}).map(([key, val]) => (val > 0 && <span key={key} style={{padding:'6px 12px', backgroundColor:"var(--oryon-surface-subtle)", borderRadius:'6px', fontSize:'0.85rem', border:"1px solid var(--oryon-border)", color: "var(--oryon-ink)"}}><b>{key}:</b> {val}</span>))}
-                            </div>
-                        </div>
+            {detailCode && (
+                <Modal manageFocus isOpen onClose={() => setDetailCode(null)} title="Detalhes da entrega">
+                    <DeliveryDetails code={detailCode} />
+                </Modal>
+            )}
 
-                        <div style={styles.financialGrid}>
-                            <div style={styles.financialItem}>
-                                <span style={styles.financialLabel}>Valor total</span>
-                                <strong style={styles.financialValue}>{formatMoney(financialSummary.total)}</strong>
-                            </div>
-                            <div style={styles.financialItem}>
-                                <span style={styles.financialLabel}>Valor pago</span>
-                                <strong style={{...styles.financialValue, color:'var(--dark-emerald, #047857)'}}>{formatMoney(financialSummary.paid)}</strong>
-                            </div>
-                            <div style={{...styles.financialItem, backgroundColor: financialSummary.remaining > 0 ? 'var(--dark-red-bg, #FEF2F2)' : 'var(--dark-emerald-bg, #ECFDF5)'}}>
-                                <span style={styles.financialLabel}>Falta pagar</span>
-                                <strong style={{...styles.financialValue, color: financialSummary.remaining > 0 ? 'var(--dark-red, #DC2626)' : 'var(--dark-emerald, #047857)'}}>{formatMoney(financialSummary.remaining)}</strong>
-                            </div>
-                        </div>
-                        
-                        <h5 style={{fontSize:'0.85rem', fontWeight:'700', color:"var(--oryon-muted)", textTransform:'uppercase', letterSpacing:'0.05em', marginBottom:'15px', borderBottom:"1px solid var(--oryon-border)", paddingBottom:'10px'}}>Histórico de Status</h5>
-                        
-                        <div style={styles.actionsContainer}>
-                            <div style={styles.historyTimeline}>
-                                {selectedOrder.history?.map((item, index) => (
-                                    <div key={index} style={styles.historyItem}>
-                                        <div style={styles.historyDot}></div>
-                                        <div style={styles.historyContent}>
-                                            <p style={styles.historyStatus}>{item.status_text}</p>
-                                            <p style={styles.historyInfo}>{item.changed_by_name}</p>
-                                            <p style={styles.historyDate}>{formatDateTime(item.change_timestamp)}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                ) : <p>Carregando...</p>}
-            </Modal>
+            {notice && (
+                <div className="weekly-notice">
+                    <Toast tone={notice.tone} onClose={() => setNotice(null)}>{notice.message}</Toast>
+                </div>
+            )}
         </div>
     );
 };
 
-// --- Estilos Globais ---
+function DeliveryDetails({ code }) {
+    const { token, API_BASE_URL } = useAuth();
+    const [selectedOrder, setSelectedOrder] = useState(null);
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+
+    useEffect(() => {
+        const request = new AbortController();
+        axios.get(`${API_BASE_URL}/api/orders/${encodeURIComponent(code)}/history`, {
+            signal: request.signal,
+            headers: { Authorization: `Bearer ${token}` }
+        }).then(({ data }) => setSelectedOrder(data)).catch(() => {
+            if (!request.signal.aborted) setFailed(true);
+        });
+        return () => request.abort();
+    }, [API_BASE_URL, code, token, attempt]);
+
+    if (failed) return (
+        <div className="weekly-delivery-feedback">
+            <p role="alert">Não foi possível carregar os detalhes de {code}.</p>
+            <Button variant="outline" onClick={() => {
+                setFailed(false);
+                setAttempt(current => current + 1);
+            }}>Tentar novamente</Button>
+        </div>
+    );
+    if (!selectedOrder) return <Skeleton label="Carregando detalhes da entrega" />;
+
+    const financialSummary = getDeliveryFinancialSummary(selectedOrder);
+    return (
+        <div className="weekly-details">
+            <div className="weekly-details-heading">
+                <h4>{selectedOrder.client_name} · {selectedOrder.tracking_code}</h4>
+                {selectedOrder.product_type && <p>{selectedOrder.product_type}</p>}
+            </div>
+            <div className="weekly-details-summary">
+                {selectedOrder.layout_path && (
+                    <a className="weekly-layout" href={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`}
+                        target="_blank" rel="noreferrer">
+                        <img src={`${API_BASE_URL}/uploads/${selectedOrder.layout_path}`} alt="Layout do pedido" />
+                        Ver imagem original
+                    </a>
+                )}
+                <div className="weekly-details-info">
+                    <div className="weekly-official-date">
+                        <Icons.Clock /> Prazo oficial · {formatDateSafe(selectedOrder.delivery_date)}
+                    </div>
+                    <div>
+                        <h5>Grade solicitada</h5>
+                        <div className="weekly-sizes">
+                            {Object.entries(selectedOrder.sizes_json ?? {}).map(([size, quantity]) => quantity > 0 && (
+                                <span key={size}><b>{size}</b> × {quantity}</span>
+                            ))}
+                        </div>
+                    </div>
+                    <dl className="weekly-financial">
+                        <div><dt>Valor total</dt><dd>{formatMoney(financialSummary.total)}</dd></div>
+                        <div><dt>Valor pago</dt><dd>{formatMoney(financialSummary.paid)}</dd></div>
+                        <div data-pending={financialSummary.remaining > 0}>
+                            <dt>Falta pagar</dt><dd>{formatMoney(financialSummary.remaining)}</dd>
+                        </div>
+                    </dl>
+                </div>
+            </div>
+            <h5>Histórico de status</h5>
+            <div style={styles.actionsContainer}>
+                <div style={styles.historyTimeline}>
+                    {selectedOrder.history?.map((item, index) => (
+                        <div key={index} style={styles.historyItem}>
+                            <div style={styles.historyDot}></div>
+                            <div style={styles.historyContent}>
+                                <p style={styles.historyStatus}>{item.status_text}</p>
+                                <p style={styles.historyInfo}>{item.changed_by_name}</p>
+                                <p style={styles.historyDate}>{formatDateTime(item.change_timestamp)}</p>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 const styles = {
-    detailsContainer: { padding: '10px 0' },
-    financialGrid: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '10px', marginBottom: '24px' },
-    financialItem: { display: 'flex', flexDirection: 'column', gap: '6px', padding: '14px', borderRadius: '8px', border: "1px solid var(--oryon-border)", backgroundColor: "var(--oryon-surface-subtle)" },
-    financialLabel: { color: "var(--oryon-muted)", fontSize: '0.75rem', fontWeight: '700', textTransform: 'uppercase' },
-    financialValue: { color: "var(--oryon-ink)", fontSize: '1rem', fontWeight: '800' },
     actionsContainer: { backgroundColor: "var(--oryon-surface-subtle)", padding: 'clamp(14px, 4vw, 24px)', borderRadius: '12px', marginBottom: '24px', border: "1px solid var(--oryon-border)" },
     historyTimeline: { position: 'relative', paddingLeft: '24px', borderLeft: '2px solid var(--dark-border, #cbd5e1)', marginLeft: '10px' },
     historyItem: { marginBottom: '28px', position: 'relative' },
