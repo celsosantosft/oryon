@@ -90,3 +90,5 @@ Publicação em 14/12/2026. Código em main `f420c81`, adaptação local `29f4c3
 Em `Fiscal.jsx` e `Fiscal.css`, a empresa sem cadastro fiscal vê apenas a ação Configurar empresa. O histórico é consultado após o cadastro ou no modo somente histórico. Ao salvar pela primeira vez, o foco segue para o certificado A1. Sem mudanças no servidor, nas permissões ou no painel do proprietário.
 
 Verificação isolada em seis larguras de 360 a 1920 px, duas marcas, modos claro e escuro, teclado, falha e nova tentativa, pedido vinculado, primeiro cadastro, consulta e módulo desativado. Lint, build e testes do cliente aprovados (146 em main e 128 na versão local). Sem emissão ou instalação de certificado real.
+
+Primeiro cadastro fiscal. O formulário inicial salva em homologação com séries e próximos números em 1. Ambiente e numeração aparecem após salvar os dados. O fluxo de emissão real mantém as condições de liberação existentes. Build, lint e navegador aprovados. A verificação incluiu teclado, modos claro e escuro, seis larguras e a confirmação dos valores persistidos no primeiro cadastro.
