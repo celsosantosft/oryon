@@ -55,6 +55,23 @@ jobs:
                 if (/Failed password|Failed publickey|Invalid user/) refused++
               }
               END { printf "Registros SSH=%d; acessos com chave=%d; chave do deploy=%d; outras chaves=%d; senha ou interativo=%d; linhas de recusa=%d\n", messages,public,automation,other,password,refused }'
+          echo '=== Acessos aceitos com outra chave no mesmo periodo ==='
+          keys=$(ssh-keygen -lf /root/.ssh/authorized_keys 2>/dev/null | awk '{print $2}')
+          for logfile in /var/log/auth.log /var/log/auth.log.[1-4] /var/log/auth.log.[1-4].gz; do
+              [ -f "$logfile" ] || continue
+              zcat -f -- "$logfile"
+          done | awk -v deploy="$1" -v authorized="$keys" '
+              /sshd/ && /Accepted publickey/ && !index($0,deploy) {
+                fingerprint=""
+                for(i=1;i<=NF;i++) if($i ~ /^SHA256:/) fingerprint=$i
+                if (($0 ~ /^2026-12-(13|14)T/ || $0 ~ /^Dec (13|14) /)) {
+                  seen[fingerprint]++
+                  timestamp=($1 ~ /^2026-/ ? $1 : $1 " " $2 " " $3)
+                  printf "Horario=%s; conta=%s; chave cadastrada para root=%s\n", timestamp, (/Accepted publickey for root / ? "root" : "outra"), (length(fingerprint) && index(authorized,fingerprint) ? "sim" : "sem correspondencia")
+                }
+                if (($0 ~ /^2026-12-(0[1-9]|1[0-2])T/ || $0 ~ /^Dec [ 0-9]( |[0-2] )/)) before[fingerprint]++
+              }
+              END { for(fingerprint in seen) { count++; historical+=before[fingerprint] } printf "Chaves distintas no periodo=%d; acessos anteriores das mesmas chaves desde 01/12=%d\n", count,historical }'
           echo '=== Erros de disco do Nginx (logs atuais) ==='
           { grep -h 'No space left on device' /var/log/nginx/*error*.log 2>/dev/null || true; } | awk '
               /\/api\/uploads\// { image++ }
