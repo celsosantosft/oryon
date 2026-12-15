@@ -1623,6 +1623,7 @@ const Orders = ({ preview: forcePreview = false }) => {
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Search()}</span>
                         <input className="ds-embedded-field" aria-label="Buscar pedidos" type="text" placeholder="Buscar cliente ou código..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} style={styles.searchInput} />
                     </div>
+                    {(filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button type="button" className="orders-clear-filters" aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
                     <div className={`orders-status-filter ds-embedded-box${filterStatus ? ' is-active' : ''}`} style={styles.selectBox}>
                         <span style={{ color: "var(--oryon-muted)" }}>{Icons.Filter()}</span>
                         <select className="ds-embedded-field" aria-label="Filtrar por status" value={filterStatus || ''} onChange={(e) => setFilterStatus(e.target.value || null)} style={styles.selectInput}><option value="">Todos os Status</option>{ORDER_CONSTANTS.STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}</select>
@@ -1633,7 +1634,6 @@ const Orders = ({ preview: forcePreview = false }) => {
                         <span style={{ color: "var(--oryon-muted)" }}>-</span>
                         <input aria-label="Data final" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} onClick={preview ? undefined : (e) => e.target.showPicker()} style={{ ...styles.dateInput, cursor: 'pointer' }} />
                     </div>}
-                    {(filterStatus || searchTerm || (!isMobile && (preview ? (startDate || endDate) : (startDate && endDate)))) && (<button aria-label="Limpar filtros" onClick={clearFilters} style={styles.clearFilterButton}><span style={{ marginRight: '4px', display: 'flex' }}>{Icons.Close()}</span> Limpar</button>)}
                 </div>
             </div>
 

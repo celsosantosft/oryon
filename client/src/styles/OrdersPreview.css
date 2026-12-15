@@ -40,7 +40,7 @@
     .orders-page .orders-status-filter:focus-within { outline: 2px solid var(--oryon-focus); outline-offset: 2px; }
     .orders-page .orders-status-filter.is-active { border-color: var(--dark-link, var(--oryon-primary)) !important; }
     .orders-page .orders-status-filter.is-active::after { content: ''; position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; border-radius: 50%; background: var(--oryon-primary); pointer-events: none; }
-    .orders-page .orders-filters > button { flex-basis: 100%; min-height: 44px; justify-content: center; }
+    .orders-page .orders-filters > .orders-clear-filters { flex: 0 0 auto; min-height: 44px; padding-inline: 12px !important; justify-content: center; }
 }
 
 .orders-preview button {

@@ -1,5 +1,10 @@
 # Auditoria e progresso do Design System
 
+## Limpar junto à busca de pedidos — 15/12/2026
+
+- `Orders.jsx` posiciona o mesmo botão Limpar imediatamente após a busca, antes do status e das datas. `OrdersPreview.css` mantém o controle na mesma linha no celular, com alvo de 44 px. Condição de exibição e handler de limpeza preservados.
+- Build aprovado. Revisão isolada do trecho real em 360, 390, 430, 768, 1280 e 1920 px: botão a 8–10 px da busca, sem overflow; limpeza de busca, status e datas conferida. Sem gravação operacional ou mudança de lógica.
+
 ## Feedback de ações e contexto de pedidos — 12/12/2026
 
 - `Button` compartilha indicador de progresso, `busyLabel`, bloqueio nativo, resposta de toque e movimento reduzido. `ConfirmDialog` bloqueia fechar/cancelar enquanto ocupado; `Modal` recebe `closeDisabled` para envio em andamento. Sem dependências novas.
