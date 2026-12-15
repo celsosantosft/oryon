@@ -143,7 +143,7 @@ function FiscalSettings({ data, request, onSaved }) {
             </a>)}
         </nav>}
         <div className={data.settings ? 'fiscal-settings-layout' : 'fiscal-setup-form'}>
-            <form onSubmit={save} className="fiscal-stack fiscal-settings-form" aria-label="Dados e numeração fiscal">
+            <form onSubmit={save} className="fiscal-stack fiscal-settings-form" aria-label={data.settings ? "Dados e numeração fiscal" : "Dados fiscais da empresa"}>
                 <Card as="section" id="fiscal-company" tabIndex={-1} className="fiscal-card fiscal-settings-card">
                     <div className="fiscal-card-heading">
                         <span className="ds-page-icon" aria-hidden="true"><Icons.Client /></span>
@@ -160,8 +160,11 @@ function FiscalSettings({ data, request, onSaved }) {
                     <fieldset className="fiscal-section"><legend>Endereço fiscal</legend>
                         <AddressFields value={form.endereco} onChange={v => set('endereco', v)} />
                     </fieldset>
+                    {!data.settings && <div className="fiscal-settings-footer">
+                        <Button type="submit" busy={busy} busyLabel="Salvando…">Salvar configuração</Button>
+                    </div>}
                 </Card>
-                <Card as="section" id="fiscal-numbering" tabIndex={-1} className="fiscal-card fiscal-settings-card">
+                {data.settings && <Card as="section" id="fiscal-numbering" tabIndex={-1} className="fiscal-card fiscal-settings-card">
                     <div className="fiscal-card-heading">
                         <span className="ds-page-icon" aria-hidden="true"><Icons.Settings /></span>
                         <SectionHeader title="Ambiente e numeração" description="Confirme série e próxima numeração com o contador, inclusive as notas emitidas em outro sistema." />
@@ -185,7 +188,7 @@ function FiscalSettings({ data, request, onSaved }) {
                         <p className="fiscal-muted">Números já reservados pelo Oryon não são reutilizados.</p>
                         <Button type="submit" disabled={busy}>{'Salvar configuração'}</Button>
                     </div>
-                </Card>
+                </Card>}
             </form>
             {data.settings && <Card as="form" id="fiscal-certificate" tabIndex={-1} onSubmit={installCertificate} className="fiscal-card fiscal-settings-card fiscal-certificate" aria-label="Instalação do certificado digital A1">
                 <div className="fiscal-card-heading">
@@ -699,7 +702,7 @@ export default function Fiscal() {
                 <Card as="section" className="fiscal-welcome" aria-labelledby="fiscal-welcome-title">
                     <span className="ds-page-icon" aria-hidden="true"><Icons.Note /></span>
                     <h2 id="fiscal-welcome-title">Configuração inicial</h2>
-                    <p>Informe os dados da empresa e a numeração das notas. Depois, instale o certificado digital A1.</p>
+                    <p>Informe os dados fiscais da empresa. Depois, instale o certificado digital A1.</p>
                     <Button icon={<Icons.Settings />} onClick={() => setConfiguration(true)}>Configurar empresa</Button>
                 </Card>
             )}
@@ -710,7 +713,7 @@ export default function Fiscal() {
         setConfiguration(!configuration);
     };
     return <div className="ds-page fiscal-page">
-        {historyOnly ? <PageHeader title="Histórico fiscal" description="Somente consulta e download dos documentos disponíveis." icon={<Icons.Printer />} /> : <PageHeader title={configuration ? 'Configuração fiscal' : 'Notas fiscais'} description={configuration ? 'Dados da empresa, numeração e certificado para emissão.' : 'Emissão de produtos e serviços vinculada à sua empresa.'} icon={<Icons.Printer />} actions={<>
+        {historyOnly ? <PageHeader title="Histórico fiscal" description="Somente consulta e download dos documentos disponíveis." icon={<Icons.Printer />} /> : <PageHeader title={configuration ? 'Configuração fiscal' : 'Notas fiscais'} description={configuration ? (settings?.settings ? 'Dados da empresa, numeração e certificado para emissão.' : 'Preencha os dados fiscais da empresa para começar.') : 'Emissão de produtos e serviços vinculada à sua empresa.'} icon={<Icons.Printer />} actions={<>
             <Button variant="outline" icon={configuration ? <Icons.Back /> : <Icons.Settings />} aria-pressed={configuration} onClick={toggleConfiguration}>{configuration ? (settings?.settings ? 'Voltar às notas' : 'Voltar') : 'Configuração fiscal'}</Button>
             {!configuration && <MobileHeaderAction ariaLabel="Novo rascunho"><Button icon={<Icons.Add />} disabled={!settings?.settings || loading || typeBlocked} onClick={() => setEditor(true)}>Novo rascunho</Button></MobileHeaderAction>}
         </>} />}
