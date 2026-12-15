@@ -6,7 +6,7 @@ permissions: {}
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 12
     steps:
       - name: Verificar caminho da imagem no servidor
         env:
@@ -25,18 +25,27 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' > "$tmp/results" 2>&1 <<'REMOTE'
           set -eu
           uri='/api/uploads/1795551435716-98fdc54f20201d40fa644685.jpeg'
-          echo 'Uso antes da limpeza dos caches de pacotes:'
-          df -h /
-          du -sxh /var/backups/oryon /var/lib/oryon /var/www /var/log /root/.npm/_cacache /var/cache/apt/archives 2>/dev/null || true
-          du -x -h -d 1 /var/backups/oryon 2>/dev/null | sort -h | tail -n 4 || true
-          if test "$(df -P / | awk 'NR == 2 {print $4}')" -lt 524288; then
-              if test -d /var/cache/apt/archives; then apt-get clean; fi
-              if test -d /root/.npm/_cacache; then npm cache clean --force --cache /root/.npm; fi
-          fi
-          echo 'Uso depois da limpeza dos caches de pacotes:'
-          df -h /
-          curl --max-time 10 -sS -o /dev/null -w 'Arte no backend: http=%{response_code} bytes=%{size_download}\n' "http://127.0.0.1:3001$uri" || true
-          curl --max-time 10 -sS -o /dev/null -w 'Arte pelo Nginx: http=%{response_code} bytes=%{size_download}\n' "https://www.atosfardamentos.com.br$uri" || true
+          backup_root=/var/backups/oryon
+          removed=0
+          set -o pipefail
+          for deployment in "$backup_root"/deploy-*; do
+              [[ "${deployment##*/}" =~ ^deploy-[0-9]+-[0-9]+$ ]] || continue
+              [[ "$(realpath -e -- "$deployment")" == "$deployment" ]] || continue
+              for label in atos pd; do
+                  [[ "$(realpath -e -- "$deployment/$label" 2>/dev/null)" == "$deployment/$label" ]] || continue
+                  cd "$deployment/$label"
+                  [[ -d release && ! -L release && -f oryon-backup-release.tar.gz && ! -L oryon-backup-release.tar.gz ]] || continue
+                  if cmp -s <(find release -print | LC_ALL=C sort) <(tar -tzf oryon-backup-release.tar.gz | sed 's:/$::' | LC_ALL=C sort) &&
+                     tar --compare -zf oryon-backup-release.tar.gz >/dev/null 2>&1; then
+                      find release -depth -delete
+                      removed=$((removed + 1))
+                  fi
+              done
+              if [ "$(df -P / | awk 'NR == 2 {print $4}')" -ge 4194304 ]; then break; fi
+          done
+          echo "Copias temporarias identicas ao arquivo preservado removidas: $removed"
+          df -h / | tail -n 1
+          curl --max-time 15 -sS -o /dev/null -w 'Arte pelo Nginx: http=%{response_code} bytes=%{size_download}\n' "https://www.atosfardamentos.com.br$uri"
           REMOTE
           while IFS= read -r line; do printf '::notice::%s\n' "${line//%/%25}"; done < "$tmp/results"
           rm -f "$tmp/results"
