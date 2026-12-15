@@ -4,7 +4,14 @@ on:
   push:
     branches:
       - main
+  schedule:
+    - cron: '23 6 * * *'
   workflow_dispatch:
+    inputs:
+      backup_only:
+        description: 'Fazer backup e aplicar retenção sem publicar o sistema'
+        type: boolean
+        default: false
 
 concurrency:
   group: production-deploy
@@ -30,12 +37,14 @@ jobs:
             server/package-lock.json
 
       - name: Validate frontend build
+        if: github.event_name != 'schedule' && !inputs.backup_only
         run: |
           npm ci --prefix client
           npm run build --prefix client
 
       - name: Validate backend install and syntax
         run: |
+          python3 -B scripts/test-retain-production-backups.py
           npm ci --prefix server 2>&1 | tee /tmp/oryon-backend-install.log
           test ${PIPESTATUS[0]} -eq 0 || {
             message="$({
@@ -70,6 +79,7 @@ jobs:
 
       - name: Deploy on VPS
         env:
+          BACKUP_ONLY: ${{ github.event_name == 'schedule' || inputs.backup_only == true }}
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
@@ -155,6 +165,8 @@ jobs:
           download_backup "$DEPLOY_USER@$DEPLOY_HOST:$BACKUP_DIR/platform-backup.tar.gz" "$RUNNER_TEMP/platform-backup.tar.gz"
           openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -pass env:PRODUCTION_BACKUP_ENCRYPTION_KEY -in "$RUNNER_TEMP/platform-backup.tar.gz" -out "$RUNNER_TEMP/oryon-backups/platform-backup.tar.gz.enc"
           rm -f "$RUNNER_TEMP/platform-backup.tar.gz"
+
+          if [ "$BACKUP_ONLY" = true ]; then exit 0; fi
 
           PLATFORM_CONFIG_FILE="/tmp/oryon-platform-${GITHUB_RUN_ID}.env"
           pix_live=0
@@ -283,3 +295,22 @@ jobs:
           path: ${{ runner.temp }}/oryon-backups/*.enc
           if-no-files-found: ignore
           retention-days: 7
+
+      - name: Download the off-site backup for verification
+        uses: actions/download-artifact@v4
+        with:
+          name: encrypted-production-backups-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/oryon-backups-offsite
+
+      - name: Verify recoverable backups and apply retention
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          set -euo pipefail
+          for archive in atos-backup.tar.gz.enc pd-backup.tar.gz.enc platform-backup.tar.gz.enc; do
+              cmp "$RUNNER_TEMP/oryon-backups/$archive" "$RUNNER_TEMP/oryon-backups-offsite/$archive"
+          done
+          ssh -i ~/.ssh/oryon_deploy_key -p "${DEPLOY_PORT:-22}" "${DEPLOY_USER:-root}@$DEPLOY_HOST" \
+              "python3 - 'deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}' --apply" < scripts/retain-production-backups.py
