@@ -1,4 +1,4 @@
-name: Diagnostico de armazenamento e acessos
+name: Diagnostico de acessos SSH
 on:
   push:
     branches: [codex/diagnostico-layout-upload]
@@ -27,23 +27,6 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" "bash -s -- '$deploy_fingerprint'" > "$tmp/results" 2>&1 <<'REMOTE'
           set -eu
           export LC_ALL=C
-          echo '=== Disco e diretorios ==='
-          df -h / | tail -n 1
-          du -x -h -d 1 / 2>/dev/null | sort -h | tail -n 9
-          du -hsx /var/backups/oryon /var/lib/* /var/www/* /root/.npm /root/.pm2 /root/.cache /var/log 2>/dev/null | sort -h | tail -n 14
-          echo '=== Backups por tipo ==='
-          find /var/backups/oryon -type f -printf '%b\t%p\n' | awk -F'\t' '
-              /\/oryon-backup-release\.tar\.gz$/ { compressed+=$1; archives++; next }
-              /\/platform-backup\.tar\.gz$/ { platform+=$1; platforms++; next }
-              /\/(atos|pd)\/release\// { staged+=$1; next }
-              /\/platform\// { platformStage+=$1; next }
-              { other+=$1 }
-              END {
-                printf "Compactados ERP: %d arquivos, %.2f GiB\n", archives, compressed/2097152;
-                printf "Compactados painel: %d arquivos, %.2f GiB\n", platforms, platform/2097152;
-                printf "Copias descompactadas ERP: %.2f GiB\nCopias descompactadas painel: %.2f GiB\nOutros backups: %.2f GiB\n", staged/2097152, platformStage/2097152, other/2097152;
-              }'
-          find /var/backups/oryon -mindepth 1 -maxdepth 1 -type d -name 'deploy-*' -printf '%TY-%Tm-%Td\n' | sort | uniq -c | tail -n 8
           echo '=== SSH de 13/12 a 15/12 antes da investigacao (hora de Fortaleza) ==='
           journalctl -q -u ssh -u sshd --since '2026-12-13 03:00:00 UTC' --until '2026-12-15 03:00:00 UTC' -o cat --no-pager |
               awk -v deploy="$1" '
