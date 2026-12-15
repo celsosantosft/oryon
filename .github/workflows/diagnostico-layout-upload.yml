@@ -1,17 +1,14 @@
-name: Limpeza de copias redundantes de backups
+name: Diagnostico de anexos e disco
 on:
   push:
     branches: [codex/diagnostico-layout-upload]
 permissions: {}
-concurrency:
-  group: oryon-backup-redundancy-cleanup
-  cancel-in-progress: false
 jobs:
-  cleanup:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 48
+    timeout-minutes: 12
     steps:
-      - name: Preservar os compactados e remover somente as copias verificadas
+      - name: Medir os anexos originais de cada instalacao
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
           PORT: ${{ secrets.DEPLOY_PORT }}
@@ -20,65 +17,53 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          work=$(mktemp -d)
-          trap 'rm -rf -- "$work"' EXIT
-          mkdir -p "$work/fixture/release"
-          printf 'VALIDAR\n' > "$work/fixture/release/arquivo"
-          (
-              cd "$work/fixture"
-              tar -czf local.tar.gz release
-              tar --compare --ignore-zeros --quoting-style=literal --verbose -zf local.tar.gz > archive.txt
-              diff <(find release -print | sort) <(sed 's:/$::' archive.txt | sort)
-              printf 'ERROXXX\n' > release/arquivo
-              if tar --compare --ignore-zeros -zf local.tar.gz >/dev/null 2>&1; then exit 1; fi
-              printf 'VALIDAR\n' > release/arquivo
-              cp local.tar.gz broken.tar.gz
-              truncate -s -5 broken.tar.gz
-              if tar --compare --ignore-zeros -zf broken.tar.gz >/dev/null 2>&1; then exit 1; fi
-          )
-          printf '%s\n' "$KEY" > "$work/key"
-          ssh-keyscan -T 8 -t ed25519 -p "${PORT:-22}" "$HOST" > "$work/hosts"
-          test "$(ssh-keygen -lf "$work/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/hosts" -o ConnectTimeout=8 -o ServerAliveInterval=20 -i "$work/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' <<'REMOTE'
-          set -euo pipefail
+          tmp=$(mktemp -d)
+          trap 'rm -f "$tmp/key" "$tmp/hosts"; rmdir "$tmp"' EXIT
+          printf '%s\n' "$KEY" > "$tmp/key"
+          ssh-keyscan -T 8 -t ed25519 -p "${PORT:-22}" "$HOST" > "$tmp/hosts"
+          test "$(ssh-keygen -lf "$tmp/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' > "$tmp/results" 2>&1 <<'REMOTE'
+          set -eu
           export LC_ALL=C
-          backup_root=/var/backups/oryon
-          test "$(realpath -e "$backup_root")" = "$backup_root"
-          temp=$(mktemp -d)
-          trap 'rm -f "$temp/disk" "$temp/archive"; rmdir "$temp"' EXIT
-          archive_count() {
-              find "$backup_root" -maxdepth 3 -type f \( -name 'oryon-backup-release.tar.gz' -o -name 'platform-backup.tar.gz' \) | wc -l
+          df -h / | tail -n 1
+          for pair in 'Atos:oryon-server' 'PD:pd-fardamentos-server'; do
+              name="${pair%:*}"
+              id=$(pm2 pid "${pair#*:}" | grep -E '^[1-9][0-9]*$' | head -n 1)
+              node - "$name" "$id" <<'JS'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const { execFileSync } = require('node:child_process');
+          const [label, pid] = process.argv.slice(2);
+          if (!/^[1-9][0-9]*$/.test(pid || '')) throw new Error('Processo da instalacao nao identificado');
+          const root = fs.realpathSync('/proc/' + pid + '/cwd');
+          const server = root.endsWith('/server') ? root : path.join(root,'server');
+          const { parseEnvLine } = require(path.join(server,'config/env'));
+          const names = new Set(['APP_DATA_DIR','APP_DATABASE_PATH','APP_UPLOADS_DIR']);
+          const configured = new Map();
+          for (const raw of fs.readFileSync('/proc/' + pid + '/environ','utf8').split('\0')) {
+              const eq = raw.indexOf('=');
+              const key = raw.slice(0,eq);
+              if (names.has(key)) configured.set(key,raw.slice(eq+1));
           }
-          before=$(archive_count)
-          echo "::notice::Compactados antes: $before | $(df -h / | tail -n 1)"
-          removed=0
-          retained=0
-          for deployment in "$backup_root"/deploy-*; do
-              [[ "${deployment##*/}" =~ ^deploy-[0-9]+-[0-9]+$ ]] || continue
-              [[ "$(realpath -e -- "$deployment")" == "$deployment" ]] || continue
-              for pair in 'atos:release:oryon-backup-release.tar.gz' 'pd:release:oryon-backup-release.tar.gz' '.:platform:platform-backup.tar.gz'; do
-                  IFS=: read -r label staging archive <<< "$pair"
-                  parent="$deployment"
-                  if [[ "$label" != '.' ]]; then parent="$parent/$label"; fi
-                  [[ "$(realpath -e -- "$parent" 2>/dev/null)" == "$parent" ]] || continue
-                  cd "$parent"
-                  [[ -d "$staging" && ! -L "$staging" ]] || continue
-                  if [[ ! -f "$archive" || -L "$archive" ]] || [[ -z "$(find "$archive" -mmin +120 -print -quit)" ]]; then
-                      retained=$((retained + 1))
-                      continue
-                  fi
-                  if tar --compare --ignore-zeros --quoting-style=literal --verbose -zf "$archive" > "$temp/archive" 2>/dev/null &&
-                     find "$staging" -xdev -print | sort > "$temp/disk" &&
-                     sed 's:/$::' "$temp/archive" | sort | cmp -s "$temp/disk" -; then
-                      find "$staging" -xdev -depth -delete
-                      removed=$((removed + 1))
-                      if (( removed % 25 == 0 )); then echo "::notice::Copias verificadas removidas: $removed | $(df -h / | tail -n 1)"; fi
-                  else
-                      retained=$((retained + 1))
-                  fi
-              done
+          for (const file of [path.join(server,'../.env'), ...['.env','.env.platform','.env.mercado-pago','.env.branding'].map(f=>path.join(server,f))]) {
+              if (!fs.existsSync(file)) continue;
+              for(const line of fs.readFileSync(file,'utf8').split(/\r?\n/)) {
+                  const setting = parseEnvLine(line);
+                  if (setting && names.has(setting.key) && !configured.has(setting.key)) configured.set(setting.key,setting.value);
+              }
+          }
+          const data = path.resolve(server,configured.get('APP_DATA_DIR') || server);
+          const uploads = fs.realpathSync(path.resolve(server,configured.get('APP_UPLOADS_DIR') || path.join(data,'uploads')));
+          const db = fs.realpathSync(path.resolve(server,configured.get('APP_DATABASE_PATH') || path.join(data,'atos.db')));
+          const diskBytes = pathname => Number(execFileSync('du',['-sxB1','--',pathname],{encoding:'utf8'}).split(/\s/)[0]);
+          const files = execFileSync('find',[uploads,'-xdev','-type','f','-printf','.']).length;
+          console.log(label + ': anexos ' + (diskBytes(uploads)/1048576).toFixed(1) + ' MiB em '+files+' arquivos; banco '+ (diskBytes(db)/1048576).toFixed(1)+' MiB');
+          JS
           done
-          after=$(archive_count)
-          echo "::notice::Copias verificadas removidas: $removed | Copias preservadas sem equivalencia comprovada ou recentes: $retained | Compactados depois: $after | $(df -h / | tail -n 1)"
-          test "$after" -ge "$before"
+          find /var/backups/oryon -maxdepth 3 -type f -name '*backup*.tar.gz' -printf '%b\n' | awk '{total+=$1; count++} END {printf "Backups compactados: %d arquivos, %.2f GiB\n",count,total/2097152}'
+          for group in /var/lib/containerd /var/lib/docker /var/log /usr; do
+              if [ -d "$group" ]; then du -sxh "$group"; fi
+          done
           REMOTE
+          while IFS= read -r line; do printf '::notice::%s\n' "${line//%/%25}"; done < "$tmp/results"
+          rm -f "$tmp/results"
