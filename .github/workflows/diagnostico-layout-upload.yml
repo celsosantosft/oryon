@@ -1,4 +1,4 @@
-name: Diagnostico de transferencia de layouts
+name: Diagnostico de armazenamento e acessos
 on:
   push:
     branches: [codex/diagnostico-layout-upload]
@@ -6,9 +6,9 @@ permissions: {}
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 6
     steps:
-      - name: Verificar caminho da imagem no servidor
+      - name: Medir diretorios e resumir acessos SSH
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
           PORT: ${{ secrets.DEPLOY_PORT }}
@@ -18,15 +18,55 @@ jobs:
           set -euo pipefail
           umask 077
           tmp=$(mktemp -d)
-          trap 'rm -f "$tmp/key" "$tmp/hosts"; rmdir "$tmp"' EXIT
+          trap 'rm -f "$tmp/key" "$tmp/hosts" "$tmp/results"; rmdir "$tmp"' EXIT
           printf '%s\n' "$KEY" > "$tmp/key"
           ssh-keyscan -T 8 -t ed25519 -p "${PORT:-22}" "$HOST" > "$tmp/hosts"
           test "$(ssh-keygen -lf "$tmp/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' > "$tmp/results" 2>&1 <<'REMOTE'
+          deploy_fingerprint=$(ssh-keygen -y -f "$tmp/key" | ssh-keygen -lf - | awk '{ print $2 }')
+          [[ "$deploy_fingerprint" =~ ^SHA256:[[:alnum:]+/]+$ ]]
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" "bash -s -- '$deploy_fingerprint'" > "$tmp/results" 2>&1 <<'REMOTE'
           set -eu
-          lsblk -b -o NAME,SIZE,FSTYPE,TYPE,MOUNTPOINTS /dev/xvda
-          df -h /
-          find /var/backups/oryon -mindepth 3 -maxdepth 3 -type f -name oryon-backup-release.tar.gz | wc -l
+          export LC_ALL=C
+          echo '=== Disco e diretorios ==='
+          df -h / | tail -n 1
+          du -x -h -d 1 / 2>/dev/null | sort -h | tail -n 9
+          du -hsx /var/backups/oryon /var/lib/* /var/www/* /root/.npm /root/.pm2 /root/.cache /var/log 2>/dev/null | sort -h | tail -n 14
+          echo '=== Backups por tipo ==='
+          find /var/backups/oryon -type f -printf '%b\t%p\n' | awk -F'\t' '
+              /\/oryon-backup-release\.tar\.gz$/ { compressed+=$1; archives++; next }
+              /\/platform-backup\.tar\.gz$/ { platform+=$1; platforms++; next }
+              /\/(atos|pd)\/release\// { staged+=$1; next }
+              /\/platform\// { platformStage+=$1; next }
+              { other+=$1 }
+              END {
+                printf "Compactados ERP: %d arquivos, %.2f GiB\n", archives, compressed/2097152;
+                printf "Compactados painel: %d arquivos, %.2f GiB\n", platforms, platform/2097152;
+                printf "Copias descompactadas ERP: %.2f GiB\nCopias descompactadas painel: %.2f GiB\nOutros backups: %.2f GiB\n", staged/2097152, platformStage/2097152, other/2097152;
+              }'
+          find /var/backups/oryon -mindepth 1 -maxdepth 1 -type d -name 'deploy-*' -printf '%TY-%Tm-%Td\n' | sort | uniq -c | tail -n 8
+          echo '=== SSH de 13/12 a 15/12 antes da investigacao (hora de Fortaleza) ==='
+          journalctl -q -u ssh -u sshd --since '2026-12-13 03:00:00 UTC' --until '2026-12-15 03:00:00 UTC' -o cat --no-pager |
+              awk -v deploy="$1" '
+                { messages++ }
+                /Accepted publickey/ { public++; if (index($0,deploy)) automation++; else other++ }
+                /Accepted password|Accepted keyboard-interactive/ { password++ }
+                /Failed password|Failed publickey|Invalid user/ { refused++ }
+                END { printf "Registros SSH=%d; acessos com chave=%d; chave do deploy=%d; outras chaves=%d; senha ou interativo=%d; linhas de recusa=%d\n", messages,public,automation,other,password,refused }'
+          if [ -f /root/.ssh/authorized_keys ]; then
+              printf 'Ultima modificacao de authorized_keys do root: '
+              stat -c %y /root/.ssh/authorized_keys
+          fi
+          printf 'SSH efetivo: '
+          sshd -T 2>/dev/null | awk '/^(passwordauthentication|permitrootlogin|kbdinteractiveauthentication) / {printf "%s=%s ",$1,$2} END { print "" }'
+          printf 'Fail2ban: '
+          systemctl is-active fail2ban || true
+          echo '=== Erros de disco do Nginx (logs atuais) ==='
+          { grep -h 'No space left on device' /var/log/nginx/*error*.log 2>/dev/null || true; } | awk '
+              /\/api\/uploads\// { image++ }
+              { total++ }
+              END { printf "Sem espaco: %d registros, %d em uploads\n",total,image }'
           REMOTE
-          while IFS= read -r line; do printf '::notice::%s\n' "${line//%/%25}"; done < "$tmp/results"
+          report=$(cat "$tmp/results")
+          report="${report//%/%25}"
+          printf '::notice::%s\n' "${report//$'\n'/%0A}"
           rm -f "$tmp/results"
