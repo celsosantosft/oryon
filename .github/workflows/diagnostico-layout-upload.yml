@@ -25,18 +25,18 @@ jobs:
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' > "$tmp/results" 2>&1 <<'REMOTE'
           set -eu
           uri='/api/uploads/1795551435716-98fdc54f20201d40fa644685.jpeg'
-          date -u
-          df -h / /var/lib/nginx /var/log/nginx
-          df -i / /var/lib/nginx
-          nginx -T 2>&1 | grep -E 'proxy_(temp_path|buffer|busy_buffers|max_temp)|user |server_name .*fardamentos|proxy_pass .*300[12]' | sed -E 's/#.*//'
-          for target in "http://127.0.0.1:3001$uri" "https://www.atosfardamentos.com.br$uri"; do
-              curl --max-time 10 -sS -o /dev/null -w 'http=%{response_code} bytes=%{size_download}\n' "$target" || true
-          done
-          ls -ld /var/lib/nginx /var/lib/nginx/proxy /var/cache/nginx /var/cache/nginx/proxy_temp 2>/dev/null || true
-          for log in /var/log/nginx/*error*.log; do
-              test -f "$log" || continue
-              tail -n 3000 "$log" | grep -F "$uri" | sed -E 's/, client:.*//; s/^[0-9/ :]+ \[(crit|error|warn)\] [0-9#]+: \*[0-9]+ /\1 /' | sort | uniq -c || true
-          done
+          echo 'Uso antes da limpeza dos caches de pacotes:'
+          df -h /
+          du -sxh /var/backups/oryon /var/lib/oryon /var/www /var/log /root/.npm/_cacache /var/cache/apt/archives 2>/dev/null || true
+          du -x -h -d 1 /var/backups/oryon 2>/dev/null | sort -h | tail -n 4 || true
+          if test "$(df -P / | awk 'NR == 2 {print $4}')" -lt 524288; then
+              if test -d /var/cache/apt/archives; then apt-get clean; fi
+              if test -d /root/.npm/_cacache; then npm cache clean --force --cache /root/.npm; fi
+          fi
+          echo 'Uso depois da limpeza dos caches de pacotes:'
+          df -h /
+          curl --max-time 10 -sS -o /dev/null -w 'Arte no backend: http=%{response_code} bytes=%{size_download}\n' "http://127.0.0.1:3001$uri" || true
+          curl --max-time 10 -sS -o /dev/null -w 'Arte pelo Nginx: http=%{response_code} bytes=%{size_download}\n' "https://www.atosfardamentos.com.br$uri" || true
           REMOTE
           while IFS= read -r line; do printf '::notice::%s\n' "${line//%/%25}"; done < "$tmp/results"
           rm -f "$tmp/results"
