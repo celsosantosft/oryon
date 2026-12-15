@@ -1,14 +1,17 @@
-name: Diagnostico de acessos SSH
+name: Limpeza de copias redundantes de backups
 on:
   push:
     branches: [codex/diagnostico-layout-upload]
 permissions: {}
+concurrency:
+  group: oryon-backup-redundancy-cleanup
+  cancel-in-progress: false
 jobs:
-  check:
+  cleanup:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 48
     steps:
-      - name: Medir diretorios e resumir acessos SSH
+      - name: Preservar os compactados e remover somente as copias verificadas
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}
           PORT: ${{ secrets.DEPLOY_PORT }}
@@ -17,104 +20,65 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
-          tmp=$(mktemp -d)
-          trap 'rm -f "$tmp/key" "$tmp/hosts" "$tmp/results"; rmdir "$tmp"' EXIT
-          printf '%s\n' "$KEY" > "$tmp/key"
-          ssh-keyscan -T 8 -t ed25519 -p "${PORT:-22}" "$HOST" > "$tmp/hosts"
-          test "$(ssh-keygen -lf "$tmp/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
-          deploy_fingerprint=$(ssh-keygen -y -f "$tmp/key" | ssh-keygen -lf - | awk '{ print $2 }')
-          [[ "$deploy_fingerprint" =~ ^SHA256:[[:alnum:]+/]+$ ]]
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" "bash -s -- '$deploy_fingerprint'" > "$tmp/results" 2>&1 <<'REMOTE'
-          set -eu
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          mkdir -p "$work/fixture/release"
+          printf 'VALIDAR\n' > "$work/fixture/release/arquivo"
+          (
+              cd "$work/fixture"
+              tar -czf local.tar.gz release
+              tar --compare --ignore-zeros --quoting-style=literal --verbose -zf local.tar.gz > archive.txt
+              diff <(find release -print | sort) <(sed 's:/$::' archive.txt | sort)
+              printf 'ERROXXX\n' > release/arquivo
+              if tar --compare --ignore-zeros -zf local.tar.gz >/dev/null 2>&1; then exit 1; fi
+              printf 'VALIDAR\n' > release/arquivo
+              cp local.tar.gz broken.tar.gz
+              truncate -s -5 broken.tar.gz
+              if tar --compare --ignore-zeros -zf broken.tar.gz >/dev/null 2>&1; then exit 1; fi
+          )
+          printf '%s\n' "$KEY" > "$work/key"
+          ssh-keyscan -T 8 -t ed25519 -p "${PORT:-22}" "$HOST" > "$work/hosts"
+          test "$(ssh-keygen -lf "$work/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/hosts" -o ConnectTimeout=8 -o ServerAliveInterval=20 -i "$work/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
           export LC_ALL=C
-          echo '=== SSH de 13/12 a 15/12 antes da investigacao (hora de Fortaleza) ==='
-          journalctl -q -u ssh -u sshd --since '2026-12-13 03:00:00 UTC' --until '2026-12-15 03:00:00 UTC' -o cat --no-pager |
-              awk -v deploy="$1" '
-                { messages++ }
-                /Accepted publickey/ { public++; if (index($0,deploy)) automation++; else other++ }
-                /Accepted password|Accepted keyboard-interactive/ { password++ }
-                /Failed password|Failed publickey|Invalid user/ { refused++ }
-                END { printf "Registros SSH=%d; acessos com chave=%d; chave do deploy=%d; outras chaves=%d; senha ou interativo=%d; linhas de recusa=%d\n", messages,public,automation,other,password,refused }'
-          if [ -f /root/.ssh/authorized_keys ]; then
-              printf 'Ultima modificacao de authorized_keys do root: '
-              stat -c %y /root/.ssh/authorized_keys
-          fi
-          printf 'SSH efetivo: '
-          sshd -T 2>/dev/null | awk '/^(passwordauthentication|permitrootlogin|kbdinteractiveauthentication) / {printf "%s=%s ",$1,$2} END { print "" }'
-          printf 'Fail2ban: '
-          systemctl is-active fail2ban || true
-          echo '=== Autenticacao dos dias 13 e 14/12 nos arquivos do sistema ==='
-          for logfile in /var/log/auth.log /var/log/auth.log.[1-4] /var/log/auth.log.[1-4].gz; do
-              [ -f "$logfile" ] || continue
-              zcat -f -- "$logfile"
-          done | awk -v deploy="$1" '
-              ($0 ~ /^2026-12-(13|14)T/ || $0 ~ /^Dec (13|14) /) && /sshd/ {
-                messages++
-                if (/Accepted publickey/) { public++; if (index($0,deploy)) automation++; else other++ }
-                if (/Accepted password|Accepted keyboard-interactive/) password++
-                if (/Failed password|Failed publickey|Invalid user/) refused++
-              }
-              END { printf "Registros SSH=%d; acessos com chave=%d; chave do deploy=%d; outras chaves=%d; senha ou interativo=%d; linhas de recusa=%d\n", messages,public,automation,other,password,refused }'
-          echo '=== Acessos aceitos com outra chave no mesmo periodo ==='
-          keys=$(ssh-keygen -lf /root/.ssh/authorized_keys 2>/dev/null | awk '{print $2}')
-          for logfile in /var/log/auth.log /var/log/auth.log.[1-4] /var/log/auth.log.[1-4].gz; do
-              [ -f "$logfile" ] || continue
-              zcat -f -- "$logfile"
-          done | awk -v deploy="$1" -v authorized="$keys" '
-              /sshd/ && /Accepted publickey/ && !index($0,deploy) {
-                fingerprint=""
-                for(i=1;i<=NF;i++) if($i ~ /^SHA256:/) fingerprint=$i
-                if (($0 ~ /^2026-12-(13|14)T/ || $0 ~ /^Dec (13|14) /)) {
-                  seen[fingerprint]++
-                  timestamp=($1 ~ /^2026-/ ? $1 : $1 " " $2 " " $3)
-                  printf "Horario=%s; conta=%s; chave cadastrada para root=%s\n", timestamp, (/Accepted publickey for root / ? "root" : "outra"), (length(fingerprint) && index(authorized,fingerprint) ? "sim" : "sem correspondencia")
-                }
-                if (($0 ~ /^2026-12-(0[1-9]|1[0-2])T/ || $0 ~ /^Dec [ 0-9]( |[0-2] )/)) before[fingerprint]++
-              }
-              END { for(fingerprint in seen) { count++; historical+=before[fingerprint] } printf "Chaves distintas no periodo=%d; acessos anteriores das mesmas chaves desde 01/12=%d\n", count,historical }'
-          echo '=== Correlacao dos dois acessos SSH ==='
-          python3 - "$1" <<'PY'
-          import glob, gzip, ipaddress, json, os, re, subprocess, sys, urllib.request
-          deploy=sys.argv[1]
-          pattern=re.compile(r'Accepted publickey for (\S+) from (\S+) port \d+ ssh2: (\S+)(?: (SHA256:[A-Za-z0-9+/]+))?')
-          keys, source_deploy, unknown = set(), set(), set()
-          config=subprocess.run(['sshd','-T'],capture_output=True,text=True).stdout
-          for line in config.splitlines():
-              if line.startswith(('authorizedkeysfile ', 'authorizedkeyscommand ', 'trustedusercakeys ')):
-                  print(line)
-          for filename in ('/root/.ssh/authorized_keys','/root/.ssh/authorized_keys2'):
-              if os.path.isfile(filename):
-                  result=subprocess.run(['ssh-keygen','-lf',filename],capture_output=True,text=True).stdout
-                  keys.update(re.findall(r'SHA256:[A-Za-z0-9+/]+',result))
-          for filename in glob.glob('/var/log/auth.log*'):
-              opener=gzip.open if filename.endswith('.gz') else open
-              with opener(filename,'rt',errors='replace') as log:
-                  for line in log:
-                      match=pattern.search(line)
-                      if not match:
-                          continue
-                      login, source, kind, key=match.groups()
-                      if key == deploy:
-                          source_deploy.add(source)
-                      elif re.match(r'2026-12-14T0[01]:',line):
-                          unknown.add((line.split()[0], login, source, kind, key))
-          try:
-              with urllib.request.urlopen('https://api.github.com/meta',timeout=8) as response:
-                  action_nets=[ipaddress.ip_network(net) for net in json.load(response)['actions']]
-          except Exception:
-              action_nets=None
-          for time,login,source,kind,key in sorted(unknown):
-              address=ipaddress.ip_address(source)
-              github=any(address in net for net in action_nets) if action_nets is not None else 'indisponivel'
-              print(f'{time} conta={"admin" if login=="root" else "outra"} tipo={kind} origem_automacao={github} ip_tambem_usado_pelo_deploy={source in source_deploy} chave_ativa_local={key in keys} tem_fingerprint={bool(key)}')
-          PY
-          echo '=== Erros de disco do Nginx (logs atuais) ==='
-          { grep -h 'No space left on device' /var/log/nginx/*error*.log 2>/dev/null || true; } | awk '
-              /\/api\/uploads\// { image++ }
-              { total++ }
-              END { printf "Sem espaco: %d registros, %d em uploads\n",total,image }'
+          backup_root=/var/backups/oryon
+          test "$(realpath -e "$backup_root")" = "$backup_root"
+          temp=$(mktemp -d)
+          trap 'rm -f "$temp/disk" "$temp/archive"; rmdir "$temp"' EXIT
+          archive_count() {
+              find "$backup_root" -maxdepth 3 -type f \( -name 'oryon-backup-release.tar.gz' -o -name 'platform-backup.tar.gz' \) | wc -l
+          }
+          before=$(archive_count)
+          echo "::notice::Compactados antes: $before | $(df -h / | tail -n 1)"
+          removed=0
+          retained=0
+          for deployment in "$backup_root"/deploy-*; do
+              [[ "${deployment##*/}" =~ ^deploy-[0-9]+-[0-9]+$ ]] || continue
+              [[ "$(realpath -e -- "$deployment")" == "$deployment" ]] || continue
+              for pair in 'atos:release:oryon-backup-release.tar.gz' 'pd:release:oryon-backup-release.tar.gz' '.:platform:platform-backup.tar.gz'; do
+                  IFS=: read -r label staging archive <<< "$pair"
+                  parent="$deployment"
+                  if [[ "$label" != '.' ]]; then parent="$parent/$label"; fi
+                  [[ "$(realpath -e -- "$parent" 2>/dev/null)" == "$parent" ]] || continue
+                  cd "$parent"
+                  [[ -d "$staging" && ! -L "$staging" ]] || continue
+                  if [[ ! -f "$archive" || -L "$archive" ]] || [[ -z "$(find "$archive" -mmin +120 -print -quit)" ]]; then
+                      retained=$((retained + 1))
+                      continue
+                  fi
+                  if tar --compare --ignore-zeros --quoting-style=literal --verbose -zf "$archive" > "$temp/archive" 2>/dev/null &&
+                     find "$staging" -xdev -print | sort > "$temp/disk" &&
+                     sed 's:/$::' "$temp/archive" | sort | cmp -s "$temp/disk" -; then
+                      find "$staging" -xdev -depth -delete
+                      removed=$((removed + 1))
+                      if (( removed % 25 == 0 )); then echo "::notice::Copias verificadas removidas: $removed | $(df -h / | tail -n 1)"; fi
+                  else
+                      retained=$((retained + 1))
+                  fi
+              done
+          done
+          after=$(archive_count)
+          echo "::notice::Copias verificadas removidas: $removed | Copias preservadas sem equivalencia comprovada ou recentes: $retained | Compactados depois: $after | $(df -h / | tail -n 1)"
+          test "$after" -ge "$before"
           REMOTE
-          report=$(cat "$tmp/results")
-          report="${report//%/%25}"
-          printf '::notice::%s\n' "${report//$'\n'/%0A}"
-          rm -f "$tmp/results"
