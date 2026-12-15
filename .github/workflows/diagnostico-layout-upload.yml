@@ -24,28 +24,9 @@ jobs:
           test "$(ssh-keygen -lf "$tmp/hosts" | awk '{print $2}' | sort -u)" = 'SHA256:wf592o7P3h4I12EgQyridVf0BqDwm6Ir6UjoruQMxZg'
           ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/hosts" -o ConnectTimeout=8 -i "$tmp/key" -p "${PORT:-22}" "${LOGIN:-root}@$HOST" 'bash -s' > "$tmp/results" 2>&1 <<'REMOTE'
           set -eu
-          uri='/api/uploads/1795551435716-98fdc54f20201d40fa644685.jpeg'
-          backup_root=/var/backups/oryon
-          removed=0
-          set -o pipefail
-          for deployment in "$backup_root"/deploy-*; do
-              [[ "${deployment##*/}" =~ ^deploy-[0-9]+-[0-9]+$ ]] || continue
-              [[ "$(realpath -e -- "$deployment")" == "$deployment" ]] || continue
-              for label in atos pd; do
-                  [[ "$(realpath -e -- "$deployment/$label" 2>/dev/null)" == "$deployment/$label" ]] || continue
-                  cd "$deployment/$label"
-                  [[ -d release && ! -L release && -f oryon-backup-release.tar.gz && ! -L oryon-backup-release.tar.gz ]] || continue
-                  if cmp -s <(find release -print | LC_ALL=C sort) <(tar -tzf oryon-backup-release.tar.gz | sed 's:/$::' | LC_ALL=C sort) &&
-                     tar --compare -zf oryon-backup-release.tar.gz >/dev/null 2>&1; then
-                      find release -depth -delete
-                      removed=$((removed + 1))
-                  fi
-              done
-              if [ "$(df -P / | awk 'NR == 2 {print $4}')" -ge 4194304 ]; then break; fi
-          done
-          echo "Copias temporarias identicas ao arquivo preservado removidas: $removed"
-          df -h / | tail -n 1
-          curl --max-time 15 -sS -o /dev/null -w 'Arte pelo Nginx: http=%{response_code} bytes=%{size_download}\n' "https://www.atosfardamentos.com.br$uri"
+          lsblk -b -o NAME,SIZE,FSTYPE,TYPE,MOUNTPOINTS /dev/xvda
+          df -h /
+          if command -v growpart >/dev/null; then growpart -N /dev/xvda 4 || true; fi
           REMOTE
           while IFS= read -r line; do printf '::notice::%s\n' "${line//%/%25}"; done < "$tmp/results"
           rm -f "$tmp/results"
