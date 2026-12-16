@@ -14,6 +14,7 @@ const MyPlan = lazy(() => import('./pages/MyPlan'));
 const Orders = lazy(() => import('./pages/Orders'));
 const Quotes = lazy(() => import('./pages/Quotes'));
 const Reports = lazy(() => import('./pages/Reports'));
+const Support = lazy(() => import('./pages/Support'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const WeeklyDeliveries = lazy(() => import('./pages/WeeklyDeliveries'));
 const Products = lazy(() => import('./pages/Products'));
@@ -107,6 +108,7 @@ function App() {
                                 <Route path="/visao" element={<SmartHomeRoute preview />} />
                                 
                                 <Route path="/users" element={<Users />} />
+                                <Route path="/suporte" element={<Support />} />
                                 <Route path="/meu-plano" element={<MyPlan />} />
                                 <Route path="/orders" element={<Orders />} />
                                 <Route path="/orders-preview" element={<Orders key="preview" preview />} />

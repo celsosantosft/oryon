@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/useTheme';
 import { Link, useNavigate } from 'react-router-dom';
 import { availableModules } from '../utils/moduleAccess';
+import { NotificationBell } from '../components/NotificationBell';
 import DeliveryCalendar from './DeliveryCalendar';
 import './Dashboard.css';
 
@@ -83,6 +84,7 @@ const Dashboard = ({ preview = false }) => {
     };
     const header = <PageHeader title="Painel de Controle" mobileTitle="Painel" description="Visão geral das operações" icon={<Icons.Dashboard />}
         actions={<div className="overview-actions" role="group" aria-label="Ações do painel">
+            <NotificationBell />
             <MobileHeaderAction iconOnly ariaLabel={darkTheme ? 'Ativar modo claro' : 'Ativar modo escuro'}>
                 <IconButton className="overview-theme-toggle" label={darkTheme ? 'Ativar modo claro' : 'Ativar modo escuro'}
                     icon={darkTheme ? <Icons.Sun /> : <Icons.Moon />} variant="outline" aria-pressed={darkTheme} onClick={toggleTheme} />

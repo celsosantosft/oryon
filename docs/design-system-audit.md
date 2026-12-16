@@ -1,5 +1,10 @@
 # Auditoria e progresso do Design System
 
+## Notificações e suporte — 16/12/2026
+
+- Dashboard e Suporte usam NotificationBell e MobileHeaderAction. O menu do ERP abre Suporte e o painel do proprietário usa SupportDesk para atender chamados e publicar comunicados.
+- Fluxo verificado no Chrome com banco temporário, do envio à resposta e leitura, em 390 px. Revisão de largura de 360 a 1920 px. Sem teste em aparelho físico ou envio para empresas reais.
+
 ## Limpar junto à busca de pedidos — 15/12/2026
 
 - `Orders.jsx` posiciona o mesmo botão Limpar imediatamente após a busca, antes do status e das datas. `OrdersPreview.css` mantém o controle na mesma linha no celular, com alvo de 44 px. Condição de exibição e handler de limpeza preservados.

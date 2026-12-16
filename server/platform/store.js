@@ -9,6 +9,7 @@ function createStore(root) {
         if (err) reject(err); else resolve({ id: this.lastID, changes: this.changes });
     }));
     const all = (sql, params = []) => new Promise((resolve, reject) => db.all(sql, params, (err, rows) => err ? reject(err) : resolve(rows)));
+    db.configure('busyTimeout', 3000);
     const ready = run(`CREATE TABLE IF NOT EXISTS companies (
         slug TEXT PRIMARY KEY, hostname TEXT NOT NULL UNIQUE, profile TEXT NOT NULL,
         monthly_cents INTEGER NOT NULL, due_day INTEGER NOT NULL,
@@ -25,6 +26,7 @@ function createStore(root) {
         id INTEGER PRIMARY KEY CHECK(id=1), password_hash TEXT NOT NULL,
         version INTEGER NOT NULL DEFAULT 0, must_change INTEGER NOT NULL DEFAULT 0
     )`)).then(async () => {
+        await require('./support').migrateSupport(run);
         const columns = await all('PRAGMA table_info(companies)');
         if (!columns.some(column => column.name === 'installation_mode')) await run("ALTER TABLE companies ADD COLUMN installation_mode TEXT NOT NULL DEFAULT 'managed'");
         if (!columns.some(column => column.name === 'billing_configured')) await run('ALTER TABLE companies ADD COLUMN billing_configured INTEGER NOT NULL DEFAULT 1');

@@ -197,6 +197,8 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                         </button>}
                 </li>)}</ul>
             </div>)}
+            <div className="shell-nav-section"><SidebarLink to="/suporte" icon={<Icons.Headset />}
+                label="Suporte" collapsed={collapsed} onLinkClick={handleLinkClick} /></div>
             {isFinanceModule && <div className="shell-nav-section"><SidebarLink to="/" icon={<Icons.Back />}
                 label="Voltar ao ERP Principal" collapsed={collapsed} onLinkClick={handleLinkClick} isBackLink /></div>}
         </nav>

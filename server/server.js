@@ -54,6 +54,7 @@ if (process.env.APP_MANAGED_TENANT === '1') {
 }
 app.use('/api/uploads', express.static(appPaths.uploadsDir));
 require('./platform/subscription').installSubscription(app);
+app.use('/api/support', require('./middlewares/auth').authenticateToken, require('./platform/support').supportRouter());
 app.use(require('./platform/moduleAccess').moduleAccess());
 
 // --- IMPORTA��O DAS GAVETAS (ROTAS) ---

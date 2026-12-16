@@ -1,5 +1,7 @@
 # Plataforma SaaS
 
+- Suporte fica no banco da plataforma. O ERP identifica a empresa pelo perfil da instalação e limita chamados e leituras ao usuário autenticado. O proprietário atende as empresas e publica comunicados no painel Tudo no Verde. O sino exibe a cobrança em aberto mais antiga apenas para administradores, a partir de cinco dias antes do vencimento, no fuso de Fortaleza.
+
 - O Checkout Pro via Orders paga uma cobrança já gerada em Meu plano. A baixa exige webhook assinado, consulta da order vinculada à cobrança e crédito integral em BRL. O ambiente de teste não dá baixa. O gateway é habilitado por instalação.
 - Notas fiscais são opcionais. O proprietário define `fiscalMode` diretamente em Empresas → Notas fiscais, inclusive nas instalações externas vinculadas. A escolha explícita (`fiscalControl=owner`) prevalece sobre o modo automático e independe do recurso de contas financeiras. Nenhuma ativação em lote. Novas empresas começam desativadas. Somente o comando Notas fiscais do proprietário pode conceder produção com confirmação por empresa. O cliente escolhe o ambiente separadamente. Produção exige teste autorizado por tipo, CNPJ e município emissor. Não aplicar a variável de produção global às empresas gerenciadas. Modos e instalações externas em `docs/fiscal.md`.
 

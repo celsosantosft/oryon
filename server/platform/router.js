@@ -51,6 +51,7 @@ function createPlatformRouter(store, runtime, config) {
             next();
         } catch { res.status(401).json({ message: 'Entre novamente no painel do desenvolvedor.' }); }
     });
+    router.use('/support', require('./support').supportRouter(store));
     router.post('/session/refresh', (req, res) => res.json(session(req.credential)));
     router.post('/account/password', rateLimit({ windowMs: 900000, limit: 10, standardHeaders: 'draft-8', legacyHeaders: false }), async (req, res) => {
         const { currentPassword, newPassword } = req.body || {};

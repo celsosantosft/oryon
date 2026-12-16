@@ -1,0 +1,57 @@
+.support-bell.ds-button { position: relative; overflow: visible; }
+.support-bell > span:last-child:not(.ds-icon) {
+    position: absolute; top: -5px; right: -5px; padding: 0 4px; min-width: 19px; border-radius: 12px;
+    color: white; background: #b91c1c; font-size: 11px; font-weight: 700; line-height: 19px;
+}
+.support-overlay .oryon-modal-card { max-width: 520px !important; }
+.support-overlay .oryon-modal-body { padding-bottom: max(24px, env(safe-area-inset-bottom)) !important; }
+.support-desk.ds-card, .support-stack { min-width: 0; color: var(--oryon-ink); font-size: 14px; overflow-wrap: anywhere; }
+.support-desk.ds-card { padding: 0; }
+.support-stack { display: flex; flex-direction: column; gap: 16px; }
+.support-stack textarea.ds-field { height: auto; min-height: 112px; resize: vertical; padding: 12px; line-height: 1.5; }
+.support-stack .ds-field { width: 100%; min-width: 0; }
+.support-broadcast { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
+.support-broadcast input { width: 18px; height: 18px; accent-color: var(--oryon-accent); }
+.support-stack [role=alert] { color: var(--oryon-danger); }
+.support-between, .support-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; }
+.support-tools { padding: 16px 20px; border-bottom: 1px solid var(--oryon-border); gap: 12px; }
+.support-tools h2 { margin: 0 auto 0 0; font-size: 16px; font-weight: 600; }
+.support-tools select { width: auto; font-size: 14px; }
+.support-desk > [role=status] { padding: 12px 20px; color: var(--oryon-success); background: var(--oryon-success-bg); }
+.support-row {
+    width: 100%; padding: 16px 20px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+    gap: 12px; align-items: center; border: 0; text-align: left; background: transparent;
+    font: inherit; color: inherit; cursor: pointer; transition: background var(--oryon-motion-fast);
+}
+.support-row:last-child { border-radius: 0 0 16px 16px; }
+.support-row + .support-row { border-top: 1px solid var(--oryon-border); }
+.support-row:focus-visible { outline: 2px solid var(--oryon-accent); outline-offset: -3px; }
+.support-emblem { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--oryon-surface-subtle); color: var(--oryon-accent); }
+.support-row strong, .support-notice strong, .support-stack strong { font-weight: 600; line-height: 1.5; }
+.support-row small, .support-stack small, .support-meta { font-size: 12px; color: var(--oryon-muted); line-height: 1.5; }
+.support-row small, .support-stack small { display: block; margin-top: 4px; }
+.support-meta { margin-bottom: 8px; font-weight: 600; justify-content: flex-start; }
+.support-meta time { font-weight: 400; margin-left: auto; }
+.support-notice, .support-message { border: 1px solid var(--oryon-border); border-radius: 12px; padding: 16px; }
+.support-notice.is-unread { border-left: 3px solid var(--oryon-accent); background: var(--oryon-surface-subtle); }
+.support-notice .ds-button { margin-top: 8px; padding-inline: 0; }
+.support-notice p, .support-message p { margin: 4px 0 0; line-height: 1.55; white-space: pre-wrap; }
+.support-message.staff { background: var(--oryon-surface-subtle); }
+.support-message.closed { background: var(--oryon-success-bg); color: var(--oryon-success); }
+.support-desk > .support-notice { margin: 16px; }
+@media (hover: hover) and (pointer: fine) {
+    .support-row:hover { background: var(--oryon-surface-subtle); }
+}
+@media (max-width: 999px) {
+    .ds-page-header--mobile + .support-desk { margin-top: 12px; }
+}
+@media (max-width: 640px) {
+    .support-tools { padding: 16px; gap: 8px; }
+    .support-tools select { width: 100%; order: 3; }
+    .support-row { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 16px; }
+    .support-row .support-emblem { display: none; }
+    .support-row > svg { grid-row: 1 / 3; grid-column: 2; }
+    .support-row .ds-badge { justify-self: start; }
+    .support-stack .ds-field { font-size: 16px; }
+    .support-between > .ds-button { min-height: 44px; }
+}
