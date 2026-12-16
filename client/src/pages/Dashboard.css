@@ -43,6 +43,7 @@
 .overview-stage.is-empty .overview-stage-label { color: var(--oryon-muted, #64748b); }
 .overview-stage:focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: 2px; border-radius: 12px; }
 .overview-content-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); align-items: start; gap: 24px; }
+.overview-production-column { display: grid; min-width: 0; gap: 24px; }
 .overview-products-list { display: grid; gap: 24px; }
 .overview-product { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(0, 1.5fr) 36px; align-items: center; gap: 16px; min-width: 0; }
 .overview-product-name { font-size: 12px; color: var(--oryon-muted, #475569); line-height: 1.5; overflow-wrap: anywhere; }

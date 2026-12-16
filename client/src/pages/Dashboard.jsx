@@ -102,7 +102,6 @@ const Dashboard = ({ preview = false }) => {
 
     return <div className={`overview-dashboard${preview ? ' dashboard-preview-content' : ''}`}>
         {header}
-        <DeliveryCalendar apiBaseUrl={API_BASE_URL} token={token} />
         <div className="overview-summary-bar">
             <span className="overview-summary-title">Resumo geral</span>
             <Button variant="ghost" className="overview-privacy-toggle" icon={amountsHidden ? <Icons.Eye /> : <Icons.EyeOff />}
@@ -134,18 +133,21 @@ const Dashboard = ({ preview = false }) => {
             </div>
         </Card>
         <div className="overview-content-grid">
-            <Card as="section" className="overview-card overview-products">
-                <SectionHeader title="Produtos em Produção" description="Distribuição dos itens em andamento" />
-                {data.productCounts.length === 0 ? <div className="overview-empty"><span className="overview-empty-icon"><Icons.Box size={20} /></span>
-                    <strong>Nenhum produto em produção</strong><p>Os itens aparecerão aqui conforme os pedidos avançarem.</p></div>
-                    : <div className="overview-products-list">{data.productCounts.map((item, index) => <div className="overview-product" key={`${item.product_type}-${index}`}>
-                        <span className="overview-product-name" title={item.product_type}>{item.product_type}</span>
-                        <div className="overview-product-track" role="meter" aria-label={item.product_type} aria-valuemin={0} aria-valuemax={maxProductCount} aria-valuenow={item.count}>
-                            <span style={{ width: `${productBarPercent(item.count, maxProductCount)}%` }} />
-                        </div>
-                        <strong className="overview-product-count">{item.count}</strong>
-                    </div>)}</div>}
-            </Card>
+            <div className="overview-production-column">
+                <Card as="section" className="overview-card overview-products">
+                    <SectionHeader title="Produtos em Produção" description="Distribuição dos itens em andamento" />
+                    {data.productCounts.length === 0 ? <div className="overview-empty"><span className="overview-empty-icon"><Icons.Box size={20} /></span>
+                        <strong>Nenhum produto em produção</strong><p>Os itens aparecerão aqui conforme os pedidos avançarem.</p></div>
+                        : <div className="overview-products-list">{data.productCounts.map((item, index) => <div className="overview-product" key={`${item.product_type}-${index}`}>
+                            <span className="overview-product-name" title={item.product_type}>{item.product_type}</span>
+                            <div className="overview-product-track" role="meter" aria-label={item.product_type} aria-valuemin={0} aria-valuemax={maxProductCount} aria-valuenow={item.count}>
+                                <span style={{ width: `${productBarPercent(item.count, maxProductCount)}%` }} />
+                            </div>
+                            <strong className="overview-product-count">{item.count}</strong>
+                        </div>)}</div>}
+                </Card>
+                <DeliveryCalendar apiBaseUrl={API_BASE_URL} token={token} />
+            </div>
             <div className="overview-alerts">
                 {data.overdueList && <AlertCard title="Pedidos Atrasados" tone="danger" icon={<Icons.Alert />} orders={data.overdueList}
                     emptyTitle="Nenhum pedido atrasado" emptyDescription="Os pedidos estão dentro do prazo de entrega." />}
