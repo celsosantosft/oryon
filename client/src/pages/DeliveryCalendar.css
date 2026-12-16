@@ -1,0 +1,72 @@
+.delivery-calendar { margin-bottom: 24px; }
+.delivery-calendar-header, .delivery-calendar-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.delivery-calendar-header { flex-wrap: wrap; margin-bottom: 16px; }
+.delivery-calendar-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+}
+.delivery-calendar-header h2 svg { width: 20px; height: 20px; color: var(--oryon-accent); }
+.delivery-calendar-navigation .ds-icon-button { min-width: 44px; min-height: 44px; }
+.delivery-calendar-previous { transform: rotate(180deg); }
+.delivery-calendar-month { font-size: 14px; font-weight: 600; text-align: center; min-width: 8.5rem; }
+.delivery-calendar-month::first-letter { text-transform: uppercase; }
+.delivery-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+.delivery-calendar-grid > abbr { padding-block: 4px 8px; text-align: center; text-decoration: none; color: var(--oryon-muted); font-size: 12px; font-weight: 600; }
+.delivery-calendar-day {
+    display: grid;
+    place-items: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: clamp(44px, 9cqw, 96px);
+    align-content: center;
+    padding: 2px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: var(--oryon-surface-subtle);
+    color: var(--oryon-ink);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+.delivery-calendar-day[aria-current="date"], .delivery-calendar-day[aria-pressed="true"] {
+    border-color: var(--oryon-accent);
+    background: var(--oryon-accent-bg);
+    color: var(--oryon-accent);
+    font-weight: 700;
+}
+.delivery-calendar-day:focus-visible { outline: 2px solid var(--oryon-focus); outline-offset: 1px; }
+@media (hover: hover) and (pointer: fine) {
+    .delivery-calendar-day:hover { border-color: var(--oryon-accent); }
+}
+.delivery-calendar-count {
+    min-width: 18px;
+    max-width: 100%;
+    padding-inline: 3px;
+    border-radius: 10px;
+    background: var(--oryon-accent-bg);
+    color: var(--oryon-accent);
+    font-size: 11px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+.delivery-calendar-feedback, .delivery-calendar-details { margin-top: 16px; color: var(--oryon-muted); font-size: 13px; }
+div.delivery-calendar-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.delivery-calendar-details h3 { font-size: 14px; margin-bottom: 6px; color: var(--oryon-ink); }
+.delivery-calendar-details ul { list-style: none; overflow-wrap: anywhere; }
+.delivery-calendar-details li { display: flex; flex-wrap: wrap; column-gap: 12px; padding-block: 8px; border-top: 1px solid var(--oryon-border); }
+.delivery-calendar-details li strong { color: var(--oryon-ink); }
+@container (max-width: 520px) {
+    .delivery-calendar.overview-card { padding: 12px; }
+    .delivery-calendar-navigation { width: 100%; }
+}

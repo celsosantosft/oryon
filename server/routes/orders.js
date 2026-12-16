@@ -1568,6 +1568,25 @@ router.post('/api/orders/:code/reset', authenticateToken, authorizeRole(['admin'
     });
 });
 
+router.get('/api/dashboard/deliveries', authenticateToken, (req, res) => {
+    const { month } = req.query;
+    if (typeof month !== 'string' || !/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month)) {
+        return res.status(400).json({ message: 'Informe o mês no formato AAAA-MM.' });
+    }
+
+    const start = `${month}-01`;
+    db.all(`
+        SELECT id, client_name, tracking_code, status, substr(delivery_date, 1, 10) AS delivery_date
+        FROM orders
+        WHERE status NOT IN ('Entregue/Concluído', 'Cancelado', 'Arte Arquivada')
+          AND delivery_date >= ? AND delivery_date < date(?, '+1 month')
+        ORDER BY delivery_date, client_name COLLATE NOCASE, id
+    `, [start, start], (error, deliveries) => {
+        if (error) return res.status(500).json({ message: 'Não foi possível carregar o calendário de entregas.' });
+        res.json({ deliveries });
+    });
+});
+
 router.get('/api/dashboard/summary', authenticateToken, (req, res) => {
     const now = new Date();
     const monthStartDate = new Date(now.getFullYear(), now.getMonth(), 1);

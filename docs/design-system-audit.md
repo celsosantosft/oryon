@@ -94,6 +94,8 @@ Cabeçalhos, containers, SVGs, tipografia e KPIs foram migrados para a base comp
 
 ## Entregas da Semana
 
+- O Painel de Controle abre com um calendário mensal de entregas pendentes. Os dias com pedidos mostram a quantidade e abrem a lista do dia. Navegação mensal e visualização em 390 e 1440 px conferidas no Chrome.
+
 - Em `WeeklyDeliveries.jsx`, o botão Histórico abre as mudanças de status na própria janela e mostra as três últimas ao passar o mouse. `OrderHistory` compartilha a linha do tempo com Pedidos. Chrome isolado cobriu prévia, teclado, retorno aos detalhes e histórico vazio nos temas Atos e PD.
 - Em 15/12/2026, `WeeklyDeliveries.jsx` e `WeeklyDeliveries.css` receberam ações compactas no desktop, detalhes em duas colunas, confirmação com `ConfirmDialog` e aviso com `Toast`. Em larguras intermediárias, código e produto ficam junto ao cliente. O envio bloqueia apenas o pedido afetado.
 - Teste em Chrome isolado de 320 a 1920 px com Atos claro e PD escuro, incluindo movimento reduzido, foco, Escape, cancelamento, busca vazia e respostas simuladas de erro e sucesso. A validação do toque foi feita no navegador.

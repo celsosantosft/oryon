@@ -8,6 +8,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/useTheme';
 import { Link, useNavigate } from 'react-router-dom';
 import { availableModules } from '../utils/moduleAccess';
+import DeliveryCalendar from './DeliveryCalendar';
 import './Dashboard.css';
 
 const STAGES = [
@@ -101,6 +102,7 @@ const Dashboard = ({ preview = false }) => {
 
     return <div className={`overview-dashboard${preview ? ' dashboard-preview-content' : ''}`}>
         {header}
+        <DeliveryCalendar apiBaseUrl={API_BASE_URL} token={token} />
         <div className="overview-summary-bar">
             <span className="overview-summary-title">Resumo geral</span>
             <Button variant="ghost" className="overview-privacy-toggle" icon={amountsHidden ? <Icons.Eye /> : <Icons.EyeOff />}
