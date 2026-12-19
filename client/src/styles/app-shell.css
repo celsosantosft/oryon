@@ -49,59 +49,22 @@
 .shell-user-copy { display: flex; flex-direction: column; flex: 1; min-width: 0; max-width: 100%; gap: 2px; opacity: 1; overflow: hidden; white-space: nowrap; transition: max-width 200ms var(--shell-ease), opacity 200ms var(--shell-ease); }
 .shell-user-copy strong { color: var(--shell-sidebar-text, var(--oryon-ink)); font-size: 12px; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
 .shell-user-copy > span { color: var(--shell-sidebar-text, var(--oryon-muted)); font-size: 11px; }
-.shell-plan-card {
-    --plan-status: var(--shell-sidebar-text, var(--oryon-muted));
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 6px;
-    min-width: 0; padding: 0 9px; border: 1px solid var(--shell-sidebar-border, var(--oryon-border));
-    border-radius: 10px; background: color-mix(in srgb, var(--shell-sidebar-bg, var(--oryon-surface)) 96%, var(--shell-sidebar-text, var(--oryon-ink)));
-    color: var(--shell-sidebar-text, var(--oryon-ink));
-}
-.shell-plan-card.is-active { background: var(--shell-sidebar-active-bg, var(--oryon-accent-bg)); color: var(--shell-sidebar-active-text, var(--oryon-accent)); }
-.shell-plan-card[data-tone="success"] { --plan-semantic: var(--oryon-success); }
-.shell-plan-card[data-tone="warning"] { --plan-semantic: var(--oryon-warning); }
-.shell-plan-card[data-tone="danger"] { --plan-semantic: var(--oryon-danger); }
-.shell-plan-card:not([data-tone="neutral"]) { --plan-status: var(--plan-semantic); }
-.shell-plan-card[data-dark-surface]:not([data-tone="neutral"]) { --plan-status: color-mix(in srgb, var(--plan-semantic) 35%, white); }
-.shell-plan-card.is-active:not([data-tone="neutral"]) { --plan-status: var(--shell-sidebar-active-text, var(--plan-semantic)); }
-.shell-plan-link {
-    min-width: 0; min-height: 42px; display: flex; align-items: center; gap: 8px;
-    padding: 5px 0; border-radius: 6px; color: inherit; text-decoration: none;
-}
-.shell-plan-emblem { display: none; }
-.shell-plan-copy { display: grid; gap: 2px; min-width: 0; flex: 1; line-height: 1.25; }
-.shell-plan-copy strong { font-size: 13px; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
-.shell-plan-deadline { display: flex; align-items: baseline; gap: 5px; color: var(--plan-status); font-size: 11px; font-weight: 500; }
-.shell-plan-card:not([data-tone="neutral"]) .shell-plan-deadline::before {
-    content: ""; flex: 0 0 5px; align-self: center; height: 5px; border-radius: 50%; background: currentColor;
-}
-.shell-plan-arrow {
-    display: flex; flex: none; opacity: .6; transition: transform 140ms var(--shell-ease);
-}
-.shell-plan-arrow svg { width: 14px; height: 14px; }
-.shell-plan-progress {
-    grid-column: 1 / -1; height: 3px; margin-bottom: 6px; overflow: hidden; border-radius: 999px;
-    background: color-mix(in srgb, currentColor 13%, transparent);
-}
-.shell-plan-progress > span { display: block; height: 100%; border-radius: inherit; background: var(--plan-status); opacity: .78; }
-.shell-plan-action {
-    display: grid; min-height: 30px; align-content: center; padding: 0 6px; border-radius: 6px;
-    color: inherit; font-size: 11px; font-weight: 600; text-decoration: none;
-    background: color-mix(in srgb, currentColor 7%, transparent);
-}
-.oryon-shell :is(.shell-plan-link, .shell-plan-action, .shell-footer-button):focus-visible {
-    outline: 2px solid var(--oryon-focus); outline-offset: 1px;
-}
-@media (hover: hover) and (pointer: fine) {
-    .shell-plan-link:hover .shell-plan-arrow { transform: translateX(2px); }
-    .shell-plan-action:hover { background: color-mix(in srgb, currentColor 14%, transparent); }
-}
-.is-collapsed .shell-sidebar .shell-plan-card { display: flex; justify-content: center; padding: 0; border: 0; background: transparent; }
-.is-collapsed .shell-plan-link { justify-content: center; min-width: 36px; min-height: 36px; padding: 0; border-radius: 50%; }
-.is-collapsed .shell-plan-emblem {
-    display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; color: var(--plan-status);
-    background: color-mix(in srgb, var(--plan-status) 10%, var(--shell-sidebar-bg, var(--oryon-surface)));
-}
-.is-collapsed :is(.shell-plan-copy, .shell-plan-arrow, .shell-plan-action, .shell-plan-progress) { display: none; }
+.shell-plan-card { display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 10px 12px; min-height: 52px; border: 1px solid var(--shell-sidebar-border, var(--oryon-border)); border-radius: 12px; color: var(--shell-sidebar-text, var(--oryon-ink)); background: color-mix(in srgb, var(--shell-sidebar-bg, white) 95%, var(--oryon-accent)); text-decoration: none; overflow: hidden; }
+.shell-plan-top { display: flex; align-items: center; width: 100%; min-width: 0; }
+.shell-plan-card.is-active { background: var(--shell-sidebar-active-bg, var(--oryon-accent-bg)); border-color: var(--shell-sidebar-border, var(--oryon-accent-border)); color: var(--shell-sidebar-active-text, var(--oryon-accent)); }
+.shell-plan-copy { display: grid; flex: 1; min-width: 0; max-width: 100%; gap: 2px; margin-right: 8px; white-space: nowrap; overflow: hidden; opacity: 1; transition: max-width 200ms var(--shell-ease), opacity 200ms var(--shell-ease), margin 200ms var(--shell-ease); }
+.shell-plan-copy > span { font-size: 11px; color: var(--shell-sidebar-text, var(--oryon-muted)); }
+.shell-plan-copy strong { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell-plan-status { flex: 0 0 7px; width: 7px; height: 7px; border-radius: 50%; transition: margin 200ms var(--shell-ease); }
+.shell-plan-arrow { display: inline-flex; flex: none; max-width: 16px; margin-left: 8px; color: var(--shell-sidebar-text, var(--oryon-muted)); opacity: 1; overflow: hidden; transition: max-width 200ms var(--shell-ease), opacity 200ms var(--shell-ease), margin 200ms var(--shell-ease); }
+.shell-plan-collapsed-icon { display: inline-flex; flex: 0 0 0; width: 0; max-width: 0; opacity: 0; overflow: hidden; transition: flex-basis 200ms var(--shell-ease), width 200ms var(--shell-ease), max-width 200ms var(--shell-ease), opacity 200ms var(--shell-ease); }
+.shell-plan-collapsed-icon svg { flex: 0 0 16px; }
+.shell-plan-progress { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
+.shell-plan-progress-track { display: block; width: 100%; height: 4px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--shell-sidebar-text, var(--oryon-muted)) 16%, transparent); }
+.shell-plan-progress-fill { display: block; height: 100%; border-radius: inherit; transition: width 240ms var(--shell-ease); }
+.shell-plan-progress-label { display: block; font-size: 11px; line-height: 1.25; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: color-mix(in srgb, var(--shell-sidebar-text, var(--oryon-muted)) 78%, var(--shell-sidebar-bg, white)); }
+.shell-plan-progress.is-warning .shell-plan-progress-label { color: var(--oryon-warning); font-weight: 600; }
+.shell-plan-progress.is-danger .shell-plan-progress-label { color: var(--oryon-danger); font-weight: 600; }
 .shell-plan-name { margin: 0; padding: 8px; max-height: 40px; opacity: 1; overflow: hidden; white-space: nowrap; color: var(--shell-sidebar-text, var(--oryon-muted)); font-size: 12px; transition: max-height 200ms var(--shell-ease), padding 200ms var(--shell-ease), opacity 200ms var(--shell-ease); }
 .shell-footer-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 3px; }
 .shell-sidebar .shell-footer-actions .shell-footer-button {
@@ -142,6 +105,12 @@
 .is-collapsed .shell-nav-section-label { max-height: 0; margin-bottom: 0; opacity: 0; }
 .is-collapsed .shell-nav-section + .shell-nav-section { margin-top: 8px; padding-top: 8px; border-top-color: transparent; }
 .is-collapsed .shell-nav-section + .shell-nav-section::before { width: 24px; opacity: 1; }
+.is-collapsed .shell-plan-card { gap: 0; }
+.is-collapsed .shell-plan-top { justify-content: center; }
+.is-collapsed .shell-plan-progress { display: none; }
+.is-collapsed .shell-plan-copy, .is-collapsed .shell-plan-arrow { margin-inline: 0; }
+.is-collapsed .shell-plan-collapsed-icon { flex-basis: 16px; width: 16px; max-width: 16px; opacity: 1; }
+.is-collapsed .shell-plan-status { margin-left: 8px; }
 .is-collapsed .shell-plan-name { max-height: 0; padding-block: 0; opacity: 0; }
 .shell-nav { --nav-thumb: transparent; scrollbar-color: var(--nav-thumb) transparent; transition: scrollbar-color 140ms ease; }
 .shell-nav::-webkit-scrollbar { width: 4px; }
@@ -284,7 +253,18 @@
 .is-drawer-layout .shell-user-copy > span { font-size: 11.5px; line-height: 1.2; }
 .is-drawer-layout .shell-footer-actions { margin-top: 0; }
 .is-drawer-layout .shell-sidebar .shell-footer-actions .shell-footer-button { width: 44px; height: 44px; min-height: 44px; }
-.is-drawer-layout :is(.shell-plan-action, .shell-plan-link) { min-height: 44px; }
+.is-drawer-layout .shell-plan-card { min-height: 44px; padding: 0 12px; border-radius: 12px; gap: 7px; }
+.is-drawer-layout .shell-plan-card.has-progress { padding: 10px 12px; }
+.is-drawer-layout .shell-plan-top { gap: 10px; }
+.is-drawer-layout .shell-plan-collapsed-icon { flex: 0 0 18px; width: 18px; max-width: 18px; opacity: 1; color: var(--shell-sidebar-active-text, var(--oryon-accent)); }
+.is-drawer-layout .shell-plan-copy { display: flex; align-items: baseline; gap: 6px; margin-right: 0; }
+.is-drawer-layout .shell-plan-copy > span { display: none; }
+.is-drawer-layout .shell-plan-card[data-has-plan="true"] .shell-plan-copy > span { display: inline; font-size: 12px; color: color-mix(in srgb, var(--shell-sidebar-text, var(--oryon-muted)) 75%, var(--shell-sidebar-bg, white)); }
+.is-drawer-layout .shell-plan-card[data-has-plan="true"] .shell-plan-copy > span::after { content: '·'; margin-left: 6px; }
+.is-drawer-layout .shell-plan-copy strong { font-size: 13px; font-weight: 600; color: inherit; }
+.is-drawer-layout .shell-plan-card.is-active .shell-plan-copy strong { color: var(--shell-sidebar-active-text, var(--oryon-accent)); }
+.is-drawer-layout .shell-plan-status { margin-left: auto; flex: 0 0 8px; width: 8px; height: 8px; }
+.is-drawer-layout .shell-plan-arrow { margin-left: 2px; }
 
 @media (min-width: 1024px) {
  .whatsapp-shell .whatsapp-back-source { display: none !important; }

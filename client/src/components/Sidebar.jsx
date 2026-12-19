@@ -124,8 +124,8 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                     signal: controller.signal
                 });
                 if (!response.ok) throw new Error('Assinatura indisponível');
-                const { subscription, invoice, lastPaidInvoice, upgrades } = await response.json();
-                if (!controller.signal.aborted) setPlanStatus({ subscription, invoice, lastPaidInvoice, upgrades });
+                const { subscription, invoice, lastPaidInvoice } = await response.json();
+                if (!controller.signal.aborted) setPlanStatus({ subscription, invoice, lastPaidInvoice });
             } catch {
                 if (!controller.signal.aborted) setPlanStatus(null);
             }
@@ -141,28 +141,17 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
     }, [API_BASE_URL, canOpenPlan, token]);
 
     const billingStatus = planStatus?.subscription?.billing_status;
-    const planProgress = planExpiryProgress(planStatus);
-    const daysLeft = planProgress?.daysLeft;
-    const overdue = billingStatus === 'active' && planStatus.invoice?.due_date < today();
-    const statusLabels = {
-        cancelled: 'Plano cancelado',
-        exempt: 'Assinatura isenta',
-        trial: 'Assinatura em teste',
-        active: 'Em dia',
-    };
-    let planStatusLabel = statusLabels[billingStatus] || 'Situação indisponível';
-    let planTone = billingStatus === 'cancelled' ? 'danger' : 'neutral';
-    if (overdue) {
-        planStatusLabel = 'Plano vencido';
-        planTone = 'danger';
-    } else if (daysLeft !== undefined) {
-        planStatusLabel = daysLeft === 0 ? 'Vence hoje'
-            : daysLeft === 1 ? 'Vence amanhã' : `Vence em ${daysLeft} dias`;
-        planTone = daysLeft <= 3 ? 'danger' : daysLeft <= 7 ? 'warning' : 'success';
+    let indicator = { label: 'Situação indisponível', color: '#94a3b8' };
+    if (billingStatus === 'cancelled') indicator = { label: 'Assinatura cancelada', color: '#f87171' };
+    else if (billingStatus === 'exempt') indicator.label = 'Assinatura isenta';
+    else if (billingStatus === 'trial') indicator.label = 'Assinatura em teste';
+    else if (billingStatus === 'active') {
+        indicator = planStatus.invoice?.due_date < today()
+            ? { label: 'Pagamento atrasado', color: '#fb923c' }
+            : { label: 'Pagamento em dia', color: '#4ade80' };
     }
-    const planAction = overdue ? { label: 'Regularizar', section: 'cobranca' }
-        : planStatus?.upgrades?.length ? { label: 'Upgrade', section: 'upgrade' } : null;
-    const remainingPercent = planProgress ? 100 - planProgress.percent : 0;
+    const planProgress = planExpiryProgress(planStatus);
+    const planStatusLabel = planProgress ? planProgress.label : indicator.label;
 
     const visibleMenu = activeMenu.filter(item => item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal')));
     const operationPaths = ['/', '/design', '/production', '/corte', '/orders', '/deliveries'];
@@ -176,7 +165,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
     const initials = (user?.name || '').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
     const roleLabel = userRole === 'admin' ? 'Administrador' : userRole === 'corte' ? 'Corte' : 'Colaborador';
     const resolvedPlanName = planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || '';
-    const currentPlanName = resolvedPlanName ? `Plano ${resolvedPlanName}` : 'Meu plano';
+    const currentPlanName = resolvedPlanName || 'Meu plano';
     const sidebarColor = appConfig.themeColors?.sidebar || '#ffffff';
     const rgb = /^#[a-f0-9]{6}$/i.test(sidebarColor) ? sidebarColor.slice(1).match(/../g).map(part => parseInt(part, 16)) : [255, 255, 255];
     const { theme } = useTheme();
@@ -218,25 +207,23 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 <span className="shell-user-avatar" aria-hidden="true">{initials}</span>
                 <div className="shell-user-copy"><strong>{user?.name}</strong><span>{roleLabel}</span></div>
             </div>
-            {canOpenPlan ? <div data-sidebar-plan data-tone={planTone} data-dark-surface={theme !== 'dark' && darkSidebar || undefined} className={`shell-plan-card${isPlanActive ? ' is-active' : ''}`}>
-                <Link to={planPath} onClick={handleLinkClick} className="shell-plan-link"
-                    aria-current={isPlanActive ? 'page' : undefined} aria-label={`${currentPlanName}. ${planStatusLabel}. Abrir Meu plano`}
-                    title={`${currentPlanName} · ${planStatusLabel}`}>
-                    <span className="shell-plan-emblem" aria-hidden="true"><Icons.ShieldCheck size={20} /></span>
-                    <span className="shell-plan-copy">
-                        <strong>{currentPlanName}</strong>
-                        <span className="shell-plan-deadline">{planStatusLabel}</span>
+            {canOpenPlan ? <Link to={planPath} onClick={handleLinkClick} data-sidebar-plan data-has-plan={Boolean(resolvedPlanName) || undefined}
+                className={`shell-plan-card${isPlanActive ? ' is-active' : ''}${planProgress ? ' has-progress' : ''}`}
+                aria-current={isPlanActive ? 'page' : undefined} aria-label={`Plano atual: ${currentPlanName}. ${planStatusLabel}`}
+                title={collapsed ? `${currentPlanName} · ${planStatusLabel}` : undefined}>
+                <span className="shell-plan-top">
+                    <span className="shell-plan-collapsed-icon" aria-hidden="true"><Icons.Wallet /></span>
+                    <span className="shell-plan-copy"><span>Plano atual</span><strong>{currentPlanName}</strong></span>
+                    <span className="shell-plan-status" role="img" aria-label={indicator.label} title={indicator.label} style={{ backgroundColor: indicator.color }} />
+                    <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>
+                </span>
+                {planProgress && <span className={`shell-plan-progress is-${planProgress.tone}`}>
+                    <span className="shell-plan-progress-track" aria-hidden="true">
+                        <span className="shell-plan-progress-fill" style={{ width: `${planProgress.percent}%`, backgroundColor: planProgress.color }} />
                     </span>
-                    {!planAction && <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>}
-                </Link>
-                {planAction && <Link to={`${planPath}?secao=${planAction.section}`} onClick={handleLinkClick}
-                    className="shell-plan-action" aria-label={overdue ? 'Regularizar assinatura' : 'Fazer upgrade de plano'}>
-                    {planAction.label}
-                </Link>}
-                {planProgress && <span className="shell-plan-progress" aria-hidden="true">
-                    <span style={{ width: `${remainingPercent}%` }} />
+                    <span className="shell-plan-progress-label">{planProgress.label}</span>
                 </span>}
-            </div> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
+            </Link> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
             <div className="shell-footer-actions">
                 <ThemeToggle className="shell-footer-button" />
                 <button type="button" className="shell-footer-button shell-logout" onClick={logout} aria-label="Sair" title="Sair">

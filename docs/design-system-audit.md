@@ -2,11 +2,10 @@
 
 ## Plano atual na sidebar
 
-- O card usa superfície neutra e concentra a cor semântica no prazo e na barra fina. No modo recolhido do desktop, o escudo abre Meu plano e o prazo fica no tooltip.
+- O card voltou ao desenho anterior, com Plano atual, bolinha de situação à direita e barra de prazo. A revisão local conferiu o indicador e o link para Meu plano, além do fechamento do drawer ao navegar.
 - O menu em telas de toque abre como painel com nomes visíveis, mesmo com a preferência de recolhimento salva. O Chrome validou o drawer com toque em 360, 390, 430, 1024 e 1180 px, incluindo rolagem e navegação. O rodapé tem ícones discretos com alvos de 44 px no painel móvel.
 - Tema e saída ocupam uma linha de ícones no rodapé. Na sidebar recolhida, os dois ficam empilhados. A barra fina de navegação aparece no hover e durante foco de teclado.
 - O teste no Chrome conferiu os limites de prazo, a barra de 4 px, a navegação recolhida, o tema e o logout.
-- A ação de upgrade abre a comparação no ciclo vigente e encaminha solicitações ao Suporte. Quando há atraso, a ação leva à cobrança.
 - Fluxo verificado no Chrome de 360 a 1920 px com respostas locais. A solicitação foi conferida até o formulário de suporte, sem enviar um chamado.
 
 ## Notificações e suporte — 16/12/2026
