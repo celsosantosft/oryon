@@ -3,8 +3,8 @@
 ## Plano atual na sidebar
 
 - O card voltou ao desenho anterior, com Plano atual, bolinha de situação à direita e barra de prazo. A revisão local conferiu o indicador e o link para Meu plano, além do fechamento do drawer ao navegar.
-- O menu em telas de toque abre como painel com nomes visíveis, mesmo com a preferência de recolhimento salva. O Chrome validou o drawer com toque em 360, 390, 430, 1024 e 1180 px, incluindo rolagem e navegação. O rodapé tem ícones discretos com alvos de 44 px no painel móvel.
-- Tema e saída ocupam uma linha de ícones no rodapé. Na sidebar recolhida, os dois ficam empilhados. A barra fina de navegação aparece no hover e durante foco de teclado.
+- O menu em telas de toque abre como painel com nomes visíveis, mesmo com a preferência de recolhimento salva. O Chrome validou o drawer com toque em 360, 390, 430, 1024 e 1180 px, incluindo rolagem e navegação. Os controles preservam alvos de 44 px no painel móvel.
+- O rodapé completo voltou à versão anterior, incluindo os rótulos de tema e saída, o espaçamento do perfil e a rolagem da navegação. O drawer ainda abre expandido em telas de toque.
 - O teste no Chrome conferiu os limites de prazo, a barra de 4 px, a navegação recolhida, o tema e o logout.
 - Fluxo verificado no Chrome de 360 a 1920 px com respostas locais. A solicitação foi conferida até o formulário de suporte, sem enviar um chamado.
 

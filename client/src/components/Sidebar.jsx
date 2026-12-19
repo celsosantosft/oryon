@@ -225,9 +225,9 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 </span>}
             </Link> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
             <div className="shell-footer-actions">
-                <ThemeToggle className="shell-footer-button" />
-                <button type="button" className="shell-footer-button shell-logout" onClick={logout} aria-label="Sair" title="Sair">
-                    <Icons.Logout />
+                <ThemeToggle className="shell-nav-item" shortLabel={isMobile} />
+                <button type="button" className="shell-nav-item shell-logout" onClick={logout} aria-label="Sair" title={collapsed ? 'Sair' : undefined}>
+                    <span className="shell-nav-icon" aria-hidden="true"><Icons.Logout /></span><span className="shell-nav-label">Sair</span>
                 </button>
             </div>
         </div>
