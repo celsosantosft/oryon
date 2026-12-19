@@ -1,6 +1,6 @@
-import { Button, ConfirmDialog, EmptyState, PageHeader, SearchInput, Skeleton, Tabs, Toast } from '../components/oryon/ui';
+import { Button, ConfirmDialog, Dropdown, EmptyState, FormField, PageHeader, SearchInput, Select, Skeleton, Tabs, Toast } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
-import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, useSyncExternalStore } from 'react';
 import axios from 'axios';
 import Modal from '../components/Modal';
 import OrderHistory from '../components/OrderHistory';
@@ -73,6 +73,21 @@ const getStatusStyle = (s) => {
 // ============================================================================
 // --- COMPONENTES SECUNDÁRIOS ---
 // ============================================================================
+const desktopQuery = '(min-width: 1000px) and (pointer: fine)';
+const subscribeToDesktop = listener => {
+    const media = window.matchMedia(desktopQuery);
+    media.addEventListener('change', listener);
+    return () => media.removeEventListener('change', listener);
+};
+const getDesktopSnapshot = () => window.matchMedia(desktopQuery).matches;
+const getMobileSnapshot = () => false;
+const stageName = order => order.status || 'Sem etapa informada';
+const deadlineGroup = order => {
+    const { text } = getRelativeDateText(order.delivery_date);
+    if (text === 'Atrasado') return 'late';
+    return text === 'Hoje' ? 'today' : 'upcoming';
+};
+
 const columnClasses = { 'Código': 'weekly-desktop-code', Produto: 'weekly-product' };
 
 const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails, registering }) => {
@@ -126,8 +141,38 @@ const DeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails, registe
     );
 });
 
+const DesktopDeliveryRow = React.memo(({ order, onMarkDelivered, onViewDetails, registering }) => {
+    const { tracking_code: code } = order;
+    const deadline = getRelativeDateText(order.delivery_date);
+    const { remaining } = getDeliveryFinancialSummary(order);
+
+    return <tr>
+        <th scope="row">
+            <strong className="weekly-desktop-client">{order.client_name}</strong>
+            {order.product_type && <span className="weekly-desktop-product">{order.product_type}</span>}
+            <span className="weekly-desktop-reference">{code}</span>
+        </th>
+        <td className="weekly-desktop-deadline" data-tone={deadline.tone}>
+            <time dateTime={order.delivery_date}>{formatDateSafe(order.delivery_date)}</time>
+            {deadline.text && <span>{deadline.text}</span>}
+        </td>
+        <td><span className="weekly-desktop-stage">{stageName(order).replaceAll('/', '/\u200b')}</span></td>
+        <td className="weekly-desktop-money">{formatMoney(remaining)}</td>
+        <td>
+            <div className="weekly-desktop-actions">
+                <Button variant="outline" icon={<Icons.Eye />} onClick={() => onViewDetails(code)}
+                    aria-label={`Ver detalhes de ${code}`} disabled={registering}>Ver detalhes</Button>
+                <Button icon={<Icons.Check />} onClick={() => onMarkDelivered(order)}
+                    aria-label={registering ? `Registrando entrega de ${code}` : `Marcar entregue ${code}`}
+                    busy={registering} busyLabel="Registrando…">Marcar entregue</Button>
+            </div>
+        </td>
+    </tr>;
+});
+
 const WeeklyDeliveries = () => {
     const { user, token, API_BASE_URL } = useAuth();
+    const desktop = useSyncExternalStore(subscribeToDesktop, getDesktopSnapshot, getMobileSnapshot);
     const isCalendarAdmin = isCalendarAdministrator(user?.role);
     
     const [orders, setOrders] = useState([]);
@@ -135,6 +180,8 @@ const WeeklyDeliveries = () => {
     const [loadError, setLoadError] = useState(false);
     const [period, setPeriod] = useState('week');
     const [searchTerm, setSearchTerm] = useState('');
+    const [stage, setStage] = useState('');
+    const [deadlineFilter, setDeadlineFilter] = useState('');
     const [detailCode, setDetailCode] = useState(null);
     const [confirmation, setConfirmation] = useState(null);
     const [registering, setRegistering] = useState([]);
@@ -194,13 +241,21 @@ const WeeklyDeliveries = () => {
         [orders, period]
     );
     const query = searchTerm.trim().toLocaleLowerCase('pt-BR');
-    const visibleOrders = deliveryView.orders.filter(order =>
-        [order.client_name, order.tracking_code].some(value => String(value ?? '').toLocaleLowerCase('pt-BR').includes(query))
-    );
+    const activeFilters = desktop ? Number(Boolean(stage)) + Number(Boolean(deadlineFilter)) : 0;
+    const stages = useMemo(() => [...new Set(orders.map(stageName))].sort((a, b) => a.localeCompare(b, 'pt-BR')), [orders]);
+    const visibleOrders = deliveryView.orders.filter(order => {
+        const matchesSearch = [order.client_name, order.tracking_code]
+            .some(value => String(value ?? '').toLocaleLowerCase('pt-BR').includes(query));
+        return matchesSearch && (!desktop || (
+            (!stage || stageName(order) === stage) && (!deadlineFilter || deadlineGroup(order) === deadlineFilter)
+        ));
+    });
+    const clearFilters = () => { setStage(''); setDeadlineFilter(''); };
 
     return (
-        <div className="weekly-deliveries">
-            <PageHeader title="Entregas da Semana" icon={<Icons.Truck />} />
+        <div className={`weekly-deliveries${desktop ? ' weekly-deliveries-desktop' : ''}`}>
+            <PageHeader title="Entregas da Semana" icon={<Icons.Truck />}
+                description={desktop ? 'Acompanhe prazos, produção e entregas pendentes.' : undefined} />
 
             <div className="weekly-delivery-controls">
                 <Tabs label="Período das entregas" value={period} onChange={setPeriod} items={[
@@ -213,6 +268,33 @@ const WeeklyDeliveries = () => {
                         <SearchInput label="Buscar entregas por cliente ou código" placeholder="Cliente ou código" value={searchTerm}
                             onChange={event => setSearchTerm(event.target.value)} />
                     </div>
+                    {desktop && <div className="weekly-desktop-filters" onBlur={event => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) {
+                            const disclosure = event.currentTarget.querySelector('details');
+                            if (disclosure) disclosure.open = false;
+                        }
+                    }}>
+                        <Dropdown label={<><Icons.Filter /> Filtros{activeFilters > 0 && <span className="weekly-filter-count">{activeFilters}</span>}</>}>
+                            <FormField label="Etapa de produção">
+                                <Select value={stage} onChange={event => setStage(event.target.value)}>
+                                    <option value="">Todas as etapas</option>
+                                    {stages.map(name => <option key={name} value={name}>{name}</option>)}
+                                </Select>
+                            </FormField>
+                            <FormField label="Situação do prazo">
+                                <Select value={deadlineFilter} onChange={event => setDeadlineFilter(event.target.value)}>
+                                    <option value="">Todos os prazos</option>
+                                    <option value="late">Em atraso</option>
+                                    <option value="today">Vence hoje</option>
+                                    <option value="upcoming">Próximas entregas</option>
+                                </Select>
+                            </FormField>
+                            {activeFilters > 0 && <Button variant="ghost" onClick={event => {
+                                event.currentTarget.closest('details')?.querySelector('summary')?.focus();
+                                clearFilters();
+                            }}>Limpar filtros</Button>}
+                        </Dropdown>
+                    </div>}
                     {isCalendarAdmin && <GoogleCalendarIntegrationPanel token={token} apiBaseUrl={API_BASE_URL} label="Google Agenda" />}
                 </div>
             </div>
@@ -223,14 +305,39 @@ const WeeklyDeliveries = () => {
             </div>}
             {loading && orders.length === 0 && <Skeleton label="Carregando entregas" />}
             {!loading && !loadError && visibleOrders.length === 0 && (
-                <EmptyState title={query ? 'Nenhuma entrega encontrada' : 'Nenhuma entrega neste período'}
-                    action={!query && deliveryView.remainingCount > 0
+                <EmptyState title={query || activeFilters ? 'Nenhuma entrega encontrada' : 'Nenhuma entrega neste período'}
+                    action={activeFilters ? <Button variant="outline" onClick={clearFilters}>Limpar filtros</Button>
+                        : !query && deliveryView.remainingCount > 0
                         ? <Button variant="outline" onClick={() => setPeriod('all')}>Ver todos os prazos</Button>
                         : undefined}
                 />
             )}
 
-            {visibleOrders.length > 0 && (
+            {desktop && !loadError && (visibleOrders.length > 0 || !loading) && (
+                <div className="weekly-desktop-caption" role="status">
+                    <strong>{visibleOrders.length}</strong> {visibleOrders.length === 1 ? 'entrega pendente' : 'entregas pendentes'}
+                </div>
+            )}
+            {desktop && visibleOrders.length > 0 && (
+                <div className="weekly-desktop-results" aria-busy={loading}>
+                    <table aria-label="Tabela de entregas">
+                        <thead>
+                            <tr>
+                                {['Cliente e pedido', 'Prazo', 'Etapa de produção', 'Saldo pendente', 'Ações'].map(label => (
+                                    <th key={label} scope="col">{label}</th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {visibleOrders.map(order => (
+                                <DesktopDeliveryRow key={order.id} order={order} onViewDetails={setDetailCode}
+                                    onMarkDelivered={setConfirmation} registering={registering.includes(order.tracking_code)} />
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+            {!desktop && visibleOrders.length > 0 && (
                 <div className="orders-preview weekly-delivery-results" aria-busy={loading}>
                     <div className="orders-results weekly-table-surface">
                         <table role="table" aria-label="Tabela de entregas">

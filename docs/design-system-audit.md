@@ -1,5 +1,10 @@
 # Auditoria e progresso do Design System
 
+## Entregas da Semana no desktop
+
+- O desktop agrupa cliente, produto e código, coloca prazo ao lado da produção e diferencia as ações de detalhes e entrega. Busca, período e Google Agenda continuam visíveis. O painel Filtros reúne etapa e situação do prazo.
+- Validação local com respostas simuladas de 1000 a 1920 px, incluindo busca, filtros, histórico, agenda, sucesso e erro da confirmação de entrega. Contraste mínimo medido de 6,47:1 no tema claro e 5,71:1 no escuro. Capturas móveis idênticas em 390 e 430 px.
+
 ## Plano atual na sidebar
 
 - O card voltou ao desenho anterior, com Plano atual, bolinha de situação à direita e barra de prazo. A revisão local conferiu o indicador e o link para Meu plano, além do fechamento do drawer ao navegar.
