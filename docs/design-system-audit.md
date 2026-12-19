@@ -2,7 +2,10 @@
 
 ## Plano atual na sidebar
 
-- O anel de situação substitui a barra de vencimento. A ação de upgrade abre a comparação no ciclo vigente e encaminha solicitações ao Suporte. Quando há atraso, a ação leva à cobrança.
+- O escudo e a barra horizontal mostram a situação e a fração restante do ciclo. De 4 a 7 dias o card fica âmbar. A partir de 3 dias até o vencimento e após o atraso, fica vermelho. No modo recolhido, o botão mostra o escudo e o prazo fica no tooltip.
+- Tema e saída ocupam uma linha de ícones no rodapé. Na sidebar recolhida, os dois ficam empilhados. A barra fina de navegação aparece no hover e durante foco de teclado.
+- O teste no Chrome conferiu os limites de prazo, a barra de 4 px, a navegação recolhida, o tema e o logout
+- A ação de upgrade abre a comparação no ciclo vigente e encaminha solicitações ao Suporte. Quando há atraso, a ação leva à cobrança.
 - Fluxo verificado no Chrome de 360 a 1920 px com respostas locais. A solicitação foi conferida até o formulário de suporte, sem enviar um chamado.
 
 ## Notificações e suporte — 16/12/2026

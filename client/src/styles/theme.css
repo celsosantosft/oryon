@@ -55,17 +55,7 @@
 html.dark { --stage-opacity: 1; }
 html.dark #root, html.dark body { background: var(--oryon-background); color: var(--oryon-ink); }
 html.dark .ds-sidebar { background: var(--oryon-surface) !important; }
-html.dark .ds-sidebar .shell-plan-card {
-    background: var(--oryon-surface-subtle);
-    border-color: var(--oryon-border);
-    color: var(--oryon-ink);
-}
-html.dark .ds-sidebar .shell-plan-card.is-active {
-    background: var(--oryon-accent-bg);
-    border-color: var(--oryon-accent-border);
-    color: var(--oryon-accent);
-}
-html.dark .ds-sidebar :is([aria-current="page"], button:not(.shell-logout):hover, a:hover, .theme-toggle:active) {
+html.dark .ds-sidebar :is([aria-current="page"]:not(.shell-plan-link), button:not(.shell-logout, .shell-footer-button):hover, a:not(.shell-plan-link, .shell-plan-action):hover, .theme-toggle:not(.shell-footer-button):active) {
     background: var(--oryon-accent-bg) !important;
     color: var(--oryon-accent) !important;
 }
@@ -73,7 +63,7 @@ html.dark .ds-sidebar .shell-logout:hover {
     background: var(--oryon-danger-bg) !important;
     color: var(--oryon-danger) !important;
 }
-html.dark .ds-sidebar [aria-current="page"] { box-shadow: inset 3px 0 var(--oryon-accent); }
+html.dark .ds-sidebar [aria-current="page"]:not(.shell-plan-link) { box-shadow: inset 3px 0 var(--oryon-accent); }
 html.dark .ds-button:disabled:not([aria-busy="true"]) {
     --ds-button-bg: var(--oryon-surface-subtle);
     --ds-button-ink: #cbd5e1;
