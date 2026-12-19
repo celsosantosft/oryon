@@ -223,7 +223,10 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                     aria-current={isPlanActive ? 'page' : undefined} aria-label={`${currentPlanName}. ${planStatusLabel}. Abrir Meu plano`}
                     title={`${currentPlanName} · ${planStatusLabel}`}>
                     <span className="shell-plan-emblem" aria-hidden="true"><Icons.ShieldCheck size={20} /></span>
-                    <span className="shell-plan-copy"><strong>{currentPlanName}</strong><span>{planStatusLabel}</span></span>
+                    <span className="shell-plan-copy">
+                        <strong>{currentPlanName}</strong>
+                        <span className="shell-plan-deadline">{planStatusLabel}</span>
+                    </span>
                     {!planAction && <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>}
                 </Link>
                 {planAction && <Link to={`${planPath}?secao=${planAction.section}`} onClick={handleLinkClick}
@@ -237,7 +240,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
             <div className="shell-footer-actions">
                 <ThemeToggle className="shell-footer-button" />
                 <button type="button" className="shell-footer-button shell-logout" onClick={logout} aria-label="Sair" title="Sair">
-                    <Icons.Logout size={20} />
+                    <Icons.Logout />
                 </button>
             </div>
         </div>

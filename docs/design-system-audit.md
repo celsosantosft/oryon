@@ -2,9 +2,10 @@
 
 ## Plano atual na sidebar
 
-- O escudo e a barra horizontal mostram a situação e a fração restante do ciclo. De 4 a 7 dias o card fica âmbar. A partir de 3 dias até o vencimento e após o atraso, fica vermelho. No modo recolhido, o botão mostra o escudo e o prazo fica no tooltip.
+- O card usa superfície neutra e concentra a cor semântica no prazo e na barra fina. No modo recolhido do desktop, o escudo abre Meu plano e o prazo fica no tooltip.
+- O menu em telas de toque abre como painel com nomes visíveis, mesmo com a preferência de recolhimento salva. O Chrome validou o drawer com toque em 360, 390, 430, 1024 e 1180 px, incluindo rolagem e navegação. O rodapé tem ícones discretos com alvos de 44 px no painel móvel.
 - Tema e saída ocupam uma linha de ícones no rodapé. Na sidebar recolhida, os dois ficam empilhados. A barra fina de navegação aparece no hover e durante foco de teclado.
-- O teste no Chrome conferiu os limites de prazo, a barra de 4 px, a navegação recolhida, o tema e o logout
+- O teste no Chrome conferiu os limites de prazo, a barra de 4 px, a navegação recolhida, o tema e o logout.
 - A ação de upgrade abre a comparação no ciclo vigente e encaminha solicitações ao Suporte. Quando há atraso, a ação leva à cobrança.
 - Fluxo verificado no Chrome de 360 a 1920 px com respostas locais. A solicitação foi conferida até o formulário de suporte, sem enviar um chamado.
 

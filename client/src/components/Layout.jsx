@@ -10,12 +10,14 @@ import { PageContainer, Toast } from './oryon/ui';
 import '../styles/app-shell.css';
 import '../styles/internal-pages.css';
 
+const drawerMediaQuery = '(width < 1000px), (hover: none) and (pointer: coarse)';
+
 const Layout = ({ children }) => {
     const { notification } = useAuth();
     const { pathname } = useLocation();
     const [mobileHeaderSlot, setMobileHeaderSlot] = useState(null);
     const isOrdersPage = pathname === '/orders' || pathname === '/orders-preview';
-    const [isMobile, setIsMobile] = useState(() => window.innerWidth < 1000);
+    const [isMobile, setIsMobile] = useState(() => window.matchMedia(drawerMediaQuery).matches);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(() => {
         try { return localStorage.getItem('oryon.sidebar.collapsed') === 'true'; } catch { return false; }
@@ -25,13 +27,14 @@ const Layout = ({ children }) => {
     const drawerOpen = isMobile && isMenuOpen;
 
     useEffect(() => {
-        const resize = () => {
-            const mobile = window.innerWidth < 1000;
-            setIsMobile(mobile);
-            if (!mobile) setIsMenuOpen(false);
+        const media = window.matchMedia(drawerMediaQuery);
+        const updateLayout = () => {
+            setIsMobile(media.matches);
+            if (!media.matches) setIsMenuOpen(false);
         };
-        window.addEventListener('resize', resize);
-        return () => window.removeEventListener('resize', resize);
+        updateLayout();
+        media.addEventListener('change', updateLayout);
+        return () => media.removeEventListener('change', updateLayout);
     }, []);
 
     useEffect(() => {
@@ -60,7 +63,7 @@ const Layout = ({ children }) => {
 
     return (
         <MobileHeaderSlotContext.Provider value={mobileHeaderSlot}>
-        <div className={`oryon-shell${collapsed && !isMobile ? ' is-collapsed' : ''}${drawerOpen ? ' is-drawer-open' : ''}${pathname === '/visao' ? ' dashboard-preview' : ''}${isOrdersPage ? ' shell-orders-page' : ''}`}>
+        <div className={`oryon-shell${isMobile ? ' is-drawer-layout' : collapsed ? ' is-collapsed' : ''}${drawerOpen ? ' is-drawer-open' : ''}${pathname === '/visao' ? ' dashboard-preview' : ''}${isOrdersPage ? ' shell-orders-page' : ''}`}>
             {notification && <div className="ds-shell-toast"><Toast tone={notification.type === 'error' ? 'danger' : 'success'}>{notification.message}</Toast></div>}
             <div className="shell-sidebar-slot" id="oryon-sidebar" ref={drawer}
                 inert={(isMobile && !drawerOpen) || undefined} role={drawerOpen ? 'dialog' : undefined}
