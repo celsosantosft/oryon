@@ -1,4 +1,5 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { formatMoney } from '../utils/format.js';
 import { PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
@@ -285,7 +286,7 @@ const Users = () => {
         }
     }, [API_BASE_URL, token, refreshUsers]);
 
-    if (loading) return <p style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)" }}>Carregando equipe...</p>;
+    if (loading) return <LoadingSpinner fullScreen={false} />;
 
     return (
         <div style={styles.mainContainer}>

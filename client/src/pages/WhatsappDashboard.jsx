@@ -1,4 +1,5 @@
 import ThemeToggle from '../components/ThemeToggle';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { PageContainer, PageHeader } from '../components/oryon/ui';
 import { MobileHeaderSlotContext } from '../context/MobileHeaderSlotContext';
 import '../styles/app-shell.css';
@@ -598,7 +599,7 @@ const WhatsappDashboard = () => {
                 </div>
                 <div className="flex-1 overflow-y-auto">
                     {loadingAutoReplies ? (
-                        <div className="flex h-32 items-center justify-center text-sm font-bold text-slate-500 dark:text-slate-400">Carregando...</div>
+                        <LoadingSpinner fullScreen={false} size="sm" className="h-32" />
                     ) : autoReplies.length > 0 ? (
                         <div className="divide-y divide-slate-100 dark:divide-slate-700/80">
                             {autoReplies.map((reply) => {

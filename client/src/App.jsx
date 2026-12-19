@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 
 import { appConfig } from './config/appConfig';
 import { useAuth } from './context/AuthContext';
+import LoadingSpinner from './components/oryon/LoadingSpinner';
 import ModuleGate from './components/ModuleGate';
 import { homeDestination, canVisit } from './utils/moduleAccess';
 
@@ -35,31 +36,9 @@ const WhatsappDashboard = lazy(() => import('./pages/WhatsappDashboard'));
 const ClientPortal = lazy(() => import('./pages/ClientPortal'));
 const PortalHome = lazy(() => import('./pages/PortalHome'));
 
-const getRouteFallbackStyle = () => {
-    const pathname = typeof window !== 'undefined' ? window.location.pathname : '';
-    const useDarkShell = pathname === '/login' || pathname.startsWith('/portal');
-
-    return {
-        minHeight: '100vh',
-        width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: useDarkShell ? 'linear-gradient(135deg, #091A2D 0%, #0D1F33 100%)' : 'var(--dark-subtle, #f8fafc)',
-        color: useDarkShell ? 'var(--dark-muted, #e2e8f0)' : 'var(--dark-ink, #1e293b)',
-        fontWeight: 700
-    };
-};
-
-const RouteFallback = () => (
-    <div style={getRouteFallbackStyle()}>
-        Carregando...
-    </div>
-);
-
 const ProtectedRoute = ({ children }) => {
     const { token, loading } = useAuth();
-    if (loading) return null; 
+    if (loading) return <LoadingSpinner />;
     if (!token) return <Navigate to="/login" replace />;
     return children;
 };
@@ -83,7 +62,7 @@ const CutterRoute = ({ children }) => {
 
 function App() {
     return (
-        <Suspense fallback={<RouteFallback />}>
+        <Suspense fallback={<LoadingSpinner />}>
             <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/platform" element={<Platform />} />

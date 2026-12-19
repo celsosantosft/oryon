@@ -1,4 +1,5 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { PageHeader, KpiCard } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -688,7 +689,7 @@ const FinanceMarketing = () => {
     };
 
     if (loading && transactions.length === 0) {
-        return <div style={styles.loadingState}>Carregando painel de marketing...</div>;
+        return <LoadingSpinner fullScreen={false} />;
     }
 
     return (
@@ -1197,11 +1198,6 @@ const styles = {
         margin: '0 auto',
         paddingBottom: '40px',
         color: "var(--oryon-ink)"
-    },
-    loadingState: {
-        padding: '60px',
-        textAlign: 'center',
-        color: "var(--oryon-muted)"
     },
     heroCard: {
         position: 'relative',

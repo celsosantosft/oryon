@@ -1,4 +1,5 @@
 import { pluralize } from '../utils/format';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { PageHeader, KpiCard } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect } from 'react';
@@ -463,7 +464,7 @@ const ProductionDashboard = () => {
     const totalOrdersCount = orders.length;
     const efficiencyRate = totalOrdersCount > 0 ? Math.round(((totalOrdersCount - totalLate) / totalOrdersCount) * 100) : 100;
 
-    if (loading) return <div style={{padding:'40px', textAlign:'center', color:"var(--oryon-muted)"}}>Carregando Produção...</div>;
+    if (loading) return <LoadingSpinner fullScreen={false} />;
 
     return (
         <div style={{ fontFamily: "'Inter', sans-serif", maxWidth: '1600px', margin: '0 auto', color: THEME.colors.text.primary, paddingBottom: '40px' }}>

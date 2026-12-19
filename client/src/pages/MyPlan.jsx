@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { createPortal } from 'react-dom';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Button, Card, EmptyState, Input, Modal, PageHeader, SectionHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
+import { Button, Card, EmptyState, Input, Modal, PageHeader, SectionHeader, StatusBadge } from '../components/oryon/ui';
 import '../styles/oryon-tokens.css';
 import { dateLabel, elapsedDays, money, today, billingCycle, invoicePeriodLabel } from '../utils/platformDomain';
 import planArtwork from '../assets/my-plan-tudo-no-verde.png';
@@ -88,7 +89,7 @@ export default function MyPlan() {
         <PageHeader title="Meu plano" description="Consulte sua assinatura e acompanhe as cobranças da empresa." />
         {error ? <EmptyState title="Não foi possível consultar a assinatura" action={
             <Button onClick={() => { setError(false); setRetry(value => value + 1); }}>Tentar novamente</Button>
-        } /> : !data ? <Skeleton label="Carregando assinatura" /> : !subscription ?
+        } /> : !data ? <LoadingSpinner fullScreen={false} /> : !subscription ?
             <EmptyState title="Assinatura ainda não configurada" description="A mensalidade será exibida aqui quando estiver disponível." /> :
             <div className="my-plan-layout">
                 <div className="my-plan-details">

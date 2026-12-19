@@ -1,4 +1,5 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { pluralize } from '../utils/format.js';
 import { formatMoney as formatBRL } from '../utils/format';
 import { Button, PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
@@ -1580,7 +1581,7 @@ const Orders = ({ preview: forcePreview = false }) => {
         }
     }, [API_BASE_URL, token, refreshOrders, loadOrderDetails]);
 
-    if (loading && !preview) return <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)" }}>Carregando painel de pedidos...</div>;
+    if (loading && !preview) return <LoadingSpinner fullScreen={false} />;
 
     return (
         <div className={preview ? `orders-preview ${previewTheme} orders-page` : 'orders-page'} style={{ fontFamily: "'Inter', sans-serif", color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>

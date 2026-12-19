@@ -1,4 +1,5 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { Button, EmptyState, IconButton, PageHeader, Select, Tabs } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useRef } from 'react';
@@ -718,7 +719,7 @@ const DesignDashboard = () => {
         } catch (error) { Swal.fire('Erro', 'Não foi possível atualizar a solicitação.', 'error'); }
     };
 
-    if (loading) return <div style={{padding:'40px', textAlign:'center', color:"var(--oryon-muted)"}}>Carregando fila de arte...</div>;
+    if (loading) return <LoadingSpinner fullScreen={false} />;
 
     return (
         <div className="design-dashboard" style={{ maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>

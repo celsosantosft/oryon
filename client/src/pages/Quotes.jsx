@@ -1,4 +1,5 @@
 import { pageVisuals } from '../components/oryon/pageVisuals';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { pluralize } from '../utils/format.js';
 import { Button, Card, DatePicker, SearchInput, IconButton, PageHeader, EmptyState, MobileHeaderAction } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
@@ -1101,7 +1102,7 @@ const QuoteDetailsModal = ({ isOpen, onClose, quote, onReset, onUnlockClient, on
                 )}
 
             </div>
-        ) : <p>Carregando...</p>}
+        ) : <LoadingSpinner fullScreen={false} size="sm" className="py-8" />}
     </Modal>
 );
 
@@ -1579,7 +1580,7 @@ const handleApproveToOrder = useCallback(async (quote) => {
         }
     }, [API_BASE_URL, token, refreshQuotes]);
 
-    if (loading && !preview) return <div style={{ padding: '40px', textAlign: 'center', color: "var(--oryon-muted)" }}>Carregando painel de orçamentos...</div>;
+    if (loading && !preview) return <LoadingSpinner fullScreen={false} />;
 
     return (
         <div className={preview ? `orders-preview quotes-preview quotes-page ${previewTheme}` : 'quotes-page'} style={{ color: "var(--oryon-ink)", maxWidth: '1600px', margin: '0 auto', paddingBottom: '40px' }}>

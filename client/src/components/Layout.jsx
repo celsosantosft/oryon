@@ -1,9 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { appConfig } from '../config/appConfig';
 import { MobileHeaderSlotContext } from '../context/MobileHeaderSlotContext';
 import { Icons } from './Icons';
+import LoadingSpinner from './oryon/LoadingSpinner';
 import Sidebar from './Sidebar';
 import { PageContainer, Toast } from './oryon/ui';
 import '../styles/app-shell.css';
@@ -76,7 +77,9 @@ const Layout = ({ children }) => {
                     <span>{appConfig.brandName}</span>
                     <div className="shell-mobile-page-header" ref={setMobileHeaderSlot} />
                 </div>
-                <div className="shell-page-scroll"><PageContainer>{children}</PageContainer></div>
+                <div className="shell-page-scroll"><PageContainer>
+                    <Suspense fallback={<LoadingSpinner fullScreen={false} />}>{children}</Suspense>
+                </PageContainer></div>
             </main>
         </div>
         </MobileHeaderSlotContext.Provider>

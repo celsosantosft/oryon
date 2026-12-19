@@ -1,4 +1,5 @@
 import { formatMoney as formatBRL } from '../utils/format';
+import LoadingSpinner from '../components/oryon/LoadingSpinner';
 import { PageHeader, KpiCard } from '../components/oryon/ui';
 import { Icons } from '../components/Icons';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -75,7 +76,7 @@ const Reports = () => {
     // Memoizamos a análise de lucro para evitar recálculos em re-renders
     const profitStatus = useMemo(() => getProfitAnalysis(data.profit), [data.profit]);
 
-    if (loading) return <div style={styles.loading}>Carregando Relatórios Financeiros...</div>;
+    if (loading) return <LoadingSpinner fullScreen={false} />;
     if (error) return <div style={styles.error}>{error}</div>;
 
     return (
@@ -128,7 +129,6 @@ const Reports = () => {
 // ============================================================================
 const styles = {
     mainContainer: { fontFamily: "'Inter', sans-serif", maxWidth: '100%', margin: '0 auto', paddingBottom: '40px' },
-    loading: { padding: '40px', textAlign: 'center', color: 'var(--dark-muted, #64748b)', fontFamily: "'Inter', sans-serif" },
     error: { padding: '20px', color: '#EF4444', backgroundColor: 'var(--dark-red-bg, #FEE2E2)', border: '1px solid var(--dark-red-bg, #FECACA)', borderRadius: '8px', textAlign: 'center', fontWeight: '600' },
     
 
