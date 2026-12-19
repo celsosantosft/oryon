@@ -7,8 +7,32 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const { createStore } = require('../platform/store');
 const { createPlatformRouter } = require('../platform/router');
-const { catalog, validatePlan, validatePrices, assignment } = require('../platform/plans');
+const { catalog, validatePlan, validatePrices, assignment, upgradeOptions } = require('../platform/plans');
 const { moduleAccess, requiredModules } = require('../platform/moduleAccess');
+
+test('oferece upgrade somente com preço no ciclo atual e mais recursos', () => {
+    const current = {
+        plan_id: 1,
+        billing_status: 'active',
+        billing_cycle: 'monthly',
+        plan_modules: JSON.stringify({ orders: true, fiscal: true }),
+        module_overrides: JSON.stringify({ clients: true }),
+    };
+    const plan = (id, name, modules, prices) => ({
+        id, name, modules: JSON.stringify(modules), prices: JSON.stringify(prices),
+    });
+    const plans = [
+        plan(1, 'Atual', { orders: true }, { monthly: 9000 }),
+        plan(2, 'Pro', { orders: true, clients: true, reports: true }, { monthly: 15000 }),
+        plan(3, 'Sem Clientes', { orders: true, reports: true }, { monthly: 12000 }),
+        plan(4, 'Outro ciclo', { orders: true, clients: true, reports: true }, { annual: 100000 }),
+        plan(5, 'Mesmos recursos', { orders: true, clients: true }, { monthly: 10000 }),
+    ];
+    assert.deepEqual(upgradeOptions(current, plans), [
+        { id: 2, name: 'Pro', priceCents: 15000, added: ['Relatórios de pedidos'] },
+    ]);
+    assert.deepEqual(upgradeOptions({ ...current, billing_status: 'cancelled' }, plans), []);
+});
 
 test('valida recursos e bloqueia rotas por módulo, preservando dependências de leitura', () => {
     assert.throws(() => validatePlan({ name: 'Básico', modules: { unknown: true } }));

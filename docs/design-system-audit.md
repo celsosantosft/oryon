@@ -1,5 +1,10 @@
 # Auditoria e progresso do Design System
 
+## Plano atual na sidebar
+
+- O anel de situação substitui a barra de vencimento. A ação de upgrade abre a comparação no ciclo vigente e encaminha solicitações ao Suporte. Quando há atraso, a ação leva à cobrança.
+- Fluxo verificado no Chrome de 360 a 1920 px com respostas locais. A solicitação foi conferida até o formulário de suporte, sem enviar um chamado.
+
 ## Notificações e suporte — 16/12/2026
 
 - Dashboard e Suporte usam NotificationBell e MobileHeaderAction. O menu do ERP abre Suporte e o painel do proprietário usa SupportDesk para atender chamados e publicar comunicados.

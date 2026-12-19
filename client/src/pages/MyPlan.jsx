@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { Button, Card, EmptyState, Input, Modal, PageHeader, SectionHeader, Skeleton, StatusBadge } from '../components/oryon/ui';
 import '../styles/oryon-tokens.css';
@@ -19,6 +19,12 @@ export default function MyPlan() {
     const [checkoutError, setCheckoutError] = useState('');
     const [pix, setPix] = useState(null);
     const isAdmin = user?.role === 'admin';
+    const [search] = useSearchParams();
+    const section = search.get('secao');
+
+    useEffect(() => {
+        if (data && section === 'cobranca') document.getElementById('cobranca-do-plano')?.focus();
+    }, [data, section]);
 
     useEffect(() => {
         if (!isAdmin) return;
@@ -86,6 +92,22 @@ export default function MyPlan() {
             <EmptyState title="Assinatura ainda não configurada" description="A mensalidade será exibida aqui quando estiver disponível." /> :
             <div className="my-plan-layout">
                 <div className="my-plan-details">
+                    {section === 'upgrade' && <Card as="section" className="my-plan-card my-plan-upgrades">
+                        <SectionHeader title="Compare os planos" description="Os valores abaixo são do mesmo ciclo da sua assinatura." />
+                        {data.upgrades?.length ? <>
+                            <div className="my-plan-upgrade-option">
+                                <strong>{subscription.plan_name} · Plano atual</strong>
+                                <span>{money(subscription.monthly_cents)} {billingCycle(subscription.billing_cycle).suffix}</span>
+                            </div>
+                            {data.upgrades.map(option => <article className="my-plan-upgrade-option" key={option.id}>
+                                <strong>{option.name} · {money(option.priceCents)} {billingCycle(subscription.billing_cycle).suffix}</strong>
+                                <ul>{option.added.map(name => <li key={name}>{name}</li>)}</ul>
+                                <Link className="ds-button ds-button--outline" to="/suporte" state={{ upgrade: option.name }}>
+                                    Solicitar upgrade
+                                </Link>
+                            </article>)}
+                        </> : <EmptyState title="Nenhum upgrade disponível para seu plano" />}
+                    </Card>}
                     <Card as="section" className="my-plan-card">
                         <SectionHeader title="Assinatura" actions={
                             <StatusBadge tone={cancelled || overdue ? 'danger' : status === 'Em dia' ? 'success' : 'neutral'}>{status}</StatusBadge>
@@ -95,7 +117,7 @@ export default function MyPlan() {
                             <div><span>Cobrança {billingCycle(subscription.billing_cycle).label.toLowerCase()}</span><strong className="my-plan-price">{money(subscription.monthly_cents)} <small>{billingCycle(subscription.billing_cycle).suffix}</small></strong></div>
                         </div>
                     </Card>
-                    <Card as="section" className="my-plan-card">
+                    <Card as="section" className="my-plan-card" id="cobranca-do-plano" tabIndex={-1}>
                         <SectionHeader title="Cobrança" />
                         <div className="my-plan-row my-plan-billing">
                             <div>

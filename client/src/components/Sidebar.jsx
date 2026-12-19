@@ -124,8 +124,8 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                     signal: controller.signal
                 });
                 if (!response.ok) throw new Error('Assinatura indisponível');
-                const { subscription, invoice, lastPaidInvoice } = await response.json();
-                if (!controller.signal.aborted) setPlanStatus({ subscription, invoice, lastPaidInvoice });
+                const { subscription, invoice, lastPaidInvoice, upgrades } = await response.json();
+                if (!controller.signal.aborted) setPlanStatus({ subscription, invoice, lastPaidInvoice, upgrades });
             } catch {
                 if (!controller.signal.aborted) setPlanStatus(null);
             }
@@ -151,7 +151,11 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
             : { label: 'Pagamento em dia', color: '#4ade80' };
     }
     const planProgress = planExpiryProgress(planStatus);
-    const planStatusLabel = planProgress ? planProgress.label : indicator.label;
+    const overdue = billingStatus === 'active' && planStatus.invoice?.due_date < today();
+    const planStatusLabel = planProgress?.label || indicator.label;
+    const planAction = overdue ? { label: 'Regularizar', section: 'cobranca' }
+        : planStatus?.upgrades?.length ? { label: 'Upgrade', section: 'upgrade' } : null;
+    const ringPercent = overdue || billingStatus === 'cancelled' ? 100 : planProgress ? 100 - planProgress.percent : 0;
 
     const visibleMenu = activeMenu.filter(item => item.roles.includes(userRole) && (item.to ? canVisit(item.to) : hasModule('portal')));
     const operationPaths = ['/', '/design', '/production', '/corte', '/orders', '/deliveries'];
@@ -165,7 +169,7 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
     const initials = (user?.name || '').trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
     const roleLabel = userRole === 'admin' ? 'Administrador' : userRole === 'corte' ? 'Corte' : 'Colaborador';
     const resolvedPlanName = planStatus?.subscription?.plan_name?.trim().replace(/^(?:plano\s+)+/i, '').trim() || planName || '';
-    const currentPlanName = resolvedPlanName || 'Meu plano';
+    const currentPlanName = resolvedPlanName ? `Plano ${resolvedPlanName}` : 'Meu plano';
     const sidebarColor = appConfig.themeColors?.sidebar || '#ffffff';
     const rgb = /^#[a-f0-9]{6}$/i.test(sidebarColor) ? sidebarColor.slice(1).match(/../g).map(part => parseInt(part, 16)) : [255, 255, 255];
     const { theme } = useTheme();
@@ -207,23 +211,26 @@ const Sidebar = ({ setIsMenuOpen, isMobile, collapsed = false, onToggleCollapse,
                 <span className="shell-user-avatar" aria-hidden="true">{initials}</span>
                 <div className="shell-user-copy"><strong>{user?.name}</strong><span>{roleLabel}</span></div>
             </div>
-            {canOpenPlan ? <Link to={planPath} onClick={handleLinkClick} data-sidebar-plan data-has-plan={Boolean(resolvedPlanName) || undefined}
-                className={`shell-plan-card${isPlanActive ? ' is-active' : ''}${planProgress ? ' has-progress' : ''}`}
-                aria-current={isPlanActive ? 'page' : undefined} aria-label={`Plano atual: ${currentPlanName}. ${planStatusLabel}`}
-                title={collapsed ? `${currentPlanName} · ${planStatusLabel}` : undefined}>
-                <span className="shell-plan-top">
-                    <span className="shell-plan-collapsed-icon" aria-hidden="true"><Icons.Wallet /></span>
-                    <span className="shell-plan-copy"><span>Plano atual</span><strong>{currentPlanName}</strong></span>
-                    <span className="shell-plan-status" role="img" aria-label={indicator.label} title={indicator.label} style={{ backgroundColor: indicator.color }} />
-                    <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>
-                </span>
-                {planProgress && <span className={`shell-plan-progress is-${planProgress.tone}`}>
-                    <span className="shell-plan-progress-track" aria-hidden="true">
-                        <span className="shell-plan-progress-fill" style={{ width: `${planProgress.percent}%`, backgroundColor: planProgress.color }} />
+            {canOpenPlan ? <div data-sidebar-plan className={`shell-plan-card${isPlanActive ? ' is-active' : ''}`}>
+                <Link to={planPath} onClick={handleLinkClick} className="shell-plan-link"
+                    aria-current={isPlanActive ? 'page' : undefined} aria-label={`${currentPlanName}. ${planStatusLabel}. Abrir Meu plano`}
+                    title={`${currentPlanName} · ${planStatusLabel}`}>
+                    <span className="shell-plan-ring" style={{ '--plan-ring': indicator.color }} aria-hidden="true">
+                        <svg viewBox="0 0 36 36" fill="none">
+                            <circle cx="18" cy="18" r="15" />
+                            <circle className="shell-plan-ring-fill" cx="18" cy="18" r="15" pathLength="100"
+                                strokeDasharray={`${ringPercent} 100`} transform="rotate(-90 18 18)" />
+                        </svg>
+                        <Icons.Wallet />
                     </span>
-                    <span className="shell-plan-progress-label">{planProgress.label}</span>
-                </span>}
-            </Link> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
+                    <span className="shell-plan-copy"><strong>{currentPlanName}</strong><span>{planStatusLabel}</span></span>
+                    {!planAction && <span className="shell-plan-arrow" aria-hidden="true"><Icons.ChevronRight /></span>}
+                </Link>
+                {planAction && <Link to={`${planPath}?secao=${planAction.section}`} onClick={handleLinkClick}
+                    className="shell-plan-action" aria-label={overdue ? 'Regularizar assinatura' : 'Fazer upgrade de plano'}>
+                    {planAction.label}
+                </Link>}
+            </div> : planName && <p className="shell-plan-name">Plano: <strong>{planName}</strong></p>}
             <div className="shell-footer-actions">
                 <ThemeToggle className="shell-nav-item" shortLabel={isMobile} />
                 <button type="button" className="shell-nav-item shell-logout" onClick={logout} aria-label="Sair" title={collapsed ? 'Sair' : undefined}>

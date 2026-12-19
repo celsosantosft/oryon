@@ -40,4 +40,19 @@ async function syncCompanyPlan(store, runtime, slug) {
     return subscription;
 }
 
-module.exports = { catalog, validateModules, validatePlan, validatePrices, assignment, syncCompanyPlan };
+function upgradeOptions(current, plans) {
+    if (!current.plan_id || current.billing_status !== 'active') return [];
+    const modules = { ...JSON.parse(current.plan_modules), ...JSON.parse(current.module_overrides || '{}') };
+    const comparable = catalog.filter(module => module.id !== 'fiscal');
+    return plans.flatMap(plan => {
+        if (plan.id === current.plan_id) return [];
+        const priceCents = JSON.parse(plan.prices)[current.billing_cycle];
+        if (!Number.isSafeInteger(priceCents) || priceCents <= 0) return [];
+        const offered = JSON.parse(plan.modules);
+        if (comparable.some(({ id }) => modules[id] && !offered[id])) return [];
+        const added = comparable.filter(({ id }) => offered[id] && !modules[id]).map(({ name }) => name);
+        return added.length ? [{ id: plan.id, name: plan.name, priceCents, added }] : [];
+    }).sort((left, right) => left.priceCents - right.priceCents || left.id - right.id);
+}
+
+module.exports = { upgradeOptions, catalog, validateModules, validatePlan, validatePrices, assignment, syncCompanyPlan };

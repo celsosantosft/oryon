@@ -14,9 +14,9 @@ function MessageField({ value, onChange, label = 'Mensagem' }) {
         value={value} onChange={event => onChange(event.target.value)} /></FormField>;
 }
 
-function Composer({ request, companies, onDone, onClose }) {
-    const [title, setTitle] = useState('');
-    const [body, setBody] = useState('');
+function Composer({ request, companies, upgrade, onDone, onClose }) {
+    const [title, setTitle] = useState(upgrade ? `Upgrade para ${upgrade}` : '');
+    const [body, setBody] = useState(upgrade ? `Gostaria de solicitar um upgrade para o plano ${upgrade}.` : '');
     const [target, setTarget] = useState('');
     const [kind, setKind] = useState('team');
     const [busy, setBusy] = useState(false);
@@ -95,12 +95,12 @@ function Conversation({ request, owner, id, companyName, onClose, onChange }) {
     </Drawer>;
 }
 
-export default function SupportDesk({ request, companies, selected, onSelect, onActivity }) {
+export default function SupportDesk({ request, companies, selected, onSelect, onActivity, upgrade }) {
     const owner = Boolean(companies);
     const [view, setView] = useState('tickets');
     const [filter, setFilter] = useState('all');
     const [current, setCurrent] = useState(null);
-    const [compose, setCompose] = useState(false);
+    const [compose, setCompose] = useState(upgrade || false);
     const [feedback, setFeedback] = useState('');
     const id = owner ? current : selected;
     const select = owner ? setCurrent : onSelect;
@@ -142,7 +142,7 @@ export default function SupportDesk({ request, companies, selected, onSelect, on
                 </button>) : <EmptyState title={filter !== 'all' ? 'Nenhum chamado neste filtro' : 'Nenhum chamado até agora'}
                     description={filter !== 'all' ? 'Escolha outra situação para ver mais chamados.' : owner ? 'As solicitações das empresas aparecerão aqui.' : 'Use Novo chamado para falar com a equipe.'} />}
         </Load>
-        {compose && <Composer request={request} companies={companies} onClose={() => setCompose(false)} onDone={newId => {
+        {compose && <Composer request={request} companies={companies} upgrade={typeof compose === 'string' ? compose : ''} onClose={() => setCompose(false)} onDone={newId => {
             setCompose(false); refresh(); setFilter('all');
             if (owner) setFeedback('Comunicado publicado.');
             else select(newId);

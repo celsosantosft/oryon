@@ -39,3 +39,7 @@
 .my-plan-pix-feedback:empty { margin-top: calc(-1 * var(--oryon-space-3)); }
 .my-plan-pix-code { display: grid; min-width: 0; gap: var(--oryon-space-1); font-size: .875rem; font-weight: 600; }
 .my-plan-pix-code input { min-width: 0; width: 100%; }
+
+.my-plan-upgrade-option { display: grid; gap: 8px; padding: 16px 0; border-top: 1px solid var(--oryon-border); overflow-wrap: anywhere; }
+.my-plan-upgrade-option ul { margin: 0; padding-inline-start: 20px; }
+.my-plan-upgrade-option a { justify-self: start; }

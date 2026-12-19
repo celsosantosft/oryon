@@ -1,6 +1,7 @@
 const path = require('path');
 const sqlite3 = require('sqlite3');
 const { authenticateToken, authorizeRole } = require('../middlewares/auth');
+const { upgradeOptions } = require('./plans');
 const { checkoutAvailable } = require('./mercadoPago');
 
 function installSubscription(app) {
@@ -18,9 +19,12 @@ function installSubscription(app) {
             const read = (sql, params = []) => new Promise((resolve, reject) => {
                 db.get(sql, params, (err, row) => err ? reject(err) : resolve(row));
             });
+            const all = (sql) => new Promise((resolve, reject) => {
+                db.all(sql, (err, rows) => err ? reject(err) : resolve(rows));
+            });
             try {
                 const subscription = await read(
-                    'SELECT c.monthly_cents, c.due_day, c.billing_status, c.billing_cycle, c.billing_start_period, p.name AS plan_name FROM companies c LEFT JOIN plans p ON p.id=c.plan_id WHERE c.slug=? AND c.billing_configured=1', [slug]
+                    'SELECT c.monthly_cents, c.due_day, c.billing_status, c.billing_cycle, c.billing_start_period, p.name AS plan_name, p.id AS plan_id, p.modules AS plan_modules, c.module_overrides FROM companies c LEFT JOIN plans p ON p.id=c.plan_id WHERE c.slug=? AND c.billing_configured=1', [slug]
                 );
                 if (!subscription) return res.json({ subscription: null });
                 const invoice = await read(
@@ -31,7 +35,11 @@ function installSubscription(app) {
                 ) : null;
                 const settings = invoice && await read('SELECT value FROM platform_settings WHERE id=1');
                 const pixKey = settings ? JSON.parse(settings.value).pixKey || '' : '';
-                res.json({ subscription, invoice: invoice || null, lastPaidInvoice: lastPaidInvoice || null, pixKey,
+                const plans = subscription.plan_id && subscription.billing_status === 'active'
+                    ? await all('SELECT id,name,prices,modules FROM plans') : [];
+                const upgrades = upgradeOptions(subscription, plans);
+                const { plan_modules, module_overrides, ...contract } = subscription;
+                res.json({ subscription: contract, upgrades, invoice: invoice || null, lastPaidInvoice: lastPaidInvoice || null, pixKey,
                     mercadoPago: checkoutAvailable() && subscription.billing_status === 'active' && invoice?.amount_cents > 0,
                     mercadoPagoPix: checkoutAvailable('pix') && subscription.billing_status === 'active' && invoice?.amount_cents > 0 });
             } catch {
